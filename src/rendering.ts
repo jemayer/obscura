@@ -33,6 +33,7 @@ import {
   postUrl,
 } from './post-collections.js';
 import type { PostCollectionConfig } from './post-collections.js';
+import { replaceMapShortcodes } from './maps.js';
 import { resolveNavigation } from './navigation.js';
 import {
   formatDate,
@@ -304,7 +305,7 @@ export async function renderHomepage(
     ? replaceShortcodes(
         homepageContent,
         buildPhotoIndex(galleries),
-        engine.siteConfig.base_path,
+        engine.siteConfig,
       )
     : undefined;
 
@@ -405,7 +406,7 @@ export async function renderBlogPost(
   const content = replaceShortcodes(
     post.renderedContent,
     photoIndex,
-    engine.siteConfig.base_path,
+    engine.siteConfig,
   );
   const postWithCards = { ...post, renderedContent: content };
 
@@ -434,7 +435,7 @@ export async function renderPage(
   const content = replaceShortcodes(
     page.renderedContent,
     photoIndex,
-    engine.siteConfig.base_path,
+    engine.siteConfig,
   );
   const pageWithCards = { ...page, renderedContent: content };
   await renderToFile(
@@ -696,12 +697,12 @@ function buildPhotoIndex(
 }
 
 /**
- * Replace {{< photo "slug" >}} shortcodes in rendered HTML with photo cards.
+ * Replace photo and map shortcodes in rendered HTML.
  */
 function replaceShortcodes(
   html: string,
   photoIndex: Map<string, { photo: Photo; gallery: Gallery }>,
-  basePath: string,
+  siteConfig: SiteConfig,
 ): string {
   // Split on <pre>/<code> blocks to avoid replacing shortcodes inside them
   const parts = html.split(
@@ -716,11 +717,11 @@ function replaceShortcodes(
     return part.replace(shortcodeRe, (_match, slug: string) => {
       const entry = photoIndex.get(slug);
       if (!entry) return `<!-- photo not found: ${slug} -->`;
-      return renderPhotoCard(entry.photo, entry.gallery, basePath);
+      return renderPhotoCard(entry.photo, entry.gallery, siteConfig.base_path);
     });
   });
 
-  return result.join('');
+  return replaceMapShortcodes(result, photoIndex, siteConfig);
 }
 
 /**

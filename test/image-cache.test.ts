@@ -44,11 +44,13 @@ describe('image cache', () => {
   it('watermarks both panoramic orientations and refreshes variants when the artwork changes', async () => {
     const watermarkPath = resolve(WORK_DIR, 'watermark.png');
     const photos = await Promise.all(
-      [
-        [340, 120],
-        [120, 340],
-      ].map(async ([width, height]) => {
-        const slug = `panorama-${width}`;
+      (
+        [
+          [340, 120],
+          [120, 340],
+        ] as const
+      ).map(async ([width, height]) => {
+        const slug = `panorama-${String(width)}`;
         const sourcePath = resolve(WORK_DIR, `${slug}.png`);
         await sharp({
           create: { width, height, channels: 3, background: 'black' },

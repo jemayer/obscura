@@ -14,6 +14,7 @@ import type {
   NavItem,
 } from './types.js';
 import { ALL_DISPLAY_FIELDS, EXIF_SUB_FIELDS } from './types.js';
+import { DEFAULT_MAP_STYLE, DEFAULT_MAP_ZOOM } from './maps.js';
 
 const DEFAULT_IMAGE_CONFIG: ImageConfig = {
   breakpoints: [400, 800, 1200, 2400],
@@ -41,6 +42,8 @@ const DEFAULT_SITE_CONFIG: SiteConfig = {
   base_path: '',
   title: 'My Photography',
   theme: 'editorial',
+  map_style: DEFAULT_MAP_STYLE,
+  map_zoom: DEFAULT_MAP_ZOOM,
   recent_shots_count: 12,
   images: DEFAULT_IMAGE_CONFIG,
   license: DEFAULT_LICENSE,
@@ -65,6 +68,8 @@ interface RawSiteConfig {
   description?: string;
   subtitle?: string;
   theme?: string;
+  map_style?: string;
+  map_zoom?: number;
   recent_shots_count?: number;
   license?: string;
   default_photographer?: string;
@@ -354,6 +359,16 @@ export async function loadSiteConfig(projectRoot: string): Promise<SiteConfig> {
         ? raw.subtitle
         : undefined,
     theme: raw.theme ?? DEFAULT_SITE_CONFIG.theme,
+    map_style:
+      typeof raw.map_style === 'string' && raw.map_style.trim()
+        ? raw.map_style.trim()
+        : DEFAULT_MAP_STYLE,
+    map_zoom:
+      typeof raw.map_zoom === 'number' &&
+      raw.map_zoom >= 0 &&
+      raw.map_zoom <= 24
+        ? raw.map_zoom
+        : DEFAULT_MAP_ZOOM,
     recent_shots_count:
       raw.recent_shots_count ?? DEFAULT_SITE_CONFIG.recent_shots_count,
     license: raw.license ?? DEFAULT_LICENSE,

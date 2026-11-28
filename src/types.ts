@@ -84,6 +84,8 @@ export interface SiteConfig {
   readonly description?: string | undefined;
   readonly subtitle?: string | undefined;
   readonly theme: string;
+  readonly map_style?: string;
+  readonly map_zoom?: number;
   readonly recent_shots_count: number;
   readonly images: ImageConfig;
   readonly license: string;
@@ -217,6 +219,7 @@ export interface Photo {
   readonly gallerySlug: string;
   readonly sourcePath: string;
   readonly metadata: PhotoMetadata;
+  readonly sidecarCoordinates?: readonly [longitude: number, latitude: number];
   readonly exif: ExifData;
   readonly variants: readonly ImageVariant[];
   readonly thumbnailPath: string;

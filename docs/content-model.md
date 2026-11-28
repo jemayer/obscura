@@ -55,6 +55,18 @@ site/content/photos/street/
 
 This is useful for longer introductions, photographer's notes, or contextual information that doesn't fit in the plain-text `description` field.
 
+### Embedded Maps
+
+Put a map shortcode in its own paragraph in a Markdown post or page. Leave a blank line between the shortcode and surrounding content.
+
+```md
+{{< map "backroads/judah-logan-road-bedford-august" "Judah Logan Road" >}}
+```
+
+The first argument identifies a photo by gallery and photo slug. The second is the text shown when a reader clicks the marker. The photo's YAML sidecar must contain numeric `gps_lat` and `gps_lon` values. Obscura passes them to MapLibre in longitude, latitude order. A missing photo or invalid coordinates produces an HTML comment in place of the map.
+
+MapLibre and the map tiles load in the reader's browser. The generated page includes the sidecar coordinates, so only embed locations you intend to share.
+
 ### Supported Image Formats
 
 JPEG (`.jpg`, `.jpeg`), PNG (`.png`), TIFF (`.tif`, `.tiff`), WebP (`.webp`).
@@ -73,6 +85,8 @@ All site-wide settings live in `site/config/site.yaml`. Here is a complete refer
 | `description` | string | no | — | Short site description for OpenGraph/SEO meta tags (not displayed on the page) |
 | `theme` | string | yes | `editorial` | Theme to use (looks in `site/themes/` first, then `themes/`) |
 | `recent_shots_count` | number | yes | `12` | Number of photos shown in the "Recent Shots" section on the homepage |
+| `map_style` | string | no | `https://tiles.openfreemap.org/styles/positron` | MapLibre style URL for map shortcodes |
+| `map_zoom` | number | no | `10` | Initial zoom for map shortcodes (0–24) |
 | `license` | string | yes | `all-rights-reserved` | Default license for all photos. Options: `all-rights-reserved`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `CC-BY-NC-4.0`, `CC-BY-NC-SA-4.0`, `CC-BY-ND-4.0`, `CC-BY-NC-ND-4.0`, `CC0-1.0`, or any custom text |
 | `default_photographer` | string | no | — | Default photographer name for all photos (can be overridden per-photo in sidecar YAML) |
 | `hero_image` | string | no | auto-detected | Homepage hero image as `gallery-slug/photo-slug`. If omitted, the first landscape photo from recent shots is used |

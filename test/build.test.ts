@@ -8,7 +8,9 @@ import {
   readFile,
   readdir,
   symlink,
-  mkdir, rename, mkdtemp,
+  mkdir,
+  appendFile,
+  mkdtemp,
   writeFile,
 } from 'node:fs/promises';
 import { build } from '../src/build.js';
@@ -38,8 +40,28 @@ describe('full build pipeline', () => {
     // Copy fixture to a work directory so we don't pollute
     await rm(WORK_DIR, { recursive: true, force: true });
     await cp(FIXTURE_DIR, WORK_DIR, { recursive: true });
-    // Symlink the real editorial theme (built-in themes stay at project root).
-    // The fixture's empty themes/ dir isn't tracked by git, so create it.
+    const photoDir = resolve(WORK_DIR, 'site/content/photos/test-gallery');
+    await appendFile(
+      resolve(photoDir, 'test-photo.yaml'),
+      '\ngps_lat: 0\ngps_lon: -86.1581\n',
+    );
+    await appendFile(
+      resolve(WORK_DIR, 'site/config/site.yaml'),
+      '\nmap_style: https://tiles.openfreemap.org/styles/liberty\nmap_zoom: 12.5\n',
+    );
+    await appendFile(
+      resolve(WORK_DIR, 'site/content/posts/hello-world.md'),
+      '\n\n{{< map "test-gallery/test-photo" "A & B <Park> *West*" >}}\n\n' +
+        '{{< map "test-gallery/test-photo" "Second marker" >}}\n',
+    );
+    await appendFile(
+      resolve(WORK_DIR, 'site/content/pages/about.md'),
+      '\n\n{{< map "test-gallery/test-photo" "About marker" >}}\n\n' +
+        '{{< map "test-gallery/missing-photo" "Missing marker" >}}\n\n' +
+        '{{< map "post-assets/post-asset-01" "No GPS marker" >}}\n\n' +
+        '```md\n{{< map "test-gallery/test-photo" "Example marker" >}}\n```\n',
+    );
+    // Symlink the real editorial theme (built-in themes stay at project root)
     await mkdir(resolve(WORK_DIR, 'themes'), { recursive: true });
     await symlink(THEME_SRC, resolve(WORK_DIR, 'themes', 'editorial'));
     // A second photo without a caption, to exercise the og:description
@@ -147,6 +169,49 @@ describe('full build pipeline', () => {
     const html = await readFile(path, 'utf-8');
     // The page body, not just the "About" label every page has in its nav.
     expect(html).toContain('<p>This is the about page.</p>');
+  });
+
+  it('renders independent maps in posts and pages with sidecar coordinates', async () => {
+    const post = await readFile(
+      resolve(WORK_DIR, 'dist/blog/hello-world/index.html'),
+      'utf-8',
+    );
+    const page = await readFile(
+      resolve(WORK_DIR, 'dist/about/index.html'),
+      'utf-8',
+    );
+    const homepage = await readFile(
+      resolve(WORK_DIR, 'dist/index.html'),
+      'utf-8',
+    );
+
+    expect(post.match(/class="obscura-map"/g)).toHaveLength(2);
+    expect(post.match(/dist\/maplibre-gl\.js"/g)).toHaveLength(1);
+    expect(post).toContain(
+      'data-location-name="A &amp; B &lt;Park&gt; *West*"',
+    );
+    expect(post).toContain(
+      'data-map-style="https://tiles.openfreemap.org/styles/liberty"',
+    );
+    expect(post).toContain(
+      'data-map-zoom="12.5" data-longitude="-86.1581" data-latitude="0"',
+    );
+    expect(page.match(/class="obscura-map"/g)).toHaveLength(1);
+    expect(page).toContain('data-location-name="About marker"');
+    expect(page).toMatch(
+      /<div class="map-card">\s*<div class="map-card__image">\s*<div class="obscura-map"/,
+    );
+    expect(page).toMatch(
+      /<\/div>\s*<div class="map-card__info">\s*<span class="map-card__title">Location: Test Photo<\/span>\s*<span class="map-card__meta">0\.000000, -86\.158100<\/span>/,
+    );
+    expect(page).toContain(
+      '<!-- map photo not found: test-gallery/missing-photo -->',
+    );
+    expect(page).toContain(
+      '<!-- map photo has no valid sidecar GPS coordinates: post-assets/post-asset-01 -->',
+    );
+    expect(page).toContain('Example marker');
+    expect(homepage).not.toContain('maplibre-gl');
   });
 
   it('generates 404 page', async () => {
@@ -353,20 +418,25 @@ it('builds independent post collections and uses their URLs across the site', as
   const dir = await mkdtemp(resolve(tmpdir(), 'obscura-collections-'));
   try {
     await cp(FIXTURE_DIR, dir, { recursive: true });
-    await mkdir(resolve(dir, 'themes'));
+    await mkdir(resolve(dir, 'themes'), { recursive: true });
     await symlink(THEME_SRC, resolve(dir, 'themes/editorial'));
     const config = resolve(dir, 'site/config');
     const posts = resolve(dir, 'site/content/posts');
     await mkdir(resolve(posts, 'erlang'));
-    await writeFile(resolve(config, 'site.yaml'), `
+    await writeFile(
+      resolve(config, 'site.yaml'),
+      `
 base_url: https://test.example.com/portfolio
 navigation:
   - label: Indiana History
     url: posts:history
   - label: Erlang
     url: /notes/erlang/
-`);
-    await writeFile(resolve(config, 'posts.yaml'), `
+`,
+    );
+    await writeFile(
+      resolve(config, 'posts.yaml'),
+      `
 collections:
   history:
     title: Indiana History
@@ -376,43 +446,82 @@ collections:
     title: Erlang
     source: posts/erlang
     url: /notes/erlang/
-`);
-    await writeFile(resolve(posts, 'newer.md'), '---\ntitle: Newer History\ndate: 2025-01-01\ntags: []\n---\n');
-    await writeFile(resolve(posts, 'erlang/hello-world.md'), '---\ntitle: Erlang Hello\ndate: 2026-01-01\ntags: []\n---\n');
+`,
+    );
+    await writeFile(
+      resolve(posts, 'newer.md'),
+      '---\ntitle: Newer History\ndate: 2025-01-01\ntags: []\n---\n',
+    );
+    await writeFile(
+      resolve(posts, 'erlang/hello-world.md'),
+      '---\ntitle: Erlang Hello\ndate: 2026-01-01\ntags: []\n---\n',
+    );
 
     await build(dir);
-    const output = (file: string) => readFile(resolve(dir, 'dist', file), 'utf8');
+    const output = (file: string) =>
+      readFile(resolve(dir, 'dist', file), 'utf8');
     const history = await output('history/index.html');
     expect(history).toContain('<h1 class="page-title">Indiana History</h1>');
     expect(history).toContain('href="/portfolio/history/" aria-current="page"');
     expect(history).toContain('href="/portfolio/history/hello-world/"');
     expect(history).toContain('Newer History');
-    expect(history.indexOf('Newer History')).toBeLessThan(history.indexOf('Hello World'));
+    expect(history.indexOf('Newer History')).toBeLessThan(
+      history.indexOf('Hello World'),
+    );
     expect(history).not.toContain('Erlang Hello');
     const erlang = await output('notes/erlang/hello-world/index.html');
-    expect(erlang).toContain('href="/portfolio/notes/erlang/" aria-current="page"');
-    expect(erlang).toContain('https://test.example.com/portfolio/notes/erlang/hello-world/');
+    expect(erlang).toContain(
+      'href="/portfolio/notes/erlang/" aria-current="page"',
+    );
+    expect(erlang).toContain(
+      'https://test.example.com/portfolio/notes/erlang/hello-world/',
+    );
     const feed = await output('feed.xml');
-    expect(feed).toContain('https://test.example.com/portfolio/history/hello-world/');
-    expect(feed).toContain('https://test.example.com/portfolio/notes/erlang/hello-world/');
-    expect(feed.indexOf('Erlang Hello')).toBeLessThan(feed.indexOf('Newer History'));
-    expect(await output('sitemap.xml')).toContain('<loc>https://test.example.com/portfolio/notes/erlang/</loc>');
-    const photo = await output('photography/test-gallery/test-photo/index.html');
+    expect(feed).toContain(
+      'https://test.example.com/portfolio/history/hello-world/',
+    );
+    expect(feed).toContain(
+      'https://test.example.com/portfolio/notes/erlang/hello-world/',
+    );
+    expect(feed.indexOf('Erlang Hello')).toBeLessThan(
+      feed.indexOf('Newer History'),
+    );
+    expect(await output('sitemap.xml')).toContain(
+      '<loc>https://test.example.com/portfolio/notes/erlang/</loc>',
+    );
+    const photo = await output(
+      'photography/test-gallery/test-photo/index.html',
+    );
     expect(photo).toContain('href="/portfolio/history/hello-world/"');
     expect(photo).not.toContain('/notes/erlang/hello-world/');
-    await expect(access(resolve(dir, 'dist/blog'))).rejects.toMatchObject({ code: 'ENOENT' });
+    await expect(access(resolve(dir, 'dist/blog'))).rejects.toMatchObject({
+      code: 'ENOENT',
+    });
 
     const postsConfig = resolve(config, 'posts.yaml');
     const validConfig = await readFile(postsConfig, 'utf8');
-    await writeFile(postsConfig, validConfig.replace('url: /history', 'url: /about'));
-    await expect(build(dir)).rejects.toThrow(/Output path "\/about\/" .*page "about"/);
+    await writeFile(
+      postsConfig,
+      validConfig.replace('url: /history', 'url: /about'),
+    );
+    await expect(build(dir)).rejects.toThrow(
+      /Output path "\/about\/" .*page "about"/,
+    );
     expect(await output('history/index.html')).toBe(history);
 
-    await writeFile(postsConfig, validConfig.replace('source: posts/erlang', 'source: missing'));
+    await writeFile(
+      postsConfig,
+      validConfig.replace('source: posts/erlang', 'source: missing'),
+    );
     await expect(build(dir)).rejects.toThrow(/ENOENT.*content\/missing/);
 
-    await writeFile(postsConfig, validConfig.replace('  history:', '  renamed:'));
-    await expect(build(dir)).rejects.toThrow(/post collection "history" not found/);
+    await writeFile(
+      postsConfig,
+      validConfig.replace('  history:', '  renamed:'),
+    );
+    await expect(build(dir)).rejects.toThrow(
+      /post collection "history" not found/,
+    );
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
