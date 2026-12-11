@@ -33,7 +33,7 @@ npm run format:check   # or `npm run format` to fix
 npm test
 ```
 
-`format` covers both `src/` and `test/`. `lint` and `typecheck` currently only cover `src/`, but please follow the same TypeScript rules in `test/` as well.
+All four checks cover both `src/` and `test/`. Tests are type-checked through `test/tsconfig.json` (no output is emitted) and linted with the same strict rules as `src/`, with one exception: non-null assertions (`value!`) are allowed in tests (see [ADR-012](docs/adr/ADR-012-eslint-prettier.md)).
 
 GitHub Actions runs the same four checks on every pull request, on Node 22, 24, and 26 (see `.github/workflows/ci.yml`). A pull request can only be merged once they pass. If your first pull request's checks show as waiting, that's expected: a maintainer has to approve CI runs for first-time contributors.
 

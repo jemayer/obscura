@@ -35,7 +35,7 @@ describe('writeSiteConfig', () => {
     );
     const parsed = parseYaml(content) as Record<string, unknown>;
     expect(parsed).toMatchObject({ theme: 'editorial', title: 'My Site' });
-    expect(parsed.description).toBeUndefined();
+    expect(parsed['description']).toBeUndefined();
   });
 });
 
@@ -50,7 +50,7 @@ describe('writeGalleriesConfig', () => {
       'utf-8',
     );
     const parsed = parseYaml(content) as { galleries: { slug: string }[] };
-    expect(parsed.galleries[0].slug).toBe('sample');
+    expect(parsed.galleries[0]!.slug).toBe('sample');
   });
 });
 

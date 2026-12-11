@@ -85,7 +85,11 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
-  await new Promise<void>((r) => server.close(() => r()));
+  await new Promise<void>((r) =>
+    server.close(() => {
+      r();
+    }),
+  );
   await rm(buildDir, { recursive: true, force: true });
   await rm(recoverDir, { recursive: true, force: true });
 });

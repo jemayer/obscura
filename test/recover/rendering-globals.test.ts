@@ -19,7 +19,11 @@ const minimalSiteConfig: SiteConfig = {
   title: 'Test',
   theme: 'editorial',
   recent_shots_count: 10,
-  images: { breakpoints: [400, 800, 1200, 2400], webp_quality: 85 },
+  images: {
+    breakpoints: [400, 800, 1200, 2400],
+    webp_quality: 85,
+    max_dimension: 2400,
+  },
   license: 'all-rights-reserved',
   gallery_default_layout: 'masonry',
   social_links: [],
