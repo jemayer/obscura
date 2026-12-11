@@ -13,6 +13,7 @@ import {
 import { tmpdir } from 'node:os';
 import sharp from 'sharp';
 import { processAllPhotosWithCache } from '../src/image-cache.js';
+import { pruneOrphanedImages } from '../src/image-prune.js';
 import type { ImageConfig } from '../src/types.js';
 
 // obscura-z4xj: when only the naming rules change (as in ADR-019), cached
@@ -173,7 +174,22 @@ describe('cache entries with outdated file names', () => {
     await rm(resolve(galleryDir(), 'L1005559-600w.webp'));
     const before = await inode('L1005559-400w.webp');
 
-    await processAllPhotosWithCache(photos(), root, distDir, CONFIG);
+    const results = await processAllPhotosWithCache(
+      photos(),
+      root,
+      distDir,
+      CONFIG,
+    );
+    // Like build(): prune what this run didn't produce. On case-sensitive file
+    // systems (Linux) the old L1005559-* files are separate files and only go
+    // here; on macOS/Windows re-encoding already replaced them.
+    await pruneOrphanedImages(
+      distDir,
+      [...results.values()].flatMap((r) => [
+        ...r.variants.map((v) => v.path),
+        r.thumbnailPath,
+      ]),
+    );
 
     const leica = (await readdir(galleryDir()))
       .filter((f) => /^l1005559-/iu.test(f))
