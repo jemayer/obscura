@@ -13,10 +13,19 @@ Runs the build pipeline with incremental image caching:
 5. Loads blog posts and resolves photo shortcodes
 6. Loads pages
 7. Processes images (resize, WebP conversion, thumbnails) — **skips unchanged photos via cache**
-8. Renders all templates
-9. Generates RSS feed and sitemap
+8. Removes images in `dist/assets/images/` that no current photo produces (deleted, renamed or moved photos, removed galleries) and lists them
+9. Renders all templates
+10. Generates RSS feed and sitemap
 
-Output goes to `dist/`. The image cache manifest is stored in `.cache/image-cache.json` and persists across builds. Previously processed images in `dist/assets/images/` are preserved, so only new or modified photos are re-processed.
+Output goes to `dist/`. The image cache manifest is stored in `.cache/image-cache.json` and persists across builds. Previously processed images in `dist/assets/images/` are preserved, so only new or modified photos are re-processed. Images that no current photo produces are deleted, so `dist/` only ever contains what the site uses:
+
+```
+Image cache: 27/28 photos skipped (unchanged)
+Removed 5 image files no longer used by any photo:
+  - assets/images/sample/sample-06-{400w,800w,1200w,2048w,thumb}.webp
+```
+
+`dist/assets/images/` belongs entirely to the build: don't put files there by hand.
 
 **On success (cached):**
 ```

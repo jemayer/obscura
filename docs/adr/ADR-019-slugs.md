@@ -98,7 +98,8 @@ branch for issue #4, moved into `src/dev-server.ts` so it can be tested.
   (`/tags/kln/` → `/tags/koeln/`). External links to the old URLs break.
   Documented in the CHANGELOG.
 - Photo pages and image files for such photos move too; images are
-  regenerated once. Old image files stay in `dist/` until `npm run build:clean`.
+  regenerated once. The next build removes the old image files (ADR-013
+  addendum).
 - The legacy aliases (`legacySlugify`) can be removed in a future version,
   after users have had time to act on the warnings.
 - `recover` decodes slugs from percent-encoded URLs, so non-Latin sites

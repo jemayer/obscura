@@ -131,7 +131,9 @@ export async function processAllPhotosWithCache(
 ): Promise<Map<string, ProcessPhotoResult>> {
   const manifest = await loadCacheManifest(projectDir);
   const results = new Map<string, ProcessPhotoResult>();
-  const newEntries: Record<string, CacheEntry> = { ...manifest.entries };
+  // Only photos in this build: entries of deleted or renamed photos are
+  // dropped instead of being carried forward forever.
+  const newEntries: Record<string, CacheEntry> = {};
   let cacheHits = 0;
 
   for (const photo of photos) {
@@ -146,8 +148,10 @@ export async function processAllPhotosWithCache(
 
     results.set(photo.slug, result);
 
-    if (fromCache) {
+    const cachedEntry = manifest.entries[photo.slug];
+    if (fromCache && cachedEntry) {
       cacheHits++;
+      newEntries[photo.slug] = cachedEntry;
     } else {
       const fileHash = await computeFileHash(photo.sourcePath);
       const paramsHash = computeParamsHash(config);
