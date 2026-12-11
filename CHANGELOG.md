@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Readable URLs for names with umlauts, accents and other scripts
+
+Photo filenames, tags and locations now become readable URLs ([ADR-019](docs/adr/ADR-019-slugs.md), [How Names Become URLs](docs/content-model.md#how-names-become-urls)). Thanks to @macintux for reporting the filename problem (#4) and for the dev-server fix this includes.
+
+- **Fixed:** umlauts and accents were deleted from URLs (`Köln` → `kln`, `Straße` → `strae`). They are now transliterated: `koeln`, `strasse`, `creme-brulee`.
+- **Fixed:** tags and locations in non-Latin scripts produced an empty URL (`/tags//`). They are now kept: `/tags/東京/`.
+- **Fixed:** tags or locations that end up with the same URL (`black & white` / `black-white`) overwrote each other's page. They now share one page, and the build warns about it.
+- **Fixed:** filenames with spaces or commas broke responsive images and returned 404 in `npm run dev` (#4). Image files are now named after the photo's slug (`koeln-dom-2024-800w.webp`), and the dev server decodes request paths.
+- **Changed — URLs move:** tag, location and photo pages whose names contain umlauts or accents get new URLs (`/tags/kln/` → `/tags/koeln/`); external links to the old URLs break. All images are regenerated once with the new file names; run `npm run build:clean` to remove the old ones from `dist/`.
+- **Deprecated:** shortcodes and `hero_image` that use an old photo slug (`{{< photo "kln-dom" >}}`) still work, but the build warns and names the new slug. Update them; the old slugs will stop working in a future version.
+
 ### Dates no longer depend on the build machine's timezone
 
 Photo and blog post dates are now shown exactly as written, wherever the site is built ([ADR-017](docs/adr/ADR-017-content-dates.md)). Thanks to @macintux for reporting this and for the fixes in PR #5 and #6, which this builds on.

@@ -6,6 +6,7 @@ import {
   postProcessShortcodes,
 } from './photo-shortcodes.js';
 import { createTurndown } from './turndown.js';
+import { decodeUrlSegment } from '../slugs.js';
 
 const turndown = createTurndown();
 
@@ -15,7 +16,7 @@ function deriveSlug(pageUrl: string): string {
   if (!m || m[1] === undefined) {
     throw new Error(`post URL does not match /blog/<slug>/: ${pageUrl}`);
   }
-  return m[1];
+  return decodeUrlSegment(m[1]);
 }
 
 export function parseBlogPost(

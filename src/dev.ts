@@ -1,10 +1,11 @@
 import { resolve } from 'node:path';
 import { createServer } from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { extname } from 'node:path';
 import chokidar from 'chokidar';
 import { build } from './build.js';
 import { loadSiteConfig } from './config.js';
+import { resolveDevRequest } from './dev-server.js';
 
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html',
@@ -85,25 +86,16 @@ async function main(): Promise<void> {
 
   // Static file server
   const server = createServer((req, res) => {
-    let url = req.url ?? '/';
-    // Strip base_path prefix so files resolve against dist/
-    if (basePath && url.startsWith(basePath)) {
-      url = url.slice(basePath.length) || '/';
-    }
-    let filePath = resolve(distDir, url === '/' ? 'index.html' : `.${url}`);
-
-    // Try index.html for directory paths
-    if (!extname(filePath)) {
-      filePath = filePath.endsWith('/')
-        ? resolve(filePath, 'index.html')
-        : `${filePath}/index.html`;
-    }
-
     void (async () => {
+      const found = await resolveDevRequest(req.url ?? '/', basePath, distDir);
+      if (found.status === 400) {
+        res.writeHead(400, { 'Content-Type': 'text/plain' });
+        res.end('Bad request');
+        return;
+      }
       try {
-        const info = await stat(filePath);
-        if (!info.isFile()) throw new Error('Not a file');
-
+        if (found.status !== 200) throw new Error('Not found');
+        const filePath = found.filePath;
         const content = await readFile(filePath);
         const ext = extname(filePath);
         const contentType = MIME_TYPES[ext] ?? 'application/octet-stream';

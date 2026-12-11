@@ -7,6 +7,15 @@ const fixture = (name: string): string =>
   readFileSync(resolve(import.meta.dirname, 'fixtures', name), 'utf-8');
 
 describe('parsePhotoPage', () => {
+  it('decodes non-Latin slugs from a percent-encoded URL (ADR-019)', () => {
+    const result = parsePhotoPage(
+      fixture('photo-full.html'),
+      'https://example.com/photography/%E6%9D%B1%E4%BA%AC/%E5%AF%BA/',
+    );
+    expect(result.value.gallerySlug).toBe('東京');
+    expect(result.value.photoSlug).toBe('寺');
+  });
+
   it('extracts every field from a fully populated page', () => {
     const html = fixture('photo-full.html');
     const result = parsePhotoPage(

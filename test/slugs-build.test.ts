@@ -1,0 +1,148 @@
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { resolve, join } from 'node:path';
+import {
+  appendFile,
+  cp,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { build } from '../src/build.js';
+
+// End-to-end check of ADR-019 slugs: transliteration, non-Latin URLs,
+// slug-named image files (issue #4), and old slugs kept as aliases.
+
+const FIXTURE_DIR = resolve(import.meta.dirname, 'fixtures', 'site');
+const THEME_SRC = resolve(import.meta.dirname, '..', 'themes', 'editorial');
+
+let siteDir: string;
+let dist: string;
+let warnings: readonly string[];
+
+beforeAll(async () => {
+  siteDir = await mkdtemp(join(tmpdir(), 'obscura-slugs-'));
+  await cp(FIXTURE_DIR, siteDir, { recursive: true });
+  await mkdir(resolve(siteDir, 'themes'), { recursive: true });
+  await symlink(THEME_SRC, resolve(siteDir, 'themes', 'editorial'));
+
+  const gallery = resolve(siteDir, 'site', 'content', 'photos', 'test-gallery');
+  await cp(
+    resolve(gallery, 'test-photo.jpg'),
+    resolve(gallery, 'Köln Dom, 2024.jpg'),
+  );
+  await writeFile(
+    resolve(gallery, 'Köln Dom, 2024.yaml'),
+    [
+      'title: Cathedral',
+      // Older than test-photo, so auto-selection would pick test-photo as hero.
+      'date: 2024-01-01',
+      'location: Köln',
+      'tags:',
+      '  - 東京',
+      '  - black & white',
+      '  - black-white',
+      '',
+    ].join('\n'),
+  );
+  // A post and hero_image written before ADR-019 use the old slug "kln-dom-2024".
+  await writeFile(
+    resolve(siteDir, 'site', 'content', 'posts', 'old-slug.md'),
+    '---\ntitle: Old Slug\ndate: 2024-07-02\ntags: []\n---\n\n{{< photo "test-gallery/kln-dom-2024" >}}\n',
+  );
+  await appendFile(
+    resolve(siteDir, 'site', 'config', 'site.yaml'),
+    'hero_image: test-gallery/kln-dom-2024\n',
+  );
+
+  const result = await build(siteDir);
+  expect(result.success).toBe(true);
+  warnings = result.warnings;
+  dist = resolve(siteDir, 'dist');
+}, 60_000);
+
+afterAll(async () => {
+  await rm(siteDir, { recursive: true, force: true });
+});
+
+async function html(...path: string[]): Promise<string> {
+  return readFile(resolve(dist, ...path), 'utf-8');
+}
+
+describe('build with non-ASCII names', () => {
+  it('transliterates the photo slug for its page', () => {
+    expect(
+      existsSync(
+        resolve(
+          dist,
+          'photography',
+          'test-gallery',
+          'koeln-dom-2024',
+          'index.html',
+        ),
+      ),
+    ).toBe(true);
+  });
+
+  it('names image files after the slug, without spaces or commas (#4)', async () => {
+    const files = await readdir(
+      resolve(dist, 'assets', 'images', 'test-gallery'),
+    );
+    expect(files).toContain('koeln-dom-2024-100w.webp');
+    expect(files).toContain('koeln-dom-2024-thumb.webp');
+    expect(files.filter((f) => /[\s,]|[^\x20-\x7E]/u.test(f))).toEqual([]);
+
+    const page = await html('photography', 'test-gallery', 'index.html');
+    expect(page).toContain(
+      '/assets/images/test-gallery/koeln-dom-2024-100w.webp 100w',
+    );
+  });
+
+  it('keeps non-Latin tags in the URL, percent-encoded in links', async () => {
+    expect(existsSync(resolve(dist, 'tags', '東京', 'index.html'))).toBe(true);
+    const page = await html(
+      'photography',
+      'test-gallery',
+      'koeln-dom-2024',
+      'index.html',
+    );
+    expect(page).toContain('href="/tags/%E6%9D%B1%E4%BA%AC/"');
+  });
+
+  it('writes only encoded URLs into the sitemap', async () => {
+    const sitemap = await html('sitemap.xml');
+    expect(sitemap).not.toMatch(/<loc>[^<]*[^\x20-\x7E][^<]*<\/loc>/u);
+  });
+
+  it('shows tag spellings that share a URL on one page, with a warning', async () => {
+    const tagDirs = await readdir(resolve(dist, 'tags'));
+    expect(tagDirs).toContain('black-white');
+    expect(warnings).toContainEqual(
+      expect.stringContaining('"black & white" and "black-white"'),
+    );
+  });
+
+  it('resolves the old slug in a blog post, with a warning', async () => {
+    const post = await html('blog', 'old-slug', 'index.html');
+    expect(post).toContain('class="photo-card"');
+    expect(post).toContain('/photography/test-gallery/koeln-dom-2024/');
+    expect(post).not.toContain('photo not found');
+    expect(warnings).toContainEqual(
+      expect.stringContaining(
+        '"test-gallery/kln-dom-2024" is outdated — use "test-gallery/koeln-dom-2024"',
+      ),
+    );
+  });
+
+  it('resolves the old slug in hero_image', async () => {
+    const home = await html('index.html');
+    expect(home).toMatch(
+      /class="hero__image"\s+src="[^"]*\/koeln-dom-2024-100w\.webp"/u,
+    );
+  });
+});

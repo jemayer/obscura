@@ -1,5 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { slugifyFilename, namespacedSlug, SlugIndex } from '../src/slugs.js';
+import {
+  decodeUrlSegment,
+  encodeUrlPath,
+  findSlugCollisions,
+  namespacedSlug,
+  slugify,
+  slugifyFilename,
+  SlugIndex,
+} from '../src/slugs.js';
 
 describe('slugifyFilename', () => {
   it('lowercases and strips extension', () => {
@@ -10,8 +18,8 @@ describe('slugifyFilename', () => {
     expect(slugifyFilename('my photo_name.png')).toBe('my-photo-name');
   });
 
-  it('strips special characters', () => {
-    expect(slugifyFilename('café & crème (2024).webp')).toBe('caf-crme-2024');
+  it('strips special characters and keeps accented letters (ADR-019)', () => {
+    expect(slugifyFilename('café & crème (2024).webp')).toBe('cafe-creme-2024');
   });
 
   it('collapses multiple hyphens', () => {
@@ -92,5 +100,134 @@ describe('SlugIndex', () => {
     index.register('mono', 'rain.jpg', '/photos/mono/rain.jpg');
     expect(index.has('mono/rain')).toBe(true);
     expect(index.has('mono/nope')).toBe(false);
+  });
+});
+
+describe('slugify (ADR-019)', () => {
+  it.each([
+    // German rules: ä → ae, ö → oe, ü → ue, ß → ss, upper case too
+    ['Köln', 'koeln'],
+    ['KÖLN Dom', 'koeln-dom'],
+    ['Straße', 'strasse'],
+    ['GROẞE Freiheit', 'grosse-freiheit'],
+    ['Müller-Lüdenscheid', 'mueller-luedenscheid'],
+    ['Äpfel & Öl', 'aepfel-oel'],
+    // Other Latin accents are dropped
+    ['Crème Brûlée', 'creme-brulee'],
+    ['Señor', 'senor'],
+    ['naïve café', 'naive-cafe'],
+    ['İstanbul', 'istanbul'],
+    // Latin letters that don't decompose
+    ['Ærøskøbing', 'aeroskobing'],
+    ['Łódź', 'lodz'],
+    ['Øresund', 'oresund'],
+    // Non-Latin scripts stay as they are, marks included (が, हि)
+    ['東京', '東京'],
+    ['がっこう', 'がっこう'],
+    ['हिन्दी', 'हिन्दी'],
+    ['Москва', 'москва'],
+    // Unchanged ASCII behaviour
+    ['IMG_1234', 'img-1234'],
+    ['black & white', 'black-white'],
+    ['  spaced   out  ', 'spaced-out'],
+  ])('%s → %s', (input, expected) => {
+    expect(slugify(input)).toBe(expected);
+  });
+
+  it('never returns an empty slug: falls back to a short stable hash', () => {
+    const slug = slugify('📷');
+    expect(slug).toMatch(/^[0-9a-f]{8}$/u);
+    expect(slugify('📷')).toBe(slug);
+    expect(slugify('🌄')).not.toBe(slug);
+  });
+});
+
+describe('SlugIndex — outdated slugs (ADR-019)', () => {
+  function makeIndex(): SlugIndex {
+    const index = new SlugIndex();
+    index.register('city', 'Köln Dom.jpg', '/p/city/Köln Dom.jpg');
+    index.register('city', 'Straße.jpg', '/p/city/Straße.jpg');
+    return index;
+  }
+
+  it('registers photos under their new slug', () => {
+    const index = makeIndex();
+    expect(index.resolve('city/koeln-dom')).toBe('city/koeln-dom');
+    expect(index.resolve('strasse')).toBe('city/strasse');
+    expect(index.outdatedSlugWarnings()).toEqual([]);
+  });
+
+  it('still resolves the old slug, full or bare, and warns once per slug', () => {
+    const index = makeIndex();
+    expect(index.resolve('city/kln-dom')).toBe('city/koeln-dom');
+    expect(index.resolve('city/kln-dom')).toBe('city/koeln-dom');
+    expect(index.resolve('strae')).toBe('city/strasse');
+
+    const warnings = index.outdatedSlugWarnings();
+    expect(warnings).toHaveLength(2);
+    expect(warnings[0]).toContain('"city/kln-dom" is outdated');
+    expect(warnings[0]).toContain('use "city/koeln-dom"');
+    expect(warnings[1]).toContain('"strae" is outdated');
+  });
+
+  it('prefers a real photo over an alias with the same slug', () => {
+    const index = new SlugIndex();
+    index.register('g', 'Müller.jpg', '/p/g/Müller.jpg'); // old slug "mller"
+    index.register('g', 'Mller.jpg', '/p/g/Mller.jpg'); // real slug "mller"
+    expect(index.resolve('g/mller')).toBe('g/mller');
+    expect(index.outdatedSlugWarnings()).toEqual([]);
+  });
+
+  it('rejects an outdated bare slug that is ambiguous across galleries', () => {
+    const index = new SlugIndex();
+    index.register('a', 'Köln.jpg', '/p/a/Köln.jpg');
+    index.register('b', 'Köln.jpg', '/p/b/Köln.jpg');
+    expect(() => index.resolve('kln')).toThrow('Ambiguous photo slug "kln"');
+  });
+
+  it('still throws for slugs that never existed', () => {
+    expect(() => makeIndex().resolve('city/nope')).toThrow('Photo not found');
+    expect(() => makeIndex().resolve('nope')).toThrow('Photo not found');
+  });
+
+  it('fails the build when two files transliterate to the same slug', () => {
+    const index = new SlugIndex();
+    index.register('g', 'Köln.jpg', '/p/g/Köln.jpg');
+    expect(() => index.register('g', 'Koeln.jpg', '/p/g/Koeln.jpg')).toThrow(
+      'Duplicate photo slug "g/koeln"',
+    );
+  });
+});
+
+describe('findSlugCollisions', () => {
+  it('reports differently spelled values that share a slug', () => {
+    expect(
+      findSlugCollisions(['black & white', 'Black-White', 'street', 'Köln']),
+    ).toEqual([['black & white', 'black-white']]);
+  });
+
+  it('ignores differences in letter case alone', () => {
+    expect(findSlugCollisions(['Berlin', 'berlin', 'BERLIN'])).toEqual([]);
+  });
+
+  it('reports an umlaut and its transliteration as one page', () => {
+    expect(findSlugCollisions(['Köln', 'Koeln'])).toEqual([['koeln', 'köln']]);
+  });
+});
+
+describe('URL path encoding', () => {
+  it('percent-encodes non-ASCII and spaces, leaving the rest alone', () => {
+    expect(encodeUrlPath('/tags/東京/')).toBe('/tags/%E6%9D%B1%E4%BA%AC/');
+    expect(encodeUrlPath('https://x.example/a b/?q=1&r=%20')).toBe(
+      'https://x.example/a%20b/?q=1&r=%20',
+    );
+    expect(encodeUrlPath('/photography/city/koeln-dom/')).toBe(
+      '/photography/city/koeln-dom/',
+    );
+  });
+
+  it('decodes a path segment and tolerates malformed input', () => {
+    expect(decodeUrlSegment('%E6%9D%B1%E4%BA%AC')).toBe('東京');
+    expect(decodeUrlSegment('100%')).toBe('100%');
   });
 });

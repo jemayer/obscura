@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import type { EnumeratedUrls } from './types.js';
+import { decodeUrlSegment } from '../slugs.js';
 
 /**
  * Parse a sitemap.xml and categorise its URLs against a known base URL.
@@ -91,7 +92,7 @@ export function gallerySlugsFromPhotoUrls(
     if (!url.startsWith(base)) continue;
     const path = url.slice(base.length) || '/';
     const m = /^\/photography\/([^/]+)\/[^/]+\/$/u.exec(path);
-    if (m && m[1] !== undefined) slugs.add(m[1]);
+    if (m && m[1] !== undefined) slugs.add(decodeUrlSegment(m[1]));
   }
   return slugs;
 }

@@ -342,6 +342,29 @@ The shortcode renders as a styled photo card with the image and metadata.
 
 **Bare slugs** work only when the photo name is unique across all galleries. If the same filename exists in multiple galleries, you must use the full `gallery/photo` form. An ambiguous or non-existent slug causes a build error.
 
+### How Names Become URLs
+
+Photo filenames, tags, and locations are turned into URL slugs by the same rules ([ADR-019](./adr/ADR-019-slugs.md)):
+
+| Name | Slug |
+|------|------|
+| `Köln Dom, 2024.jpg` | `koeln-dom-2024` |
+| `Straße` | `strasse` |
+| `Crème Brûlée` | `creme-brulee` |
+| `Łódź` | `lodz` |
+| `東京` | `東京` |
+| `IMG_1234.jpg` | `img-1234` |
+
+- Letters are lowercased. German umlauts and ß follow the German convention (`ä` → `ae`, `ö` → `oe`, `ü` → `ue`, `ß` → `ss`); other accents are dropped (`é` → `e`).
+- Non-Latin scripts are kept as they are. Links to them are percent-encoded automatically, so they work in every browser.
+- Spaces and underscores become hyphens; other punctuation is removed.
+- A name that leaves nothing behind (e.g. only emoji) gets a short code instead, such as `6a8fe57e`.
+- Generated image files are named after the photo's slug, too: `Köln Dom, 2024.jpg` becomes `koeln-dom-2024-800w.webp`.
+
+Two photo files in the same gallery that end up with the same slug (`Köln.jpg` and `Koeln.jpg`) cause a build error. Two tags or locations that end up with the same slug (`black & white` and `black-white`) are shown on one page, and the build warns about it.
+
+**Slugs from older versions.** Before these rules, Obscura simply deleted every character outside a–z and 0–9 (`Köln` → `kln`). Shortcodes and `hero_image` that still use such an old slug keep working for now, and the build prints a warning with the new slug to use. Tag and location pages for names with umlauts or accents have new URLs (`/tags/kln/` → `/tags/koeln/`).
+
 ## Pages
 
 Markdown files in `site/content/pages/`. Each file becomes a top-level page (e.g., `about.md` → `/about/`).
