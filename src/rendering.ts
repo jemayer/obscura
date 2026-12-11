@@ -23,6 +23,12 @@ import {
 import { slugifyTag, slugifyLocation } from './slugs.js';
 import type { ResolvedNavItem } from './types.js';
 import { resolveNavigation } from './navigation.js';
+import {
+  formatDate,
+  formatIsoDay,
+  formatReadable,
+  formatRfc822,
+} from './dates.js';
 
 // ---------------------------------------------------------------------------
 // Nunjucks Environment
@@ -79,40 +85,31 @@ export function createRenderingEngine(
 
   // -- Filters --
 
+  // Content dates are timezone-free wall-clock values (ADR-017): every date
+  // filter reads them through src/dates.ts, never with local getters.
+
   // Date formatting: {{ date | dateformat("YYYY-MM-DD") }}
   env.addFilter('dateformat', (date: unknown, fmt?: string) => {
     if (!(date instanceof Date)) return '';
-    const format = fmt ?? 'YYYY-MM-DD';
-    const y = String(date.getFullYear());
-    const m = String(date.getMonth() + 1).padStart(2, '0');
-    const d = String(date.getDate()).padStart(2, '0');
-    return format.replace('YYYY', y).replace('MM', m).replace('DD', d);
+    return formatDate(date, fmt ?? 'YYYY-MM-DD');
   });
 
   // Human-readable date: {{ date | datereadable }}  → "15 November 2024"
   env.addFilter('datereadable', (date: unknown) => {
     if (!(date instanceof Date)) return '';
-    const months = [
-      'January',
-      'February',
-      'March',
-      'April',
-      'May',
-      'June',
-      'July',
-      'August',
-      'September',
-      'October',
-      'November',
-      'December',
-    ];
-    return `${String(date.getDate())} ${months[date.getMonth()] ?? ''} ${String(date.getFullYear())}`;
+    return formatReadable(date);
   });
 
-  // ISO date string for <time datetime="">
+  // ISO calendar date for <time datetime="">: {{ date | isodate }} → "2024-11-15"
   env.addFilter('isodate', (date: unknown) => {
     if (!(date instanceof Date)) return '';
-    return date.toISOString();
+    return formatIsoDay(date);
+  });
+
+  // RFC 822 date for RSS <pubDate>: {{ date | rfc822 }}
+  env.addFilter('rfc822', (date: unknown) => {
+    if (!(date instanceof Date)) return '';
+    return formatRfc822(date);
   });
 
   // Srcset from photo variants: {{ photo.variants | srcset }}

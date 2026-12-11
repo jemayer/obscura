@@ -15,6 +15,7 @@ import type {
   PageFrontmatter,
 } from './types.js';
 import type { SlugIndex } from './slugs.js';
+import { parseContentDate } from './dates.js';
 
 // ---------------------------------------------------------------------------
 // Shortcode parsing
@@ -77,9 +78,8 @@ function parseBlogFrontmatter(
     );
   }
 
-  const date =
-    parsed.date instanceof Date ? parsed.date : new Date(parsed.date);
-  if (isNaN(date.getTime())) {
+  const date = parseContentDate(parsed.date);
+  if (date === undefined) {
     throw new Error(`Invalid date in frontmatter of ${filePath}`);
   }
 
