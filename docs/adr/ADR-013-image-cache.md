@@ -87,5 +87,15 @@ together make this safe:
 - Pruning never deletes a file that is one of this build's produced files
   under another spelling (same inode).
 
+**Naming changes rename instead of re-encoding.** ADR-019 changed how image
+files are named and bumped `IMAGE_PIPELINE_VERSION`, which invalidated every
+cache entry: a real site re-encoded all 320 photos (~3½ minutes), although only
+27 names changed and no pixels at all. Now a cache entry whose hash matches but
+whose stored paths differ from what `imageWebPath()` produces today is served
+by **renaming** its files (through a temporary name, so case-only renames work
+on case-insensitive file systems) and updating the manifest; it is re-encoded
+only if a file is missing. `IMAGE_PIPELINE_VERSION` is reserved for changes to
+the pixels: sizes, quality, encoder settings.
+
 `dist/assets/images/` is therefore fully owned by the build: files put there by
 hand are removed. `build:clean` remains useful only to force re-encoding.
