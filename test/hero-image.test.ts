@@ -19,6 +19,7 @@ function makePhoto(
       caption: '',
       tags: [],
       license: 'all-rights-reserved',
+      photographer: '',
     },
     exif: {},
     variants: [

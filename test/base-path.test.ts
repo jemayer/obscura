@@ -73,7 +73,7 @@ describe('prefixedSrcset', () => {
 });
 
 describe('Markdown base_path rewriting', () => {
-  const tmpDir = resolve(tmpdir(), `obscura-test-${Date.now()}`);
+  const tmpDir = resolve(tmpdir(), `obscura-test-${String(Date.now())}`);
 
   afterAll(async () => {
     await rm(tmpDir, { recursive: true, force: true });

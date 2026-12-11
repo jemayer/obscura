@@ -16,6 +16,14 @@ export default tseslint.config(
     },
   },
   {
-    ignores: ['dist/', 'dist-build/', 'node_modules/'],
+    // In tests, a wrong `!` crashes the test, which fails it — the outcome we
+    // want anyway. See ADR-012.
+    files: ['test/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-non-null-assertion': 'off',
+    },
+  },
+  {
+    ignores: ['dist/', 'dist-build/', 'node_modules/', 'test/fixtures/'],
   },
 );
