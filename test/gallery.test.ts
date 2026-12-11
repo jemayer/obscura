@@ -1,0 +1,137 @@
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { resolve, join } from 'node:path';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import sharp from 'sharp';
+import { loadGalleries } from '../src/gallery.js';
+import type { GalleryEntry } from '../src/types.js';
+
+let photosDir: string;
+
+async function addPhoto(
+  gallery: string,
+  file: string,
+  sidecar?: string,
+): Promise<void> {
+  const dir = resolve(photosDir, gallery);
+  await mkdir(dir, { recursive: true });
+  const jpeg = await sharp({
+    create: { width: 8, height: 8, channels: 3, background: '#888888' },
+  })
+    .jpeg()
+    .toBuffer();
+  await writeFile(resolve(dir, file), jpeg);
+  if (sidecar !== undefined) {
+    const base = file.slice(0, file.lastIndexOf('.'));
+    await writeFile(resolve(dir, `${base}.yaml`), sidecar);
+  }
+}
+
+beforeAll(async () => {
+  photosDir = await mkdtemp(join(tmpdir(), 'obscura-gallery-'));
+  await addPhoto('street', 'old.jpg', 'title: Old\ndate: 2020-05-01\n');
+  await addPhoto('street', 'new.jpg', 'title: New\ndate: 2024-05-01\n');
+  await addPhoto(
+    'street',
+    'licensed.JPG',
+    'title: Licensed\ndate: 2022-05-01\nlicense: CC0-1.0\n',
+  );
+  await writeFile(resolve(photosDir, 'street', 'notes.md'), '# notes');
+  await addPhoto('travel', 'beach.png', 'title: Beach\n');
+  await addPhoto('not-configured', 'secret.jpg', 'title: Secret\n');
+});
+
+afterAll(async () => {
+  await rm(photosDir, { recursive: true, force: true });
+});
+
+const ENTRIES: readonly GalleryEntry[] = [
+  {
+    slug: 'street',
+    title: 'Street',
+    description: 'City life',
+    listed: true,
+    layout: 'grid',
+  },
+  { slug: 'travel', title: 'Travel', listed: false },
+  { slug: 'empty', title: 'Not on disk', listed: true },
+];
+
+describe('loadGalleries', () => {
+  it('returns one gallery per config entry, in config order', async () => {
+    const { galleries } = await loadGalleries(photosDir, ENTRIES);
+    expect(galleries.map((g) => g.slug)).toEqual(['street', 'travel', 'empty']);
+  });
+
+  it('carries over title, listed, layout, and description from the config', async () => {
+    const { galleries } = await loadGalleries(photosDir, ENTRIES);
+    expect(galleries[0]).toMatchObject({
+      title: 'Street',
+      description: 'City life',
+      listed: true,
+      layout: 'grid',
+    });
+    expect(galleries[1]!.listed).toBe(false);
+    expect(galleries[1]).not.toHaveProperty('description');
+  });
+
+  it('loads only photo files, in any letter case', async () => {
+    const { galleries } = await loadGalleries(photosDir, ENTRIES);
+    expect(galleries[0]!.photos.map((p) => p.slug).sort()).toEqual([
+      'street/licensed',
+      'street/new',
+      'street/old',
+    ]);
+    expect(galleries[1]!.photos.map((p) => p.slug)).toEqual(['travel/beach']);
+  });
+
+  it('ignores photo folders that are not in the config', async () => {
+    const { galleries, slugIndex } = await loadGalleries(photosDir, ENTRIES);
+    const allSlugs = galleries.flatMap((g) => g.photos.map((p) => p.slug));
+    expect(allSlugs).not.toContain('not-configured/secret');
+    expect(() => slugIndex.resolve('secret')).toThrow('Photo not found');
+  });
+
+  it('treats a configured gallery without a folder as empty', async () => {
+    const { galleries } = await loadGalleries(photosDir, ENTRIES);
+    expect(galleries[2]!.photos).toEqual([]);
+  });
+
+  it('sorts photos newest first by their sidecar date', async () => {
+    const { galleries } = await loadGalleries(photosDir, ENTRIES);
+    expect(galleries[0]!.photos.map((p) => p.metadata.title)).toEqual([
+      'New',
+      'Licensed',
+      'Old',
+    ]);
+  });
+
+  it('merges sidecars with the site-wide license and photographer defaults', async () => {
+    const { galleries } = await loadGalleries(
+      photosDir,
+      ENTRIES,
+      'CC-BY-4.0',
+      'Site Owner',
+    );
+    const byTitle = new Map(
+      galleries[0]!.photos.map((p) => [p.metadata.title, p.metadata]),
+    );
+    expect(byTitle.get('New')).toMatchObject({
+      license: 'CC-BY-4.0',
+      photographer: 'Site Owner',
+    });
+    expect(byTitle.get('Licensed')!.license).toBe('CC0-1.0');
+  });
+
+  it('registers every photo in the slug index for shortcodes', async () => {
+    const { slugIndex } = await loadGalleries(photosDir, ENTRIES);
+    expect(slugIndex.resolve('street/new')).toBe('street/new');
+    expect(slugIndex.resolve('beach')).toBe('travel/beach');
+  });
+
+  it('collects an EXIF warning for each photo without EXIF, without failing', async () => {
+    const { warnings } = await loadGalleries(photosDir, ENTRIES);
+    expect(warnings).toHaveLength(4);
+    expect(warnings.every((w) => w.issues.includes('no EXIF data'))).toBe(true);
+  });
+});
