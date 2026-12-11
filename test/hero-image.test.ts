@@ -56,14 +56,16 @@ describe('selectHeroImage', () => {
     { photo: square, gallery: natureGallery },
   ];
 
-  it('returns configured hero image when set', () => {
+  it('returns configured hero image when set, even if auto-selection would skip it', () => {
+    // A portrait: auto-selection would pick travel/sunset instead, so this
+    // only passes if the configured value is actually used.
     const result = selectHeroImage(
       recentPhotos,
       [gallery, natureGallery],
-      'travel/sunset',
+      'travel/tower',
     );
     expect(result).toBeDefined();
-    expect(result!.photo.slug).toBe('travel/sunset');
+    expect(result!.photo.slug).toBe('travel/tower');
   });
 
   it('falls back to first landscape photo when no config', () => {
@@ -94,13 +96,12 @@ describe('selectHeroImage', () => {
     expect(result).toBeUndefined();
   });
 
-  it('returns undefined when configured hero image is not found', () => {
+  it('falls back to auto-selection when configured hero image is not found', () => {
     const result = selectHeroImage(
       recentPhotos,
       [gallery],
       'nonexistent/photo',
     );
-    // Falls back to auto-select
     expect(result).toBeDefined();
     expect(result!.photo.slug).toBe('travel/sunset');
   });
