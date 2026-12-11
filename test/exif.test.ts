@@ -3,7 +3,11 @@ import { resolve } from 'node:path';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import sharp from 'sharp';
-import { formatExifWarnings, formatShutterSpeed, readExif } from '../src/exif.js';
+import {
+  formatExifWarnings,
+  formatShutterSpeed,
+  readExif,
+} from '../src/exif.js';
 import type { ExifWarning } from '../src/exif.js';
 
 describe('formatExifWarnings', () => {
@@ -13,7 +17,10 @@ describe('formatExifWarnings', () => {
 
   it('formats a single warning', () => {
     const warnings: ExifWarning[] = [
-      { filePath: '/photos/mono/rain.jpg', issues: ['no date', 'no lens info'] },
+      {
+        filePath: '/photos/mono/rain.jpg',
+        issues: ['no date', 'no lens info'],
+      },
     ];
     const result = formatExifWarnings(warnings);
     expect(result).toContain('1 photo');

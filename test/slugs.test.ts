@@ -52,7 +52,9 @@ describe('SlugIndex', () => {
 
   it('throws on non-existent full slug', () => {
     const index = new SlugIndex();
-    expect(() => index.resolve('mono/nope')).toThrow('Photo not found: "mono/nope"');
+    expect(() => index.resolve('mono/nope')).toThrow(
+      'Photo not found: "mono/nope"',
+    );
   });
 
   it('throws on non-existent bare slug', () => {
@@ -64,15 +66,17 @@ describe('SlugIndex', () => {
     const index = new SlugIndex();
     index.register('mono', 'sunset.jpg', '/photos/mono/sunset.jpg');
     index.register('color', 'sunset.jpg', '/photos/color/sunset.jpg');
-    expect(() => index.resolve('sunset')).toThrow('Ambiguous photo slug "sunset"');
+    expect(() => index.resolve('sunset')).toThrow(
+      'Ambiguous photo slug "sunset"',
+    );
   });
 
   it('throws on duplicate full slug', () => {
     const index = new SlugIndex();
     index.register('mono', 'rain.jpg', '/photos/mono/rain.jpg');
-    expect(() => index.register('mono', 'rain.jpg', '/photos/mono/rain2.jpg')).toThrow(
-      'Duplicate photo slug "mono/rain"',
-    );
+    expect(() =>
+      index.register('mono', 'rain.jpg', '/photos/mono/rain2.jpg'),
+    ).toThrow('Duplicate photo slug "mono/rain"');
   });
 
   it('tracks size correctly', () => {

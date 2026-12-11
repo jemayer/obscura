@@ -47,9 +47,7 @@ describe('parseImageConfig', () => {
       max_dimension: 300,
     });
     expect(config.max_dimension).toBe(300);
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('max_dimension'),
-    );
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining('max_dimension'));
   });
 
   it('does not warn when max_dimension covers the smallest breakpoint', () => {

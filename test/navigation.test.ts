@@ -3,9 +3,7 @@ import { resolveNavigation } from '../src/navigation.js';
 import type { SiteConfig, Page } from '../src/types.js';
 
 /** Minimal SiteConfig for testing — only fields needed by resolveNavigation. */
-function makeConfig(
-  overrides: Partial<SiteConfig> = {},
-): SiteConfig {
+function makeConfig(overrides: Partial<SiteConfig> = {}): SiteConfig {
   return {
     base_url: 'https://example.com',
     base_path: '',
@@ -143,9 +141,7 @@ describe('resolveNavigation', () => {
   describe('external URLs', () => {
     it('handles https URLs', () => {
       const config = makeConfig({
-        navigation: [
-          { label: 'Prints', url: 'https://prints.example.com' },
-        ],
+        navigation: [{ label: 'Prints', url: 'https://prints.example.com' }],
       });
       const nav = resolveNavigation(config, pages);
       expect(nav[0]).toEqual({
@@ -216,9 +212,7 @@ describe('resolveNavigation', () => {
     it('does not modify external URLs', () => {
       const config = makeConfig({
         base_path: '/portfolio',
-        navigation: [
-          { label: 'Prints', url: 'https://prints.example.com' },
-        ],
+        navigation: [{ label: 'Prints', url: 'https://prints.example.com' }],
       });
       const nav = resolveNavigation(config, pages);
       expect(nav[0]!.href).toBe('https://prints.example.com');
