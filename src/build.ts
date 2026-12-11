@@ -20,6 +20,7 @@ import { loadTheme, copyThemeAssets } from './theme.js';
 import { copyPhotoSwipeAssets } from './photoswipe.js';
 import { createRenderingEngine, renderAll } from './rendering.js';
 import type { BuildContext, Gallery, Photo } from './types.js';
+import { findSlugCollisions } from './slugs.js';
 
 // ---------------------------------------------------------------------------
 // Build result
@@ -219,6 +220,30 @@ export async function build(
 
   // -- Build location pages --
   const locationPages = buildLocationPages(galleriesWithImages);
+
+  // -- Warn about outdated photo slugs and spellings sharing a page (ADR-019) --
+  if (siteConfig.hero_image !== undefined) {
+    try {
+      // Records the alias if hero_image uses an outdated slug; an unknown
+      // hero_image falls back to auto-selection when rendering.
+      slugIndex.resolve(siteConfig.hero_image);
+    } catch {
+      // Not found: handled by selectHeroImage
+    }
+  }
+  warnings.push(...slugIndex.outdatedSlugWarnings());
+  const builtPhotos = galleriesWithImages.flatMap((g) => g.photos);
+  for (const [kind, values] of [
+    ['Tags', builtPhotos.flatMap((p) => p.metadata.tags)],
+    ['Locations', builtPhotos.map((p) => p.metadata.location).filter(Boolean)],
+  ] as const) {
+    for (const spellings of findSlugCollisions(values)) {
+      warnings.push(
+        `${kind} ${spellings.map((s) => `"${s}"`).join(' and ')} have the same URL and are shown on one page. ` +
+          'Use one spelling if they are meant to be the same; otherwise rename one.',
+      );
+    }
+  }
 
   const buildContext: BuildContext = {
     siteConfig,

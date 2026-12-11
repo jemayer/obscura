@@ -1,11 +1,14 @@
 import type { ImageVariant, Photo } from './types.js';
+import { encodeUrlPath } from './slugs.js';
 
 /**
  * Generate a srcset attribute value from image variants.
  * Example output: "/assets/images/mono/rain-400w.webp 400w, /assets/images/mono/rain-800w.webp 800w"
  */
 export function srcset(variants: readonly ImageVariant[]): string {
-  return variants.map((v) => `${v.path} ${String(v.width)}w`).join(', ');
+  return variants
+    .map((v) => `${encodeUrlPath(v.path)} ${String(v.width)}w`)
+    .join(', ');
 }
 
 /**
@@ -16,7 +19,7 @@ export function prefixedSrcset(
   basePath: string,
 ): string {
   return variants
-    .map((v) => `${basePath}${v.path} ${String(v.width)}w`)
+    .map((v) => `${encodeUrlPath(`${basePath}${v.path}`)} ${String(v.width)}w`)
     .join(', ');
 }
 
@@ -62,7 +65,7 @@ export function responsiveImg(
 
   return [
     `<img`,
-    `  src="${basePath}${fallback.path}"`,
+    `  src="${encodeUrlPath(`${basePath}${fallback.path}`)}"`,
     `  srcset="${prefixedSrcset(photo.variants, basePath)}"`,
     `  sizes="${sizes()}"`,
     `  alt="${escapeHtml(alt)}"`,

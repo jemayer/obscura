@@ -10,26 +10,34 @@ export function buildTagPages(
 ): readonly TagPage[] {
   const tagMap = new Map<
     string,
-    { photo: (typeof galleries)[number]['photos'][number]; gallery: Gallery }[]
+    {
+      tag: string;
+      photos: {
+        photo: (typeof galleries)[number]['photos'][number];
+        gallery: Gallery;
+      }[];
+    }
   >();
 
   for (const gallery of galleries) {
     for (const photo of gallery.photos) {
       for (const tag of photo.metadata.tags) {
-        const key = tag.toLowerCase();
-        let list = tagMap.get(key);
-        if (!list) {
-          list = [];
-          tagMap.set(key, list);
+        // Group by slug, so spellings that share a URL share one page. The
+        // first spelling seen (lowercased) is the one displayed.
+        const slug = slugifyTag(tag);
+        let entry = tagMap.get(slug);
+        if (!entry) {
+          entry = { tag: tag.toLowerCase(), photos: [] };
+          tagMap.set(slug, entry);
         }
-        list.push({ photo, gallery });
+        entry.photos.push({ photo, gallery });
       }
     }
   }
 
   const tagPages: TagPage[] = [];
 
-  for (const [tag, photos] of tagMap) {
+  for (const [slug, { tag, photos }] of tagMap) {
     const sorted = [...photos].sort((a, b) => {
       const dateA = a.photo.metadata.date ?? a.photo.exif.date ?? new Date(0);
       const dateB = b.photo.metadata.date ?? b.photo.exif.date ?? new Date(0);
@@ -38,7 +46,7 @@ export function buildTagPages(
 
     tagPages.push({
       tag,
-      slug: slugifyTag(tag),
+      slug,
       photos: sorted,
     });
   }

@@ -1,5 +1,5 @@
 import nunjucks from 'nunjucks';
-import { resolve, dirname } from 'node:path';
+import { resolve, dirname, basename, extname } from 'node:path';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import type {
@@ -20,7 +20,12 @@ import {
   bestVariant,
   responsiveImg,
 } from './responsive.js';
-import { slugifyTag, slugifyLocation } from './slugs.js';
+import {
+  encodeUrlPath,
+  legacySlugify,
+  slugifyLocation,
+  slugifyTag,
+} from './slugs.js';
 import type { ResolvedNavItem } from './types.js';
 import { resolveNavigation } from './navigation.js';
 import {
@@ -159,7 +164,7 @@ export function createRenderingEngine(
   env.addFilter('url', (path: unknown) => {
     if (typeof path !== 'string') return '';
     const clean = path.startsWith('/') ? path : `/${path}`;
-    return `${siteConfig.base_path}${clean}`;
+    return encodeUrlPath(`${siteConfig.base_path}${clean}`);
   });
 
   // Absolute URL (same as url, but explicit name for RSS/sitemap)
@@ -167,7 +172,7 @@ export function createRenderingEngine(
     if (typeof path !== 'string') return '';
     const base = siteConfig.base_url.replace(/\/+$/, '');
     const clean = path.startsWith('/') ? path : `/${path}`;
-    return `${base}${clean}`;
+    return encodeUrlPath(`${base}${clean}`);
   });
 
   // Truncate text to N characters with ellipsis
@@ -649,6 +654,16 @@ function buildPhotoIndex(
       if (!index.has(bare)) {
         index.set(bare, { photo, gallery });
       }
+      // And by the slug the photo had before ADR-019 (Köln → kln), so old
+      // shortcodes and hero_image keep working; SlugIndex warns about them.
+      const legacy = legacySlugify(
+        basename(photo.sourcePath, extname(photo.sourcePath)),
+      );
+      if (legacy !== '' && legacy !== bare) {
+        const legacyFull = `${gallery.slug}/${legacy}`;
+        if (!index.has(legacyFull)) index.set(legacyFull, { photo, gallery });
+        if (!index.has(legacy)) index.set(legacy, { photo, gallery });
+      }
     }
   }
   return index;
@@ -694,7 +709,9 @@ function renderPhotoCard(
   if (!best) return '';
 
   const alt = escapeAttr(photo.metadata.title || bareSlug(photo.slug));
-  const href = `${basePath}/photography/${gallery.slug}/${bareSlug(photo.slug)}/`;
+  const href = encodeUrlPath(
+    `${basePath}/photography/${gallery.slug}/${bareSlug(photo.slug)}/`,
+  );
   const title = photo.metadata.title;
   const meta: string[] = [];
   if (photo.metadata.location) meta.push(escapeAttr(photo.metadata.location));
@@ -704,7 +721,7 @@ function renderPhotoCard(
     '<div class="photo-card">',
     `  <a href="${href}">`,
     '    <div class="photo-card__image">',
-    `      <img src="${basePath}${best.path}" srcset="${prefixedSrcset(photo.variants, basePath)}" sizes="(max-width: 57rem) 100vw, 57rem" alt="${alt}" loading="lazy" decoding="async">`,
+    `      <img src="${encodeUrlPath(`${basePath}${best.path}`)}" srcset="${prefixedSrcset(photo.variants, basePath)}" sizes="(max-width: 57rem) 100vw, 57rem" alt="${alt}" loading="lazy" decoding="async">`,
     '    </div>',
     '    <div class="photo-card__info">',
     title

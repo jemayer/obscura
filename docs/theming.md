@@ -121,8 +121,8 @@ All templates have access to:
 | `bestvariant` | Get best variant for width | `{{ variants \| bestvariant(800) }}` |
 | `responsiveimg` | Full `<img>` tag | `{{ photo \| responsiveimg("class") }}` |
 | `bareslug` | Extract photo slug from namespaced slug | `{{ photo.slug \| bareslug }}` |
-| `url` | Build URL with base_url | `{{ "/blog/" \| url }}` |
-| `absurl` | Build absolute URL | `{{ "/blog/" \| absurl }}` |
+| `url` | Build URL with base_path; non-ASCII characters are percent-encoded | `{{ "/blog/" \| url }}` |
+| `absurl` | Build absolute URL with base_url; non-ASCII characters are percent-encoded | `{{ "/blog/" \| absurl }}` |
 | `truncatewords` | Truncate to N words | `{{ text \| truncatewords(50) }}` |
 | `safe_html` | Mark as safe (no escaping) | `{{ html \| safe_html }}` |
 

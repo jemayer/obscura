@@ -10,26 +10,34 @@ export function buildLocationPages(
 ): readonly LocationPage[] {
   const locationMap = new Map<
     string,
-    { photo: (typeof galleries)[number]['photos'][number]; gallery: Gallery }[]
+    {
+      location: string;
+      photos: {
+        photo: (typeof galleries)[number]['photos'][number];
+        gallery: Gallery;
+      }[];
+    }
   >();
 
   for (const gallery of galleries) {
     for (const photo of gallery.photos) {
       const loc = photo.metadata.location;
       if (loc === '') continue;
-      const key = loc.toLowerCase();
-      let list = locationMap.get(key);
-      if (!list) {
-        list = [];
-        locationMap.set(key, list);
+      // Group by slug, so spellings that share a URL share one page. The
+      // first spelling seen (lowercased) is the one displayed.
+      const slug = slugifyLocation(loc);
+      let entry = locationMap.get(slug);
+      if (!entry) {
+        entry = { location: loc.toLowerCase(), photos: [] };
+        locationMap.set(slug, entry);
       }
-      list.push({ photo, gallery });
+      entry.photos.push({ photo, gallery });
     }
   }
 
   const locationPages: LocationPage[] = [];
 
-  for (const [location, photos] of locationMap) {
+  for (const [slug, { location, photos }] of locationMap) {
     const sorted = [...photos].sort((a, b) => {
       const dateA = a.photo.metadata.date ?? a.photo.exif.date ?? new Date(0);
       const dateB = b.photo.metadata.date ?? b.photo.exif.date ?? new Date(0);
@@ -38,7 +46,7 @@ export function buildLocationPages(
 
     locationPages.push({
       location,
-      slug: slugifyLocation(location),
+      slug,
       photos: sorted,
     });
   }

@@ -1,7 +1,8 @@
 import { mkdir } from 'node:fs/promises';
-import { resolve, basename, extname } from 'node:path';
+import { resolve, basename } from 'node:path';
 import sharp from 'sharp';
 import type { ImageConfig, ImageVariant, Photo } from './types.js';
+import { slugifyFilename } from './slugs.js';
 
 const THUMBNAIL_WIDTH = 400;
 
@@ -13,7 +14,7 @@ const THUMBNAIL_WIDTH = 400;
  * here alters the variants a given source produces, so existing caches
  * invalidate instead of quietly serving stale output.
  */
-export const IMAGE_PIPELINE_VERSION = 2;
+export const IMAGE_PIPELINE_VERSION = 3;
 
 /**
  * Scale a source down so its longest side fits within `maxDimension`.
@@ -61,7 +62,9 @@ export async function processPhoto(
   distDir: string,
   config: ImageConfig,
 ): Promise<ProcessPhotoResult> {
-  const photoBase = basename(sourcePath, extname(sourcePath));
+  // Name files after the photo slug, not the source filename, so image URLs
+  // never contain spaces, commas or umlauts (issue #4, ADR-019).
+  const photoBase = slugifyFilename(sourcePath);
   const outDir = outputDir(distDir, gallerySlug);
   await ensureDir(outDir);
 
