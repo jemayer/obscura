@@ -11,6 +11,7 @@ import {
 import { resolve, join } from 'node:path';
 import {
   cp,
+  link,
   mkdir,
   mkdtemp,
   readFile,
@@ -21,7 +22,7 @@ import {
   symlink,
   writeFile,
 } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { formatPrunedImages, pruneOrphanedImages } from '../src/image-prune.js';
 import { build } from '../src/build.js';
@@ -83,6 +84,17 @@ describe('pruneOrphanedImages', () => {
 
     expect(removed).toContain('assets/images/keep/link-400w.webp');
     expect(await readFile(outside, 'utf-8')).toBe('keep me');
+  });
+
+  it('never deletes a produced file listed under another name', async () => {
+    // Same inode, two names: like `L…` and `l…` on a case-insensitive file
+    // system, which is where this protects a just-written image.
+    await link(images('keep', 'a-400w.webp'), images('keep', 'alias.webp'));
+    const removed = await pruneOrphanedImages(distDir, [
+      '/assets/images/keep/a-400w.webp',
+    ]);
+    expect(removed).not.toContain('assets/images/keep/alias.webp');
+    expect(existsSync(images('keep', 'a-400w.webp'))).toBe(true);
   });
 
   it('does nothing when dist/assets/images/ does not exist', async () => {
@@ -273,4 +285,101 @@ describe('incremental build removes orphaned images', () => {
       log.mock.calls.some(([line]) => String(line).startsWith('Removed')),
     ).toBe(false);
   }, 60_000);
+});
+
+// Real-site regression (obscura-6ui5): on case-insensitive file systems
+// (macOS, Windows), writing `l1005559-100w.webp` over a pre-ADR-019
+// `L1005559-100w.webp` keeps the old spelling. Prune then deleted the image
+// the build had just written, and the wrong-case name would 404 on a
+// case-sensitive web server.
+/** Whether the temp dir's file system treats `L` and `l` as the same file. */
+function isCaseInsensitive(): boolean {
+  const dir = mkdtempSync(join(tmpdir(), 'obscura-probe-'));
+  try {
+    writeFileSync(join(dir, 'CaseProbe'), '');
+    return existsSync(join(dir, 'caseprobe'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+const CASE_INSENSITIVE = isCaseInsensitive();
+
+describe('image names on case-insensitive file systems', () => {
+  const FIXTURE_DIR = resolve(import.meta.dirname, 'fixtures', 'site');
+  const THEME_SRC = resolve(import.meta.dirname, '..', 'themes', 'editorial');
+  let siteDir: string;
+  const gallery = (): string =>
+    resolve(siteDir, 'dist', 'assets', 'images', 'test-gallery');
+  const leica = async (): Promise<string[]> =>
+    (await readdir(gallery())).filter((f) => /^l1005559-/iu.test(f)).sort();
+
+  beforeAll(async () => {
+    siteDir = await mkdtemp(join(tmpdir(), 'obscura-case-'));
+    await cp(FIXTURE_DIR, siteDir, { recursive: true });
+    await mkdir(resolve(siteDir, 'themes'), { recursive: true });
+    await symlink(THEME_SRC, resolve(siteDir, 'themes', 'editorial'));
+    const photos = resolve(
+      siteDir,
+      'site',
+      'content',
+      'photos',
+      'test-gallery',
+    );
+    await cp(
+      resolve(photos, 'test-photo.jpg'),
+      resolve(photos, 'L1005559.jpg'),
+    );
+    // Images an Obscura build before ADR-019 left behind for L1005559.jpg
+    await mkdir(gallery(), { recursive: true });
+    await writeFile(resolve(gallery(), 'L1005559-100w.webp'), 'old');
+    await writeFile(resolve(gallery(), 'L1005559-thumb.webp'), 'old');
+
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await build(siteDir);
+  }, 60_000);
+
+  afterAll(async () => {
+    vi.restoreAllMocks();
+    await rm(siteDir, { recursive: true, force: true });
+  });
+
+  it('writes images under their exact new names and keeps them', async () => {
+    expect(await leica()).toEqual([
+      'l1005559-100w.webp',
+      'l1005559-thumb.webp',
+    ]);
+    expect(
+      await readFile(resolve(gallery(), 'l1005559-thumb.webp'), 'utf-8'),
+    ).not.toBe('old');
+  });
+
+  // Only meaningful where L and l are one file (macOS, Windows); skipped on
+  // case-sensitive file systems such as Linux CI.
+  it.runIf(CASE_INSENSITIVE)(
+    'rewrites wrong-case files instead of trusting them as cached',
+    async () => {
+      // Simulate a file that kept its old spelling (two renames, because a
+      // case-only rename is a no-op on some case-insensitive file systems).
+      for (const suffix of ['100w', 'thumb']) {
+        const right = resolve(gallery(), `l1005559-${suffix}.webp`);
+        const tmp = resolve(gallery(), `tmp-${suffix}`);
+        await rename(right, tmp);
+        await rename(tmp, resolve(gallery(), `L1005559-${suffix}.webp`));
+      }
+      expect(await leica()).toEqual([
+        'L1005559-100w.webp',
+        'L1005559-thumb.webp',
+      ]);
+
+      const result = await build(siteDir);
+
+      expect(await leica()).toEqual([
+        'l1005559-100w.webp',
+        'l1005559-thumb.webp',
+      ]);
+      expect(result.prunedImages).toEqual([]);
+    },
+    60_000,
+  );
 });

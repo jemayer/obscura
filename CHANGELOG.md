@@ -13,6 +13,7 @@
   Removed 5 image files no longer used by any photo:
     - assets/images/sample/sample-06-{400w,800w,1200w,2048w,thumb}.webp
   ```
+- **Fixed (macOS, Windows):** image files are always written under their exact name. On case-insensitive file systems, an older file whose name differed only in case (`L1005559-400w.webp` from before the slug change, now `l1005559-400w.webp`) kept its old spelling: the cleanup then deleted the image the build had just written, and on a case-sensitive web server the old spelling would have returned 404. A file that only matches in a different case is no longer accepted as cached either.
 - **Note:** `dist/assets/images/` now belongs entirely to the build. Files you put there by hand are removed; put your own images in `site/content/` and reference them from there.
 
 ### Readable URLs for names with umlauts, accents and other scripts

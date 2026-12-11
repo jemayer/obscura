@@ -1,4 +1,4 @@
-import { readdir, rm, rmdir } from 'node:fs/promises';
+import { lstat, readdir, rm, rmdir, stat } from 'node:fs/promises';
 import { relative, resolve, sep } from 'node:path';
 
 /**
@@ -12,6 +12,11 @@ import { relative, resolve, sep } from 'node:path';
  * output rather than the old cache manifest also catches files the manifest
  * never knew about.
  *
+ * A file is also kept if it *is* one of the produced files under another
+ * spelling (same inode): on case-insensitive file systems `L1005559-400w.webp`
+ * and `l1005559-400w.webp` are one file, and deleting it would delete an
+ * image this build just wrote.
+ *
  * Returns the removed files as paths relative to `dist/`, sorted.
  */
 export async function pruneOrphanedImages(
@@ -22,6 +27,15 @@ export async function pruneOrphanedImages(
   const keepPaths = new Set(
     [...keep].map((webPath) => resolve(distDir, webPath.replace(/^\/+/u, ''))),
   );
+  const keepInodes = new Set<string>();
+  for (const path of keepPaths) {
+    try {
+      const info = await stat(path);
+      keepInodes.add(`${String(info.dev)}:${String(info.ino)}`);
+    } catch {
+      // Not on disk: nothing to protect
+    }
+  }
   const removed: string[] = [];
 
   async function walk(dir: string): Promise<boolean> {
@@ -41,7 +55,7 @@ export async function pruneOrphanedImages(
         } else {
           empty = false;
         }
-      } else if (keepPaths.has(path)) {
+      } else if (keepPaths.has(path) || (await isKeptFile(path))) {
         empty = false;
       } else {
         await rm(path, { force: true });
@@ -49,6 +63,11 @@ export async function pruneOrphanedImages(
       }
     }
     return empty;
+  }
+
+  async function isKeptFile(path: string): Promise<boolean> {
+    const info = await lstat(path);
+    return keepInodes.has(`${String(info.dev)}:${String(info.ino)}`);
   }
 
   await walk(imagesDir);

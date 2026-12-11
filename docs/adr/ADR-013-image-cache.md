@@ -75,5 +75,17 @@ Now:
 - Every removal is logged, grouped by photo; nothing is printed when nothing
   was removed.
 
+**Case-insensitive file systems** (macOS, Windows) need care, found on a real
+site right after ADR-019 renamed most image files: writing `l1005559-400w.webp`
+over an existing `L1005559-400w.webp` keeps the old spelling. Three rules
+together make this safe:
+
+- Every image is written to a path that was removed first, so the file gets
+  exactly the name the pages reference.
+- A cache entry only counts if its files exist under their *exact* names
+  (`access()` would also find the wrong-case file).
+- Pruning never deletes a file that is one of this build's produced files
+  under another spelling (same inode).
+
 `dist/assets/images/` is therefore fully owned by the build: files put there by
 hand are removed. `build:clean` remains useful only to force re-encoding.
