@@ -11,13 +11,16 @@ Photo filenames, tags, and locations become URL slugs. The three slug
 functions in `src/slugs.ts` lowercased the text and then **deleted every
 character outside `a-z0-9`**:
 
-| Input | Old slug |
-|---|---|
-| `Köln` | `kln` |
-| `Straße` | `strae` |
-| `Müller-Lüdenscheid` | `mller-ldenscheid` |
-| `東京` | *(empty)* — page at `/tags//` |
-| `black & white` / `black-white` | both `black-white` — one page overwrote the other |
+| Input | Old slug | New slug (this ADR) |
+|---|---|---|
+| `Köln` | `kln` | `koeln` |
+| `Straße` | `strae` | `strasse` |
+| `Müller-Lüdenscheid` | `mller-ldenscheid` | `mueller-luedenscheid` |
+| `Crème Brûlée` | `crme-brle` | `creme-brulee` |
+| `東京` | *(empty)* — page at `/tags//` | `東京` — page at `/tags/東京/`, linked as `/tags/%E6%9D%B1%E4%BA%AC/` |
+| `📷` | *(empty)* | `6a8fe57e` (short hash) |
+| `black & white` / `black-white` | both `black-white` — one page overwrote the other | both `black-white` — one shared page, with a build warning |
+| `Köln Dom, 2024.jpg` | `kln-dom-2024`, images `Köln Dom, 2024-400w.webp` | `koeln-dom-2024`, images `koeln-dom-2024-400w.webp` |
 
 Obscura's main audience writes German place names, so this broke readable
 URLs for a large share of real sites.
