@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Node.js 22 or later, and CI on pull requests
+
+Obscura now requires Node.js 22 or later (Node 20 reached end-of-life in April 2026). GitHub Actions runs typecheck, lint, format check, and tests on Node 22, 24, and 26 for every pull request and push to `main`.
+
 ### Image variants: longest-side cap and better use of source resolution
 
 Image variant generation now caps output and stops throwing away resolution.

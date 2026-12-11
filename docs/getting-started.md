@@ -1,6 +1,6 @@
 # Getting Started
 
-This guide gets you from zero to a running portfolio in five steps. You'll need [Node.js](https://nodejs.org/) 20 or later and a terminal.
+This guide gets you from zero to a running portfolio in five steps. You'll need [Node.js](https://nodejs.org/) 22 or later and a terminal.
 
 ## 1. Clone and Install
 
