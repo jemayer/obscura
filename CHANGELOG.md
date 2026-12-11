@@ -1,6 +1,26 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — 2026-12-11
+
+### Upgrading from 0.2.x
+
+- **Node.js 22 or later** is required.
+- **The first build re-encodes every image once.** Image files are now named after the photo's slug, so the image cache starts over. Expect a few minutes for a few hundred photos; later builds are cached again. The old image files are removed from `dist/` automatically.
+- **Some URLs change:**
+  - pages for photos, tags and locations whose names contain umlauts or accents (`/tags/kln/` → `/tags/koeln/`);
+  - image files whose source name has upper-case letters, underscores, spaces or accents (`IMG_1234-800w.webp` → `img-1234-800w.webp`).
+
+  External links to the old addresses break, including images that social networks or other sites linked directly.
+- **Old photo slugs in shortcodes and `hero_image`** keep working but print a warning with the new slug to use.
+- **If your site was built far from UTC** (e.g. in the Americas), check the dates in sidecars generated before this release; they may be off by one day.
+- **Custom themes:** `isodate` now returns a date without time; use the new `rfc822` filter for RSS `<pubDate>`.
+- **`dist/assets/images/` now belongs to the build.** Don't put your own files there.
+
+### Site recovery: `npm run recover`
+
+Lost your local project but the site is still online? `npm run recover -- https://your-site.example` rebuilds a working project from the deployed site: `site.yaml` and `galleries.yaml` (including unlisted galleries, navigation, subtitle and hero image), every photo's sidecar, blog posts and pages (with photo shortcodes restored), and the largest available version of each image. A `recovery-report.md` lists everything that couldn't be recovered, such as EXIF data that was never published. See the [CLI reference](docs/cli.md) and [ADR-015](docs/adr/ADR-015-generator-meta-marker.md).
+
+To make this possible, every page's `<meta name="generator">` tag now also carries the theme and Obscura version (`data-theme`, `data-version`), and templates can use the new `obscura_version` global. Sites built with older versions are recovered with sensible defaults.
 
 ### Incremental builds remove images of deleted, renamed and moved photos
 
@@ -42,6 +62,25 @@ Photo and blog post dates are now shown exactly as written, wherever the site is
 ### Node.js 22 or later, and CI on pull requests
 
 Obscura now requires Node.js 22 or later (Node 20 reached end-of-life in April 2026). GitHub Actions runs typecheck, lint, format check, and tests on Node 22, 24, and 26 for every pull request and push to `main`.
+
+### EXIF data is read again on current Node.js
+
+Newly added photos got empty sidecars: on current Node.js versions, every EXIF read failed and was reported as "corrupt EXIF", because exifr's file reader is incompatible with newer Node.js (and exifr is no longer maintained). Obscura now reads the file itself and hands exifr the bytes. Sites whose sidecars already existed were unaffected, since sidecars take precedence over EXIF.
+
+### Optional subtitle
+
+A new `subtitle` setting in `site.yaml` is shown below the title in the homepage hero, and as "Title - Subtitle" in the navigation bar and browser title:
+
+```yaml
+subtitle: "Landscapes & Portraits"
+```
+
+### Smaller changes
+
+- **Glass.photo** is now available as a social link type. Thanks to @mrowe (#2).
+- **Theme:** the text marker is subtler in dark mode (accent colour, no glow), and the photographer now joins the other details on the lightbox info line.
+- **Documentation:** a complete site configuration reference, and [CONTRIBUTING.md](CONTRIBUTING.md) for contributors.
+- **Security:** all dependencies updated to fixed versions within their allowed ranges, including sharp 0.35.6 (vulnerabilities in its bundled libheif and librsvg) and fixes in cross-spawn, undici, vite, vitest, postcss, brace-expansion, picomatch, yaml and nanoid. Four moderate findings remain in cheerio's CSS selector packages, which only `npm run recover` uses to read HTML; no fixed version exists yet.
 
 ### Image variants: longest-side cap and better use of source resolution
 
