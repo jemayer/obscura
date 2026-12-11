@@ -7,6 +7,7 @@ import {
   mkdtemp,
   symlink,
   readdir,
+  mkdir,
 } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
@@ -42,6 +43,8 @@ beforeAll(async () => {
   buildDir = await mkdtemp(resolve(tmpdir(), 'obscura-rt-build-'));
   recoverDir = await mkdtemp(resolve(tmpdir(), 'obscura-rt-recover-'));
   await cp(FIXTURE_DIR, buildDir, { recursive: true });
+  // The fixture's empty themes/ dir isn't tracked by git, so create it.
+  await mkdir(resolve(buildDir, 'themes'), { recursive: true });
   await symlink(
     resolve(PROJECT_ROOT, 'themes', 'editorial'),
     resolve(buildDir, 'themes', 'editorial'),
