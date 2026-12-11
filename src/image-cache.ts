@@ -1,8 +1,19 @@
-import { readFile, writeFile, mkdir, readdir } from 'node:fs/promises';
+import {
+  readFile,
+  writeFile,
+  mkdir,
+  readdir,
+  rename,
+  rm,
+} from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { basename, dirname, resolve } from 'node:path';
 import type { ImageConfig, ImageVariant } from './types.js';
-import { processPhoto, IMAGE_PIPELINE_VERSION } from './image-processing.js';
+import {
+  imageWebPath,
+  processPhoto,
+  IMAGE_PIPELINE_VERSION,
+} from './image-processing.js';
 import type { ProcessPhotoResult } from './image-processing.js';
 
 const CACHE_DIR = '.cache';
@@ -107,9 +118,56 @@ async function outputFilesExist(
   return true;
 }
 
+/** The cached entry with its paths as the current naming rules produce them. */
+function withCurrentNames(
+  entry: CacheEntry,
+  sourcePath: string,
+  gallerySlug: string,
+): CacheEntry {
+  return {
+    hash: entry.hash,
+    variants: entry.variants.map((v) => ({
+      ...v,
+      path: imageWebPath(sourcePath, gallerySlug, v.width),
+    })),
+    thumbnailPath: imageWebPath(sourcePath, gallerySlug, 'thumb'),
+  };
+}
+
+function outputPaths(entry: CacheEntry): string[] {
+  return [...entry.variants.map((v) => v.path), entry.thumbnailPath];
+}
+
+/**
+ * Rename cached files from their stored names to the current ones. Goes
+ * through a temporary name, so case-only renames (`L1005559-400w.webp` →
+ * `l1005559-400w.webp`) work on case-insensitive file systems too, and any
+ * stray file already at the target name is replaced.
+ */
+async function renameOutputs(
+  distDir: string,
+  from: CacheEntry,
+  to: CacheEntry,
+): Promise<void> {
+  const targets = outputPaths(to);
+  for (const [i, oldWebPath] of outputPaths(from).entries()) {
+    const newWebPath = targets[i];
+    if (newWebPath === undefined || newWebPath === oldWebPath) continue;
+    const oldFile = resolve(distDir, oldWebPath.replace(/^\//, ''));
+    const newFile = resolve(distDir, newWebPath.replace(/^\//, ''));
+    const tmpFile = `${newFile}.renaming`;
+    await mkdir(dirname(newFile), { recursive: true });
+    await rename(oldFile, tmpFile);
+    await rm(newFile, { force: true });
+    await rename(tmpFile, newFile);
+  }
+}
+
 export interface CachedProcessResult {
   readonly result: ProcessPhotoResult;
   readonly fromCache: boolean;
+  /** Served from cache after renaming its files to the current naming rules. */
+  readonly renamed: boolean;
 }
 
 export async function processPhotoWithCache(
@@ -126,23 +184,29 @@ export async function processPhotoWithCache(
   const cacheKey = computeCacheKey(fileHash, paramsHash);
 
   const cached = manifest.entries[photoSlug];
-  if (
-    cached &&
-    cached.hash === cacheKey &&
-    (await outputFilesExist(distDir, cached, listings))
-  ) {
-    return {
-      result: {
-        variants: cached.variants,
-        thumbnailPath: cached.thumbnailPath,
-      },
-      fromCache: true,
+  if (cached && cached.hash === cacheKey) {
+    // Same pixels. If only the naming rules changed since the entry was
+    // written, rename the files instead of re-encoding them (ADR-013).
+    const current = withCurrentNames(cached, sourcePath, gallerySlug);
+    const result = {
+      variants: current.variants,
+      thumbnailPath: current.thumbnailPath,
     };
+    if (await outputFilesExist(distDir, current, listings)) {
+      return { result, fromCache: true, renamed: false };
+    }
+    const namesChanged = outputPaths(current).some(
+      (path, i) => path !== outputPaths(cached)[i],
+    );
+    if (namesChanged && (await outputFilesExist(distDir, cached, listings))) {
+      await renameOutputs(distDir, cached, current);
+      return { result, fromCache: true, renamed: true };
+    }
   }
 
   const result = await processPhoto(sourcePath, gallerySlug, distDir, config);
 
-  return { result, fromCache: false };
+  return { result, fromCache: false, renamed: false };
 }
 
 export async function processAllPhotosWithCache(
@@ -161,13 +225,14 @@ export async function processAllPhotosWithCache(
   // dropped instead of being carried forward forever.
   const newEntries: Record<string, CacheEntry> = {};
   let cacheHits = 0;
+  let renamedPhotos = 0;
   // Each folder is listed once, when a cached entry first needs it. Files
   // written later in this run belong to cache misses, which are never looked
   // up again, so a listing can't go stale for the entries that use it.
   const listings: DirListings = new Map();
 
   for (const photo of photos) {
-    const { result, fromCache } = await processPhotoWithCache(
+    const { result, fromCache, renamed } = await processPhotoWithCache(
       photo.sourcePath,
       photo.slug,
       photo.gallerySlug,
@@ -182,7 +247,12 @@ export async function processAllPhotosWithCache(
     const cachedEntry = manifest.entries[photo.slug];
     if (fromCache && cachedEntry) {
       cacheHits++;
-      newEntries[photo.slug] = cachedEntry;
+      if (renamed) renamedPhotos++;
+      newEntries[photo.slug] = {
+        hash: cachedEntry.hash,
+        variants: result.variants,
+        thumbnailPath: result.thumbnailPath,
+      };
     } else {
       const fileHash = await computeFileHash(photo.sourcePath);
       const paramsHash = computeParamsHash(config);
@@ -201,6 +271,11 @@ export async function processAllPhotosWithCache(
     const total = photos.length;
     console.log(
       `Image cache: ${String(cacheHits)}/${String(total)} photos skipped (unchanged)`,
+    );
+  }
+  if (renamedPhotos > 0) {
+    console.log(
+      `Image cache: renamed the images of ${String(renamedPhotos)} photo${renamedPhotos === 1 ? '' : 's'} to the current naming scheme (no re-encoding)`,
     );
   }
 

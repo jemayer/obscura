@@ -11,8 +11,14 @@ const THUMBNAIL_WIDTH = 400;
  *
  * The image cache keys entries on the source bytes and the config parameters,
  * neither of which changes when this file does. Bump this whenever a change
- * here alters the variants a given source produces, so existing caches
- * invalidate instead of quietly serving stale output.
+ * here alters the *pixels* of the variants a given source produces (sizes,
+ * encoder settings), so existing caches invalidate instead of quietly serving
+ * stale output.
+ *
+ * Do NOT bump it for naming changes (`imageWebPath`): the cache renames files
+ * whose stored names no longer match, without re-encoding (ADR-013). Version 3
+ * (ADR-019) was bumped for a naming change before that existed, and re-encoded
+ * every photo of every site once.
  */
 export const IMAGE_PIPELINE_VERSION = 3;
 
@@ -47,6 +53,25 @@ function thumbnailFilename(photoBasename: string): string {
   return `${photoBasename}-thumb.webp`;
 }
 
+/**
+ * Web path of a generated image: the variant of the given width, or the
+ * thumbnail. The single source of truth for image names, shared with the
+ * image cache so a cached entry can be checked against the current naming
+ * rules (ADR-013).
+ */
+export function imageWebPath(
+  sourcePath: string,
+  gallerySlug: string,
+  size: number | 'thumb',
+): string {
+  // Named after the photo slug, not the source filename, so image URLs never
+  // contain spaces, commas or umlauts (issue #4, ADR-019).
+  const base = slugifyFilename(sourcePath);
+  const file =
+    size === 'thumb' ? thumbnailFilename(base) : variantFilename(base, size);
+  return `/assets/images/${gallerySlug}/${file}`;
+}
+
 async function ensureDir(dir: string): Promise<void> {
   await mkdir(dir, { recursive: true });
 }
@@ -74,9 +99,6 @@ export async function processPhoto(
   distDir: string,
   config: ImageConfig,
 ): Promise<ProcessPhotoResult> {
-  // Name files after the photo slug, not the source filename, so image URLs
-  // never contain spaces, commas or umlauts (issue #4, ADR-019).
-  const photoBase = slugifyFilename(sourcePath);
   const outDir = outputDir(distDir, gallerySlug);
   await ensureDir(outDir);
 
@@ -103,19 +125,15 @@ export async function processPhoto(
       continue;
     }
 
-    const filename = variantFilename(photoBase, breakpoint);
-    const outPath = await prepareOutput(resolve(outDir, filename));
+    const webPath = imageWebPath(sourcePath, gallerySlug, breakpoint);
+    const outPath = await prepareOutput(resolve(distDir, webPath.slice(1)));
 
     const info = await sharp(sourcePath)
       .resize(breakpoint, undefined, { withoutEnlargement: true })
       .webp({ quality: config.webp_quality })
       .toFile(outPath);
 
-    variants.push({
-      width: info.width,
-      height: info.height,
-      path: `/assets/images/${gallerySlug}/${filename}`,
-    });
+    variants.push({ width: info.width, height: info.height, path: webPath });
   }
 
   // Emit the native (capped) variant whenever the breakpoints leave resolution
@@ -133,31 +151,27 @@ export async function processPhoto(
   }
 
   if (effectiveWidth > maxGeneratedWidth) {
-    const filename = variantFilename(photoBase, effectiveWidth);
-    const outPath = await prepareOutput(resolve(outDir, filename));
+    const webPath = imageWebPath(sourcePath, gallerySlug, effectiveWidth);
+    const outPath = await prepareOutput(resolve(distDir, webPath.slice(1)));
 
     const info = await sharp(sourcePath)
       .resize(effectiveWidth, undefined, { withoutEnlargement: true })
       .webp({ quality: config.webp_quality })
       .toFile(outPath);
 
-    variants.push({
-      width: info.width,
-      height: info.height,
-      path: `/assets/images/${gallerySlug}/${filename}`,
-    });
+    variants.push({ width: info.width, height: info.height, path: webPath });
   }
 
   // Generate thumbnail
-  const thumbFilename = thumbnailFilename(photoBase);
-  const thumbPath = await prepareOutput(resolve(outDir, thumbFilename));
+  const thumbnailWebPath = imageWebPath(sourcePath, gallerySlug, 'thumb');
+  const thumbPath = await prepareOutput(
+    resolve(distDir, thumbnailWebPath.slice(1)),
+  );
 
   await sharp(sourcePath)
     .resize(THUMBNAIL_WIDTH, undefined, { withoutEnlargement: true })
     .webp({ quality: config.webp_quality })
     .toFile(thumbPath);
-
-  const thumbnailWebPath = `/assets/images/${gallerySlug}/${thumbFilename}`;
 
   return { variants, thumbnailPath: thumbnailWebPath };
 }
