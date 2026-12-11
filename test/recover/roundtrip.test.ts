@@ -38,6 +38,7 @@ let buildDir: string;
 let recoverDir: string;
 let server: Server;
 let baseUrl: string;
+let originalBuild: Awaited<ReturnType<typeof build>>;
 
 beforeAll(async () => {
   buildDir = await mkdtemp(resolve(tmpdir(), 'obscura-rt-build-'));
@@ -49,7 +50,7 @@ beforeAll(async () => {
     resolve(PROJECT_ROOT, 'themes', 'editorial'),
     resolve(buildDir, 'themes', 'editorial'),
   );
-  await build(buildDir);
+  originalBuild = await build(buildDir);
 
   const distDir = resolve(buildDir, 'dist');
   server = createServer((req, res) => {
@@ -180,28 +181,51 @@ describe('site recovery round-trip', () => {
     expect(recoveredSite.theme).toBe(originalSite.theme);
     expect(recoveredSite.title).toBe(originalSite.title);
 
-    // Every original photo has a recovered sidecar
-    const photosRoot = resolve(
-      FIXTURE_DIR,
-      'site',
-      'content',
-      'photos',
-      'test-gallery',
-    );
-    const originalPhotos = await readdir(photosRoot);
-    const yamlFiles = originalPhotos.filter((f) => f.endsWith('.yaml'));
-    for (const yamlFile of yamlFiles) {
-      const recoveredPath = resolve(
-        recoverDir,
+    // Every original sidecar is recovered with the same values, in listed
+    // and unlisted galleries alike.
+    for (const gallerySlug of ['test-gallery', 'post-assets']) {
+      const originalDir = resolve(
+        FIXTURE_DIR,
         'site',
         'content',
         'photos',
-        'test-gallery',
-        yamlFile,
+        gallerySlug,
       );
-      expect(existsSync(recoveredPath), `missing sidecar for ${yamlFile}`).toBe(
-        true,
+      const yamlFiles = (await readdir(originalDir)).filter((f) =>
+        f.endsWith('.yaml'),
       );
+      expect(yamlFiles.length).toBeGreaterThan(0);
+      for (const yamlFile of yamlFiles) {
+        const recoveredPath = resolve(
+          recoverDir,
+          'site',
+          'content',
+          'photos',
+          gallerySlug,
+          yamlFile,
+        );
+        expect(
+          existsSync(recoveredPath),
+          `missing sidecar for ${gallerySlug}/${yamlFile}`,
+        ).toBe(true);
+        const original = parseYaml(
+          await readFile(resolve(originalDir, yamlFile), 'utf-8'),
+        ) as Record<string, unknown>;
+        const recovered = parseYaml(
+          await readFile(recoveredPath, 'utf-8'),
+        ) as Record<string, unknown>;
+        expect(recovered, `${gallerySlug}/${yamlFile}`).toMatchObject(original);
+      }
     }
+
+    // The recovered project builds, with the same photos as the original.
+    await mkdir(resolve(recoverDir, 'themes'), { recursive: true });
+    await symlink(
+      resolve(PROJECT_ROOT, 'themes', 'editorial'),
+      resolve(recoverDir, 'themes', 'editorial'),
+    );
+    const rebuilt = await build(recoverDir);
+    expect(rebuilt.success).toBe(true);
+    expect(rebuilt.photoCount).toBe(originalBuild.photoCount);
   }, 60_000);
 });
