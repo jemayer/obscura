@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { resolve } from 'node:path';
-import { cp, rm, readFile, symlink } from 'node:fs/promises';
+import { cp, rm, readFile, symlink, mkdir } from 'node:fs/promises';
 import { build } from '../../src/build.js';
 
 const FIXTURE_DIR = resolve(import.meta.dirname, '..', 'fixtures', 'site');
@@ -17,6 +17,8 @@ describe('generator meta tag', () => {
   beforeAll(async () => {
     await rm(WORK_DIR, { recursive: true, force: true });
     await cp(FIXTURE_DIR, WORK_DIR, { recursive: true });
+    // The fixture's empty themes/ dir isn't tracked by git, so create it.
+    await mkdir(resolve(WORK_DIR, 'themes'), { recursive: true });
     await symlink(THEME_SRC, resolve(WORK_DIR, 'themes', 'editorial'));
     await build(WORK_DIR);
   });
