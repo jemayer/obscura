@@ -84,6 +84,14 @@ describe('gallerySlugsFromPhotoUrls', () => {
     expect([...result].sort()).toEqual(['sample', 'unlisted']);
   });
 
+  it('decodes percent-encoded gallery slugs (ADR-019)', () => {
+    const result = gallerySlugsFromPhotoUrls(
+      ['https://example.com/photography/%E6%9D%B1%E4%BA%AC/koeln-dom/'],
+      'https://example.com',
+    );
+    expect([...result]).toEqual(['東京']);
+  });
+
   it('returns an empty set for an empty input', () => {
     const result = gallerySlugsFromPhotoUrls([], 'https://example.com');
     expect(result.size).toBe(0);
