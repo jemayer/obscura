@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Incremental builds remove images of deleted, renamed and moved photos
+
+`npm run build` used to keep every image it had ever generated in `dist/assets/images/`: images of deleted, renamed or moved photos, and of galleries removed from `galleries.yaml`, stayed there and were deployed again, even with `rsync --delete`. A deleted photo stayed publicly reachable at its old image URL.
+
+- **Fixed:** each build now deletes every file in `dist/assets/images/` that no current photo (or logo) produces, and removes empty folders. Unchanged photos are still served from the cache.
+- **Fixed:** the image cache manifest (`.cache/image-cache.json`) no longer keeps entries for photos that no longer exist.
+- Every removal is listed in the build output, grouped by photo:
+  ```
+  Removed 5 image files no longer used by any photo:
+    - assets/images/sample/sample-06-{400w,800w,1200w,2048w,thumb}.webp
+  ```
+- **Note:** `dist/assets/images/` now belongs entirely to the build. Files you put there by hand are removed; put your own images in `site/content/` and reference them from there.
+
 ### Readable URLs for names with umlauts, accents and other scripts
 
 Photo filenames, tags and locations now become readable URLs ([ADR-019](docs/adr/ADR-019-slugs.md), [How Names Become URLs](docs/content-model.md#how-names-become-urls)). Thanks to @macintux for reporting the filename problem (#4) and for the dev-server fix this includes.
@@ -10,7 +23,7 @@ Photo filenames, tags and locations now become readable URLs ([ADR-019](docs/adr
 - **Fixed:** tags and locations in non-Latin scripts produced an empty URL (`/tags//`). They are now kept: `/tags/東京/`.
 - **Fixed:** tags or locations that end up with the same URL (`black & white` / `black-white`) overwrote each other's page. They now share one page, and the build warns about it.
 - **Fixed:** filenames with spaces or commas broke responsive images and returned 404 in `npm run dev` (#4). Image files are now named after the photo's slug (`koeln-dom-2024-800w.webp`), and the dev server decodes request paths.
-- **Changed — URLs move:** tag, location and photo pages whose names contain umlauts or accents get new URLs (`/tags/kln/` → `/tags/koeln/`); external links to the old URLs break. All images are regenerated once with the new file names; run `npm run build:clean` to remove the old ones from `dist/`.
+- **Changed — URLs move:** tag, location and photo pages whose names contain umlauts or accents get new URLs (`/tags/kln/` → `/tags/koeln/`); external links to the old URLs break. All images are regenerated once with the new file names; the next build removes the old ones (see below).
 - **Deprecated:** shortcodes and `hero_image` that use an old photo slug (`{{< photo "kln-dom" >}}`) still work, but the build warns and names the new slug. Update them; the old slugs will stop working in a future version.
 
 ### Dates no longer depend on the build machine's timezone
@@ -62,9 +75,9 @@ within the cap are never enlarged.
   render, with a build warning noting the low resolution.
 
 **Upgrading:** the change invalidates the image cache automatically, so your
-next `npm run build` re-processes photos and picks up the new variants. Any
-oversized files already written by an earlier build are no longer referenced by
-any page but are not deleted — run `npm run build:clean` once to purge them.
+next `npm run build` re-processes photos and picks up the new variants. Oversized
+files written by an earlier build are removed by the next build, since
+incremental builds now delete images no current photo produces.
 
 Sites whose originals are all 2400px or smaller on the longest side see no
 change to their output.

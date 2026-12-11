@@ -33,9 +33,8 @@ params hash. **Bump it in the same commit as any change to the pipeline that
 changes its output.** Users then pick the change up on their next ordinary
 build rather than needing to know that `build:clean` was required.
 
-Note that this invalidates cache *entries*; it does not delete files. Variants
-that are no longer referenced stay in `dist/assets/images/` until a
-`build:clean`.
+Invalidating a cache entry doesn't delete files by itself; the pruning step
+described in the addendum below removes variants that are no longer produced.
 
 ## Clean Build Escape Hatch
 
@@ -52,7 +51,29 @@ This wipes both `dist/` and `.cache/` entirely, forcing all images to be re-proc
 
 - Incremental builds only process new or modified photos — typical rebuild time drops from ~13s to ~200ms (for 31 photos)
 - The cache is invalidated automatically when processing parameters change (e.g. adding a breakpoint, changing WebP quality, or adjusting `max_dimension`) and when `IMAGE_PIPELINE_VERSION` is bumped
-- Superseded variant files are orphaned rather than removed; `build:clean` purges them
+- Superseded variant files are removed by the next incremental build (see the addendum below)
 - The cache manifest lives in `.cache/` (outside `dist/`) so it survives normal builds; use `--clean` to force a full rebuild
 - No external cache service or database — just a JSON file
 - Adds modest complexity to the image pipeline (hash computation, cache lookup, output file verification, cache write) but the DX improvement is significant
+
+## Addendum (2026-12-11): Removing orphaned images
+
+Originally, incremental builds kept everything in `dist/assets/images/` and the
+manifest carried every entry forward forever. Images of deleted, renamed or
+moved photos (and of galleries removed from the config) therefore stayed in
+`dist/` and were deployed again, even with `rsync --delete`. ADR-019 made this
+urgent: naming image files after the photo slug renamed most image files once.
+
+Now:
+
+- The manifest only keeps entries for photos in the current build.
+- After images and logos are written, the build deletes every file under
+  `dist/assets/images/` that **this build** did not produce, and removes
+  folders left empty (`src/image-prune.ts`). Deciding by this build's output,
+  not the old manifest, also catches files the manifest never knew about, such
+  as leftovers from older Obscura versions.
+- Every removal is logged, grouped by photo; nothing is printed when nothing
+  was removed.
+
+`dist/assets/images/` is therefore fully owned by the build: files put there by
+hand are removed. `build:clean` remains useful only to force re-encoding.

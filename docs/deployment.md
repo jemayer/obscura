@@ -17,7 +17,9 @@ npm run build
 rsync -avz --delete dist/ you@yourserver:/var/www/portfolio/
 ```
 
-The `--delete` flag removes files on the server that no longer exist locally — so if you delete a gallery or rename a post, the old files don't linger. The `-avz` flags preserve file attributes, show progress, and compress during transfer.
+The `--delete` flag removes files on the server that no longer exist locally — so if you delete a gallery, rename a photo, or rename a post, the old files don't linger. (Obscura's build removes images of deleted or renamed photos from `dist/`; `--delete` takes care of the server.)
+
+Upload methods that never delete remote files — some FTP clients or object-storage syncs without a delete option — leave old images online. Remove them on the server, or use a sync mode that deletes. The `-avz` flags preserve file attributes, show progress, and compress during transfer.
 
 To redeploy after changes:
 
