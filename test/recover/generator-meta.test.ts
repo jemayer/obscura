@@ -4,7 +4,12 @@ import { cp, rm, readFile, symlink, mkdir } from 'node:fs/promises';
 import { build } from '../../src/build.js';
 
 const FIXTURE_DIR = resolve(import.meta.dirname, '..', 'fixtures', 'site');
-const WORK_DIR = resolve(import.meta.dirname, '..', 'fixtures', 'site-work-gen');
+const WORK_DIR = resolve(
+  import.meta.dirname,
+  '..',
+  'fixtures',
+  'site-work-gen',
+);
 const THEME_SRC = resolve(
   import.meta.dirname,
   '..',

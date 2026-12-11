@@ -51,20 +51,14 @@ describe('parseSocialLinks', () => {
         { platform: 'bluesky' },
         { platform: 'mastodon', url: 'https://mastodon.social/@test' },
       ]),
-    ).toEqual([
-      { platform: 'mastodon', url: 'https://mastodon.social/@test' },
-    ]);
+    ).toEqual([{ platform: 'mastodon', url: 'https://mastodon.social/@test' }]);
   });
 
   it('drops entries with empty url', () => {
-    expect(
-      parseSocialLinks([{ platform: 'bluesky', url: '' }]),
-    ).toEqual([]);
+    expect(parseSocialLinks([{ platform: 'bluesky', url: '' }])).toEqual([]);
   });
 
   it('drops entries with missing platform', () => {
-    expect(
-      parseSocialLinks([{ url: 'https://example.com' }]),
-    ).toEqual([]);
+    expect(parseSocialLinks([{ url: 'https://example.com' }])).toEqual([]);
   });
 });

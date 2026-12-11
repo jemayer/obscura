@@ -9,10 +9,7 @@ const fixture = (name: string): string =>
 describe('parseBlogPost', () => {
   it('extracts frontmatter and converts body to markdown', () => {
     const html = fixture('post-welcome.html');
-    const result = parseBlogPost(
-      html,
-      'https://example.com/blog/welcome/',
-    );
+    const result = parseBlogPost(html, 'https://example.com/blog/welcome/');
     expect(result.value.slug).toBe('welcome');
     expect(result.value.frontmatter.title).toBe('Welcome to my blog');
     expect(result.value.frontmatter.date).toEqual(new Date('2026-01-15'));
@@ -25,10 +22,7 @@ describe('parseBlogPost', () => {
 
   it('rewrites .photo-card divs back to {{< photo "g/s" >}} shortcodes', () => {
     const html = fixture('post-welcome.html');
-    const result = parseBlogPost(
-      html,
-      'https://example.com/blog/welcome/',
-    );
+    const result = parseBlogPost(html, 'https://example.com/blog/welcome/');
     expect(result.value.markdownBody).toContain(
       '{{< photo "sample/sample-01" >}}',
     );
@@ -40,19 +34,13 @@ describe('parseBlogPost', () => {
 
   it('preserves non-photo links', () => {
     const html = fixture('post-welcome.html');
-    const result = parseBlogPost(
-      html,
-      'https://example.com/blog/welcome/',
-    );
+    const result = parseBlogPost(html, 'https://example.com/blog/welcome/');
     expect(result.value.markdownBody).toContain('https://example.org');
   });
 
   it('preserves <u> text-marker tags', () => {
     const html = fixture('post-welcome.html');
-    const result = parseBlogPost(
-      html,
-      'https://example.com/blog/welcome/',
-    );
+    const result = parseBlogPost(html, 'https://example.com/blog/welcome/');
     expect(result.value.markdownBody).toContain('<u>highlighted</u>');
   });
 });

@@ -19,7 +19,9 @@ describe('generateSidecars', () => {
     // Create a minimal JPEG file (just enough bytes for exiftool/sharp to not crash)
     const jpegPath = resolve(tempDir, 'photo.jpg');
     // Minimal JPEG: SOI marker + EOI marker
-    const minimalJpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x02, 0x00, 0x00, 0xff, 0xd9]);
+    const minimalJpeg = Buffer.from([
+      0xff, 0xd8, 0xff, 0xe0, 0x00, 0x02, 0x00, 0x00, 0xff, 0xd9,
+    ]);
     await writeFile(jpegPath, minimalJpeg);
 
     const result = await generateSidecars(tempDir);

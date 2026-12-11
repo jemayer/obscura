@@ -35,8 +35,26 @@ describe('parseDisplayFields', () => {
 
   it('accepts all valid fields', () => {
     expect(
-      parseDisplayFields(['date', 'camera', 'lens', 'settings', 'location', 'tags', 'photographer', 'license']),
-    ).toEqual(['date', 'camera', 'lens', 'settings', 'location', 'tags', 'photographer', 'license']);
+      parseDisplayFields([
+        'date',
+        'camera',
+        'lens',
+        'settings',
+        'location',
+        'tags',
+        'photographer',
+        'license',
+      ]),
+    ).toEqual([
+      'date',
+      'camera',
+      'lens',
+      'settings',
+      'location',
+      'tags',
+      'photographer',
+      'license',
+    ]);
   });
 
   it('recognises photographer as a valid field', () => {

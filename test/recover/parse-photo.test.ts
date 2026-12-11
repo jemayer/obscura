@@ -17,8 +17,7 @@ describe('parsePhotoPage', () => {
     expect(result.value.photoSlug).toBe('sample-01');
     expect(result.value.metadata).toMatchObject({
       title: 'The BRXTN Photographer',
-      caption:
-        'The creator of Obscura, caught in the act of finishing a roll.',
+      caption: 'The creator of Obscura, caught in the act of finishing a roll.',
       camera: 'Canon AE-1',
       lens: 'Canon FD 50mm 1:1.8',
       focal_length: 50,

@@ -134,7 +134,12 @@ describe('processPhoto — variant generation', () => {
 
   it('produces no duplicate variant when the source width sits on a breakpoint', async () => {
     const source = await makeSource('on-breakpoint', 1200, 2048);
-    const result = await processPhoto(source, 'on-breakpoint', DIST_DIR, CONFIG);
+    const result = await processPhoto(
+      source,
+      'on-breakpoint',
+      DIST_DIR,
+      CONFIG,
+    );
     expect(dims(result.variants)).toEqual(['400x683', '800x1365', '1200x2048']);
   });
 
@@ -158,7 +163,12 @@ describe('processPhoto — variant generation', () => {
       ...CONFIG,
       max_dimension: 1600,
     });
-    expect(dims(result.variants)).toEqual(['400x267', '800x533', '1200x800', '1600x1067']);
+    expect(dims(result.variants)).toEqual([
+      '400x267',
+      '800x533',
+      '1200x800',
+      '1600x1067',
+    ]);
   });
 
   it('writes variant files whose names match their actual width', async () => {

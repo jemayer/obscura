@@ -15,9 +15,7 @@ const CONFIG: ImageConfig = {
   max_dimension: 2400,
 };
 
-const PHOTOS = [
-  { slug: 'wide', gallerySlug: 'test', sourcePath: SOURCE },
-];
+const PHOTOS = [{ slug: 'wide', gallerySlug: 'test', sourcePath: SOURCE }];
 
 function largestWidth(variants: readonly { readonly width: number }[]): number {
   return Math.max(...variants.map((v) => v.width));

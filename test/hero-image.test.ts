@@ -21,7 +21,13 @@ function makePhoto(
       license: 'all-rights-reserved',
     },
     exif: {},
-    variants: [{ width, height, path: `/assets/images/${gallerySlug}/${slug}-2400w.webp` }],
+    variants: [
+      {
+        width,
+        height,
+        path: `/assets/images/${gallerySlug}/${slug}-2400w.webp`,
+      },
+    ],
     thumbnailPath: `/assets/images/${gallerySlug}/${slug}-thumb.webp`,
   };
 }
@@ -50,13 +56,21 @@ describe('selectHeroImage', () => {
   ];
 
   it('returns configured hero image when set', () => {
-    const result = selectHeroImage(recentPhotos, [gallery, natureGallery], 'travel/sunset');
+    const result = selectHeroImage(
+      recentPhotos,
+      [gallery, natureGallery],
+      'travel/sunset',
+    );
     expect(result).toBeDefined();
     expect(result!.photo.slug).toBe('travel/sunset');
   });
 
   it('falls back to first landscape photo when no config', () => {
-    const result = selectHeroImage(recentPhotos, [gallery, natureGallery], undefined);
+    const result = selectHeroImage(
+      recentPhotos,
+      [gallery, natureGallery],
+      undefined,
+    );
     expect(result).toBeDefined();
     expect(result!.photo.slug).toBe('travel/sunset');
   });
@@ -66,7 +80,11 @@ describe('selectHeroImage', () => {
       { photo: portrait, gallery },
       { photo: square, gallery: natureGallery },
     ];
-    const result = selectHeroImage(portraitOnly, [gallery, natureGallery], undefined);
+    const result = selectHeroImage(
+      portraitOnly,
+      [gallery, natureGallery],
+      undefined,
+    );
     expect(result).toBeUndefined();
   });
 
@@ -76,7 +94,11 @@ describe('selectHeroImage', () => {
   });
 
   it('returns undefined when configured hero image is not found', () => {
-    const result = selectHeroImage(recentPhotos, [gallery], 'nonexistent/photo');
+    const result = selectHeroImage(
+      recentPhotos,
+      [gallery],
+      'nonexistent/photo',
+    );
     // Falls back to auto-select
     expect(result).toBeDefined();
     expect(result!.photo.slug).toBe('travel/sunset');

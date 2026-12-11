@@ -195,10 +195,9 @@ describe('site recovery round-trip', () => {
         'test-gallery',
         yamlFile,
       );
-      expect(
-        existsSync(recoveredPath),
-        `missing sidecar for ${yamlFile}`,
-      ).toBe(true);
+      expect(existsSync(recoveredPath), `missing sidecar for ${yamlFile}`).toBe(
+        true,
+      );
     }
   }, 60_000);
 });

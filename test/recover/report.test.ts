@@ -15,7 +15,11 @@ describe('formatReport', () => {
           subject: 'theme',
           message: 'assumed editorial',
         },
-        { category: 'photo', subject: 'sample/sample-02', message: 'no caption' },
+        {
+          category: 'photo',
+          subject: 'sample/sample-02',
+          message: 'no caption',
+        },
         {
           category: 'image',
           subject: 'sample/sample-03',

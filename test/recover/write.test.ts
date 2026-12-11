@@ -63,14 +63,7 @@ describe('writeSidecar', () => {
     };
     await writeSidecar(workDir, 'sample', 'sample-01', meta);
     const content = await readFile(
-      resolve(
-        workDir,
-        'site',
-        'content',
-        'photos',
-        'sample',
-        'sample-01.yaml',
-      ),
+      resolve(workDir, 'site', 'content', 'photos', 'sample', 'sample-01.yaml'),
       'utf-8',
     );
     expect(content).toContain('title: A');

@@ -337,7 +337,12 @@ describe('collectAllTags', () => {
   it('collects unique tags across multiple targets', () => {
     const targets = [
       makeTarget({
-        currentValues: { title: '', location: '', caption: '', tags: ['a', 'b'] },
+        currentValues: {
+          title: '',
+          location: '',
+          caption: '',
+          tags: ['a', 'b'],
+        },
       }),
       makeTarget({
         currentValues: { title: '', location: '', caption: '', tags: ['c'] },
@@ -349,27 +354,39 @@ describe('collectAllTags', () => {
   it('returns sorted array', () => {
     const targets = [
       makeTarget({
-        currentValues: { title: '', location: '', caption: '', tags: ['zebra', 'apple'] },
+        currentValues: {
+          title: '',
+          location: '',
+          caption: '',
+          tags: ['zebra', 'apple'],
+        },
       }),
     ];
     expect(collectAllTags(targets)).toEqual(['apple', 'zebra']);
   });
 
   it('returns empty array when no targets have tags', () => {
-    const targets = [
-      makeTarget(),
-      makeTarget(),
-    ];
+    const targets = [makeTarget(), makeTarget()];
     expect(collectAllTags(targets)).toEqual([]);
   });
 
   it('deduplicates tags that appear on multiple photos', () => {
     const targets = [
       makeTarget({
-        currentValues: { title: '', location: '', caption: '', tags: ['moody', 'street'] },
+        currentValues: {
+          title: '',
+          location: '',
+          caption: '',
+          tags: ['moody', 'street'],
+        },
       }),
       makeTarget({
-        currentValues: { title: '', location: '', caption: '', tags: ['moody', 'landscape'] },
+        currentValues: {
+          title: '',
+          location: '',
+          caption: '',
+          tags: ['moody', 'landscape'],
+        },
       }),
     ];
     expect(collectAllTags(targets)).toEqual(['landscape', 'moody', 'street']);
@@ -395,7 +412,12 @@ describe('collectAllLocations', () => {
         currentValues: { title: '', location: 'Zurich', caption: '', tags: [] },
       }),
       makeTarget({
-        currentValues: { title: '', location: 'Amsterdam', caption: '', tags: [] },
+        currentValues: {
+          title: '',
+          location: 'Amsterdam',
+          caption: '',
+          tags: [],
+        },
       }),
     ];
     expect(collectAllLocations(targets)).toEqual(['Amsterdam', 'Zurich']);
@@ -429,10 +451,7 @@ describe('collectAllLocations', () => {
   });
 
   it('returns empty array when no targets have locations', () => {
-    const targets = [
-      makeTarget(),
-      makeTarget(),
-    ];
+    const targets = [makeTarget(), makeTarget()];
     expect(collectAllLocations(targets)).toEqual([]);
   });
 });

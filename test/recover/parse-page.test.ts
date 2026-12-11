@@ -33,7 +33,9 @@ describe('parseHomepageIntro', () => {
     const result = parseHomepageIntro(html);
     expect(result).not.toBeNull();
     expect(result?.value.slug).toBe('index');
-    expect(result?.value.markdownBody).toContain('Welcome to my <u>portfolio</u>');
+    expect(result?.value.markdownBody).toContain(
+      'Welcome to my <u>portfolio</u>',
+    );
     expect(result?.value.markdownBody).toContain('Updated weekly');
     expect(result?.value.conversionFailed).toBe(false);
   });

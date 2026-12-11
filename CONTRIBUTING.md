@@ -33,7 +33,7 @@ npm run format:check   # or `npm run format` to fix
 npm test
 ```
 
-`lint` and `format` only cover `src/`, but please follow the same style in `test/` as well.
+`format` covers both `src/` and `test/`. `lint` and `typecheck` currently only cover `src/`, but please follow the same TypeScript rules in `test/` as well.
 
 GitHub Actions runs the same four checks on every pull request, on Node 22, 24, and 26 (see `.github/workflows/ci.yml`). A pull request can only be merged once they pass. If your first pull request's checks show as waiting, that's expected: a maintainer has to approve CI runs for first-time contributors.
 

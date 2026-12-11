@@ -2,12 +2,17 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtemp, writeFile, rm, mkdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { extractShortcodes, resolveShortcodes, loadGalleryContent } from '../src/markdown.js';
+import {
+  extractShortcodes,
+  resolveShortcodes,
+  loadGalleryContent,
+} from '../src/markdown.js';
 import { SlugIndex } from '../src/slugs.js';
 
 describe('extractShortcodes', () => {
   it('extracts photo shortcodes from content', () => {
-    const content = 'Some text {{< photo "mono/rain" >}} more text {{< photo "sunset" >}}';
+    const content =
+      'Some text {{< photo "mono/rain" >}} more text {{< photo "sunset" >}}';
     expect(extractShortcodes(content)).toEqual(['mono/rain', 'sunset']);
   });
 
@@ -48,7 +53,9 @@ describe('resolveShortcodes', () => {
     index.register('mono', 'sunset.jpg', '/photos/mono/sunset.jpg');
     index.register('color', 'sunset.jpg', '/photos/color/sunset.jpg');
 
-    expect(() => resolveShortcodes(['sunset'], index, 'test.md')).toThrow('Ambiguous');
+    expect(() => resolveShortcodes(['sunset'], index, 'test.md')).toThrow(
+      'Ambiguous',
+    );
   });
 });
 
@@ -64,7 +71,11 @@ describe('loadGalleryContent', () => {
   });
 
   it('returns rendered HTML when index.md exists', async () => {
-    await writeFile(join(tempDir, 'index.md'), '# Hello\n\nSome **bold** text.', 'utf-8');
+    await writeFile(
+      join(tempDir, 'index.md'),
+      '# Hello\n\nSome **bold** text.',
+      'utf-8',
+    );
     const result = await loadGalleryContent(tempDir, '');
     expect(result).toContain('<h1>Hello</h1>');
     expect(result).toContain('<strong>bold</strong>');

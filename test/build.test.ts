@@ -45,12 +45,25 @@ describe('full build pipeline', () => {
   });
 
   it('generates gallery page', async () => {
-    const path = resolve(WORK_DIR, 'dist', 'photography', 'test-gallery', 'index.html');
+    const path = resolve(
+      WORK_DIR,
+      'dist',
+      'photography',
+      'test-gallery',
+      'index.html',
+    );
     await expect(access(path)).resolves.toBeUndefined();
   });
 
   it('generates photo permalink', async () => {
-    const path = resolve(WORK_DIR, 'dist', 'photography', 'test-gallery', 'test-photo', 'index.html');
+    const path = resolve(
+      WORK_DIR,
+      'dist',
+      'photography',
+      'test-gallery',
+      'test-photo',
+      'index.html',
+    );
     await expect(access(path)).resolves.toBeUndefined();
     const html = await readFile(path, 'utf-8');
     expect(html).toContain('Test Photo');
@@ -59,7 +72,14 @@ describe('full build pipeline', () => {
   });
 
   it('photo permalink has backlinks to referencing post', async () => {
-    const path = resolve(WORK_DIR, 'dist', 'photography', 'test-gallery', 'test-photo', 'index.html');
+    const path = resolve(
+      WORK_DIR,
+      'dist',
+      'photography',
+      'test-gallery',
+      'test-photo',
+      'index.html',
+    );
     const html = await readFile(path, 'utf-8');
     expect(html).toContain('Hello World');
     expect(html).toContain('Referenced in');
@@ -108,51 +128,105 @@ describe('full build pipeline', () => {
   });
 
   it('copies theme assets', async () => {
-    const cssPath = resolve(WORK_DIR, 'dist', 'assets', 'theme', 'css', 'style.css');
+    const cssPath = resolve(
+      WORK_DIR,
+      'dist',
+      'assets',
+      'theme',
+      'css',
+      'style.css',
+    );
     await expect(access(cssPath)).resolves.toBeUndefined();
   });
 
   it('copies PhotoSwipe vendor assets', async () => {
-    const pswpPath = resolve(WORK_DIR, 'dist', 'assets', 'vendor', 'photoswipe', 'photoswipe.esm.min.js');
+    const pswpPath = resolve(
+      WORK_DIR,
+      'dist',
+      'assets',
+      'vendor',
+      'photoswipe',
+      'photoswipe.esm.min.js',
+    );
     await expect(access(pswpPath)).resolves.toBeUndefined();
   });
 
   it('generates image variants', async () => {
     // Should have 400w and 800w variants (source is 100px, so only variants <= source width)
-    const imgDir = resolve(WORK_DIR, 'dist', 'assets', 'images', 'test-gallery');
+    const imgDir = resolve(
+      WORK_DIR,
+      'dist',
+      'assets',
+      'images',
+      'test-gallery',
+    );
     await expect(access(imgDir)).resolves.toBeUndefined();
   });
 
   it('photo page displays default license', async () => {
-    const path = resolve(WORK_DIR, 'dist', 'photography', 'test-gallery', 'test-photo', 'index.html');
+    const path = resolve(
+      WORK_DIR,
+      'dist',
+      'photography',
+      'test-gallery',
+      'test-photo',
+      'index.html',
+    );
     const html = await readFile(path, 'utf-8');
     expect(html).toContain('License');
     expect(html).toContain('All Rights Reserved');
   });
 
   it('photo page includes schema.org structured data with license', async () => {
-    const path = resolve(WORK_DIR, 'dist', 'photography', 'test-gallery', 'test-photo', 'index.html');
+    const path = resolve(
+      WORK_DIR,
+      'dist',
+      'photography',
+      'test-gallery',
+      'test-photo',
+      'index.html',
+    );
     const html = await readFile(path, 'utf-8');
     expect(html).toContain('"@type": "ImageObject"');
     expect(html).toContain('"copyrightNotice"');
   });
 
   it('gallery page includes data-pswp-license attribute', async () => {
-    const path = resolve(WORK_DIR, 'dist', 'photography', 'test-gallery', 'index.html');
+    const path = resolve(
+      WORK_DIR,
+      'dist',
+      'photography',
+      'test-gallery',
+      'index.html',
+    );
     const html = await readFile(path, 'utf-8');
     expect(html).toContain('data-pswp-license="all-rights-reserved"');
   });
 
   it('photo page og:description falls back to location + date when no caption', async () => {
     // The test fixture photo has a caption, so og:description should use it
-    const path = resolve(WORK_DIR, 'dist', 'photography', 'test-gallery', 'test-photo', 'index.html');
+    const path = resolve(
+      WORK_DIR,
+      'dist',
+      'photography',
+      'test-gallery',
+      'test-photo',
+      'index.html',
+    );
     const html = await readFile(path, 'utf-8');
     expect(html).toContain('og:description');
     expect(html).toContain('A photo for testing');
   });
 
   it('photo page includes og:image and twitter:card when variants exist', async () => {
-    const path = resolve(WORK_DIR, 'dist', 'photography', 'test-gallery', 'test-photo', 'index.html');
+    const path = resolve(
+      WORK_DIR,
+      'dist',
+      'photography',
+      'test-gallery',
+      'test-photo',
+      'index.html',
+    );
     const html = await readFile(path, 'utf-8');
     // Test fixture has a tiny image; og:image/twitter:card only render when variants exist
     // Verify the og:type and og:title are always present
@@ -161,7 +235,13 @@ describe('full build pipeline', () => {
   });
 
   it('gallery page includes og:title and og:url', async () => {
-    const path = resolve(WORK_DIR, 'dist', 'photography', 'test-gallery', 'index.html');
+    const path = resolve(
+      WORK_DIR,
+      'dist',
+      'photography',
+      'test-gallery',
+      'index.html',
+    );
     const html = await readFile(path, 'utf-8');
     expect(html).toContain('og:title');
     expect(html).toContain('og:url');

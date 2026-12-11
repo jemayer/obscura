@@ -1,5 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { buildCrossReferenceGraph, getBackLinks, getReferencedPhotos } from '../src/crossref.js';
+import {
+  buildCrossReferenceGraph,
+  getBackLinks,
+  getReferencedPhotos,
+} from '../src/crossref.js';
 import type { BlogPost } from '../src/types.js';
 
 function makePost(slug: string, referencedPhotos: readonly string[]): BlogPost {
@@ -31,7 +35,10 @@ describe('buildCrossReferenceGraph', () => {
 
     expect(getBackLinks(graph, 'mono/rain')).toEqual(['city-walk']);
     expect(getBackLinks(graph, 'color/sunset')).toEqual(['city-walk']);
-    expect(getReferencedPhotos(graph, 'city-walk')).toEqual(['mono/rain', 'color/sunset']);
+    expect(getReferencedPhotos(graph, 'city-walk')).toEqual([
+      'mono/rain',
+      'color/sunset',
+    ]);
   });
 
   it('handles multiple posts referencing the same photo', () => {
