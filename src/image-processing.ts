@@ -104,8 +104,8 @@ export async function processPhoto(
 
   const image = sharp(sourcePath);
   const metadata = await image.metadata();
-  const sourceWidth: number = (metadata.width as number | undefined) ?? 0;
-  const sourceHeight: number = (metadata.height as number | undefined) ?? 0;
+  const sourceWidth = metadata.width;
+  const sourceHeight = metadata.height;
 
   // Apply the longest-side cap once, up front. Everything downstream works
   // from this effective size, so no individual variant can exceed the cap and

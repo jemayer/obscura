@@ -10,7 +10,7 @@ export function categoriseSitemap(
   sitemapXml: string,
   baseUrl: string,
 ): EnumeratedUrls {
-  const $ = cheerio.load(sitemapXml, { xmlMode: true });
+  const $ = cheerio.load(sitemapXml, { xml: true });
   const urls: string[] = [];
   $('url > loc').each((_, el) => {
     const text = $(el).text().trim();
