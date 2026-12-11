@@ -3,10 +3,7 @@ import { resolve, dirname } from 'node:path';
 import { stringify as stringifyYaml } from 'yaml';
 import type { GalleryEntry, PhotoMetadata } from '../types.js';
 import type { ParsedPage, ParsedPost, RecoveredSiteConfig } from './types.js';
-
-function isoDate(d: Date): string {
-  return d.toISOString().slice(0, 10);
-}
+import { formatIsoDay } from '../dates.js';
 
 async function writeText(path: string, content: string): Promise<void> {
   await mkdir(dirname(path), { recursive: true });
@@ -15,7 +12,7 @@ async function writeText(path: string, content: string): Promise<void> {
 
 function toSerialisable(value: unknown): unknown {
   if (value === undefined || value === null) return value;
-  if (value instanceof Date) return isoDate(value);
+  if (value instanceof Date) return formatIsoDay(value);
   if (Array.isArray(value)) return value.map(toSerialisable);
   if (typeof value === 'object') {
     const out: Record<string, unknown> = {};

@@ -104,6 +104,7 @@ describe('full build pipeline', () => {
     expect(html).toContain('Test Photo');
     expect(html).toContain('Berlin, Germany');
     expect(html).toContain('Test Camera');
+    expect(html).toContain('<time datetime="2024-06-15">15 June 2024</time>');
   });
 
   it('photo permalink has backlinks to referencing post', async () => {
@@ -125,11 +126,18 @@ describe('full build pipeline', () => {
     await expect(access(path)).resolves.toBeUndefined();
     const html = await readFile(path, 'utf-8');
     expect(html).toContain('Hello World');
+    expect(html).toMatch(
+      /<time class="post-list__date" datetime="2024-06-20">\s*20 June 2024\s*<\/time>/u,
+    );
   });
 
   it('generates blog post page', async () => {
     const path = resolve(WORK_DIR, 'dist', 'blog', 'hello-world', 'index.html');
     await expect(access(path)).resolves.toBeUndefined();
+    const html = await readFile(path, 'utf-8');
+    expect(html).toMatch(
+      /<time class="post-header__date" datetime="2024-06-20">\s*20 June 2024\s*<\/time>/u,
+    );
   });
 
   it('generates about page', async () => {
@@ -150,6 +158,8 @@ describe('full build pipeline', () => {
     await expect(access(path)).resolves.toBeUndefined();
     const xml = await readFile(path, 'utf-8');
     expect(xml).toContain('<rss');
+    // RSS 2.0 requires RFC 822 dates, not ISO 8601.
+    expect(xml).toContain('<pubDate>Thu, 20 Jun 2024 00:00:00 GMT</pubDate>');
     expect(xml).toContain('Hello World');
     expect(xml).toContain('test.example.com');
   });

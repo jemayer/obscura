@@ -5,6 +5,13 @@ import { resolve, join } from 'node:path';
 import sharp from 'sharp';
 import { parse as parseYaml } from 'yaml';
 import { generateSidecars } from '../src/sidecar.js';
+import {
+  TIMEZONES,
+  restoreTimezoneAfterEach,
+  useTimezone,
+} from './timezones.js';
+
+restoreTimezoneAfterEach();
 
 /** An 8x8 JPEG, optionally carrying EXIF. */
 async function writeJpeg(
@@ -71,6 +78,26 @@ describe('generateSidecars', () => {
       location: '',
       caption: '',
       tags: [],
+    });
+  });
+
+  // Cases from PR #6 (macintux): late evening and just after midnight, with and
+  // without an EXIF offset. The sidecar must hold the day the camera recorded,
+  // whatever timezone the build runs in (ADR-017).
+  describe.each(TIMEZONES)('writes the EXIF calendar day (TZ=%s)', (tz) => {
+    it.each([
+      { DateTimeOriginal: '2026:11:24 23:30:00', OffsetTimeOriginal: '-05:00' },
+      { DateTimeOriginal: '2026:11:24 00:30:00', OffsetTimeOriginal: '+09:00' },
+      { DateTimeOriginal: '2026:11:24 23:59:59' },
+      { DateTimeDigitized: '2026:11:24 00:00:01' },
+    ])('%j', async (fields) => {
+      useTimezone(tz);
+      await writeJpeg(resolve(tempDir, 'photo.jpg'), { IFD2: fields });
+
+      await generateSidecars(tempDir);
+
+      const content = await readFile(resolve(tempDir, 'photo.yaml'), 'utf-8');
+      expect(content).toMatch(/^date: 2026-11-24$/mu);
     });
   });
 

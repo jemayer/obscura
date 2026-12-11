@@ -1,6 +1,7 @@
 import exifr from 'exifr';
 import { readFile } from 'node:fs/promises';
 import type { ExifData } from './types.js';
+import { parsePhotoDate } from './dates.js';
 
 export interface ExifWarning {
   readonly filePath: string;
@@ -20,8 +21,9 @@ export interface ExifResultClean {
 export type ExifResult = ExifResultWithWarning | ExifResultClean;
 
 interface ExifrOutput {
-  DateTimeOriginal?: Date;
-  CreateDate?: Date;
+  // Raw EXIF text ("2024:06:01 23:30:00"), see `reviveValues` in readExif.
+  DateTimeOriginal?: string;
+  CreateDate?: string;
   Make?: string;
   Model?: string;
   LensModel?: string;
@@ -71,17 +73,12 @@ export function formatShutterSpeed(seconds: number): string {
   return `1/${String(denominator)}`;
 }
 
-/** Treat Unix epoch (1 Jan 1970) as missing — it's almost always a EXIF default, not a real date. */
-function isEpochDate(date: Date): boolean {
-  return (
-    date.getFullYear() === 1970 && date.getMonth() === 0 && date.getDate() === 1
-  );
-}
-
 function buildExifData(parsed: ExifrOutput): ExifData {
-  const rawDate = parsed.DateTimeOriginal ?? parsed.CreateDate;
+  // Placeholders like "0000:00:00 00:00:00" or 1970-01-01 fall through to
+  // CreateDate.
   const date =
-    rawDate !== undefined && !isEpochDate(rawDate) ? rawDate : undefined;
+    parsePhotoDate(parsed.DateTimeOriginal) ??
+    parsePhotoDate(parsed.CreateDate);
   const camera = buildCameraString(parsed.Make, parsed.Model);
   const lens = parsed.LensModel;
   const focal_length =
@@ -149,6 +146,9 @@ export async function readExif(filePath: string): Promise<ExifResult> {
     parsed = (await exifr.parse(buffer, {
       pick: EXIF_PICK_FIELDS,
       gps: true,
+      // Keep dates as the camera's text. Revived, exifr would build a local
+      // Date, which shifts the day depending on the build timezone (ADR-017).
+      exif: { reviveValues: false },
     })) as ExifrOutput | null | undefined;
   } catch {
     return {

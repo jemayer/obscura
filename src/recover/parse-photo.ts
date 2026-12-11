@@ -3,6 +3,7 @@ import type { Element } from 'domhandler';
 import type { PhotoMetadata } from '../types.js';
 import { KNOWN_LICENSE_TYPES, LICENSE_LABELS } from '../types.js';
 import type { ParsedPhoto, ParseResult, RecoveryWarning } from './types.js';
+import { parseContentDate } from '../dates.js';
 
 const LICENSE_URL_TO_ID: ReadonlyMap<string, string> = new Map([
   ['https://creativecommons.org/licenses/by/4.0/', 'CC-BY-4.0'],
@@ -144,8 +145,8 @@ export function parsePhotoPage(
   if (dateEl) {
     const iso = dateEl.find('time').attr('datetime');
     if (iso) {
-      const d = new Date(iso);
-      if (!Number.isNaN(d.getTime())) mut.date = d;
+      const d = parseContentDate(iso);
+      if (d) mut.date = d;
     }
   }
 

@@ -69,6 +69,16 @@ describe('mergeMetadata', () => {
     expect(result.lens).toBe('RF 50mm f/1.2L');
   });
 
+  it('keeps the written day of a sidecar date that includes a timezone', () => {
+    // Older sidecars (or PR #5's format) may hold a full timestamp; the day as
+    // written wins over any conversion (ADR-017).
+    const result = mergeMetadata(baseExif, {
+      title: 'Photo',
+      date: '2026-11-24T23:30:00-05:00',
+    });
+    expect(result.date?.toISOString()).toBe('2026-11-24T23:30:00.000Z');
+  });
+
   it('handles GPS from sidecar overriding EXIF', () => {
     const sidecar = {
       title: 'Photo',
