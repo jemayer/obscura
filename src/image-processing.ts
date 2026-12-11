@@ -1,4 +1,4 @@
-import { mkdir } from 'node:fs/promises';
+import { mkdir, rm } from 'node:fs/promises';
 import { resolve, basename } from 'node:path';
 import sharp from 'sharp';
 import type { ImageConfig, ImageVariant, Photo } from './types.js';
@@ -51,6 +51,18 @@ async function ensureDir(dir: string): Promise<void> {
   await mkdir(dir, { recursive: true });
 }
 
+/**
+ * Remove any existing file at `path` before writing it. On case-insensitive
+ * file systems (macOS, Windows), writing `l1005559-400w.webp` over an older
+ * `L1005559-400w.webp` replaces the content but keeps the old spelling, which
+ * then 404s on a case-sensitive web server and doesn't match the paths the
+ * build references. Removing first makes the file get exactly this name.
+ */
+async function prepareOutput(path: string): Promise<string> {
+  await rm(path, { force: true });
+  return path;
+}
+
 export interface ProcessPhotoResult {
   readonly variants: readonly ImageVariant[];
   readonly thumbnailPath: string;
@@ -92,7 +104,7 @@ export async function processPhoto(
     }
 
     const filename = variantFilename(photoBase, breakpoint);
-    const outPath = resolve(outDir, filename);
+    const outPath = await prepareOutput(resolve(outDir, filename));
 
     const info = await sharp(sourcePath)
       .resize(breakpoint, undefined, { withoutEnlargement: true })
@@ -122,7 +134,7 @@ export async function processPhoto(
 
   if (effectiveWidth > maxGeneratedWidth) {
     const filename = variantFilename(photoBase, effectiveWidth);
-    const outPath = resolve(outDir, filename);
+    const outPath = await prepareOutput(resolve(outDir, filename));
 
     const info = await sharp(sourcePath)
       .resize(effectiveWidth, undefined, { withoutEnlargement: true })
@@ -138,7 +150,7 @@ export async function processPhoto(
 
   // Generate thumbnail
   const thumbFilename = thumbnailFilename(photoBase);
-  const thumbPath = resolve(outDir, thumbFilename);
+  const thumbPath = await prepareOutput(resolve(outDir, thumbFilename));
 
   await sharp(sourcePath)
     .resize(THUMBNAIL_WIDTH, undefined, { withoutEnlargement: true })
