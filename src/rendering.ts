@@ -1,3 +1,4 @@
+import { markdownPlainText } from './markdown.js';
 import nunjucks from 'nunjucks';
 import { resolve, dirname, basename, extname } from 'node:path';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -184,7 +185,9 @@ export function createRenderingEngine(
     return encodeUrlPath(`${base}${clean}`);
   });
 
-  // Truncate text to N characters with ellipsis
+  env.addFilter('plaintext', markdownPlainText);
+
+  // Truncate text to N words with ellipsis
   env.addFilter('truncatewords', (str: unknown, count: number) => {
     if (typeof str !== 'string') return '';
     const words = str.split(/\s+/);

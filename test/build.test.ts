@@ -227,6 +227,7 @@ describe('full build pipeline', () => {
     // RSS 2.0 requires RFC 822 dates, not ISO 8601.
     expect(xml).toContain('<pubDate>Thu, 20 Jun 2024 00:00:00 GMT</pubDate>');
     expect(xml).toContain('Hello World');
+    expect(xml).toContain('<description>A test blog post</description>');
     expect(xml).toContain('test.example.com');
   });
 
@@ -450,7 +451,11 @@ collections:
     );
     await writeFile(
       resolve(posts, 'newer.md'),
-      '---\ntitle: Newer History\ndate: 2025-01-01\ntags: []\n---\n',
+      '---\ntitle: Newer History\ndate: 2025-01-01\ntags: []\n---\n' +
+        '{{< map "test-gallery/test-photo" "A & B <Park> *West*" >}}\n\n' +
+        'A **walk** {{< photo "test-photo" >}} & [talk](https://example.org). ' +
+        'word '.repeat(46) +
+        'omitted',
     );
     await writeFile(
       resolve(posts, 'erlang/hello-world.md'),
@@ -477,6 +482,11 @@ collections:
       'https://test.example.com/portfolio/notes/erlang/hello-world/',
     );
     const feed = await output('feed.xml');
+    expect(feed).toContain(
+      '<description>A walk &amp; talk.' +
+        ' word'.repeat(46) +
+        '…</description>',
+    );
     expect(feed).toContain(
       'https://test.example.com/portfolio/history/hello-world/',
     );

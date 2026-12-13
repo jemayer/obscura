@@ -6,6 +6,7 @@ import remarkFrontmatter from 'remark-frontmatter';
 import remarkRehype from 'remark-rehype';
 import rehypeStringify from 'rehype-stringify';
 import { parse as parseYaml } from 'yaml';
+import type { Nodes } from 'mdast';
 import type { Root, Element } from 'hast';
 import { visit } from 'unist-util-visit';
 import type {
@@ -23,6 +24,40 @@ import { remarkMapShortcodes } from './maps.js';
 // ---------------------------------------------------------------------------
 
 const SHORTCODE_REGEX = /\{\{<\s*photo\s+"([^"]+)"\s*>\}\}/g;
+
+const excerptParser = unified().use(remarkParse).use(remarkMapShortcodes);
+
+function excerptText(node: Nodes): string {
+  switch (node.type) {
+    case 'text':
+      return node.value.replace(SHORTCODE_REGEX, ' ');
+    case 'code':
+    case 'inlineCode':
+      return node.value;
+    case 'image':
+    case 'imageReference':
+      return node.alt ?? '';
+    case 'break':
+      return ' ';
+    default:
+      if (!('children' in node)) return '';
+      // Keep punctuation adjacent to inline markup, but separate blocks.
+      return node.children
+        .map(excerptText)
+        .join(
+          ['root', 'blockquote', 'list', 'listItem'].includes(node.type)
+            ? ' '
+            : '',
+        );
+  }
+}
+
+/** Extract prose from a post body. Map placeholders are HTML nodes and drop out. */
+export function markdownPlainText(body: string): string {
+  const tree = excerptParser.parse(body);
+  excerptParser.runSync(tree, body);
+  return excerptText(tree).replace(/\s+/g, ' ').trim();
+}
 
 export function extractShortcodes(content: string): string[] {
   const slugs: string[] = [];

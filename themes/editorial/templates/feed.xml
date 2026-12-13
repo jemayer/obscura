@@ -12,7 +12,7 @@
       <link>{{ post | posturl | absurl }}</link>
       <guid isPermaLink="true">{{ post | posturl | absurl }}</guid>
       <pubDate>{{ post.frontmatter.date | rfc822 }}</pubDate>
-      <description>{{ post.frontmatter.summary or (post.content | truncatewords(50)) }}</description>
+      <description>{{ post.frontmatter.summary or (post.content | plaintext | truncatewords(50)) }}</description>
     </item>
     {% endfor %}
   </channel>

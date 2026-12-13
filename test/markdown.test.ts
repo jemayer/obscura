@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   extractShortcodes,
+  markdownPlainText,
   resolveShortcodes,
   loadGalleryContent,
 } from '../src/markdown.js';
@@ -96,4 +97,19 @@ describe('loadGalleryContent', () => {
     const result = await loadGalleryContent(tempDir, '/portfolio');
     expect(result).toContain('href="/portfolio/about/"');
   });
+});
+
+it('preserves literal shortcodes in code and separates Markdown blocks', () => {
+  const photo = '{{< photo "example" >}}';
+  const map = '{{< map "example" "Example" >}}';
+  const body = [
+    '# Guide',
+    'Use `' + photo + '`.',
+    '```md',
+    map,
+    '```',
+    '- One',
+    '- Two',
+  ].join('\n');
+  expect(markdownPlainText(body)).toBe(`Guide Use ${photo}. ${map} One Two`);
 });
