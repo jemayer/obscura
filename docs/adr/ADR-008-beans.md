@@ -40,3 +40,17 @@ version-controlled, just not next to the code.
 Maintainers still add ticket IDs to their commit messages. For other
 contributors they are optional (see `CONTRIBUTING.md`), since they cannot see
 the tickets.
+
+## Addendum (2026-12-15, later): Open tickets back in this repository
+
+On reflection, the backlog holds nothing that needs to be private, and keeping
+it in a second repository cost more than it was worth: contributors could not
+look up the ticket IDs in commit messages, and every ticket change needed its
+own commit elsewhere. This repository starts fresh instead.
+
+- `.beans/` is tracked here again, starting with the tickets that were still
+  open (todo and draft).
+- Completed and scrapped tickets up to this point stay in the private
+  repository as an archive. Ticket IDs in older commit messages may point
+  there.
+- New tickets, and tickets completed from now on, live here.

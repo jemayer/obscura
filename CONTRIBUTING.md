@@ -89,6 +89,32 @@ Obscura is built with AI coding agents, and you're welcome to use them too. The 
 
 [`CLAUDE.md`](CLAUDE.md) gives agents an overview of the pipeline and conventions. It's plain Markdown, so any tool can use it, and fixes to it are welcome.
 
+## Tickets (Optional)
+
+The open backlog lives in [`.beans/`](.beans/): one Markdown file per ticket, managed with [beans](https://github.com/hmans/beans). You can just read the files; nothing needs installing. Bug reports and proposals still go to [GitHub Issues](https://github.com/jemayer/obscura/issues).
+
+If you'd like to use the CLI, install [beans](https://github.com/hmans/beans), then:
+
+```bash
+beans list --ready      # tickets ready to start
+beans show obscura-4z74 # one ticket in full
+```
+
+If your pull request implements a ticket, append its ID to the commit message (`feat(theme): gallery cover images [obscura-51m3]`) and update the ticket in the same commit. Both are optional. Ticket IDs in older commits may refer to tickets that were never published.
+
+To have Claude Code work with the tickets, add the beans hooks to your personal, gitignored `.claude/settings.local.json`:
+
+```json
+{
+  "hooks": {
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "beans prime" }] }],
+    "PreCompact": [{ "hooks": [{ "type": "command", "command": "beans prime" }] }]
+  }
+}
+```
+
+`beans prime` tells the agent to track all its work as tickets, so only add it if that's what you want.
+
 ## Commits
 
 We use [Conventional Commits](https://www.conventionalcommits.org/):
@@ -101,7 +127,7 @@ For example: `fix(exif): read metadata from WebP containers` or `docs(cli): docu
 
 Common types are `feat`, `fix`, `docs`, `test`, `refactor`, `style`, and `chore`. The scope is usually the module or area you touched (`exif`, `images`, `recover`, `theme`, …).
 
-Maintainers also append an internal ticket ID (e.g. `[obscura-4z74]`) — you don't need to do that.
+Maintainers also append a ticket ID (e.g. `[obscura-4z74]`); see [Tickets](#tickets-optional). You don't need to.
 
 ## License
 

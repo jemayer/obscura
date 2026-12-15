@@ -40,6 +40,7 @@ Core types live in `src/types.ts` — these are the contract between pipeline st
 - **ESM** — the project uses ES modules (`"type": "module"` in package.json). Use `.js` extensions in imports.
 - **Readonly types** — all interfaces use `readonly` properties. Data flows forward, never mutated in place.
 - **Conventional Commits** — format: `<type>(<scope>): <description>` (see `CONTRIBUTING.md`)
+- **Beans tickets (optional)** — open work is tracked as Markdown files in `.beans/` ([beans](https://github.com/hmans/beans)); `beans list --ready` lists what is ready to start. If a change has a ticket, append its ID to the commit message (`[obscura-xxxx]`) and commit the ticket update with the code.
 - **ADRs** — architectural decisions are in `docs/adr/`. Write an ADR before implementing a significant technical choice.
 - **Test coverage mandatory** — a feature is not done until its tests pass (Vitest).
 
@@ -57,6 +58,7 @@ Core types live in `src/types.ts` — these are the contract between pipeline st
 - `dist/` — generated site output (gitignored)
 - `.cache/` — build cache (image processing manifest, gitignored)
 - `docs/` — PRD, ADRs, user documentation
+- `.beans/` — open project tickets
 
 ## Error Policy
 
