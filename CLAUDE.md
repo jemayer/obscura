@@ -39,8 +39,7 @@ Core types live in `src/types.ts` — these are the contract between pipeline st
 - **TypeScript strict mode** — no `any`, ever. Both tsconfig and ESLint enforce this.
 - **ESM** — the project uses ES modules (`"type": "module"` in package.json). Use `.js` extensions in imports.
 - **Readonly types** — all interfaces use `readonly` properties. Data flows forward, never mutated in place.
-- **Conventional Commits** — format: `<type>(<scope>): <description> [TICKET-ID]`
-- **Beans ticketing** — file-based tickets in `.beans/`. Every commit references a ticket ID. Check `beans list --ready` for available work.
+- **Conventional Commits** — format: `<type>(<scope>): <description>` (see `CONTRIBUTING.md`)
 - **ADRs** — architectural decisions are in `docs/adr/`. Write an ADR before implementing a significant technical choice.
 - **Test coverage mandatory** — a feature is not done until its tests pass (Vitest).
 
@@ -58,7 +57,6 @@ Core types live in `src/types.ts` — these are the contract between pipeline st
 - `dist/` — generated site output (gitignored)
 - `.cache/` — build cache (image processing manifest, gitignored)
 - `docs/` — PRD, ADRs, user documentation
-- `.beans/` — project tickets
 
 ## Error Policy
 

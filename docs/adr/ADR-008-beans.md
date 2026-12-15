@@ -28,3 +28,15 @@ Use Beans, a file-based ticketing system that stores tickets as files in the rep
 - Commit messages reference ticket IDs, creating a traceable link between planning and implementation
 - No external dependencies or accounts needed
 - The trade-off is no UI for board views or filtering — but for a project of this size, file-based tracking is sufficient
+
+## Addendum (2026-12-15): Tickets kept in a private repository
+
+The Obscura repository is public, but the backlog is not meant to be. The
+beans config (`.beans.yml`) stays in this repository, while the tickets in
+`.beans/` now live in a separate private repository. It is checked out at
+`.beans/`, which this repository gitignores. The tickets are still
+version-controlled, just not next to the code.
+
+Maintainers still add ticket IDs to their commit messages. For other
+contributors they are optional (see `CONTRIBUTING.md`), since they cannot see
+the tickets.
