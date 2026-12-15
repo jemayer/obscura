@@ -101,7 +101,7 @@ For example: `fix(exif): read metadata from WebP containers` or `docs(cli): docu
 
 Common types are `feat`, `fix`, `docs`, `test`, `refactor`, `style`, and `chore`. The scope is usually the module or area you touched (`exif`, `images`, `recover`, `theme`, …).
 
-Maintainers also append an internal ticket ID (e.g. `[obscura-4z74]`) — you don't need to do that.
+Maintainers also append a ticket ID (e.g. `[obscura-4z74]`). The open tickets are in [`.beans/`](.beans/), managed with [beans](https://github.com/hmans/beans). You don't need to add an ID yourself. Older IDs may refer to tickets that were never published.
 
 ## License
 
