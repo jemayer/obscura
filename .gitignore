@@ -1,7 +1,6 @@
 # Claude
 .claude/
 .beans/
-.beans.yml
 
 # ============================================================
 # Build artifacts — always regenerated, never committed
