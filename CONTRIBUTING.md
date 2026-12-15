@@ -76,6 +76,19 @@ Docs are part of the change, not a follow-up. If your pull request changes behav
 
 Significant technical choices — a new dependency, a new pipeline stage, a change in how data is interpreted — are recorded as ADRs in [`docs/adr/`](docs/adr/). If your change makes such a choice, add a **new** ADR (next free number, same structure as the existing ones) rather than rewriting an old one. If it supersedes an earlier decision, say so in both. When in doubt, ask in the issue.
 
+## Using AI Coding Agents
+
+Obscura is built with AI coding agents, and you're welcome to use them too. The bar is the same for every pull request:
+
+- **You own the change.** Be able to explain it, or show it works, ideally with tests in the pull request. "The agent wrote it" isn't an answer in review.
+- **Keep it small.** Agents make big diffs cheap, but reviewing them is still expensive. [One topic per pull request](#before-you-start).
+- **Make the tests meaningful.** A test should fail when the behaviour breaks, not just restate the code.
+- **Say so.** Mention substantial agent use in the pull request, or keep the `Co-Authored-By:` trailer. It's not held against you.
+- **Write issues and comments yourself.** Report only what you've confirmed.
+- **Respect licenses.** Don't contribute code an agent reproduced from an incompatibly licensed source.
+
+[`CLAUDE.md`](CLAUDE.md) gives agents an overview of the pipeline and conventions. It's plain Markdown, so any tool can use it, and fixes to it are welcome.
+
 ## Commits
 
 We use [Conventional Commits](https://www.conventionalcommits.org/):
