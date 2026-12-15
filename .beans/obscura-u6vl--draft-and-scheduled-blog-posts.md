@@ -10,7 +10,7 @@ updated_at: 2026-03-05T13:15:50Z
 
 ## Problem
 
-Obscura currently publishes every Markdown file in `content/posts/`. There's no way to work on a post without it appearing on the site, and no way to prepare posts for future publication. Both are standard features in any publishing workflow.
+Obscura currently publishes every Markdown file in `site/content/posts/`. There's no way to work on a post without it appearing on the site, and no way to prepare posts for future publication. Both are standard features in any publishing workflow.
 
 ## Requirements
 
@@ -31,4 +31,4 @@ Obscura currently publishes every Markdown file in `content/posts/`. There's no 
 - The post loader (`src/markdown.ts` or wherever posts are loaded) needs a filtering step
 - Draft/scheduled status should be visible in the build summary (if that feature exists): "2 drafts, 1 scheduled"
 - Photo shortcodes in drafts should still be validated but the referenced photos should not appear in "Recent Shots" or cross-reference back-links for unpublished posts
-- Pages (`content/pages/`) could also support `draft: true` — worth considering but lower priority
+- Pages (`site/content/pages/`) could also support `draft: true` — worth considering but lower priority

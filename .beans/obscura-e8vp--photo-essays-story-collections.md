@@ -17,7 +17,7 @@ This is a staple format for documentary and travel photographers. Magazines like
 ## Requirements
 
 - A new content type: **story** (or "essay" — naming TBD)
-- Lives in `content/stories/` as a Markdown file with YAML frontmatter
+- Lives in `site/content/stories/` as a Markdown file with YAML frontmatter
 - Contains a sequence of photo references interleaved with Markdown text
 - Each photo reference can optionally include an inline caption that overrides the sidecar caption (context-specific)
 - Stories appear on their own index page (e.g. `/stories/`) and have individual permalink pages

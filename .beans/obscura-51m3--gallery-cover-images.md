@@ -14,7 +14,7 @@ On the gallery index page (`/photography/`), each gallery is represented by... i
 
 ## Requirements
 
-- Add an optional `cover` field to gallery entries in `config/galleries.yaml`, referencing a photo slug within that gallery
+- Add an optional `cover` field to gallery entries in `site/config/galleries.yaml`, referencing a photo slug within that gallery
 - If `cover` is set, use that photo's thumbnail as the gallery's representative image on the index page
 - If `cover` is omitted, fall back to the current behavior (first photo by date, or first in directory order)
 - Validate at build time: if `cover` references a photo that doesn't exist in the gallery, hard error

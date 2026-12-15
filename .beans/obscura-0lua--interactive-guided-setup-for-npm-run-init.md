@@ -11,7 +11,7 @@ parent: obscura-5mpy
 
 ## Problem
 
-`npm run init` currently copies example files silently. A new user still has to manually open `config/site.yaml` and edit the title, base URL, and theme — values they definitely know at setup time. This is unnecessary friction in the onboarding flow.
+`npm run init` currently copies example files silently. A new user still has to manually open `site/config/site.yaml` and edit the title, base URL, and theme — values they definitely know at setup time. This is unnecessary friction in the onboarding flow.
 
 ## Requirements
 
@@ -19,7 +19,7 @@ parent: obscura-5mpy
   - Site title
   - Base URL (with a sensible default like `http://localhost:8080`)
   - Author/photographer name
-- Write the answers directly into the generated `config/site.yaml`
+- Write the answers directly into the generated `site/config/site.yaml`
 - If stdin is not a TTY (CI, piped input), fall back to the current silent copy behavior
 - Keep the flow short — no more than 4-5 questions. Respect the "not necessarily a developer" target user
 
