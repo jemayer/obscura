@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Smaller changes
+
+- **Documentation:** [CONTRIBUTING.md](CONTRIBUTING.md) has a new section on using AI coding agents.
+
 ## 0.3.0 — 2026-12-11
 
 ### Upgrading from 0.2.x
