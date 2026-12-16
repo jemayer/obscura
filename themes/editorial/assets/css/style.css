@@ -674,10 +674,11 @@ a:hover {
 }
 
 /* --------------------------------------------------------------------------
-   Photo Card (shortcode embed in blog posts)
+   Photo and Map Cards (shortcode embeds)
    -------------------------------------------------------------------------- */
 
-.photo-card {
+.photo-card,
+.map-card {
   margin: var(--space-xl) 0;
   border: 1px solid var(--color-border);
   background: var(--color-surface);
@@ -694,7 +695,8 @@ a:hover {
   border-bottom: none;
 }
 
-.photo-card__image {
+.photo-card__image,
+.map-card__image {
   overflow: hidden;
   background: var(--color-bg-subtle);
 }
@@ -710,7 +712,8 @@ a:hover {
   transform: scale(1.02);
 }
 
-.photo-card__info {
+.photo-card__info,
+.map-card__info {
   padding: var(--space-md);
   display: flex;
   justify-content: space-between;
@@ -718,13 +721,15 @@ a:hover {
   gap: var(--space-md);
 }
 
-.photo-card__title {
+.photo-card__title,
+.map-card__title {
   font-family: var(--font-display);
   font-size: var(--font-size-base);
   font-weight: 600;
 }
 
-.photo-card__meta {
+.photo-card__meta,
+.map-card__meta {
   font-size: var(--font-size-xs);
   color: var(--color-text-tertiary);
   white-space: nowrap;
@@ -910,13 +915,15 @@ a:hover {
   margin: var(--space-2xl) 0;
 }
 
-/* Images and photo cards inside post/page body break out of narrow width.
+/* Images and embedded cards inside post/page body break out of narrow width.
    Target width: 57rem (halves the margin between 42rem text and 72rem container).
    Falls back to inline at small viewports. */
 .post-body p:has(> img),
 .post-body .photo-card,
+.post-body .map-card,
 .page-body p:has(> img),
-.page-body .photo-card {
+.page-body .photo-card,
+.page-body .map-card {
   max-width: 57rem;
   width: calc(100% + 15rem);
   margin-left: -7.5rem;
@@ -926,8 +933,10 @@ a:hover {
 @media (max-width: 60em) {
   .post-body p:has(> img),
   .post-body .photo-card,
+  .post-body .map-card,
   .page-body p:has(> img),
-  .page-body .photo-card {
+  .page-body .photo-card,
+  .page-body .map-card {
     width: 100%;
     max-width: none;
     margin-left: 0;

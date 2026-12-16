@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { resolve } from 'node:path';
-import { mkdir, rm, stat } from 'node:fs/promises';
+import { mkdir, readFile, rm, stat } from 'node:fs/promises';
 import sharp from 'sharp';
 import { processAllPhotosWithCache } from '../src/image-cache.js';
 import type { ImageConfig } from '../src/types.js';
@@ -41,6 +41,92 @@ afterAll(async () => {
 });
 
 describe('image cache', () => {
+  it('watermarks both panoramic orientations and refreshes variants when the artwork changes', async () => {
+    const watermarkPath = resolve(WORK_DIR, 'watermark.png');
+    const photos = await Promise.all(
+      (
+        [
+          [340, 120],
+          [120, 340],
+        ] as const
+      ).map(async ([width, height]) => {
+        const slug = `panorama-${String(width)}`;
+        const sourcePath = resolve(WORK_DIR, `${slug}.png`);
+        await sharp({
+          create: { width, height, channels: 3, background: 'black' },
+        })
+          .png()
+          .toFile(sourcePath);
+        return { slug, gallerySlug: 'test', sourcePath };
+      }),
+    );
+    const config = {
+      ...CONFIG,
+      breakpoints: [100],
+      watermark_image: watermarkPath,
+      watermark_size: 0.35,
+      watermark_inset: 0.02,
+    };
+    const original = await processAllPhotosWithCache(
+      photos,
+      WORK_DIR,
+      DIST_DIR,
+      CONFIG,
+    );
+    const distPath = (path: string) => resolve(DIST_DIR, path.slice(1));
+    const thumbnails = await Promise.all(
+      photos.map(({ slug }) =>
+        readFile(distPath(original.get(slug)!.thumbnailPath)),
+      ),
+    );
+
+    for (const [color, opacity, expectedValue] of [
+      [255, 4, 255],
+      [255, 1, 64],
+      [0, 1, 0],
+    ] as const) {
+      await sharp({
+        create: {
+          width: 80,
+          height: 80,
+          channels: 4,
+          background: { r: color, g: color, b: color, alpha: 0.25 },
+        },
+      })
+        .png()
+        .toFile(watermarkPath);
+      const results = await processAllPhotosWithCache(
+        photos,
+        WORK_DIR,
+        DIST_DIR,
+        { ...config, watermark_opacity: opacity },
+      );
+
+      for (const [index, { slug }] of photos.entries()) {
+        const result = results.get(slug)!;
+        expect(result.variants).toHaveLength(2);
+        for (const { path, width, height } of result.variants) {
+          const shortSide = Math.min(width, height);
+          const offset =
+            Math.floor(shortSide * 0.02) + Math.ceil(shortSide * 0.24);
+          const pixel = await sharp(distPath(path))
+            .extract({
+              left: width - offset,
+              top: height - offset,
+              width: 1,
+              height: 1,
+            })
+            .raw()
+            .toBuffer();
+          expect(Math.abs(pixel[0]! - expectedValue)).toBeLessThan(15);
+        }
+        expect(await readFile(distPath(result.thumbnailPath))).toEqual(
+          thumbnails[index],
+        );
+      }
+    }
+  });
+
   it('invalidates cached variants when max_dimension changes', async () => {
     const first = await processAllPhotosWithCache(
       PHOTOS,

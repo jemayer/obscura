@@ -11,6 +11,10 @@ export interface ImageConfig {
    * smaller sources are never enlarged.
    */
   readonly max_dimension: number;
+  readonly watermark_image?: string;
+  readonly watermark_size?: number;
+  readonly watermark_inset?: number;
+  readonly watermark_opacity?: number;
 }
 
 /**
@@ -80,6 +84,8 @@ export interface SiteConfig {
   readonly description?: string | undefined;
   readonly subtitle?: string | undefined;
   readonly theme: string;
+  readonly map_style?: string;
+  readonly map_zoom?: number;
   readonly recent_shots_count: number;
   readonly images: ImageConfig;
   readonly license: string;
@@ -213,6 +219,7 @@ export interface Photo {
   readonly gallerySlug: string;
   readonly sourcePath: string;
   readonly metadata: PhotoMetadata;
+  readonly sidecarCoordinates?: readonly [longitude: number, latitude: number];
   readonly exif: ExifData;
   readonly variants: readonly ImageVariant[];
   readonly thumbnailPath: string;
@@ -245,6 +252,7 @@ export interface BlogPostFrontmatter {
 }
 
 export interface BlogPost {
+  readonly url?: string;
   readonly slug: string;
   readonly frontmatter: BlogPostFrontmatter;
   readonly content: string;
@@ -309,6 +317,7 @@ export interface CrossReferenceGraph {
 // ---------------------------------------------------------------------------
 
 export interface BuildContext {
+  readonly postCollections?: readonly import('./post-collections.js').PostCollection[];
   readonly siteConfig: SiteConfig;
   readonly galleries: readonly Gallery[];
   readonly posts: readonly BlogPost[];

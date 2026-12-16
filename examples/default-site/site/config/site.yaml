@@ -7,6 +7,9 @@ title: "Obscura - A Static Site Generator for Photographers only"
 # description: "Photography portfolio by Your Name"
 theme: editorial
 recent_shots_count: 10
+# Defaults for embedded map shortcodes.
+# map_style: https://tiles.openfreemap.org/styles/positron
+# map_zoom: 10
 # Default license for all photos (can be overridden per-photo in sidecar YAML).
 # Options: all-rights-reserved, CC-BY-4.0, CC-BY-SA-4.0, CC-BY-NC-4.0,
 #          CC-BY-NC-SA-4.0, CC-BY-ND-4.0, CC-BY-NC-ND-4.0, CC0-1.0,

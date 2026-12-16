@@ -12,6 +12,7 @@ import type { ImageConfig, ImageVariant } from './types.js';
 import {
   imageWebPath,
   processPhoto,
+  loadWatermark,
   IMAGE_PIPELINE_VERSION,
 } from './image-processing.js';
 import type { ProcessPhotoResult } from './image-processing.js';
@@ -62,7 +63,10 @@ async function computeFileHash(filePath: string): Promise<string> {
   return createHash('sha256').update(content).digest('hex');
 }
 
-function computeParamsHash(config: ImageConfig): string {
+function computeParamsHash(
+  config: ImageConfig,
+  watermark: Buffer | undefined,
+): string {
   const params = JSON.stringify({
     // The pipeline version is part of the key so that changes to the image
     // processing code invalidate the cache, not just changes to config.
@@ -70,6 +74,12 @@ function computeParamsHash(config: ImageConfig): string {
     breakpoints: config.breakpoints,
     webp_quality: config.webp_quality,
     max_dimension: config.max_dimension,
+    watermark: watermark && {
+      hash: createHash('sha256').update(watermark).digest('hex'),
+      size: config.watermark_size,
+      inset: config.watermark_inset,
+      opacity: config.watermark_opacity,
+    },
   });
   return createHash('sha256').update(params).digest('hex');
 }
@@ -179,11 +189,33 @@ export async function processPhotoWithCache(
   manifest: CacheManifest,
   listings: DirListings = new Map(),
 ): Promise<CachedProcessResult> {
-  const fileHash = await computeFileHash(sourcePath);
-  const paramsHash = computeParamsHash(config);
-  const cacheKey = computeCacheKey(fileHash, paramsHash);
+  const watermark = await loadWatermark(config);
+  const cacheKey = computeCacheKey(
+    await computeFileHash(sourcePath),
+    computeParamsHash(config, watermark),
+  );
+  return processCachedPhoto(
+    sourcePath,
+    gallerySlug,
+    distDir,
+    config,
+    watermark,
+    cacheKey,
+    manifest.entries[photoSlug],
+    listings,
+  );
+}
 
-  const cached = manifest.entries[photoSlug];
+async function processCachedPhoto(
+  sourcePath: string,
+  gallerySlug: string,
+  distDir: string,
+  config: ImageConfig,
+  watermark: Buffer | undefined,
+  cacheKey: string,
+  cached: CacheEntry | undefined,
+  listings: DirListings,
+): Promise<CachedProcessResult> {
   if (cached && cached.hash === cacheKey) {
     // Same pixels. If only the naming rules changed since the entry was
     // written, rename the files instead of re-encoding them (ADR-013).
@@ -204,7 +236,13 @@ export async function processPhotoWithCache(
     }
   }
 
-  const result = await processPhoto(sourcePath, gallerySlug, distDir, config);
+  const result = await processPhoto(
+    sourcePath,
+    gallerySlug,
+    distDir,
+    config,
+    watermark,
+  );
 
   return { result, fromCache: false, renamed: false };
 }
@@ -224,6 +262,8 @@ export async function processAllPhotosWithCache(
   // Only photos in this build: entries of deleted or renamed photos are
   // dropped instead of being carried forward forever.
   const newEntries: Record<string, CacheEntry> = {};
+  const watermark = await loadWatermark(config);
+  const paramsHash = computeParamsHash(config, watermark);
   let cacheHits = 0;
   let renamedPhotos = 0;
   // Each folder is listed once, when a cached entry first needs it. Files
@@ -232,13 +272,18 @@ export async function processAllPhotosWithCache(
   const listings: DirListings = new Map();
 
   for (const photo of photos) {
-    const { result, fromCache, renamed } = await processPhotoWithCache(
+    const cacheKey = computeCacheKey(
+      await computeFileHash(photo.sourcePath),
+      paramsHash,
+    );
+    const { result, fromCache, renamed } = await processCachedPhoto(
       photo.sourcePath,
-      photo.slug,
       photo.gallerySlug,
       distDir,
       config,
-      manifest,
+      watermark,
+      cacheKey,
+      manifest.entries[photo.slug],
       listings,
     );
 
@@ -254,10 +299,8 @@ export async function processAllPhotosWithCache(
         thumbnailPath: result.thumbnailPath,
       };
     } else {
-      const fileHash = await computeFileHash(photo.sourcePath);
-      const paramsHash = computeParamsHash(config);
       newEntries[photo.slug] = {
-        hash: computeCacheKey(fileHash, paramsHash),
+        hash: cacheKey,
         variants: result.variants,
         thumbnailPath: result.thumbnailPath,
       };

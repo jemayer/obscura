@@ -3,7 +3,8 @@ import { resolve } from 'node:path';
 import type { Gallery, GalleryEntry, Photo } from './types.js';
 import { readExif } from './exif.js';
 import type { ExifWarning } from './exif.js';
-import { loadAndMergeMetadata } from './metadata.js';
+import { loadSidecar, mergeMetadata } from './metadata.js';
+import { mapCoordinates } from './maps.js';
 import { isPhotoFile } from './sidecar.js';
 import { SlugIndex } from './slugs.js';
 
@@ -40,9 +41,14 @@ async function loadPhotosForGallery(
       warnings.push(exifResult.warning);
     }
 
-    const metadata = await loadAndMergeMetadata(
-      sourcePath,
+    const sidecar = await loadSidecar(sourcePath);
+    const sidecarCoordinates = mapCoordinates(
+      sidecar?.gps_lon,
+      sidecar?.gps_lat,
+    );
+    const metadata = mergeMetadata(
       exifResult.data,
+      sidecar,
       defaultLicense,
       defaultPhotographer,
     );
@@ -52,6 +58,7 @@ async function loadPhotosForGallery(
       gallerySlug,
       sourcePath,
       metadata,
+      ...(sidecarCoordinates && { sidecarCoordinates }),
       exif: exifResult.data,
       variants: [],
       thumbnailPath: '',

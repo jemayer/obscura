@@ -26,7 +26,9 @@ function isSidecar(value: unknown): value is RawSidecar {
   return typeof value === 'object' && value !== null;
 }
 
-async function loadSidecar(photoPath: string): Promise<RawSidecar | undefined> {
+export async function loadSidecar(
+  photoPath: string,
+): Promise<RawSidecar | undefined> {
   const sidecarPath = sidecarPathForPhoto(photoPath);
   try {
     const content = await readFile(sidecarPath, 'utf-8');

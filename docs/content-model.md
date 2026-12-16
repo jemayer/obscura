@@ -55,6 +55,18 @@ site/content/photos/street/
 
 This is useful for longer introductions, photographer's notes, or contextual information that doesn't fit in the plain-text `description` field.
 
+### Embedded Maps
+
+Put a map shortcode in its own paragraph in a Markdown post or page. Leave a blank line between the shortcode and surrounding content.
+
+```md
+{{< map "backroads/judah-logan-road-bedford-august" "Judah Logan Road" >}}
+```
+
+The first argument identifies a photo by gallery and photo slug. The second is the text shown when a reader clicks the marker. The photo's YAML sidecar must contain numeric `gps_lat` and `gps_lon` values. Obscura passes them to MapLibre in longitude, latitude order. A missing photo or invalid coordinates produces an HTML comment in place of the map.
+
+MapLibre and the map tiles load in the reader's browser. The generated page includes the sidecar coordinates, so only embed locations you intend to share.
+
 ### Supported Image Formats
 
 JPEG (`.jpg`, `.jpeg`), PNG (`.png`), TIFF (`.tif`, `.tiff`), WebP (`.webp`).
@@ -73,6 +85,8 @@ All site-wide settings live in `site/config/site.yaml`. Here is a complete refer
 | `description` | string | no | — | Short site description for OpenGraph/SEO meta tags (not displayed on the page) |
 | `theme` | string | yes | `editorial` | Theme to use (looks in `site/themes/` first, then `themes/`) |
 | `recent_shots_count` | number | yes | `12` | Number of photos shown in the "Recent Shots" section on the homepage |
+| `map_style` | string | no | `https://tiles.openfreemap.org/styles/positron` | MapLibre style URL for map shortcodes |
+| `map_zoom` | number | no | `10` | Initial zoom for map shortcodes (0–24) |
 | `license` | string | yes | `all-rights-reserved` | Default license for all photos. Options: `all-rights-reserved`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `CC-BY-NC-4.0`, `CC-BY-NC-SA-4.0`, `CC-BY-ND-4.0`, `CC-BY-NC-ND-4.0`, `CC0-1.0`, or any custom text |
 | `default_photographer` | string | no | — | Default photographer name for all photos (can be overridden per-photo in sidecar YAML) |
 | `hero_image` | string | no | auto-detected | Homepage hero image as `gallery-slug/photo-slug`. If omitted, the first landscape photo from recent shots is used |
@@ -209,8 +223,10 @@ Each item has a `label` (display text) and a `url` (link target):
 
 | URL format | Example | Description |
 |-----------|---------|-------------|
-| Built-in keyword | `photography`, `tags`, `locations`, `blog` | Links to the corresponding section |
+| Built-in keyword | `photography`, `tags`, `locations` | Links to the corresponding section |
+| Blog alias | `blog` | Links to the collection with the key `blog` |
 | Page reference | `page:about` | Links to a page in `site/content/pages/`. Build fails if the page doesn't exist |
+| Post collection | `posts:indiana-history` | Links to a collection defined in `site/config/posts.yaml` |
 | Literal path | `/custom/page/` | Used as-is (with `base_path` prepended) |
 | External URL | `https://prints.example.com` | Opens in a new tab |
 
@@ -302,7 +318,7 @@ galleries:
 
 ## Blog Posts
 
-Markdown files in `site/content/posts/`. The filename (without `.md`) becomes the URL slug.
+By default, Markdown files in `site/content/posts/` appear under `/blog/`. The filename (without `.md`) becomes the URL slug.
 
 ### Frontmatter
 
@@ -323,6 +339,37 @@ summary: A short description for the blog index
 | `date`    | date     | yes      | Publication date, `YYYY-MM-DD` — shown as written in any timezone |
 | `tags`    | string[] | yes      | Tags (can be empty `[]`)              |
 | `summary` | string   | no       | Shown on blog index and RSS feed      |
+
+### Post collections
+
+Create `site/config/posts.yaml` to give each series its own title, source directory, and URL.
+
+```yaml
+collections:
+  indiana-history:
+    title: Backroads and Indiana history
+    source: posts/indiana-history
+    url: /backroads-indiana/
+  erlang:
+    title: Erlang
+    source: posts/erlang
+    url: /erlang/
+```
+
+Sources are directories relative to `site/content/`. Each collection lists the Markdown files directly inside its source directory, newest first by frontmatter date. For example, `site/content/posts/indiana-history/covered-bridges.md` appears on the `/backroads-indiana/` index and has its own page at `/backroads-indiana/covered-bridges/`. The same filename can appear in multiple collections with distinct URLs.
+
+The default navigation adds a link for each collection. If you define your own menu in `site.yaml`, use `url: posts:indiana-history` to link by collection key. The RSS feed includes posts from all collections, newest first.
+
+Without `posts.yaml`, the generator uses `site/content/posts/` and `/blog/`. With the file present, it generates the collections you list. To keep the original blog alongside other collections, add the following entry under `collections`:
+
+```yaml
+  blog:
+    title: Blog
+    source: posts
+    url: /blog/
+```
+
+Use `collections: {}` to generate a site without any post collections. Each configured source directory must exist. Choose collection URLs outside the routes reserved for photography, tags, locations, and assets, and avoid URLs already used by pages or other collections.
 
 ### Photo Shortcode
 
