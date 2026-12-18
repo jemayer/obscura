@@ -42,6 +42,21 @@ A 90s fanzine from the Kiez: photocopied paper, tape, label-maker strips and a t
 
 Photos are never filtered, recoloured or transformed: the zine look stays around them. Fonts ship with the theme (Anton, Courier Prime, Special Elite, Stardos Stencil; licences in `themes/kiezkicker/assets/fonts/`), so the theme makes no third-party requests.
 
+## Switching Themes
+
+1. Set `theme:` in `site/config/site.yaml` to the new theme's name.
+2. Run `npm run build`. A clean build isn't needed: every build renders all pages again and replaces the theme's files in `dist/`, so nothing of the old theme is left. Processed photos don't depend on the theme and stay cached. `npm run dev` rebuilds by itself when `site.yaml` changes.
+3. Deploy as usual.
+
+Switching doesn't touch anything in `site/` and keeps every URL, so links, bookmarks and the feed keep working. You can switch back at any time the same way.
+
+Worth knowing:
+
+- **Deploy with deletion.** With rsync, use `--delete` (as in the [deployment guide](deployment.md)) so the old theme's files are removed from the server. Without it they stay there unused.
+- **Browser caches.** All themes load their stylesheet from the same address (`assets/theme/css/style.css`). For a short time after deploying, a visitor's browser may still use the old cached stylesheet with the new pages (on GitHub Pages for up to about 10 minutes). A reload fixes it.
+- **Your own copy wins.** If `site/themes/<name>/` exists, it is used instead of the built-in theme of that name, even if it's an old copy.
+- **Dark mode choice is kept.** Visitors who picked light or dark mode keep that choice in the new theme.
+
 ## Theme Structure
 
 Each theme lives in its own folder:
