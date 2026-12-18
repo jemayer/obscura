@@ -115,6 +115,15 @@ To have Claude Code work with the tickets, add the beans hooks to your personal,
 
 `beans prime` tells the agent to track all its work as tickets, so only add it if that's what you want.
 
+## Branches and Pull Requests
+
+`main` only changes through pull requests, and only once CI is green. Maintainers work the same way.
+
+- **Branch off an up-to-date `main`** and keep the branch short-lived: one topic, merged within days, deleted after the merge.
+- **Name it `<type>/<topic>`**, using the commit types below: `fix/webp-exif`, `docs/cli-flags`, `feat/gallery-covers`.
+- **Pull requests are squash-merged**, so the pull request title becomes the commit on `main`. Write it as a [Conventional Commit](#commits). The commits on your branch can be as granular as you like.
+- **If `main` moves on**, rebase your branch onto it or merge `main` in, whichever you prefer.
+
 ## Commits
 
 We use [Conventional Commits](https://www.conventionalcommits.org/):
