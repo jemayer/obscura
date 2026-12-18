@@ -67,7 +67,10 @@
       <p class="photo-detail__caption">{{ photo.metadata.caption }}</p>
       {% endif %}
 
-      <ul class="photo-meta">
+      {#- Index card: editorial's metadata list, unchanged for recovery,
+          on lined card paper. Rows are captured first, so a photo with no
+          rows gets no empty card. -#}
+      {% set card_rows %}
         {% if "photographer" in site.photo_display_fields %}
         {% if photo.metadata.photographer %}
         <li>
@@ -143,13 +146,25 @@
           <span class="photo-meta__label">Tags</span>
           <span class="photo-meta__value photo-meta__tags">
             {% for tag in photo.metadata.tags %}
-            <a class="tag" href="{{ ('/tags/' + (tag | slugifytag) + '/') | url }}">{{ tag }}</a>
+            <a class="tag kk-sticker{% if loop.index % 3 == 2 %} kk-sticker--red{% elif loop.index % 3 == 0 %} kk-sticker--brown{% endif %}" href="{{ ('/tags/' + (tag | slugifytag) + '/') | url }}">{{ tag }}</a>
             {% endfor %}
           </span>
         </li>
         {% endif %}
         {% endif %}
-      </ul>
+      {% endset %}
+      {% if card_rows | trim %}
+      {% set monate = ['JAN', 'FEB', 'MÄR', 'APR', 'MAI', 'JUN', 'JUL', 'AUG', 'SEP', 'OKT', 'NOV', 'DEZ'] %}
+      <div class="kk-card">
+        <p class="kk-card__title">Karteikarte · Foto</p>
+        {% if photo.metadata.date %}
+        <span class="kk-stamp" aria-hidden="true">{{ photo.metadata.date | dateformat("DD") }} {{ monate[(photo.metadata.date | dateformat("MM") | int) - 1] }} {{ photo.metadata.date | dateformat("YYYY") }}</span>
+        {% endif %}
+        <ul class="photo-meta">
+          {{ card_rows | safe }}
+        </ul>
+      </div>
+      {% endif %}
 
       {% if back_links.length %}
       <div class="photo-backlinks">
@@ -166,7 +181,7 @@
 
       {% if gallery.listed %}
       <div class="photo-detail__back">
-        <a href="{{ ('/photography/' + gallery.slug + '/') | url }}">&larr; Back to {{ gallery.title }}</a>
+        <a class="kk-arrow-link" href="{{ ('/photography/' + gallery.slug + '/') | url }}"><span class="kk-arrow" aria-hidden="true">&#x2190;</span> Back to {{ gallery.title }}</a>
       </div>
       {% endif %}
     </div>

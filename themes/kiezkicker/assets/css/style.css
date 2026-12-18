@@ -45,7 +45,9 @@
   --color-link-hover: #3f3125;
   --color-overlay: rgba(63, 49, 37, 0.75);
   --color-overlay-light: rgba(63, 49, 37, 0.04);
-  --color-highlight: #e2001a;
+  /* Editorial uses the highlight colour for small link text: the darker
+     red keeps it above WCAG AA on paper. */
+  --color-highlight: #c00016;
   --color-highlight-muted: rgba(226, 0, 26, 0.25);
   --color-marker: rgba(226, 0, 26, 0.16);
   --color-marker-edge: rgba(226, 0, 26, 0.06);
@@ -2657,4 +2659,218 @@ a.kk-sticker:focus-visible {
     border-bottom: 3px dotted var(--kk-ink-dim);
     min-width: 2rem;
   }
+}
+
+/* --------------------------------------------------------------------------
+   Photo page: the photo straight and untouched, the typed index card
+   -------------------------------------------------------------------------- */
+
+.photo-detail__image img {
+  border: 2px solid var(--kk-ink);
+}
+
+.photo-detail__title {
+  font-family: var(--kk-font-head);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  color: var(--kk-ink);
+  overflow-wrap: anywhere;
+}
+
+.photo-detail__caption {
+  font-family: var(--kk-font-type);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--kk-ink);
+}
+
+.kk-card {
+  position: relative;
+  align-self: start;
+  margin-top: var(--space-md);
+  padding: 1.1rem 1.25rem 2.25rem;
+  background-color: var(--kk-paper-light);
+  /* red header rule, then blue ruled lines */
+  background-image:
+    linear-gradient(transparent 0 2.65rem, var(--kk-red) 2.65rem calc(2.65rem + 2px), transparent calc(2.65rem + 2px)),
+    repeating-linear-gradient(transparent 0 1.6rem, rgba(96, 130, 200, 0.28) 1.6rem calc(1.6rem + 1px));
+  background-position: 0 0, 0 2.9rem;
+  border: 2px solid var(--kk-ink);
+  box-shadow: var(--kk-shadow);
+  color: var(--kk-ink);
+}
+
+.kk-card::before {
+  content: '';
+  position: absolute;
+  top: -0.7rem;
+  left: 40%;
+  width: 5rem;
+  height: 1.35rem;
+  background: var(--kk-tape);
+  border-left: 1px dashed var(--kk-shadow-color);
+  border-right: 1px dashed var(--kk-shadow-color);
+  transform: rotate(-3deg);
+}
+
+.kk-card__title {
+  margin: 0 0 1rem;
+  font-family: var(--kk-font-type);
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.kk-card .photo-meta {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--kk-font-type);
+}
+
+.kk-card .photo-meta li {
+  display: grid;
+  grid-template-columns: 8.5em 1fr;
+  gap: 0 0.5rem;
+  padding: 0;
+  border: 0;
+  line-height: 1.6rem;
+}
+
+.kk-card .photo-meta__label {
+  font-family: var(--kk-font-type);
+  font-size: 0.95rem;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--kk-ink-dim);
+}
+
+.kk-card .photo-meta__value {
+  text-align: left;
+  font-family: var(--kk-font-type);
+  font-size: 0.95rem;
+  color: var(--kk-ink);
+  overflow-wrap: anywhere;
+}
+
+.kk-card .photo-meta__value a:not(.tag) {
+  color: var(--kk-ink);
+  border-bottom: 2px solid var(--kk-ink);
+}
+
+/* Tags: die-cut stickers stuck onto the card, over its bottom edge */
+.kk-card .photo-meta li.photo-meta__tags-row {
+  grid-template-columns: 1fr;
+  margin-top: 0.75rem;
+}
+
+.kk-card .photo-meta__tags-row .photo-meta__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.kk-card .photo-meta__tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 0.6rem 0.5rem;
+  margin-bottom: -3.25rem;
+  position: relative;
+  z-index: 1;
+}
+
+.kk-card .photo-meta__tags a.tag.kk-sticker {
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.95rem;
+  letter-spacing: 0;
+}
+
+.kk-sticker::before,
+.tag.kk-sticker + .tag.kk-sticker::before {
+  content: none;
+}
+
+/* Phones: the stamp sits on its own line under the heading, right-aligned;
+   from desktops it is pressed onto the heading's right end. */
+.kk-card .kk-stamp {
+  display: block;
+  width: max-content;
+  margin: -0.25rem 0.25rem 0.75rem auto;
+  font-size: 1rem;
+  pointer-events: none;
+}
+
+@media (min-width: 64em) {
+  .kk-card .kk-stamp {
+    position: absolute;
+    margin: 0;
+    right: 0.75rem;
+    top: 0.45rem;
+  }
+}
+
+.kk-card:has(.photo-meta__tags-row) {
+  margin-bottom: 2.5rem;
+}
+
+@media (min-width: 48em) {
+  .photo-detail__body > .kk-card {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    transform: rotate(0.8deg);
+  }
+
+  .kk-card .photo-meta {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+/* Hand-drawn arrow links */
+.kk-arrow-link {
+  font-family: var(--kk-font-type);
+  color: var(--kk-ink);
+  border-bottom: 2px solid var(--kk-ink);
+}
+
+.kk-arrow {
+  display: inline-block;
+  font-family: var(--kk-font-head);
+  font-size: 1.4em;
+  line-height: 1;
+  color: var(--kk-red);
+  transform: rotate(-8deg) translateY(1px);
+}
+
+.photo-backlinks__title {
+  font-family: var(--kk-font-type);
+}
+
+.photo-backlinks__list a {
+  font-family: var(--kk-font-type);
+  font-size: 0.95rem;
+}
+
+/* a.tag (editorial) outranks the sticker colours; restate them for links */
+a.tag.kk-sticker {
+  color: var(--kk-ink);
+}
+
+a.tag.kk-sticker--red,
+a.tag.kk-sticker--red:hover {
+  color: var(--kk-on-red);
+}
+
+a.tag.kk-sticker--brown,
+a.tag.kk-sticker--brown:hover {
+  color: #f6f3ed;
 }

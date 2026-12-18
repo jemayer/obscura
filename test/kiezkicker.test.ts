@@ -298,4 +298,99 @@ describe('kiezkicker theme', () => {
       expect(location('.kk-thumb').length).toBeGreaterThan(0);
     }, 60_000);
   });
+
+  describe('photo page', () => {
+    const photoPage = 'photography/test-gallery/test-photo/index.html';
+
+    it('shows metadata on an index card', async () => {
+      const $ = await page(await buildKk(), photoPage);
+      expect($('.kk-card .photo-meta').length).toBe(1);
+      expect($('.kk-card .kk-card__title').text().trim()).toBe(
+        'Karteikarte · Foto',
+      );
+      expect($('.kk-card .kk-stamp').text().trim()).toBe('15 JUN 2024');
+    }, 60_000);
+
+    it('follows photo_display_fields', async () => {
+      const site = await buildKk({
+        siteYaml: { photo_display_fields: ['-camera'] },
+      });
+      const $ = await page(site, photoPage);
+      const labels = $('.photo-meta__label')
+        .map((_, el) => $(el).text().trim())
+        .get();
+      expect(labels).not.toContain('Camera');
+      expect(labels).toContain('Location');
+    }, 60_000);
+
+    it('puts tag stickers on the card', async () => {
+      const $ = await page(await buildKk(), photoPage);
+      const last = $('.kk-card .photo-meta > li').last();
+      expect(last.find('.photo-meta__label').text().trim()).toBe('Tags');
+      const tags = last.find('a.tag');
+      expect(tags.length).toBe(1);
+      expect(tags.first().hasClass('kk-sticker')).toBe(true);
+    }, 60_000);
+
+    it('shows only existing rows for a sparse photo', async () => {
+      const site = await buildKk({
+        prepare: async (dir) => {
+          const gallery = resolve(photosDir(dir), 'test-gallery');
+          await cp(
+            resolve(gallery, 'test-photo.jpg'),
+            resolve(gallery, 'bare.jpg'),
+          );
+          await writeFile(resolve(gallery, 'bare.yaml'), 'title: Bare\n');
+        },
+      });
+      const $ = await page(site, 'photography/test-gallery/bare/index.html');
+      const labels = $('.photo-meta__label')
+        .map((_, el) => $(el).text().trim())
+        .get();
+      for (const absent of ['Camera', 'Lens', 'Settings', 'Tags']) {
+        expect(labels).not.toContain(absent);
+      }
+      $('.photo-meta__value').each((_, el) => {
+        expect($(el).text().trim()).not.toBe('');
+      });
+    }, 60_000);
+
+    it('omits the card when no row remains', async () => {
+      const site = await buildKk({
+        siteYaml: {
+          photo_display_fields: [
+            '-date',
+            '-camera',
+            '-lens',
+            '-settings',
+            '-location',
+            '-tags',
+            '-photographer',
+            '-license',
+          ],
+        },
+      });
+      const $ = await page(site, photoPage);
+      expect($('.kk-card').length).toBe(0);
+      expect($('.photo-detail__title').text().trim()).toBe('Test Photo');
+    }, 60_000);
+
+    it('uses German month abbreviations on the stamp', async () => {
+      const site = await buildKk({
+        prepare: async (dir) => {
+          const gallery = resolve(photosDir(dir), 'test-gallery');
+          await cp(
+            resolve(gallery, 'test-photo.jpg'),
+            resolve(gallery, 'winter.jpg'),
+          );
+          await writeFile(
+            resolve(gallery, 'winter.yaml'),
+            'title: Winter\ndate: 2019-12-20\n',
+          );
+        },
+      });
+      const $ = await page(site, 'photography/test-gallery/winter/index.html');
+      expect($('.kk-stamp').text().trim()).toBe('20 DEZ 2019');
+    }, 60_000);
+  });
 });
