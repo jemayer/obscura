@@ -19,25 +19,58 @@
 {% endblock %}
 
 {% block content %}
-{# ── Hero section ── #}
-{% if hero %}
-<section class="hero">
-  {% if hero.photo.variants.length %}
-  <img class="hero__image"
-       src="{{ (hero.photo.variants | bestvariant(2400)).path | url }}"
-       srcset="{{ hero.photo.variants | srcset }}"
-       sizes="100vw"
-       alt="{{ hero.photo.metadata.title or (hero.photo.slug | bareslug) }}"
-       decoding="async">
-  {% endif %}
-  <div class="hero__scrim"></div>
-  <div class="hero__content">
-    <div class="hero__rule"></div>
-    <h1 class="hero__title">{{ site.title }}</h1>
-    {% if site.subtitle %}<p class="hero__subtitle">{{ site.subtitle }}</p>{% endif %}
+{# ── Cover ── #}
+<section class="kk-cover">
+  <div class="kk-masthead">
+    <div class="kk-masthead__title">
+      <h1 class="kk-masthead__name">{{ site.title }}<span class="kk-masthead__bang" aria-hidden="true">!</span></h1>
+      {% if site.subtitle %}<p class="hero__subtitle kk-masthead__subtitle">{{ site.subtitle }}</p>{% endif %}
+    </div>
+    <p class="kk-issue">
+      <span class="kk-issue__number">Ausgabe {{ build_month }}</span>
+      <span class="kk-issue__price">gegen Spende</span>
+    </p>
   </div>
+
+  {% if hero %}
+  {% set hero_href = ('/photography/' + hero.gallery.slug + '/' + (hero.photo.slug | bareslug) + '/') | url %}
+  <div class="kk-cover__hero">
+    <a class="kk-cover__photo" href="{{ hero_href }}">
+      {% if hero.photo.variants.length %}
+      <img class="hero__image"
+           src="{{ (hero.photo.variants | bestvariant(2400)).path | url }}"
+           srcset="{{ hero.photo.variants | srcset }}"
+           sizes="(max-width: 72rem) 100vw, 72rem"
+           alt="{{ hero.photo.metadata.title or (hero.photo.slug | bareslug) }}"
+           decoding="async">
+      {% endif %}
+    </a>
+    <span class="kk-sticker kk-sticker--red kk-cover__new" aria-hidden="true">NEU!</span>
+    <div class="kk-cover__headline">
+      <span class="kk-cut">{{ hero.photo.metadata.title or (hero.photo.slug | bareslug) }}</span>
+      {% if hero.photo.metadata.location or hero.photo.metadata.date %}
+      <span class="kk-cut kk-cut--light">{{ hero.photo.metadata.location }}{% if hero.photo.metadata.location and hero.photo.metadata.date %}, {% endif %}{% if hero.photo.metadata.date %}{{ hero.photo.metadata.date | dateformat("YYYY") }}{% endif %}</span>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  {% if galleries.length %}
+  <ol class="kk-contents" aria-label="Contents">
+    {% for gallery in galleries %}
+    {% if loop.index <= 3 %}
+    <li class="kk-contents__item">
+      <a href="{{ ('/photography/' + gallery.slug + '/') | url }}">
+        <span class="kk-contents__num">{{ "0" if loop.index < 10 }}{{ loop.index }}</span>
+        <span class="kk-contents__title">{{ gallery.title }}</span>
+        <span class="kk-contents__count">{{ gallery.photos.length }} photo{{ 's' if gallery.photos.length != 1 }}</span>
+      </a>
+    </li>
+    {% endif %}
+    {% endfor %}
+  </ol>
+  {% endif %}
 </section>
-{% endif %}
 
 {# ── Intro text (from index.md) ── #}
 {% if homepage_content %}
@@ -49,7 +82,7 @@
 {# ── Recent shots ── #}
 <div class="content content--full">
   <div class="recent-shots__header">
-    <h2 class="section-label">Recent Shots</h2>
+    <h2 class="section-label kk-cut">Recent Shots</h2>
     <div class="recent-shots__actions">
       {% include "partials/layout-toggle.html" %}
       <a class="recent-shots__link" href="{{ '/photography/' | url }}">All galleries &rarr;</a>
@@ -59,32 +92,10 @@
   {% if recent_photos.length %}
   <div class="gallery-grid" data-default-layout="{{ site.gallery_default_layout }}" data-lightbox-fields="{{ site.lightbox_display_fields | join(',') }}">
     {% for item in recent_photos %}
-    <a class="gallery-item"
-       href="{{ ('/photography/' + item.gallery.slug + '/' + (item.photo.slug | bareslug) + '/') | url }}"
-       data-pswp-src="{% if item.photo.variants.length %}{{ (item.photo.variants | bestvariant(2400)).path | url }}{% endif %}"
-       data-pswp-width="{% if item.photo.variants.length %}{{ (item.photo.variants | bestvariant(2400)).width }}{% endif %}"
-       data-pswp-height="{% if item.photo.variants.length %}{{ (item.photo.variants | bestvariant(2400)).height }}{% endif %}"
-       data-pswp-title="{{ item.photo.metadata.title }}"
-       data-pswp-location="{{ item.photo.metadata.location }}"
-       data-pswp-camera="{{ item.photo.metadata.camera }}"
-       data-pswp-date="{% if item.photo.metadata.date %}{{ item.photo.metadata.date | dateformat }}{% endif %}"
-       data-pswp-license="{{ item.photo.metadata.license }}"
-       data-pswp-photographer="{{ item.photo.metadata.photographer }}"
-       data-pswp-permalink="{{ ('/photography/' + item.gallery.slug + '/' + (item.photo.slug | bareslug) + '/') | url }}">
-      {% if item.photo.variants.length %}
-      <img src="{{ (item.photo.variants | bestvariant(800)).path | url }}"
-           srcset="{{ item.photo.variants | srcset }}"
-           sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
-           alt="{{ item.photo.metadata.title or (item.photo.slug | bareslug) }}"
-           loading="lazy" decoding="async">
-      {% endif %}
-      <div class="gallery-item__overlay">
-        <span class="gallery-item__title">{{ item.photo.metadata.title }}</span>
-        {% if item.photo.metadata.location %}
-        <span class="gallery-item__location">{{ item.photo.metadata.location }}</span>
-        {% endif %}
-      </div>
-    </a>
+    {% set thumb_photo = item.photo %}
+    {% set thumb_href = ('/photography/' + item.gallery.slug + '/' + (item.photo.slug | bareslug) + '/') | url %}
+    {% set thumb_index = loop.index %}
+    {% include "partials/thumb.html" %}
     {% endfor %}
   </div>
   {% endif %}

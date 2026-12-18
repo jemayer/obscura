@@ -406,9 +406,7 @@ a:hover {
               filter var(--duration-slow) var(--ease-out);
 }
 
-.gallery-item:hover img {
-  transform: scale(1.03);
-}
+/* Kiezkicker: photos are never transformed (no hover zoom). */
 
 .gallery-item__overlay {
   position: absolute;
@@ -2144,4 +2142,335 @@ a.kk-sticker:focus-visible {
   letter-spacing: 0.05em;
   transform: rotate(-11deg);
   opacity: 0.85;
+}
+
+/* --------------------------------------------------------------------------
+   Homepage: the cover of an issue
+   -------------------------------------------------------------------------- */
+
+.kk-cover {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-lg) var(--space-xl);
+}
+
+.kk-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-lg);
+  border-bottom: 2px solid var(--kk-ink);
+  padding-bottom: var(--space-sm);
+  margin-bottom: var(--space-lg);
+}
+
+.kk-masthead__title {
+  min-width: 0;
+}
+
+.kk-masthead__name {
+  margin: 0;
+  font-family: var(--kk-font-head);
+  font-weight: 400;
+  font-size: clamp(2.25rem, 9vw, 5.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--kk-ink);
+  overflow-wrap: anywhere;
+}
+
+.kk-masthead__bang {
+  color: var(--kk-red);
+}
+
+.kk-masthead__subtitle.hero__subtitle {
+  font-family: var(--kk-font-type);
+  font-size: clamp(0.9rem, 2.2vw, 1.1rem);
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--kk-ink);
+  margin: var(--space-sm) 0 0;
+  animation: none;
+}
+
+.kk-issue {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-family: var(--kk-font-type);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.kk-issue__number {
+  font-family: var(--kk-font-head);
+  font-size: 1.6rem;
+}
+
+.kk-cover__hero {
+  position: relative;
+  margin: var(--space-xl) 0 var(--space-lg);
+}
+
+.kk-cover__photo {
+  display: block;
+}
+
+.kk-cover .hero__image {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 80vh;
+  object-fit: cover;
+  border: 2px solid var(--kk-ink);
+}
+
+.kk-cover__new {
+  position: absolute;
+  top: -1.4rem;
+  right: 0.5rem;
+  width: 6.5rem;
+  height: 6.5rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 1.4rem;
+  text-transform: uppercase;
+  transform: rotate(12deg);
+  border-radius: 50%;
+  outline: 3px dashed rgba(255, 255, 255, 0.75);
+  outline-offset: -8px;
+}
+
+/* Phones: the headline sits below the photo, never on top of it */
+.kk-cover__headline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin-top: var(--space-md);
+}
+
+.kk-cover__headline .kk-cut {
+  font-size: clamp(1.3rem, 5vw, 2.1rem);
+}
+
+.kk-cut--light {
+  background: var(--kk-paper-light);
+  color: var(--kk-ink);
+  border: 2px solid var(--kk-ink);
+  transform: rotate(1deg);
+  font-size: clamp(1rem, 3.5vw, 1.6rem) !important;
+}
+
+@media (min-width: 48em) {
+  .kk-cover__headline {
+    position: absolute;
+    left: -0.6rem;
+    bottom: 2rem;
+    margin: 0;
+  }
+
+  .kk-cover__new {
+    top: -2rem;
+    right: -1rem;
+    width: 8rem;
+    height: 8rem;
+    font-size: 1.7rem;
+  }
+}
+
+/* Contents teaser: "01 Hafenkante · 24 photos" */
+.kk-contents {
+  list-style: none;
+  margin: var(--space-lg) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+  font-family: var(--kk-font-type);
+}
+
+@media (min-width: 48em) {
+  .kk-contents {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-lg);
+  }
+}
+
+.kk-contents__item a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+  border-top: 2px solid var(--kk-ink);
+  padding-top: var(--space-xs);
+  color: var(--kk-ink);
+}
+
+.kk-contents__num {
+  font-family: var(--kk-font-head);
+  font-size: 1.7rem;
+  color: var(--kk-red);
+}
+
+.kk-contents__title {
+  font-weight: 700;
+}
+
+.kk-contents__count {
+  color: var(--kk-ink-dim);
+}
+
+.kk-contents__item a:hover .kk-contents__title,
+.kk-contents__item a:focus-visible .kk-contents__title {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+/* Intro text: typewritten */
+.kk-cover + .homepage-intro,
+.homepage-intro {
+  font-family: var(--kk-font-body);
+  font-size: 1.05rem;
+  letter-spacing: 0;
+  text-align: left;
+  border-top: 3px double var(--kk-ink);
+  padding-top: var(--space-xl);
+}
+
+.recent-shots__header {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  border-top: 3px double var(--kk-ink);
+  padding-top: var(--space-xl);
+  margin-bottom: var(--space-xl);
+}
+
+.section-label.kk-cut {
+  font-size: clamp(1.3rem, 4vw, 2rem);
+  color: var(--kk-paper);
+  letter-spacing: 0.01em;
+  margin-bottom: 0;
+}
+
+.recent-shots__link {
+  font-family: var(--kk-font-type);
+  font-size: 0.9rem;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--kk-ink);
+  border-bottom: 2px solid var(--kk-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Pasted-in thumbnails
+   Paper with a hard shadow, two strips of tape, label-maker captions. The
+   paper tilts a little; the photo inside is never transformed or filtered.
+   -------------------------------------------------------------------------- */
+
+.gallery-grid {
+  gap: 2.75rem 2rem;
+  padding: 0.75rem 0.5rem 0;
+}
+
+.gallery-grid--masonry {
+  gap: 2.75rem 2rem;
+}
+
+.gallery-item.kk-thumb {
+  aspect-ratio: auto;
+  overflow: visible;
+  background: var(--kk-paper-light);
+  border: 2px solid var(--kk-ink);
+  box-shadow: var(--kk-shadow);
+  padding: 0.6rem 0.6rem 0;
+  color: var(--kk-ink);
+  transform: rotate(-0.6deg);
+  transition: transform var(--duration-base) var(--ease-out),
+              box-shadow var(--duration-base) var(--ease-out);
+}
+
+.gallery-item.kk-thumb:nth-child(3n + 2) {
+  transform: rotate(0.5deg);
+}
+
+.gallery-item.kk-thumb:nth-child(3n) {
+  transform: rotate(-0.3deg);
+}
+
+@media (min-width: 40em) {
+  .gallery-item.kk-thumb:nth-child(3n + 1) { transform: rotate(-1.6deg); }
+  .gallery-item.kk-thumb:nth-child(3n + 2) { transform: rotate(1.1deg); }
+  .gallery-item.kk-thumb:nth-child(3n) { transform: rotate(-0.6deg); }
+}
+
+/* Straighten on hover: a desktop extra, nothing depends on it */
+@media (hover: hover) {
+  .gallery-item.kk-thumb:hover {
+    transform: rotate(0) translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--kk-shadow-color);
+  }
+}
+
+.gallery-item.kk-thumb:focus-visible {
+  transform: rotate(0);
+  outline: 3px solid var(--kk-red);
+  outline-offset: 3px;
+}
+
+.gallery-item.kk-thumb::before,
+.gallery-item.kk-thumb::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -0.75rem;
+  width: 4.5rem;
+  height: 1.35rem;
+  background: var(--kk-tape);
+  border-left: 1px dashed var(--kk-shadow-color);
+  border-right: 1px dashed var(--kk-shadow-color);
+  pointer-events: none;
+}
+
+.gallery-item.kk-thumb::before {
+  left: 1rem;
+  transform: rotate(-5deg);
+}
+
+.gallery-item.kk-thumb::after {
+  right: 1rem;
+  transform: rotate(4deg);
+}
+
+.kk-thumb__inner {
+  display: block;
+}
+
+.gallery-item.kk-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  transition: none;
+}
+
+.gallery-grid--masonry .gallery-item.kk-thumb img {
+  aspect-ratio: auto;
+  height: auto;
+}
+
+.kk-thumb__labels {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  padding: 0.55rem 0 0.7rem;
+  min-height: 1rem;
 }

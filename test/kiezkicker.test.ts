@@ -3,8 +3,9 @@
  * looks. The theme contract every theme must meet lives in
  * theme-contract.test.ts.
  */
-import { describe, it, expect, afterAll } from 'vitest';
-import { readdir, readFile } from 'node:fs/promises';
+import { describe, it, expect, afterAll, afterEach, vi } from 'vitest';
+import { appendFile, cp, readdir, readFile, writeFile } from 'node:fs/promises';
+import sharp from 'sharp';
 import { resolve } from 'node:path';
 import * as cheerio from 'cheerio';
 import { loadTheme } from '../src/theme.js';
@@ -37,6 +38,24 @@ async function page(
 afterAll(async () => {
   await Promise.all(workDirs.map((d) => removeWorkDir(d)));
 });
+
+const photosDir = (workDir: string): string =>
+  resolve(workDir, 'site', 'content', 'photos');
+
+/** Add a listed gallery holding one copy of the fixture's test photo. */
+async function addGallery(workDir: string, slug: string): Promise<void> {
+  const src = resolve(photosDir(workDir), 'test-gallery');
+  const dest = resolve(photosDir(workDir), slug);
+  await cp(resolve(src, 'test-photo.jpg'), resolve(dest, `${slug}-photo.jpg`));
+  await cp(
+    resolve(src, 'test-photo.yaml'),
+    resolve(dest, `${slug}-photo.yaml`),
+  );
+  await appendFile(
+    resolve(workDir, 'site', 'config', 'galleries.yaml'),
+    `  - slug: ${slug}\n    title: Gallery ${slug}\n    listed: true\n`,
+  );
+}
 
 describe('kiezkicker theme', () => {
   it('loads as a built-in theme', async () => {
@@ -92,6 +111,111 @@ describe('kiezkicker theme', () => {
       expect(toggle.length).toBe(1);
       expect(toggle.attr('aria-label') ?? '').toContain('Flutlicht');
       expect(toggle.text()).toContain('⚽');
+    }, 60_000);
+  });
+
+  describe('homepage cover', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function freezeDate(): void {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2026, 11, 18, 12, 0));
+    }
+
+    it('shows the issue line from the build month', async () => {
+      freezeDate();
+      const $ = await page(await buildKk(), 'index.html');
+      const issue = $('.kk-issue').text();
+      expect(issue).toContain('Ausgabe 12/2026');
+      expect(issue).toContain('gegen Spende');
+    }, 60_000);
+
+    it('lists the first three listed galleries on the cover', async () => {
+      const site = await buildKk({
+        prepare: async (dir) => {
+          for (const slug of ['g2', 'g3', 'g4']) await addGallery(dir, slug);
+        },
+      });
+      const $ = await page(site, 'index.html');
+      const items = $('.kk-contents__item');
+      expect(items.length).toBe(3);
+      const hrefs = items.map((_, el) => $(el).find('a').attr('href')).get();
+      expect(hrefs[0]).toMatch(/\/photography\/test-gallery\/$/u);
+      expect(hrefs[1]).toMatch(/\/photography\/g2\/$/u);
+      expect(hrefs[2]).toMatch(/\/photography\/g3\/$/u);
+      expect(
+        items
+          .map((_, el) => $(el).find('.kk-contents__num').text().trim())
+          .get(),
+      ).toEqual(['01', '02', '03']);
+      expect(items.first().find('.kk-contents__count').text().trim()).toBe(
+        '1 photo',
+      );
+    }, 60_000);
+
+    it('shows only existing galleries when fewer than three are listed', async () => {
+      const $ = await page(await buildKk(), 'index.html');
+      expect($('.kk-contents__item').length).toBe(1);
+    }, 60_000);
+
+    it('omits the contents when no gallery is listed', async () => {
+      const site = await buildKk({
+        prepare: async (dir) => {
+          const file = resolve(dir, 'site', 'config', 'galleries.yaml');
+          const yaml = await readFile(file, 'utf-8');
+          await writeFile(
+            file,
+            yaml.replaceAll('listed: true', 'listed: false'),
+          );
+        },
+      });
+      const $ = await page(site, 'index.html');
+      expect($('.kk-contents').length).toBe(0);
+    }, 60_000);
+
+    it('puts the hero title on cut-out blocks', async () => {
+      const $ = await page(await buildKk(), 'index.html');
+      const blocks = $('.kk-cover__headline .kk-cut');
+      expect(blocks.first().text().trim()).toBe('Test Photo');
+      expect(blocks.eq(1).text()).toContain('Berlin, Germany');
+      expect(blocks.eq(1).text()).toContain('2024');
+    }, 60_000);
+
+    it('renders the cover without a hero when there is none', async () => {
+      const site = await buildKk({
+        prepare: async (dir) => {
+          // A portrait photo never becomes the hero.
+          await sharp({
+            create: { width: 80, height: 100, channels: 3, background: '#888' },
+          })
+            .jpeg()
+            .toFile(resolve(photosDir(dir), 'test-gallery', 'test-photo.jpg'));
+        },
+      });
+      const $ = await page(site, 'index.html');
+      expect($('img.hero__image').length).toBe(0);
+      expect($('.kk-cover__hero').length).toBe(0);
+      expect($('.kk-masthead').length).toBe(1);
+    }, 60_000);
+
+    it('keeps intro and recent shots after the cover', async () => {
+      const site = await buildKk({
+        prepare: async (dir) => {
+          await writeFile(
+            resolve(dir, 'site', 'content', 'pages', 'index.md'),
+            'Hello intro\n',
+          );
+        },
+      });
+      const $ = await page(site, 'index.html');
+      const html = $.html();
+      expect($('section.homepage-intro').text()).toContain('Hello intro');
+      expect(html.indexOf('homepage-intro')).toBeGreaterThan(
+        html.indexOf('kk-cover'),
+      );
+      expect($('.gallery-grid .kk-thumb').length).toBeGreaterThan(0);
     }, 60_000);
   });
 });
