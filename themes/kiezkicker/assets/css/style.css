@@ -1,7 +1,12 @@
 /* ==========================================================================
-   editorial — Obscura theme
-   Inspired by Foam magazine and LensCulture.
-   The photography is the point. Everything else recedes.
+   kiezkicker — Obscura theme
+   A 90s/2000s Kiez fanzine: paper, photocopy, tape, label maker, typewriter.
+   Started as a copy of editorial: its layout and responsive groundwork stay,
+   the Kiezkicker layer at the end of this file does the zine.
+   House rules: photos are never filtered or tilted; sharp corners, 2px ink
+   borders, hard shadows; rotation only on decoration; consistent, not
+   chaotic. Red is for stamps, stickers, highlights and markers only, and
+   never for small text on paper (contrast).
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
@@ -10,9 +15,9 @@
 
 :root {
   /* Typography — system stacks that feel editorial, not generic */
-  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
-  --font-body: 'Helvetica Neue', Helvetica, -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-mono: 'SF Mono', 'Fira Code', 'Fira Mono', 'Roboto Mono', monospace;
+  --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --font-body: 'Courier Prime', 'Courier New', Courier, monospace;
+  --font-mono: 'Special Elite', 'Courier Prime', 'Courier New', monospace;
   --font-size-xs: 0.6875rem;
   --font-size-sm: 0.8125rem;
   --font-size-base: 1rem;
@@ -25,28 +30,47 @@
   --letter-spacing-tight: -0.015em;
   --letter-spacing-wide: 0.1em;
 
-  /* Color — warm, high-contrast, ink-on-paper */
-  --color-bg: #f8f7f4;
-  --color-bg-subtle: #f0eeea;
-  --color-surface: #ffffff;
-  --color-text: #1c1b19;
-  --color-text-secondary: #5c5850;
-  --color-text-tertiary: #8a857b;
-  --color-border: #ddd9d1;
-  --color-border-subtle: #eae7e1;
-  --color-accent: #1c1b19;
-  --color-accent-hover: #3a3936;
-  --color-link: #1c1b19;
-  --color-link-hover: #5c5850;
-  --color-overlay: rgba(28, 27, 25, 0.75);
-  --color-overlay-light: rgba(28, 27, 25, 0.03);
-  --color-highlight: #c45d3e;
-  --color-highlight-muted: rgba(196, 93, 62, 0.25);
-  --color-marker: rgba(255, 240, 50, 0.38);
-  --color-marker-edge: rgba(255, 240, 50, 0.15);
+  /* Color — Kiez paper, brown ink, club red */
+  --color-bg: #f6f3ed;
+  --color-bg-subtle: #efe9df;
+  --color-surface: #fffdf8;
+  --color-text: #3f3125;
+  --color-text-secondary: #6b5a48;
+  --color-text-tertiary: #7a6753;
+  --color-border: #cfc5b4;
+  --color-border-subtle: #e2dacb;
+  --color-accent: #604734;
+  --color-accent-hover: #4a382a;
+  --color-link: #604734;
+  --color-link-hover: #3f3125;
+  --color-overlay: rgba(63, 49, 37, 0.75);
+  --color-overlay-light: rgba(63, 49, 37, 0.04);
+  --color-highlight: #e2001a;
+  --color-highlight-muted: rgba(226, 0, 26, 0.25);
+  --color-marker: rgba(226, 0, 26, 0.16);
+  --color-marker-edge: rgba(226, 0, 26, 0.06);
   --color-marker-text: inherit;
   --color-marker-glow: transparent;
   --color-code-bg: var(--color-bg-subtle);
+
+  /* Kiezkicker tokens */
+  --kk-paper: #f6f3ed;
+  --kk-paper-light: #fffdf8;
+  --kk-ink: #3f3125;
+  --kk-ink-dim: #7a6753;
+  --kk-brown: #604734;
+  --kk-red: #e2001a;
+  --kk-red-text: #c00016;
+  --kk-rule: #cfc5b4;
+  --kk-on-red: #ffffff;
+  --kk-tape: rgba(255, 253, 240, 0.78);
+  --kk-speckle: rgba(63, 49, 32, 0.14);
+  --kk-shadow-color: rgba(63, 49, 37, 0.24);
+  --kk-shadow: 5px 5px 0 var(--kk-shadow-color);
+  --kk-font-head: var(--font-display);
+  --kk-font-type: var(--font-mono);
+  --kk-font-body: var(--font-body);
+  --kk-font-stamp: 'Stardos Stencil', 'Anton', Impact, sans-serif;
 
   /* Spacing */
   --space-xs: 0.25rem;
@@ -1408,55 +1432,76 @@ a.tag:hover {
    -------------------------------------------------------------------------- */
 
 /* System preference — applies when no manual override is set */
+/* Flutlicht: floodlit night paper. Photos are never touched. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --color-bg: #121211;
-    --color-bg-subtle: #1b1b19;
-    --color-surface: #1f1f1d;
-    --color-text: #e5e3de;
-    --color-text-secondary: #908b82;
-    --color-text-tertiary: #605c55;
-    --color-border: #2c2c28;
-    --color-border-subtle: #232320;
-    --color-accent: #e5e3de;
-    --color-accent-hover: #c5c3be;
-    --color-link: #e0906e;
-    --color-link-hover: #d4745a;
-    --color-overlay: rgba(18, 18, 17, 0.85);
-    --color-overlay-light: rgba(229, 227, 222, 0.04);
-    --color-highlight: #d4745a;
-    --color-highlight-muted: rgba(212, 116, 90, 0.3);
-    --color-marker: rgba(212, 116, 90, 0.38);
-    --color-marker-edge: rgba(212, 116, 90, 0.15);
+    --color-bg: #1b1611;
+    --color-bg-subtle: #241d17;
+    --color-surface: #2a221b;
+    --color-text: #efe6d8;
+    --color-text-secondary: #c2b29c;
+    --color-text-tertiary: #a8977f;
+    --color-border: #4a3d31;
+    --color-border-subtle: #352b23;
+    --color-accent: #d9b38c;
+    --color-accent-hover: #e8c9a5;
+    --color-link: #e8c9a5;
+    --color-link-hover: #ffffff;
+    --color-overlay: rgba(27, 22, 17, 0.85);
+    --color-overlay-light: rgba(239, 230, 216, 0.04);
+    --color-highlight: #ff5263;
+    --color-highlight-muted: rgba(255, 82, 99, 0.3);
+    --color-marker: rgba(255, 82, 99, 0.25);
+    --color-marker-edge: rgba(255, 82, 99, 0.1);
     --color-marker-text: inherit;
-    --color-marker-glow: rgba(212, 116, 90, 0.08);
-    --color-code-bg: #262622;
+    --color-marker-glow: transparent;
+    --color-code-bg: #241d17;
+    --kk-paper: #1b1611;
+    --kk-paper-light: #2a221b;
+    --kk-ink: #efe6d8;
+    --kk-ink-dim: #c2b29c;
+    --kk-brown: #d9b38c;
+    --kk-red-text: #ff5263;
+    --kk-rule: #4a3d31;
+    --kk-tape: rgba(239, 230, 216, 0.22);
+    --kk-speckle: rgba(239, 230, 216, 0.06);
+    --kk-shadow-color: rgba(0, 0, 0, 0.55);
   }
 }
 
-/* Manual dark override */
+/* Manual Flutlicht override */
 :root[data-theme="dark"] {
-  --color-bg: #121211;
-  --color-bg-subtle: #1b1b19;
-  --color-surface: #1f1f1d;
-  --color-text: #e5e3de;
-  --color-text-secondary: #908b82;
-  --color-text-tertiary: #605c55;
-  --color-border: #2c2c28;
-  --color-border-subtle: #232320;
-  --color-accent: #e5e3de;
-  --color-accent-hover: #c5c3be;
-  --color-link: #d4a898;
-  --color-link-hover: #d4745a;
-  --color-overlay: rgba(18, 18, 17, 0.85);
-  --color-highlight: #d4745a;
-  --color-highlight-muted: rgba(212, 116, 90, 0.3);
-  --color-marker: rgba(212, 116, 90, 0.38);
-  --color-marker-edge: rgba(212, 116, 90, 0.15);
+  --color-bg: #1b1611;
+  --color-bg-subtle: #241d17;
+  --color-surface: #2a221b;
+  --color-text: #efe6d8;
+  --color-text-secondary: #c2b29c;
+  --color-text-tertiary: #a8977f;
+  --color-border: #4a3d31;
+  --color-border-subtle: #352b23;
+  --color-accent: #d9b38c;
+  --color-accent-hover: #e8c9a5;
+  --color-link: #e8c9a5;
+  --color-link-hover: #ffffff;
+  --color-overlay: rgba(27, 22, 17, 0.85);
+  --color-overlay-light: rgba(239, 230, 216, 0.04);
+  --color-highlight: #ff5263;
+  --color-highlight-muted: rgba(255, 82, 99, 0.3);
+  --color-marker: rgba(255, 82, 99, 0.25);
+  --color-marker-edge: rgba(255, 82, 99, 0.1);
   --color-marker-text: inherit;
-  --color-marker-glow: rgba(212, 116, 90, 0.08);
-  --color-overlay-light: rgba(229, 227, 222, 0.04);
-  --color-code-bg: #262622;
+  --color-marker-glow: transparent;
+  --color-code-bg: #241d17;
+  --kk-paper: #1b1611;
+  --kk-paper-light: #2a221b;
+  --kk-ink: #efe6d8;
+  --kk-ink-dim: #c2b29c;
+  --kk-brown: #d9b38c;
+  --kk-red-text: #ff5263;
+  --kk-rule: #4a3d31;
+  --kk-tape: rgba(239, 230, 216, 0.22);
+  --kk-speckle: rgba(239, 230, 216, 0.06);
+  --kk-shadow-color: rgba(0, 0, 0, 0.55);
 }
 
 /* Theme toggle button */
@@ -1474,22 +1519,10 @@ a.tag:hover {
   color: var(--color-text);
 }
 
-.theme-toggle svg {
-  width: 1rem;
-  height: 1rem;
+.theme-toggle .kk-ball {
   display: block;
-}
-
-/* Show sun in dark mode, moon in light mode */
-.theme-toggle .icon-moon { display: block; }
-.theme-toggle .icon-sun  { display: none; }
-
-:root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
-:root[data-theme="dark"] .theme-toggle .icon-sun  { display: block; }
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .theme-toggle .icon-moon { display: none; }
-  :root:not([data-theme="light"]) .theme-toggle .icon-sun  { display: block; }
+  font-size: 1.15rem;
+  line-height: 1;
 }
 
 /* --------------------------------------------------------------------------
@@ -1745,4 +1778,370 @@ a.tag:hover {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* ==========================================================================
+   KIEZKICKER LAYER
+   Everything below turns editorial's layout into the zine.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Paper
+   Speckle and copier edges live in the page background, behind the content,
+   so they can never sit on top of a photo.
+   -------------------------------------------------------------------------- */
+
+:root {
+  --header-height: 4rem;
+}
+
+body {
+  background-color: var(--kk-paper);
+  background-image:
+    radial-gradient(var(--kk-speckle) 1px, transparent 1.3px),
+    radial-gradient(var(--kk-speckle) 1px, transparent 1.6px);
+  background-size: 5px 5px, 13px 11px;
+  background-position: 0 0, 4px 6px;
+  color: var(--kk-ink);
+  font-family: var(--kk-font-body);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--kk-red);
+  color: var(--kk-on-red);
+}
+
+/* Barrier tape, top and bottom of every page */
+.kk-tape-stripe {
+  height: 8px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--kk-brown) 0 12px,
+    var(--kk-paper-light) 12px 24px,
+    var(--kk-red) 24px 36px,
+    var(--kk-paper-light) 36px 48px
+  );
+}
+
+/* --------------------------------------------------------------------------
+   Header: ransom-note title, typewriter nav, marker circle, ball
+   -------------------------------------------------------------------------- */
+
+.site-header {
+  position: relative;
+  height: auto;
+  min-height: var(--header-height);
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-lg);
+  background-color: var(--kk-paper);
+  border-bottom: 3px double var(--kk-ink);
+}
+
+.site-title.kk-ransom {
+  font-family: var(--kk-font-type);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 1.35rem;
+  overflow: visible;
+  mask-image: none;
+  -webkit-mask-image: none;
+  margin-right: 0;
+}
+
+.kk-ransom a {
+  white-space: normal;
+  line-height: 1.6;
+}
+
+.kk-ransom a:hover {
+  color: inherit;
+}
+
+.kk-ransom__l {
+  display: inline-block;
+  padding: 0 0.12em;
+  margin: 0 0.04em;
+  line-height: 1.15;
+}
+
+.kk-ransom__w {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.kk-ransom__l--space {
+  width: 0.35em;
+  padding: 0;
+}
+
+/* Seven cut-out styles, cycling by position: the same title always looks
+   the same, on every build and every visit. */
+.kk-ransom__l:nth-child(7n + 1) {
+  font-family: var(--kk-font-head);
+  background: var(--kk-ink);
+  color: var(--kk-paper);
+  transform: rotate(-4deg);
+}
+
+.kk-ransom__l:nth-child(7n + 2) {
+  font-family: var(--kk-font-type);
+  background: var(--kk-paper-light);
+  border: 1px solid var(--kk-rule);
+  transform: rotate(3deg);
+}
+
+.kk-ransom__l:nth-child(7n + 3) {
+  font-family: var(--kk-font-stamp);
+  color: var(--kk-red);
+  transform: rotate(-2deg) translateY(2px);
+}
+
+.kk-ransom__l:nth-child(7n + 4) {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  background: var(--color-bg-subtle);
+  transform: rotate(5deg);
+}
+
+.kk-ransom__l:nth-child(7n + 5) {
+  font-family: var(--kk-font-head);
+  background: var(--kk-red);
+  color: var(--kk-on-red);
+  transform: rotate(-3deg);
+}
+
+.kk-ransom__l:nth-child(7n + 6) {
+  font-family: var(--kk-font-body);
+  font-weight: 700;
+  border-bottom: 3px solid var(--kk-ink);
+  transform: rotate(2deg);
+}
+
+.kk-ransom__l:nth-child(7n + 7) {
+  font-family: var(--kk-font-stamp);
+  background: var(--kk-brown);
+  color: var(--kk-paper);
+  transform: rotate(-5deg);
+}
+
+.kk-ransom__l--space:nth-child(n) {
+  background: none;
+  border: 0;
+  transform: none;
+}
+
+.kk-ransom .site-title__separator,
+.kk-ransom .site-title__subtitle {
+  font-family: var(--kk-font-type);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+}
+
+.site-nav a {
+  font-family: var(--kk-font-type);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--kk-ink);
+}
+
+.site-nav a::after {
+  display: none;
+}
+
+/* Hand-drawn marker circle around the current page */
+.site-nav a[aria-current="page"]::before {
+  content: '';
+  position: absolute;
+  inset: -0.45rem -0.7rem;
+  border: 2.5px solid var(--kk-red);
+  border-radius: 48% 52% 44% 56% / 60% 40% 58% 42%;
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+
+.theme-toggle {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--kk-ink);
+  background: var(--kk-paper-light);
+  box-shadow: 3px 3px 0 var(--kk-shadow-color);
+  color: var(--kk-ink);
+}
+
+.theme-toggle:hover,
+.theme-toggle:focus-visible {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--kk-shadow-color);
+}
+
+@media (max-width: 47.999em) {
+  .nav-toggle {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    align-items: center;
+  }
+
+  .nav-toggle__line {
+    height: 3px;
+    background: var(--kk-ink);
+  }
+
+  .site-nav a {
+    font-family: var(--kk-font-head);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .site-nav a[aria-current="page"]::before {
+    inset: -0.3rem -0.6rem;
+    left: -0.6rem;
+    width: auto;
+    height: auto;
+    top: -0.3rem;
+    background: none;
+    border-color: var(--kk-red);
+    transform: rotate(-3deg);
+  }
+
+  .site-nav .theme-toggle {
+    color: var(--kk-ink);
+  }
+
+  .site-title.kk-ransom {
+    font-size: 0.95rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Footer
+   -------------------------------------------------------------------------- */
+
+.site-footer {
+  border-top: 3px double var(--kk-ink);
+  font-family: var(--kk-font-type);
+  color: var(--kk-ink-dim);
+}
+
+.kk-footer__zine {
+  font-family: var(--kk-font-type);
+}
+
+/* --------------------------------------------------------------------------
+   Shared zine pieces
+   -------------------------------------------------------------------------- */
+
+/* Cut-out headline block */
+.kk-cut,
+.page-title {
+  display: inline-block;
+  background: var(--kk-ink);
+  color: var(--kk-paper);
+  font-family: var(--kk-font-head);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  padding: 0.08em 0.4em;
+  box-shadow: 4px 4px 0 var(--kk-red);
+  transform: rotate(-1.2deg);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Packing tape strip; place it with ::before / ::after on the taped thing */
+.kk-tape {
+  position: absolute;
+  width: 5rem;
+  height: 1.35rem;
+  background: var(--kk-tape);
+  border-left: 1px dashed var(--kk-shadow-color);
+  border-right: 1px dashed var(--kk-shadow-color);
+  pointer-events: none;
+}
+
+/* Label-maker tape */
+.kk-label {
+  display: inline-block;
+  max-width: 100%;
+  background: #111;
+  color: #f4f4f4;
+  font-family: var(--kk-font-body);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  padding: 0.2em 0.7em 0.15em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3), 0 -1px 0 rgba(0, 0, 0, 0.8);
+  border-radius: 2px;
+  clip-path: polygon(0 0, 100% 0, 98.5% 50%, 100% 100%, 0 100%, 1.5% 50%);
+  overflow-wrap: anywhere;
+}
+
+.kk-label--red {
+  background: var(--kk-red);
+  color: var(--kk-on-red);
+}
+
+.kk-label--brown {
+  background: #604734;
+  color: #f6f3ed;
+  font-size: 0.68rem;
+}
+
+/* Die-cut sticker */
+.kk-sticker {
+  display: inline-block;
+  font-family: var(--kk-font-head);
+  font-weight: 400;
+  font-size: 1rem;
+  text-transform: lowercase;
+  line-height: 1.2;
+  padding: 0.3em 0.9em 0.25em;
+  background: var(--kk-paper-light);
+  color: var(--kk-ink);
+  border: 2px solid var(--kk-ink);
+  border-radius: 999px;
+  outline: 3px solid var(--kk-paper-light);
+  box-shadow: 4px 4px 0 var(--kk-shadow-color);
+  transform: rotate(-3deg);
+}
+
+.kk-sticker:nth-of-type(even) {
+  transform: rotate(2.5deg);
+}
+
+.kk-sticker--red {
+  background: var(--kk-red);
+  color: var(--kk-on-red);
+  border-color: var(--kk-red);
+}
+
+.kk-sticker--brown {
+  background: #604734;
+  color: #f6f3ed;
+  border-color: #604734;
+  border-radius: 4px;
+}
+
+a.kk-sticker:hover,
+a.kk-sticker:focus-visible {
+  transform: rotate(0) translate(-1px, -1px);
+}
+
+/* Rubber stamp */
+.kk-stamp {
+  display: inline-block;
+  color: var(--kk-red);
+  border: 3px solid var(--kk-red);
+  padding: 0.1em 0.5em;
+  font-family: var(--kk-font-stamp);
+  font-size: 1.15rem;
+  letter-spacing: 0.05em;
+  transform: rotate(-11deg);
+  opacity: 0.85;
 }
