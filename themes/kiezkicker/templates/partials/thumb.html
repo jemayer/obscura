@@ -21,7 +21,12 @@
    data-pswp-permalink="{{ thumb_href }}">
   <span class="kk-thumb__inner">
     {% if thumb_photo.variants.length %}
-    <img src="{{ (thumb_photo.variants | bestvariant(800)).path | url }}"
+    {#- width/height and --kk-ratio reserve the space before the photo loads,
+        so masonry measures the final size and nothing jumps -#}
+    {% set thumb_variant = thumb_photo.variants | bestvariant(800) %}
+    <img src="{{ thumb_variant.path | url }}"
+         width="{{ thumb_variant.width }}" height="{{ thumb_variant.height }}"
+         style="--kk-ratio: {{ thumb_variant.width }} / {{ thumb_variant.height }}"
          srcset="{{ thumb_photo.variants | srcset }}"
          sizes="(max-width: 40em) 100vw, (max-width: 64em) 50vw, 33vw"
          alt="{{ thumb_photo.metadata.title or (thumb_photo.slug | bareslug) }}"

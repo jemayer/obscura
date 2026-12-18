@@ -2517,7 +2517,8 @@ a.kk-sticker:focus-visible {
 }
 
 .gallery-grid--masonry .gallery-item.kk-thumb img {
-  aspect-ratio: auto;
+  /* the photo's own ratio, known before it loads (see partials/thumb.html) */
+  aspect-ratio: var(--kk-ratio, auto);
   height: auto;
 }
 

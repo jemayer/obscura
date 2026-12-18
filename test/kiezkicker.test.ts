@@ -302,6 +302,28 @@ describe('kiezkicker theme', () => {
       }
     }, 60_000);
 
+    it('reserves the thumbnail space before the photo loads', async () => {
+      // Without a known size, masonry measures empty cards first and the
+      // thumbnails jump between rows and columns while photos arrive.
+      const site = await buildKk();
+      const $ = await page(site, 'photography/test-gallery/index.html');
+      const img = $('.gallery-grid .kk-thumb img').first();
+      const width = Number(img.attr('width'));
+      const height = Number(img.attr('height'));
+      expect(width).toBeGreaterThan(0);
+      expect(height).toBeGreaterThan(0);
+      expect(img.attr('style')).toBe(
+        `--kk-ratio: ${String(width)} / ${String(height)}`,
+      );
+      const css = await readFile(
+        resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+        'utf-8',
+      );
+      expect(css).toMatch(
+        /\.gallery-grid--masonry \.gallery-item\.kk-thumb img\s*\{[^}]*aspect-ratio:\s*var\(--kk-ratio/u,
+      );
+    }, 60_000);
+
     it('never transforms or filters photos', async () => {
       const site = await buildKk();
       const css = await readFile(
