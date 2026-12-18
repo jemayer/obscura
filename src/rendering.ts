@@ -46,7 +46,8 @@ export interface RenderingEngine {
 
 /**
  * Create and configure the Nunjucks rendering environment.
- * Template search order: theme templates first, then fallback base templates.
+ * Only the active theme's templates/ folder is searched: every theme brings
+ * all the templates the build renders.
  */
 export function createRenderingEngine(
   themeTemplatesDir: string,
@@ -81,6 +82,14 @@ export function createRenderingEngine(
     ':' +
     String(now.getSeconds()).padStart(2, '0');
   env.addGlobal('build_timestamp', ts);
+
+  // Build month: "MM/YYYY", local time like build_timestamp.
+  env.addGlobal(
+    'build_month',
+    String(now.getMonth() + 1).padStart(2, '0') +
+      '/' +
+      String(now.getFullYear()),
+  );
 
   // Obscura version — read from package.json at startup. Used by the
   // recovery tool to negotiate parsing compatibility (see ADR-015).
@@ -308,6 +317,7 @@ export async function renderHomepage(
     'homepage.html',
     {
       recent_photos: allPhotos,
+      galleries: galleries.filter((g) => g.listed),
       homepage_content: processedContent,
       hero: heroImage,
       recent_posts: recentPosts,

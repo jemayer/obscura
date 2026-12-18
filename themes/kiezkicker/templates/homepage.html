@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}{{ site.title }}{% if site.subtitle %} - {{ site.subtitle }}{% endif %}{% endblock %}
+
+{% block og_meta %}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ site.title }}">
+{% if site.description %}
+<meta property="og:description" content="{{ site.description }}">
+{% endif %}
+{% if hero and hero.photo.variants.length %}
+{% set og_variant = hero.photo.variants | bestvariant(1200) %}
+<meta property="og:image" content="{{ og_variant.path | absurl }}">
+<meta property="og:image:width" content="{{ og_variant.width }}">
+<meta property="og:image:height" content="{{ og_variant.height }}">
+<meta name="twitter:card" content="summary_large_image">
+{% endif %}
+<meta property="og:url" content="{{ '/' | absurl }}">
+{% endblock %}
+
+{% block content %}
+{# ── Hero section ── #}
+{% if hero %}
+<section class="hero">
+  {% if hero.photo.variants.length %}
+  <img class="hero__image"
+       src="{{ (hero.photo.variants | bestvariant(2400)).path | url }}"
+       srcset="{{ hero.photo.variants | srcset }}"
+       sizes="100vw"
+       alt="{{ hero.photo.metadata.title or (hero.photo.slug | bareslug) }}"
+       decoding="async">
+  {% endif %}
+  <div class="hero__scrim"></div>
+  <div class="hero__content">
+    <div class="hero__rule"></div>
+    <h1 class="hero__title">{{ site.title }}</h1>
+    {% if site.subtitle %}<p class="hero__subtitle">{{ site.subtitle }}</p>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+{# ── Intro text (from index.md) ── #}
+{% if homepage_content %}
+<section class="homepage-intro prose">
+  {{ homepage_content | safe_html }}
+</section>
+{% endif %}
+
+{# ── Recent shots ── #}
+<div class="content content--full">
+  <div class="recent-shots__header">
+    <h2 class="section-label">Recent Shots</h2>
+    <div class="recent-shots__actions">
+      {% include "partials/layout-toggle.html" %}
+      <a class="recent-shots__link" href="{{ '/photography/' | url }}">All galleries &rarr;</a>
+    </div>
+  </div>
+
+  {% if recent_photos.length %}
+  <div class="gallery-grid" data-default-layout="{{ site.gallery_default_layout }}" data-lightbox-fields="{{ site.lightbox_display_fields | join(',') }}">
+    {% for item in recent_photos %}
+    <a class="gallery-item"
+       href="{{ ('/photography/' + item.gallery.slug + '/' + (item.photo.slug | bareslug) + '/') | url }}"
+       data-pswp-src="{% if item.photo.variants.length %}{{ (item.photo.variants | bestvariant(2400)).path | url }}{% endif %}"
+       data-pswp-width="{% if item.photo.variants.length %}{{ (item.photo.variants | bestvariant(2400)).width }}{% endif %}"
+       data-pswp-height="{% if item.photo.variants.length %}{{ (item.photo.variants | bestvariant(2400)).height }}{% endif %}"
+       data-pswp-title="{{ item.photo.metadata.title }}"
+       data-pswp-location="{{ item.photo.metadata.location }}"
+       data-pswp-camera="{{ item.photo.metadata.camera }}"
+       data-pswp-date="{% if item.photo.metadata.date %}{{ item.photo.metadata.date | dateformat }}{% endif %}"
+       data-pswp-license="{{ item.photo.metadata.license }}"
+       data-pswp-photographer="{{ item.photo.metadata.photographer }}"
+       data-pswp-permalink="{{ ('/photography/' + item.gallery.slug + '/' + (item.photo.slug | bareslug) + '/') | url }}">
+      {% if item.photo.variants.length %}
+      <img src="{{ (item.photo.variants | bestvariant(800)).path | url }}"
+           srcset="{{ item.photo.variants | srcset }}"
+           sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
+           alt="{{ item.photo.metadata.title or (item.photo.slug | bareslug) }}"
+           loading="lazy" decoding="async">
+      {% endif %}
+      <div class="gallery-item__overlay">
+        <span class="gallery-item__title">{{ item.photo.metadata.title }}</span>
+        {% if item.photo.metadata.location %}
+        <span class="gallery-item__location">{{ item.photo.metadata.location }}</span>
+        {% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site.title }}{% if site.subtitle %} - {{ site.subtitle }}{% endif %}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ site.description or site.title }}{% endblock %}">
+  <meta name="generator" content="Obscura {{ build_timestamp }}" data-theme="{{ site.theme }}" data-version="{{ obscura_version }}">
+
+  {% block og_meta %}{% endblock %}
+
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/theme/images/favicon.svg' | url }}">
+  <link rel="alternate" type="application/rss+xml" title="{{ site.title }} RSS" href="{{ '/feed.xml' | url }}">
+  <link rel="stylesheet" href="{{ '/assets/theme/css/style.css' | url }}">
+  <link rel="stylesheet" href="{{ '/assets/vendor/photoswipe/photoswipe.css' | url }}">
+  <link rel="stylesheet" href="{{ '/assets/theme/css/lightbox.css' | url }}">
+
+  <script>
+    // Apply saved theme before first paint to prevent flash
+    (function() {
+      var t = localStorage.getItem('theme');
+      if (t) document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-title">
+      <a href="{{ '/' | url }}">{{ site.title }}{% if site.subtitle %} <span class="site-title__separator">-</span> <span class="site-title__subtitle">{{ site.subtitle }}</span>{% endif %}</a>
+    </div>
+    <nav class="site-nav" id="site-nav">
+      {% for item in nav_items %}
+      <a href="{{ item.href }}"{% if item.navKey and nav_current == item.navKey %} aria-current="page"{% endif %}{% if item.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
+      {% endfor %}
+      <button class="theme-toggle" type="button" aria-label="Toggle dark mode">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      </button>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <span class="nav-toggle__line"></span>
+      <span class="nav-toggle__line"></span>
+    </button>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      {% include "partials/social-icons.html" %}
+      <span>&copy; {{ current_year }} {{ site.title }}</span>
+      <span>Built with <a href="https://github.com/jemayer/obscura">Obscura</a> {{ build_timestamp }}. Less webpack, more f‑stop!</span>
+    </div>
+  </footer>
+
+  <script type="module">
+    import PhotoSwipe from '{{ '/assets/vendor/photoswipe/photoswipe.esm.min.js' | url }}';
+    window.PhotoSwipe = PhotoSwipe;
+  </script>
+  <script src="{{ '/assets/theme/js/lightbox.js' | url }}" defer></script>
+  <script>
+    (function() {
+      var btn = document.querySelector('.theme-toggle');
+      if (!btn) return;
+      btn.addEventListener('click', function() {
+        var root = document.documentElement;
+        var current = root.getAttribute('data-theme');
+        var isDark = current === 'dark' ||
+          (!current && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var next = isDark ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+      });
+    })();
+  </script>
+  <script>
+    // Layout toggle (grid ↔ masonry)
+    (function() {
+      var STORAGE_KEY = 'gallery-layout';
+      var ROW_HEIGHT = 4; // matches grid-auto-rows in CSS
+      var saved = localStorage.getItem(STORAGE_KEY);
+
+      // Measure a single masonry item and set its row span
+      function layoutMasonryItem(item, gap) {
+        var img = item.querySelector('img');
+        if (!img || !img.naturalHeight) return;
+        var colWidth = item.getBoundingClientRect().width;
+        if (!colWidth) return;
+        var imgHeight = (img.naturalHeight / img.naturalWidth) * colWidth;
+        var span = Math.ceil((imgHeight + gap) / (ROW_HEIGHT + gap));
+        item.style.gridRowEnd = 'span ' + span;
+      }
+
+      // Measure images and set row spans for masonry grid
+      function layoutMasonry(grid) {
+        var gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
+        grid.querySelectorAll('.gallery-item').forEach(function(item) {
+          layoutMasonryItem(item, gap);
+        });
+      }
+
+      // Watch for lazy-loaded images and re-layout their grid item
+      function observeMasonryImages(grid) {
+        var gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
+        grid.querySelectorAll('.gallery-item').forEach(function(item) {
+          var img = item.querySelector('img');
+          if (!img) return;
+          if (img.complete && img.naturalHeight) {
+            layoutMasonryItem(item, gap);
+          } else {
+            img.addEventListener('load', function() {
+              layoutMasonryItem(item, gap);
+            });
+          }
+        });
+      }
+
+      function clearMasonry(grid) {
+        grid.querySelectorAll('.gallery-item').forEach(function(item) {
+          item.style.gridRowEnd = '';
+        });
+      }
+
+      function applyLayout(layout) {
+        document.querySelectorAll('.gallery-grid').forEach(function(grid) {
+          var isMasonry = layout === 'masonry';
+          grid.classList.toggle('gallery-grid--masonry', isMasonry);
+          if (isMasonry) {
+            layoutMasonry(grid);
+            observeMasonryImages(grid);
+          } else {
+            clearMasonry(grid);
+          }
+        });
+      }
+
+      // Initialize all grids
+      var initial = saved || (document.querySelector('.gallery-grid[data-default-layout]') || {}).getAttribute('data-default-layout') || 'grid';
+
+      // Update toggle button active states
+      function updateButtons(layout) {
+        document.querySelectorAll('.layout-btn').forEach(function(btn) {
+          btn.classList.toggle('is-active', btn.getAttribute('data-layout') === layout);
+        });
+      }
+
+      updateButtons(initial);
+
+      // Wait for images to load before measuring
+      function initMasonry() {
+        if (initial === 'masonry') applyLayout('masonry');
+      }
+
+      // Apply masonry class immediately so CSS kicks in, then observe images
+      if (initial === 'masonry') {
+        document.querySelectorAll('.gallery-grid').forEach(function(grid) {
+          grid.classList.add('gallery-grid--masonry');
+          observeMasonryImages(grid);
+        });
+      }
+      window.addEventListener('load', initMasonry);
+
+      // Re-layout on resize
+      var resizeTimer;
+      window.addEventListener('resize', function() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function() {
+          var current = localStorage.getItem(STORAGE_KEY) || initial;
+          if (current === 'masonry') applyLayout('masonry');
+        }, 150);
+      });
+
+      // Listen for clicks on toggle buttons
+      document.addEventListener('click', function(e) {
+        var btn = e.target.closest('.layout-btn');
+        if (!btn) return;
+        var layout = btn.getAttribute('data-layout');
+        applyLayout(layout);
+        localStorage.setItem(STORAGE_KEY, layout);
+        updateButtons(layout);
+      });
+    })();
+  </script>
+  <script>
+    // Mobile nav toggle
+    (function() {
+      var toggle = document.querySelector('.nav-toggle');
+      var nav = document.querySelector('#site-nav');
+      if (!toggle || !nav) return;
+
+      var focusableEls = nav.querySelectorAll('a, button');
+      var firstFocusable = focusableEls[0];
+      var lastFocusable = focusableEls[focusableEls.length - 1];
+
+      function openNav() {
+        toggle.setAttribute('aria-expanded', 'true');
+        toggle.setAttribute('aria-label', 'Close menu');
+        nav.classList.add('is-open');
+        document.documentElement.classList.add('nav-open');
+        firstFocusable.focus();
+      }
+
+      function closeNav() {
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'Open menu');
+        nav.classList.remove('is-open');
+        document.documentElement.classList.remove('nav-open');
+        toggle.focus();
+      }
+
+      function isOpen() {
+        return toggle.getAttribute('aria-expanded') === 'true';
+      }
+
+      toggle.addEventListener('click', function() {
+        isOpen() ? closeNav() : openNav();
+      });
+
+      // Close on Escape
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && isOpen()) closeNav();
+      });
+
+      // Trap focus within open nav
+      nav.addEventListener('keydown', function(e) {
+        if (e.key !== 'Tab' || !isOpen()) return;
+        if (e.shiftKey && document.activeElement === firstFocusable) {
+          e.preventDefault();
+          lastFocusable.focus();
+        } else if (!e.shiftKey && document.activeElement === lastFocusable) {
+          e.preventDefault();
+          firstFocusable.focus();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

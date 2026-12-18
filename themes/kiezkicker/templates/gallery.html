@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% set nav_current = 'photography' %}
+
+{% block title %}{{ gallery.title }} — {{ site.title }}{% endblock %}
+{% block description %}{{ gallery.description or gallery.title }}{% endblock %}
+
+{% block og_meta %}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ gallery.title }}">
+{% if gallery.description %}
+<meta property="og:description" content="{{ gallery.description }}">
+{% endif %}
+{% if gallery.photos.length and gallery.photos[0].variants.length %}
+{% set og_variant = gallery.photos[0].variants | bestvariant(1200) %}
+<meta property="og:image" content="{{ og_variant.path | absurl }}">
+<meta property="og:image:width" content="{{ og_variant.width }}">
+<meta property="og:image:height" content="{{ og_variant.height }}">
+<meta name="twitter:card" content="summary_large_image">
+{% endif %}
+<meta property="og:url" content="{{ ('/photography/' + gallery.slug + '/') | absurl }}">
+{% endblock %}
+
+{% block content %}
+<div class="content content--full">
+  <h1 class="page-title">{{ gallery.title }}</h1>
+  {% if gallery.renderedContent %}
+  <div class="gallery-content page-body">
+    {{ gallery.renderedContent | safe_html }}
+  </div>
+  {% elif gallery.description %}
+  <p class="page-subtitle">{{ gallery.description }}</p>
+  {% endif %}
+
+  {% if gallery.photos.length %}
+  <div class="gallery-grid__toolbar">
+    {% include "partials/layout-toggle.html" %}
+  </div>
+  <div class="gallery-grid" data-default-layout="{{ gallery.layout or site.gallery_default_layout }}" data-lightbox-fields="{{ site.lightbox_display_fields | join(',') }}">
+    {% for photo in gallery.photos %}
+    <a class="gallery-item"
+       href="{{ ('/photography/' + gallery.slug + '/' + (photo.slug | bareslug) + '/') | url }}"
+       data-pswp-src="{% if photo.variants.length %}{{ (photo.variants | bestvariant(2400)).path | url }}{% endif %}"
+       data-pswp-width="{% if photo.variants.length %}{{ (photo.variants | bestvariant(2400)).width }}{% endif %}"
+       data-pswp-height="{% if photo.variants.length %}{{ (photo.variants | bestvariant(2400)).height }}{% endif %}"
+       data-pswp-title="{{ photo.metadata.title }}"
+       data-pswp-location="{{ photo.metadata.location }}"
+       data-pswp-camera="{{ photo.metadata.camera }}"
+       data-pswp-date="{% if photo.metadata.date %}{{ photo.metadata.date | dateformat }}{% endif %}"
+       data-pswp-license="{{ photo.metadata.license }}"
+       data-pswp-photographer="{{ photo.metadata.photographer }}"
+       data-pswp-permalink="{{ ('/photography/' + gallery.slug + '/' + (photo.slug | bareslug) + '/') | url }}">
+      {% if photo.variants.length %}
+      <img src="{{ (photo.variants | bestvariant(800)).path | url }}"
+           srcset="{{ photo.variants | srcset }}"
+           sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
+           alt="{{ photo.metadata.title or (photo.slug | bareslug) }}"
+           loading="lazy" decoding="async">
+      {% endif %}
+      <div class="gallery-item__overlay">
+        <span class="gallery-item__title">{{ photo.metadata.title }}</span>
+        {% if photo.metadata.location %}
+        <span class="gallery-item__location">{{ photo.metadata.location }}</span>
+        {% endif %}
+      </div>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

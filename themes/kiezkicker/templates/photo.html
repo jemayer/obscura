@@ -1,0 +1,175 @@
+{% extends "base.html" %}
+
+{% set nav_current = 'photography' %}
+
+{% block title %}{{ photo.metadata.title or (photo.slug | bareslug) }} — {{ site.title }}{% endblock %}
+{% block description %}{{ photo.metadata.caption or photo.metadata.title or (photo.slug | bareslug) }}{% endblock %}
+
+{% block og_meta %}
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{ photo.metadata.title or (photo.slug | bareslug) }}">
+{% if photo.metadata.caption %}
+<meta property="og:description" content="{{ photo.metadata.caption }}">
+{% else %}
+{% set og_desc_parts = [] %}
+{% if photo.metadata.location %}{% set _ = og_desc_parts.push(photo.metadata.location) %}{% endif %}
+{% if photo.metadata.date %}{% set _ = og_desc_parts.push(photo.metadata.date | datereadable) %}{% endif %}
+{% if og_desc_parts.length %}
+<meta property="og:description" content="{{ og_desc_parts | join(' · ') }}">
+{% endif %}
+{% endif %}
+{% if photo.variants.length %}
+{% set og_variant = photo.variants | bestvariant(1200) %}
+<meta property="og:image" content="{{ og_variant.path | absurl }}">
+<meta property="og:image:width" content="{{ og_variant.width }}">
+<meta property="og:image:height" content="{{ og_variant.height }}">
+<meta name="twitter:card" content="summary_large_image">
+{% endif %}
+<meta property="og:url" content="{{ ('/photography/' + gallery.slug + '/' + (photo.slug | bareslug) + '/') | absurl }}">
+{% if photo.metadata.license | licenseurl %}
+<link rel="license" href="{{ photo.metadata.license | licenseurl }}">
+{% endif %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ImageObject",
+  "name": {{ (photo.metadata.title or (photo.slug | bareslug)) | dump | safe }},
+  "contentUrl": "{% if photo.variants.length %}{{ (photo.variants | bestvariant(2400)).path | absurl }}{% endif %}"
+  {%- if photo.metadata.caption %},
+  "description": {{ photo.metadata.caption | dump | safe }}
+  {%- endif %}
+  {%- if photo.metadata.license | licenseurl %},
+  "license": "{{ photo.metadata.license | licenseurl }}"
+  {%- endif %}
+  {%- if photo.metadata.license %},
+  "copyrightNotice": {{ (photo.metadata.license | licenselabel) | dump | safe }}
+  {%- endif %}
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="content">
+  <div class="photo-detail">
+    <div class="photo-detail__image">
+      {% if photo.variants.length %}
+      <img src="{{ (photo.variants | bestvariant(2400)).path | url }}"
+           srcset="{{ photo.variants | srcset }}"
+           sizes="(max-width: 1200px) 100vw, 1200px"
+           alt="{{ photo.metadata.title or (photo.slug | bareslug) }}">
+      {% endif %}
+    </div>
+
+    <div class="photo-detail__body">
+      <h1 class="photo-detail__title">{{ photo.metadata.title or (photo.slug | bareslug) }}</h1>
+
+      {% if photo.metadata.caption %}
+      <p class="photo-detail__caption">{{ photo.metadata.caption }}</p>
+      {% endif %}
+
+      <ul class="photo-meta">
+        {% if "photographer" in site.photo_display_fields %}
+        {% if photo.metadata.photographer %}
+        <li>
+          <span class="photo-meta__label">Photographer</span>
+          <span class="photo-meta__value">{{ photo.metadata.photographer }}</span>
+        </li>
+        {% endif %}
+        {% endif %}
+        {% if "date" in site.photo_display_fields %}
+        {% if photo.metadata.date %}
+        <li>
+          <span class="photo-meta__label">Date</span>
+          <span class="photo-meta__value">
+            <time datetime="{{ photo.metadata.date | isodate }}">{{ photo.metadata.date | datereadable }}</time>
+          </span>
+        </li>
+        {% endif %}
+        {% endif %}
+        {% if "camera" in site.photo_display_fields %}
+        {% if photo.metadata.camera %}
+        <li>
+          <span class="photo-meta__label">Camera</span>
+          <span class="photo-meta__value">{{ photo.metadata.camera }}</span>
+        </li>
+        {% endif %}
+        {% endif %}
+        {% if "lens" in site.photo_display_fields %}
+        {% if photo.metadata.lens %}
+        <li>
+          <span class="photo-meta__label">Lens</span>
+          <span class="photo-meta__value">{{ photo.metadata.lens }}</span>
+        </li>
+        {% endif %}
+        {% endif %}
+        {% if "settings" in site.photo_display_fields %}
+        {% set settings_parts = [] %}
+        {% if photo.metadata.focal_length %}{% set _ = settings_parts.push(photo.metadata.focal_length + "mm") %}{% endif %}
+        {% if photo.metadata.aperture %}{% set _ = settings_parts.push("f/" + photo.metadata.aperture) %}{% endif %}
+        {% if photo.metadata.iso %}{% set _ = settings_parts.push("ISO " + photo.metadata.iso) %}{% endif %}
+        {% if photo.metadata.shutter_speed %}{% set _ = settings_parts.push(photo.metadata.shutter_speed + "s") %}{% endif %}
+        {% if settings_parts.length %}
+        <li>
+          <span class="photo-meta__label">Settings</span>
+          <span class="photo-meta__value">{{ settings_parts | join(" · ") }}</span>
+        </li>
+        {% endif %}
+        {% endif %}
+        {% if "location" in site.photo_display_fields %}
+        {% if photo.metadata.location %}
+        <li>
+          <span class="photo-meta__label">Location</span>
+          <span class="photo-meta__value"><a href="{{ ('/locations/' + (photo.metadata.location | slugifylocation) + '/') | url }}">{{ photo.metadata.location }}</a></span>
+        </li>
+        {% endif %}
+        {% endif %}
+        {% if "license" in site.photo_display_fields %}
+        {% if photo.metadata.license %}
+        <li>
+          <span class="photo-meta__label">License</span>
+          <span class="photo-meta__value">
+            {% if photo.metadata.license | licenseurl %}
+            <a href="{{ photo.metadata.license | licenseurl }}" rel="license">{{ photo.metadata.license | licenselabel }}</a>
+            {% else %}
+            {{ photo.metadata.license | licenselabel }}
+            {% endif %}
+          </span>
+        </li>
+        {% endif %}
+        {% endif %}
+        {% if "tags" in site.photo_display_fields %}
+        {% if photo.metadata.tags.length %}
+        <li class="photo-meta__tags-row">
+          <span class="photo-meta__label">Tags</span>
+          <span class="photo-meta__value photo-meta__tags">
+            {% for tag in photo.metadata.tags %}
+            <a class="tag" href="{{ ('/tags/' + (tag | slugifytag) + '/') | url }}">{{ tag }}</a>
+            {% endfor %}
+          </span>
+        </li>
+        {% endif %}
+        {% endif %}
+      </ul>
+
+      {% if back_links.length %}
+      <div class="photo-backlinks">
+        <h2 class="photo-backlinks__title">Referenced in</h2>
+        <ul class="photo-backlinks__list">
+          {% for post in back_links %}
+          <li>
+            <a href="{{ ('/blog/' + post.slug + '/') | url }}">{{ post.frontmatter.title }}</a>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if gallery.listed %}
+      <div class="photo-detail__back">
+        <a href="{{ ('/photography/' + gallery.slug + '/') | url }}">&larr; Back to {{ gallery.title }}</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
