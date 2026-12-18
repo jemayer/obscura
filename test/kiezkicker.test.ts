@@ -392,6 +392,23 @@ describe('kiezkicker theme', () => {
       expect(tags.first().hasClass('kk-sticker')).toBe(true);
     }, 60_000);
 
+    it('never stretches the tag stickers on the card', async () => {
+      // The tag row hangs over the card edge with a negative margin; a
+      // stretched grid/flex item would grow every sticker with it and leave
+      // the text at the top.
+      const site = await buildKk();
+      const css = await readFile(
+        resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+        'utf-8',
+      );
+      const rule =
+        css
+          .replace(/\/\*[\s\S]*?\*\//gu, '')
+          .match(/\.kk-card \.photo-meta__tags\s*\{[^}]*\}/u)?.[0] ?? '';
+      expect(rule).toMatch(/align-self:\s*start/u);
+      expect(rule).toMatch(/align-items:\s*center/u);
+    }, 60_000);
+
     it('hides the date stamp when the date is hidden', async () => {
       const site = await buildKk({
         siteYaml: { photo_display_fields: ['-date'] },
