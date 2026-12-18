@@ -393,4 +393,70 @@ describe('kiezkicker theme', () => {
       expect($('.kk-stamp').text().trim()).toBe('20 DEZ 2019');
     }, 60_000);
   });
+
+  describe('blog, pages, sticker walls, 404', () => {
+    async function checkWall(
+      site: FixtureBuild,
+      indexPath: string,
+      prefix: string,
+    ): Promise<void> {
+      const $ = await page(site, indexPath);
+      const stickers = $('.kk-sticker-wall a.kk-sticker');
+      expect(stickers.length).toBeGreaterThan(0);
+      for (const el of stickers.toArray()) {
+        const sticker = $(el);
+        const href = sticker.attr('href') ?? '';
+        expect(href).toMatch(new RegExp(`/${prefix}/[^/]+/$`, 'u'));
+        const linked = await page(
+          site,
+          `${href.replace(/^\//u, '')}index.html`,
+        );
+        expect(sticker.find('.kk-sticker__count').text().trim()).toBe(
+          String(linked('.kk-thumb').length),
+        );
+        expect(
+          ['kk-sticker--s', 'kk-sticker--m', 'kk-sticker--l'].filter((c) =>
+            sticker.hasClass(c),
+          ).length,
+        ).toBe(1);
+      }
+    }
+
+    it('renders the tag index as a sticker wall', async () => {
+      const site = await buildKk();
+      await checkWall(site, 'tags/index.html', 'tags');
+      const $ = await page(site, 'tags/index.html');
+      expect(
+        $('.kk-sticker-wall a.kk-sticker[href$="/tags/test/"]').length,
+      ).toBe(1);
+    }, 60_000);
+
+    it('renders the location index as a sticker wall', async () => {
+      await checkWall(await buildKk(), 'locations/index.html', 'locations');
+    }, 60_000);
+
+    it('says ABSEITS on the 404 page', async () => {
+      const $ = await page(await buildKk(), '404.html');
+      expect($('h1').first().text().trim()).toBe('ABSEITS!');
+      expect($('main a[href="/"]').length).toBeGreaterThan(0);
+    }, 60_000);
+
+    it('tapes photo cards in posts', async () => {
+      const site = await buildKk();
+      const css = await readFile(
+        resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+        'utf-8',
+      );
+      expect(css).toMatch(
+        /\.kk-[a-z-]*[^{]*\.photo-card|\.photo-card[^{]*\{[^}]*kk-|\/\* Kiezkicker: photo cards/u,
+      );
+    }, 60_000);
+
+    it('shows post tags as stickers', async () => {
+      const $ = await page(await buildKk(), 'blog/hello-world/index.html');
+      const tag = $('.post-list__tags .tag').first();
+      expect(tag.text().trim()).toBe('test');
+      expect(tag.hasClass('kk-sticker')).toBe(true);
+    }, 60_000);
+  });
 });

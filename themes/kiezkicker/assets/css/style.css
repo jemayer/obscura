@@ -2874,3 +2874,194 @@ a.tag.kk-sticker--brown,
 a.tag.kk-sticker--brown:hover {
   color: #f6f3ed;
 }
+
+/* --------------------------------------------------------------------------
+   Sticker walls: tag and location indexes
+   -------------------------------------------------------------------------- */
+
+.kk-sticker-wall {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 1rem;
+  padding: var(--space-lg) 0.5rem;
+}
+
+.kk-sticker-wall .kk-sticker {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45em;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.kk-sticker-wall .kk-sticker:nth-child(3n + 1) { transform: rotate(-3deg); }
+.kk-sticker-wall .kk-sticker:nth-child(3n + 2) { transform: rotate(2deg); }
+.kk-sticker-wall .kk-sticker:nth-child(3n) { transform: rotate(-1deg); }
+
+.kk-sticker--s { font-size: 1rem; }
+.kk-sticker--m { font-size: 1.35rem; }
+.kk-sticker--l { font-size: 1.8rem; }
+
+@media (max-width: 39.999em) {
+  .kk-sticker--m { font-size: 1.15rem; }
+  .kk-sticker--l { font-size: 1.35rem; }
+}
+
+.kk-sticker__count {
+  font-family: var(--kk-font-type);
+  font-size: 0.7em;
+  opacity: 0.85;
+}
+
+@media (hover: hover) {
+  .kk-sticker-wall .kk-sticker:hover {
+    transform: rotate(0) translate(-1px, -1px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Blog and simple pages: typewritten, cut-out headlines, stickers
+   -------------------------------------------------------------------------- */
+
+.post-list__title,
+.post-header h1,
+.page-body h1 {
+  font-family: var(--kk-font-head);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.post-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.post-header__date {
+  font-family: var(--kk-font-type);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--kk-ink-dim);
+}
+
+.post-header h1 {
+  display: inline-block;
+  background: var(--kk-ink);
+  color: var(--kk-paper);
+  padding: 0.08em 0.4em;
+  box-shadow: 4px 4px 0 var(--kk-red);
+  transform: rotate(-1deg);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.post-body,
+.page-body {
+  font-family: var(--kk-font-body);
+  color: var(--kk-ink);
+}
+
+.post-body h2,
+.post-body h3,
+.page-body h2,
+.page-body h3 {
+  font-family: var(--kk-font-head);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.post-body blockquote,
+.page-body blockquote {
+  border-left: 8px solid var(--kk-red);
+  background: var(--kk-paper-light);
+  border-top: 2px solid var(--kk-ink);
+  border-right: 2px solid var(--kk-ink);
+  border-bottom: 2px solid var(--kk-ink);
+  box-shadow: var(--kk-shadow);
+  padding: var(--space-md) var(--space-lg);
+  font-family: var(--kk-font-type);
+}
+
+.post-list__tags .tag.kk-sticker {
+  margin: 0 0.5rem 0.5rem 0;
+}
+
+.post-list__tags .tag.kk-sticker--red { color: var(--kk-on-red); }
+.post-list__tags .tag.kk-sticker--brown { color: #f6f3ed; }
+.post-list__tags .tag.kk-sticker:not(.kk-sticker--red):not(.kk-sticker--brown) {
+  color: var(--kk-ink);
+}
+
+/* Kiezkicker: photo cards from {{< photo >}} shortcodes. Their markup is
+   core's; the zine look is CSS only. The photo stays untouched. */
+.photo-card {
+  position: relative;
+  background: var(--kk-paper-light);
+  border: 2px solid var(--kk-ink);
+  box-shadow: var(--kk-shadow);
+  padding: 0.6rem 0.6rem 0.2rem;
+  /* no tilt: these photos are large, and photos stay level */
+}
+
+.photo-card::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -0.7rem;
+  left: 45%;
+  width: 5rem;
+  height: 1.35rem;
+  background: var(--kk-tape);
+  border-left: 1px dashed var(--kk-shadow-color);
+  border-right: 1px dashed var(--kk-shadow-color);
+  transform: rotate(-3deg);
+}
+
+.photo-card__title {
+  display: inline-block;
+  background: #111;
+  color: #f4f4f4;
+  font-family: var(--kk-font-body);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 0.2em 0.7em 0.15em;
+}
+
+.photo-card__meta {
+  font-family: var(--kk-font-type);
+  color: var(--kk-ink-dim);
+}
+
+/* --------------------------------------------------------------------------
+   404: Abseits!
+   -------------------------------------------------------------------------- */
+
+.kk-offside {
+  text-align: left;
+}
+
+.kk-offside__title {
+  font-size: clamp(3rem, 16vw, 8rem);
+  margin: var(--space-xl) 0 var(--space-md);
+}
+
+.kk-offside__code {
+  font-family: var(--kk-font-type);
+  font-size: 1.1rem;
+  color: var(--kk-ink-dim);
+}
+
+.kk-offside .error-page__message {
+  font-family: var(--kk-font-type);
+}
+
+.kk-offside .error-page__links {
+  justify-content: flex-start;
+}

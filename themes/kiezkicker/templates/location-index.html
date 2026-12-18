@@ -5,23 +5,19 @@
 {% block title %}Locations — {{ site.title }}{% endblock %}
 
 {% block content %}
-<div class="content content--full">
+<div class="content">
   <h1 class="page-title">Locations</h1>
 
   {% if location_pages.length %}
-  <div class="tag-grid">
-    {% for lp in location_pages | sort(true, false, "photos.length") %}
-    <a class="tag-card" href="{{ ('/locations/' + lp.slug + '/') | url }}">
-      {% if lp.photos.length and lp.photos[0].photo.variants.length %}
-      <img class="tag-card__image"
-           src="{{ (lp.photos[0].photo.variants | bestvariant(800)).path | url }}"
-           alt=""
-           loading="lazy" decoding="async">
-      {% endif %}
-      <div class="tag-card__overlay">
-        <span class="tag-card__name">{{ lp.location }}</span>
-        <span class="tag-card__count">{{ lp.photos.length }} photo{{ 's' if lp.photos.length != 1 else '' }}</span>
-      </div>
+  {% set sorted_pages = location_pages | sort(true, false, "photos.length") %}
+  {% set max_count = sorted_pages[0].photos.length %}
+  <div class="kk-sticker-wall">
+    {% for lp in sorted_pages %}
+    {% set n = lp.photos.length %}
+    {% if n * 3 <= max_count %}{% set size = 's' %}{% elif n * 3 <= max_count * 2 %}{% set size = 'm' %}{% else %}{% set size = 'l' %}{% endif %}
+    <a class="kk-sticker kk-sticker--{{ size }}{% if loop.index % 3 == 2 %} kk-sticker--red{% elif loop.index % 3 == 0 %} kk-sticker--brown{% endif %}" href="{{ ('/locations/' + lp.slug + '/') | url }}">
+      <span class="kk-sticker__name">{{ lp.location }}</span>
+      <span class="kk-sticker__count" aria-label="{{ n }} photo{{ 's' if n != 1 }}">{{ n }}</span>
     </a>
     {% endfor %}
   </div>
