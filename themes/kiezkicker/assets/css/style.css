@@ -1961,20 +1961,32 @@ body {
 }
 
 .theme-toggle {
+  /* just the ball; the button keeps a 44px tap target */
   min-width: 2.75rem;
   min-height: 2.75rem;
   display: grid;
   place-items: center;
-  border: 2px solid var(--kk-ink);
-  background: var(--kk-paper-light);
-  box-shadow: 3px 3px 0 var(--kk-shadow-color);
+  border: 0;
+  background: none;
+  box-shadow: none;
   color: var(--kk-ink);
 }
 
-.theme-toggle:hover,
+.theme-toggle .kk-ball {
+  font-size: 1.5rem;
+  transition: transform 0.3s ease;
+}
+
+@media (hover: hover) {
+  .theme-toggle:hover .kk-ball {
+    transform: rotate(45deg);
+  }
+}
+
 .theme-toggle:focus-visible {
-  transform: translate(-1px, -1px);
-  box-shadow: 4px 4px 0 var(--kk-shadow-color);
+  outline: 2px solid var(--kk-red-text);
+  outline-offset: 2px;
+  border-radius: 50%;
 }
 
 @media (max-width: 47.999em) {
@@ -2711,7 +2723,8 @@ a.kk-sticker:focus-visible {
   font-size: clamp(1.8rem, 6vw, 3rem);
   line-height: 1;
   letter-spacing: 0.01em;
-  color: var(--kk-ink);
+  /* large text: the bright red passes AA (3:1) in both modes */
+  color: var(--kk-red-text);
   overflow-wrap: anywhere;
 }
 

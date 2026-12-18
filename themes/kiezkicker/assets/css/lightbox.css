@@ -164,14 +164,14 @@
 .pswp-caption__title {
   display: inline-block;
   max-width: 100%;
-  background: #111;
-  color: #f4f4f4;
+  background: var(--kk-red);
+  color: #fff;
   font-weight: 700;
   font-size: 0.85rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   padding: 0.2em 0.75em 0.15em;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3), 0 -1px 0 rgba(0, 0, 0, 0.8);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25), 0 -1px 0 rgba(0, 0, 0, 0.5);
   border: 1px solid rgba(255, 255, 255, 0.25);
   clip-path: polygon(0 0, 100% 0, 98.5% 50%, 100% 100%, 0 100%, 1.5% 50%);
   overflow-wrap: anywhere;

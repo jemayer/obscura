@@ -443,6 +443,36 @@ describe('kiezkicker theme', () => {
       expect(js).toContain('kk-lb-tape');
     }, 60_000);
 
+    it('puts photo titles in red and the dark-mode ball on its own', async () => {
+      const site = await buildKk();
+      const cssDir = resolve(site.distDir, 'assets', 'theme', 'css');
+      const strip = (css: string): string =>
+        css.replace(/\/\*[\s\S]*?\*\//gu, '');
+      const style = strip(
+        await readFile(resolve(cssDir, 'style.css'), 'utf-8'),
+      );
+      const lightbox = strip(
+        await readFile(resolve(cssDir, 'lightbox.css'), 'utf-8'),
+      );
+      const last = (css: string, sel: string): string => {
+        const rules = css.match(/[^{}]+\{[^{}]*\}/gu) ?? [];
+        return (
+          rules.filter((r) => (r.split('{')[0] ?? '').trim() === sel).pop() ??
+          ''
+        );
+      };
+      expect(last(lightbox, '.pswp-caption__title')).toMatch(
+        /background:\s*var\(--kk-red\)/u,
+      );
+      expect(last(style, '.photo-detail__title')).toMatch(
+        /color:\s*var\(--kk-red/u,
+      );
+      const toggle = last(style, '.theme-toggle');
+      expect(toggle).toMatch(/border:\s*(?:0|none)/u);
+      expect(toggle).toMatch(/box-shadow:\s*none/u);
+      expect(toggle).toMatch(/min-width:\s*2\.75rem/u);
+    }, 60_000);
+
     it('hides the date stamp when the date is hidden', async () => {
       const site = await buildKk({
         siteYaml: { photo_display_fields: ['-date'] },
