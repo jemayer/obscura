@@ -256,7 +256,7 @@ describe('kiezkicker theme', () => {
           .split(',')
           .some(
             (sel) =>
-              /(?:gallery-item|kk-thumb|photo-detail__image|hero__image|pswp)[^,]*\bimg\s*$/u.test(
+              /(?:gallery-item|kk-thumb|photo-detail__image|hero__image|photo-card|pswp)[^,]*\bimg\s*$/u.test(
                 sel.trim(),
               ) || /\bimg\.hero__image\s*$|\.hero__image\s*$/u.test(sel.trim()),
           );

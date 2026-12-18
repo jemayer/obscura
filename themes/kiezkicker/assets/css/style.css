@@ -730,9 +730,6 @@ a:hover {
   transition: transform var(--duration-slow) var(--ease-out);
 }
 
-.photo-card:hover .photo-card__image img {
-  transform: scale(1.02);
-}
 
 .photo-card__info {
   padding: var(--space-md);
@@ -1893,7 +1890,7 @@ body {
 
 .kk-ransom__l:nth-child(7n + 3) {
   font-family: var(--kk-font-stamp);
-  color: var(--kk-red);
+  color: var(--kk-red-text);
   transform: rotate(-2deg) translateY(2px);
 }
 
@@ -2136,8 +2133,8 @@ a.kk-sticker:focus-visible {
 /* Rubber stamp */
 .kk-stamp {
   display: inline-block;
-  color: var(--kk-red);
-  border: 3px solid var(--kk-red);
+  color: var(--kk-red-text);
+  border: 3px solid var(--kk-red-text);
   padding: 0.1em 0.5em;
   font-family: var(--kk-font-stamp);
   font-size: 1.15rem;
@@ -2279,7 +2276,7 @@ a.kk-sticker:focus-visible {
 
   .kk-cover__new {
     top: -2rem;
-    right: -1rem;
+    right: 0.25rem;
     width: 8rem;
     height: 8rem;
     font-size: 1.7rem;
@@ -2526,6 +2523,7 @@ a.kk-sticker:focus-visible {
 
 .tag-page__count {
   font-family: var(--kk-font-type);
+  color: inherit;
   font-size: 0.45em;
   text-transform: none;
   margin-left: 0.4em;
@@ -2911,7 +2909,6 @@ a.tag.kk-sticker--brown:hover {
 .kk-sticker__count {
   font-family: var(--kk-font-type);
   font-size: 0.7em;
-  opacity: 0.85;
 }
 
 @media (hover: hover) {
@@ -3034,9 +3031,15 @@ a.tag.kk-sticker--brown:hover {
   padding: 0.2em 0.7em 0.15em;
 }
 
+.photo-card__info {
+  flex-wrap: wrap;
+  row-gap: var(--space-xs);
+}
+
 .photo-card__meta {
   font-family: var(--kk-font-type);
   color: var(--kk-ink-dim);
+  white-space: normal;
 }
 
 /* --------------------------------------------------------------------------
