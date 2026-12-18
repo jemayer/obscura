@@ -180,7 +180,7 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
         ),
       ) as { title: string; theme: string };
       expect(recoveredSite.theme).toBe(theme);
-        expect(recoveredSite.title).toBe(originalSite.title);
+      expect(recoveredSite.title).toBe(originalSite.title);
 
       // Every original sidecar is recovered with the same values, in listed
       // and unlisted galleries alike.

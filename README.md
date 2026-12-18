@@ -23,7 +23,7 @@ Your content lives in Markdown and YAML. Your site belongs to you.
 - **Sidecar metadata** — auto-generated YAML sidecars let you add titles, locations, captions, and tags. An interactive CLI editor (`npm run sidecar`) walks you through each photo.
 - **Photo shortcodes in blog posts** — embed any photo in a blog post with `{{< photo "gallery/shot" >}}`. Renders as a styled card with metadata. Cross-references link back from photos to the posts that feature them.
 - **Gallery browsing with lightbox** — [PhotoSwipe](https://photoswipe.com/)-powered full-screen viewer with keyboard and swipe navigation.
-- **Theming** — ships with `editorial`, a polished theme with automatic dark mode. CSS custom properties make it easy to customise or build your own.
+- **Theming** — ships with two themes: `editorial`, a polished magazine look with automatic dark mode, and `kiezkicker`, a 90s fanzine with tape, label-maker strips and a typewriter. CSS custom properties make it easy to customise or build your own.
 - **Incremental builds** — processed images are cached. Only new or changed photos are re-processed on subsequent builds.
 - **Watch mode** — `npm run dev` rebuilds on every file change with a local preview server.
 - **Blog posts and pages** — A markdown blog with tags and RSS feed, plus simple pages for About, Contact, and anything else.
@@ -56,7 +56,7 @@ my-portfolio/
 │   │   ├── posts/         #   Blog posts (Markdown)
 │   │   └── pages/         #   Static pages (About, Contact, etc.)
 │   └── themes/            #   Custom theme overrides
-├── themes/editorial/      # Built-in default theme
+├── themes/                # Built-in themes: editorial (default), kiezkicker
 ├── src/                   # Obscura engine (TypeScript)
 ├── dist/                  # Generated site output (gitignored)
 └── docs/                  # Documentation
