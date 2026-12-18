@@ -34,7 +34,7 @@ theme: kiezkicker
 A 90s fanzine from the Kiez: photocopied paper, tape, label-maker strips and a typewriter. English with German accents.
 
 - **Homepage as a zine cover:** the title as a big masthead, the issue ("12/26 · Ausgabe Dezember 2026" from the build month), the subtitle and "gegen Spende · DM 2,–" under the rule, the hero photo with cut-out headlines and a "NEU!" sticker, and a contents teaser listing the first three galleries. The intro and recent shots follow.
-- **Thumbnails pasted in** with tape, captioned in label-maker tape (title, place and year).
+- **Thumbnails pasted in** with tape, captioned in label-maker tape (title, place and year). The big photo on the detail page and in the lightbox is taped up too.
 - **Gallery index as a table of contents** ("Inhalt") with leader dots.
 - **Photo page:** the metadata typed on an index card ("Karteikarte · Foto") with a date stamp; tags are die-cut stickers stuck onto the card.
 - **Tag and location indexes as sticker walls**, sized by photo count; the 404 page says "ABSEITS!".

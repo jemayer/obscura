@@ -182,6 +182,23 @@
       });
     });
 
+    // Kiezkicker: two strips of tape over the photo's top corners. The zoom
+    // wrapper has no size of its own, so the tape layer follows the image's
+    // displayed size; it never touches the image.
+    lightbox.on('imageSizeChange', function (e) {
+      var wrap = e.slide && e.slide.container;
+      if (!wrap) return;
+      var tape = wrap.querySelector('.kk-lb-tape');
+      if (!tape) {
+        tape = document.createElement('div');
+        tape.className = 'kk-lb-tape';
+        tape.setAttribute('aria-hidden', 'true');
+        wrap.appendChild(tape);
+      }
+      tape.style.width = e.width + 'px';
+      tape.style.height = e.height + 'px';
+    });
+
     lightbox.init();
   }
 

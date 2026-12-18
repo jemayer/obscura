@@ -409,6 +409,40 @@ describe('kiezkicker theme', () => {
       expect(rule).toMatch(/align-items:\s*center/u);
     }, 60_000);
 
+    it('tapes the photo on the detail page and in the lightbox', async () => {
+      const site = await buildKk();
+      const themeAssets = resolve(site.distDir, 'assets', 'theme');
+      const css = (
+        await readFile(resolve(themeAssets, 'css', 'style.css'), 'utf-8')
+      ).replace(/\/\*[\s\S]*?\*\//gu, '');
+      for (const sel of [
+        '.photo-detail__image::before',
+        '.photo-detail__image::after',
+        '.kk-lb-tape::before',
+        '.kk-lb-tape::after',
+      ]) {
+        const tapeRule = new RegExp(
+          `${sel.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}[^{]*\\{[^}]*var\\(--kk-tape\\)`,
+          'u',
+        );
+        const shared = new RegExp(
+          `${sel.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}\\s*,[^{]*\\{[^}]*var\\(--kk-tape\\)|,\\s*${sel.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}\\s*\\{[^}]*var\\(--kk-tape\\)`,
+          'u',
+        );
+        expect(tapeRule.test(css) || shared.test(css), sel).toBe(true);
+      }
+      // Tape is hidden while zoomed in, so it never scales with the photo.
+      expect(css).toMatch(
+        /\.pswp--zoomed-in \.kk-lb-tape[^{]*\{[^}]*opacity:\s*0/u,
+      );
+      const js = await readFile(
+        resolve(themeAssets, 'js', 'lightbox.js'),
+        'utf-8',
+      );
+      expect(js).toContain("on('imageSizeChange'");
+      expect(js).toContain('kk-lb-tape');
+    }, 60_000);
+
     it('hides the date stamp when the date is hidden', async () => {
       const site = await buildKk({
         siteYaml: { photo_display_fields: ['-date'] },

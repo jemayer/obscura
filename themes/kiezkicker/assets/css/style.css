@@ -3108,3 +3108,55 @@ a.tag.kk-sticker--brown:hover {
 .kk-offside .error-page__links {
   justify-content: flex-start;
 }
+
+/* --------------------------------------------------------------------------
+   Tape on big photos: the detail page and the lightbox get the same two
+   strips as the pasted-in thumbnails. The tape lies over the frame; the
+   photo itself is never transformed.
+   -------------------------------------------------------------------------- */
+
+.photo-detail__image {
+  position: relative;
+}
+
+.photo-detail__image::before,
+.photo-detail__image::after,
+.kk-lb-tape::before,
+.kk-lb-tape::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -0.8rem;
+  width: clamp(4rem, 12vw, 7rem);
+  height: clamp(1.25rem, 3vw, 1.7rem);
+  background: var(--kk-tape);
+  border-left: 1px dashed var(--kk-shadow-color);
+  border-right: 1px dashed var(--kk-shadow-color);
+  pointer-events: none;
+}
+
+.photo-detail__image::before,
+.kk-lb-tape::before {
+  left: clamp(0.75rem, 3vw, 2rem);
+  transform: rotate(-5deg);
+}
+
+.photo-detail__image::after,
+.kk-lb-tape::after {
+  right: clamp(0.75rem, 3vw, 2rem);
+  transform: rotate(4deg);
+}
+
+/* Sized to the displayed image by lightbox.js */
+.kk-lb-tape {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+/* Zoomed in, the tape would scale with the photo: take it off */
+.pswp--zoomed-in .kk-lb-tape {
+  opacity: 0;
+}
