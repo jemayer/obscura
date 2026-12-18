@@ -2836,8 +2836,13 @@ a.kk-sticker:focus-visible {
   content: none;
 }
 
-/* Phones: the stamp sits on its own line under the heading, right-aligned;
-   from desktops it is pressed onto the heading's right end. */
+/* The stamp sits on its own line under the heading, right-aligned; on a
+   card wide enough for both, it is pressed onto the heading's right end.
+   Either way it stays fully on the card, as a real stamp would. */
+.kk-card {
+  container: kk-card / inline-size;
+}
+
 .kk-card .kk-stamp {
   display: block;
   width: max-content;
@@ -2846,15 +2851,14 @@ a.kk-sticker:focus-visible {
   pointer-events: none;
 }
 
-@media (min-width: 64em) {
+@container kk-card (min-width: 22rem) {
   .kk-card .kk-stamp {
     position: absolute;
     margin: 0;
-    right: 0.75rem;
-    top: 0.45rem;
+    right: 1rem;
+    top: 1rem;
   }
 }
-
 
 @media (min-width: 48em) {
   .photo-detail__body > .kk-card {
