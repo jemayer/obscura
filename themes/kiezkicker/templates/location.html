@@ -16,32 +16,10 @@
   </div>
   <div class="gallery-grid" data-default-layout="{{ site.gallery_default_layout }}" data-lightbox-fields="{{ site.lightbox_display_fields | join(',') }}">
     {% for item in location_page.photos %}
-    <a class="gallery-item"
-       href="{{ ('/photography/' + item.gallery.slug + '/' + (item.photo.slug | bareslug) + '/') | url }}"
-       data-pswp-src="{% if item.photo.variants.length %}{{ (item.photo.variants | bestvariant(2400)).path | url }}{% endif %}"
-       data-pswp-width="{% if item.photo.variants.length %}{{ (item.photo.variants | bestvariant(2400)).width }}{% endif %}"
-       data-pswp-height="{% if item.photo.variants.length %}{{ (item.photo.variants | bestvariant(2400)).height }}{% endif %}"
-       data-pswp-title="{{ item.photo.metadata.title }}"
-       data-pswp-location="{{ item.photo.metadata.location }}"
-       data-pswp-camera="{{ item.photo.metadata.camera }}"
-       data-pswp-date="{% if item.photo.metadata.date %}{{ item.photo.metadata.date | dateformat }}{% endif %}"
-       data-pswp-license="{{ item.photo.metadata.license }}"
-       data-pswp-photographer="{{ item.photo.metadata.photographer }}"
-       data-pswp-permalink="{{ ('/photography/' + item.gallery.slug + '/' + (item.photo.slug | bareslug) + '/') | url }}">
-      {% if item.photo.variants.length %}
-      <img src="{{ (item.photo.variants | bestvariant(800)).path | url }}"
-           srcset="{{ item.photo.variants | srcset }}"
-           sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
-           alt="{{ item.photo.metadata.title or (item.photo.slug | bareslug) }}"
-           loading="lazy" decoding="async">
-      {% endif %}
-      <div class="gallery-item__overlay">
-        <span class="gallery-item__title">{{ item.photo.metadata.title }}</span>
-        {% if item.photo.metadata.location %}
-        <span class="gallery-item__location">{{ item.photo.metadata.location }}</span>
-        {% endif %}
-      </div>
-    </a>
+    {% set thumb_photo = item.photo %}
+    {% set thumb_href = ('/photography/' + item.gallery.slug + '/' + (item.photo.slug | bareslug) + '/') | url %}
+    {% set thumb_index = loop.index %}
+    {% include "partials/thumb.html" %}
     {% endfor %}
   </div>
   {% endif %}

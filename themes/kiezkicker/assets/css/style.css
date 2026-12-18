@@ -2461,6 +2461,13 @@ a.kk-sticker:focus-visible {
   transition: none;
 }
 
+/* In masonry the paper wraps its content; the JS-measured row span only
+   reserves the space. */
+.gallery-grid--masonry .gallery-item.kk-thumb {
+  align-self: start;
+  overflow: visible;
+}
+
 .gallery-grid--masonry .gallery-item.kk-thumb img {
   aspect-ratio: auto;
   height: auto;
@@ -2473,4 +2480,181 @@ a.kk-sticker:focus-visible {
   gap: 0.3rem;
   padding: 0.55rem 0 0.7rem;
   min-height: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   Page headings, gallery toolbar, layout toggle
+   -------------------------------------------------------------------------- */
+
+.page-title {
+  font-size: clamp(1.6rem, 6vw, 2.75rem);
+  margin-bottom: var(--space-lg);
+}
+
+.page-subtitle,
+.gallery-content {
+  font-family: var(--kk-font-type);
+  color: var(--kk-ink);
+}
+
+.gallery-grid__toolbar {
+  margin-bottom: var(--space-lg);
+}
+
+.gallery-layout-toggle button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  display: grid;
+  place-items: center;
+  color: var(--kk-ink-dim);
+  border: 2px solid transparent;
+}
+
+.gallery-layout-toggle button.is-active {
+  color: var(--kk-ink);
+  border-color: var(--kk-ink);
+  background: var(--kk-paper-light);
+  box-shadow: 3px 3px 0 var(--kk-shadow-color);
+}
+
+.gallery-layout-toggle svg {
+  width: 15px;
+  height: 15px;
+}
+
+.tag-page__count {
+  font-family: var(--kk-font-type);
+  font-size: 0.45em;
+  text-transform: none;
+  margin-left: 0.4em;
+}
+
+.tag-page__back a {
+  font-family: var(--kk-font-type);
+  border-bottom: 2px solid var(--kk-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Gallery index: "Inhalt", a typed table of contents
+   -------------------------------------------------------------------------- */
+
+.kk-toc__sub {
+  font-family: var(--kk-font-type);
+  font-size: 0.45em;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-left: 0.4em;
+  opacity: 0.85;
+}
+
+.kk-toc {
+  list-style: none;
+  margin: var(--space-xl) 0 0;
+  padding: 0;
+  font-family: var(--kk-font-type);
+  font-size: 1.05rem;
+}
+
+.kk-toc__row + .kk-toc__row {
+  margin-top: var(--space-lg);
+}
+
+.kk-toc__link {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'cover cover'
+    'num title'
+    'num count';
+  gap: 0.2rem 0.8rem;
+  align-items: baseline;
+  color: var(--kk-ink);
+}
+
+.kk-toc__cover {
+  grid-area: cover;
+  position: relative;
+  display: block;
+  max-width: 16rem;
+  margin-bottom: var(--space-sm);
+  background: var(--kk-paper-light);
+  border: 2px solid var(--kk-ink);
+  box-shadow: var(--kk-shadow);
+  padding: 0.35rem;
+  transform: rotate(-1deg);
+}
+
+.kk-toc__cover::before {
+  content: '';
+  position: absolute;
+  top: -0.6rem;
+  left: 35%;
+  width: 3.5rem;
+  height: 1.1rem;
+  background: var(--kk-tape);
+  border-left: 1px dashed var(--kk-shadow-color);
+  border-right: 1px dashed var(--kk-shadow-color);
+  transform: rotate(-4deg);
+}
+
+.kk-toc__cover img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.kk-toc__num {
+  grid-area: num;
+  font-family: var(--kk-font-head);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--kk-red);
+}
+
+.kk-toc__title {
+  grid-area: title;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.kk-toc__count {
+  grid-area: count;
+  color: var(--kk-ink-dim);
+  white-space: nowrap;
+}
+
+.kk-toc__dots {
+  display: none;
+}
+
+.kk-toc__link:hover .kk-toc__title,
+.kk-toc__link:focus-visible .kk-toc__title {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+/* From tablets up: one typed line per gallery with leader dots,
+   cover taped in on the left */
+@media (min-width: 40em) {
+  .kk-toc__link {
+    grid-template-columns: 7rem auto auto 1fr auto;
+    grid-template-areas: 'cover num title dots count';
+    align-items: center;
+    gap: 0 1rem;
+  }
+
+  .kk-toc__cover {
+    max-width: none;
+    margin: 0;
+  }
+
+  .kk-toc__dots {
+    display: block;
+    grid-area: dots;
+    align-self: center;
+    margin-top: 0.5em;
+    border-bottom: 3px dotted var(--kk-ink-dim);
+    min-width: 2rem;
+  }
 }

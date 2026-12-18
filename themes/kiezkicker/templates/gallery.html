@@ -38,32 +38,10 @@
   </div>
   <div class="gallery-grid" data-default-layout="{{ gallery.layout or site.gallery_default_layout }}" data-lightbox-fields="{{ site.lightbox_display_fields | join(',') }}">
     {% for photo in gallery.photos %}
-    <a class="gallery-item"
-       href="{{ ('/photography/' + gallery.slug + '/' + (photo.slug | bareslug) + '/') | url }}"
-       data-pswp-src="{% if photo.variants.length %}{{ (photo.variants | bestvariant(2400)).path | url }}{% endif %}"
-       data-pswp-width="{% if photo.variants.length %}{{ (photo.variants | bestvariant(2400)).width }}{% endif %}"
-       data-pswp-height="{% if photo.variants.length %}{{ (photo.variants | bestvariant(2400)).height }}{% endif %}"
-       data-pswp-title="{{ photo.metadata.title }}"
-       data-pswp-location="{{ photo.metadata.location }}"
-       data-pswp-camera="{{ photo.metadata.camera }}"
-       data-pswp-date="{% if photo.metadata.date %}{{ photo.metadata.date | dateformat }}{% endif %}"
-       data-pswp-license="{{ photo.metadata.license }}"
-       data-pswp-photographer="{{ photo.metadata.photographer }}"
-       data-pswp-permalink="{{ ('/photography/' + gallery.slug + '/' + (photo.slug | bareslug) + '/') | url }}">
-      {% if photo.variants.length %}
-      <img src="{{ (photo.variants | bestvariant(800)).path | url }}"
-           srcset="{{ photo.variants | srcset }}"
-           sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
-           alt="{{ photo.metadata.title or (photo.slug | bareslug) }}"
-           loading="lazy" decoding="async">
-      {% endif %}
-      <div class="gallery-item__overlay">
-        <span class="gallery-item__title">{{ photo.metadata.title }}</span>
-        {% if photo.metadata.location %}
-        <span class="gallery-item__location">{{ photo.metadata.location }}</span>
-        {% endif %}
-      </div>
-    </a>
+    {% set thumb_photo = photo %}
+    {% set thumb_href = ('/photography/' + gallery.slug + '/' + (photo.slug | bareslug) + '/') | url %}
+    {% set thumb_index = loop.index %}
+    {% include "partials/thumb.html" %}
     {% endfor %}
   </div>
   {% endif %}

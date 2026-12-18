@@ -218,4 +218,84 @@ describe('kiezkicker theme', () => {
       expect($('.gallery-grid .kk-thumb').length).toBeGreaterThan(0);
     }, 60_000);
   });
+
+  describe('galleries', () => {
+    it('pastes gallery thumbnails with label tape', async () => {
+      const $ = await page(
+        await buildKk(),
+        'photography/test-gallery/index.html',
+      );
+      const thumbs = $('.gallery-grid .kk-thumb');
+      expect(thumbs.length).toBe(1);
+      expect(thumbs.first().find('.kk-label').first().text().trim()).toBe(
+        'Test Photo',
+      );
+      expect(thumbs.first().find('.kk-label--brown').text()).toContain(
+        'Berlin, Germany',
+      );
+      for (const attr of [
+        'data-pswp-src',
+        'data-pswp-width',
+        'data-pswp-height',
+      ]) {
+        expect(thumbs.first().attr(attr), attr).toBeTruthy();
+      }
+    }, 60_000);
+
+    it('never transforms or filters photos', async () => {
+      const site = await buildKk();
+      const css = await readFile(
+        resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+        'utf-8',
+      );
+      const rules =
+        css.replace(/\/\*[\s\S]*?\*\//gu, '').match(/[^{}]+\{[^{}]*\}/gu) ?? [];
+      const offending = rules.filter((rule) => {
+        const [selector = '', body = ''] = rule.split('{');
+        const targetsPhoto = selector
+          .split(',')
+          .some(
+            (sel) =>
+              /(?:gallery-item|kk-thumb|photo-detail__image|hero__image|pswp)[^,]*\bimg\s*$/u.test(
+                sel.trim(),
+              ) || /\bimg\.hero__image\s*$|\.hero__image\s*$/u.test(sel.trim()),
+          );
+        return (
+          targetsPhoto &&
+          /(?:^|[;\s])(?:transform|filter|mix-blend-mode)\s*:/u.test(body)
+        );
+      });
+      expect(offending).toEqual([]);
+    }, 60_000);
+
+    it('renders the gallery index as a table of contents', async () => {
+      const $ = await page(await buildKk(), 'photography/index.html');
+      expect($('h1').first().text()).toContain('Inhalt');
+      const rows = $('.kk-toc__row');
+      expect(rows.length).toBe(1);
+      expect(rows.first().find('.kk-toc__num').text().trim()).toBe('01');
+      expect(rows.first().find('.kk-toc__title').text().trim()).toBe(
+        'Test Gallery',
+      );
+      expect(rows.first().find('.kk-toc__count').text().trim()).toBe('1 photo');
+      expect(rows.first().find('img').length).toBe(1);
+    }, 60_000);
+
+    it('uses pasted thumbnails on tag and location pages', async () => {
+      const site = await buildKk();
+      const tag = await page(site, 'tags/test/index.html');
+      expect(tag('.kk-thumb').length).toBeGreaterThan(0);
+      const locations = (
+        await readdir(resolve(site.distDir, 'locations'), {
+          withFileTypes: true,
+        })
+      ).filter((e) => e.isDirectory());
+      expect(locations.length).toBeGreaterThan(0);
+      const location = await page(
+        site,
+        `locations/${locations[0]?.name ?? ''}/index.html`,
+      );
+      expect(location('.kk-thumb').length).toBeGreaterThan(0);
+    }, 60_000);
+  });
 });

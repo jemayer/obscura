@@ -7,7 +7,7 @@
 
 {% block content %}
 <div class="content">
-  <h1 class="page-title">Photography</h1>
+  <h1 class="page-title kk-toc__heading">Inhalt <span class="kk-toc__sub">Photography</span></h1>
   {% if gallery_index_content %}
   <div class="gallery-index-content page-body">
     {{ gallery_index_content | safe_html }}
@@ -15,23 +15,27 @@
   {% endif %}
 
   {% if galleries.length %}
-  <div class="gallery-list">
+  <ol class="kk-toc">
     {% for gallery in galleries %}
-    <a class="gallery-card" href="{{ ('/photography/' + gallery.slug + '/') | url }}">
-      {% if gallery.photos.length %}
-      <img src="{{ (gallery.photos[0].variants | bestvariant(800)).path | url }}"
-           srcset="{{ gallery.photos[0].variants | srcset }}"
-           sizes="(max-width: 600px) 100vw, 50vw"
-           alt="{{ gallery.title }}"
-           loading="lazy" decoding="async">
-      {% endif %}
-      <div class="gallery-card__info">
-        <h2 class="gallery-card__title">{{ gallery.title }}</h2>
-        <span class="gallery-card__count">{{ gallery.photos.length }} photo{{ 's' if gallery.photos.length != 1 }}</span>
-      </div>
-    </a>
+    <li class="kk-toc__row">
+      <a class="kk-toc__link" href="{{ ('/photography/' + gallery.slug + '/') | url }}">
+        {% if gallery.photos.length and gallery.photos[0].variants.length %}
+        <span class="kk-toc__cover">
+          <img src="{{ (gallery.photos[0].variants | bestvariant(400)).path | url }}"
+               srcset="{{ gallery.photos[0].variants | srcset }}"
+               sizes="(max-width: 40em) 100vw, 8rem"
+               alt=""
+               loading="lazy" decoding="async">
+        </span>
+        {% endif %}
+        <span class="kk-toc__num">{{ "0" if loop.index < 10 }}{{ loop.index }}</span>
+        <span class="kk-toc__title">{{ gallery.title }}</span>
+        <span class="kk-toc__dots" aria-hidden="true"></span>
+        <span class="kk-toc__count">{{ gallery.photos.length }} photo{{ 's' if gallery.photos.length != 1 }}</span>
+      </a>
+    </li>
     {% endfor %}
-  </div>
+  </ol>
   {% endif %}
 </div>
 {% endblock %}
