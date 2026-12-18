@@ -2723,8 +2723,9 @@ a.kk-sticker:focus-visible {
   font-size: clamp(1.8rem, 6vw, 3rem);
   line-height: 1;
   letter-spacing: 0.01em;
-  /* large text: the bright red passes AA (3:1) in both modes */
-  color: var(--kk-red-text);
+  /* the theme's red, as on the masthead "!" and the stickers; large text,
+     so it passes AA (3:1) in both modes */
+  color: var(--kk-red);
   overflow-wrap: anywhere;
 }
 
