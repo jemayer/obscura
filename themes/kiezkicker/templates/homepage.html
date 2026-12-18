@@ -21,15 +21,19 @@
 {% block content %}
 {# ── Cover ── #}
 <section class="kk-cover">
+  {#- Issue: "12/26" as the issue code, then the month in German -#}
+  {% set issue_parts = build_month.split('/') %}
+  {% set monate = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'] %}
   <div class="kk-masthead">
-    <div class="kk-masthead__title">
-      <h1 class="kk-masthead__name">{{ site.title }}<span class="kk-masthead__bang" aria-hidden="true">!</span></h1>
-      {% if site.subtitle %}<p class="hero__subtitle kk-masthead__subtitle">{{ site.subtitle }}</p>{% endif %}
-    </div>
+    <h1 class="kk-masthead__name">{{ site.title }}<span class="kk-masthead__bang" aria-hidden="true">!</span></h1>
     <p class="kk-issue">
-      <span class="kk-issue__number">Ausgabe {{ build_month }}</span>
-      <span class="kk-issue__price">gegen Spende</span>
+      <b class="kk-issue__number">{{ issue_parts[0] }}/{{ issue_parts[1] | string | replace(r/^\d\d/, '') }}</b>
+      <span class="kk-issue__month">Ausgabe {{ monate[(issue_parts[0] | int) - 1] }} {{ issue_parts[1] }}</span>
     </p>
+  </div>
+  <div class="kk-subline">
+    {% if site.subtitle %}<p class="hero__subtitle kk-subline__subtitle">{{ site.subtitle }}</p>{% endif %}
+    <p class="kk-subline__price">gegen Spende · DM 2,–</p>
   </div>
 
   {% if hero %}

@@ -10,6 +10,7 @@
 
 ### Smaller changes
 
+- **Example site:** the title is now just "Obscura", with "A Static Site Generator for Photographers only" as the subtitle, so new sites start with both fields in use. Existing sites are not affected.
 - **Documentation:** [CONTRIBUTING.md](CONTRIBUTING.md) has a new section on using AI coding agents.
 
 ## 0.3.0 — 2026-12-11

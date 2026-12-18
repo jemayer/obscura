@@ -156,9 +156,40 @@ describe('kiezkicker theme', () => {
     it('shows the issue line from the build month', async () => {
       freezeDate();
       const $ = await page(await buildKk(), 'index.html');
-      const issue = $('.kk-issue').text();
-      expect(issue).toContain('Ausgabe 12/2026');
-      expect(issue).toContain('gegen Spende');
+      const issue = $('.kk-masthead .kk-issue');
+      expect(issue.find('.kk-issue__number').text().trim()).toBe('12/26');
+      expect(issue.text().replace(/\s+/gu, ' ')).toContain(
+        'Ausgabe Dezember 2026',
+      );
+      expect($('.kk-subline .kk-subline__price').text().trim()).toBe(
+        'gegen Spende · DM 2,–',
+      );
+    }, 60_000);
+
+    it('names the issue month in German', async () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date(2027, 2, 3, 12, 0));
+      const $ = await page(await buildKk(), 'index.html');
+      expect($('.kk-issue').text().replace(/\s+/gu, ' ')).toContain(
+        'Ausgabe März 2027',
+      );
+      expect($('.kk-issue__number').text().trim()).toBe('03/27');
+    }, 60_000);
+
+    it('keeps the masthead to the title, the subtitle goes in the subline', async () => {
+      const $ = await page(
+        await buildKk({
+          siteYaml: { title: 'Obscura', subtitle: 'Film, Beton & Kiez' },
+        }),
+        'index.html',
+      );
+      expect($('h1.kk-masthead__name').text().trim()).toBe('Obscura!');
+      expect($('.kk-masthead .hero__subtitle').length).toBe(0);
+      expect($('.kk-subline .hero__subtitle').text().trim()).toBe(
+        'Film, Beton & Kiez',
+      );
+      // only the title is cut out letter by letter in the header
+      expect($('header .site-title__subtitle .kk-ransom__l').length).toBe(0);
     }, 60_000);
 
     it('lists the first three listed galleries on the cover', async () => {
