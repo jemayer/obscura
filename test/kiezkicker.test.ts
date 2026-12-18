@@ -81,6 +81,35 @@ describe('kiezkicker theme', () => {
       expect(clone.text().trim()).toBe('Öl & Kiez Fotos');
     }, 60_000);
 
+    it('keeps emoji and combining marks whole in the ransom title', async () => {
+      // 'Cafe' + combining acute (NFD), a camera emoji, a flag (two code points)
+      const title = 'Cafe\u0301 \u{1F4F7} \u{1F1E9}\u{1F1EA} Kiez';
+      const site = await buildKk({ siteYaml: { title } });
+      const $ = await page(site, 'index.html');
+      const link = $('header .site-title a').first();
+      const letters = link
+        .find('span.kk-ransom__l')
+        .map((_, el) => $(el).text())
+        .get();
+      expect(letters).toContain('e\u0301');
+      expect(letters).toContain('\u{1F4F7}');
+      expect(letters).toContain('\u{1F1E9}\u{1F1EA}');
+      expect(link.text()).not.toContain('\uFFFD');
+      const clone = link.clone();
+      clone.find('.site-title__separator, .site-title__subtitle').remove();
+      expect(clone.text().trim()).toBe(title);
+    }, 60_000);
+
+    it('gives screen readers the title as one name', async () => {
+      const $ = await page(
+        await buildKk({ siteYaml: { title: 'Öl & Kiez Fotos' } }),
+        'index.html',
+      );
+      expect($('header .site-title a').first().attr('aria-label')).toBe(
+        'Öl & Kiez Fotos',
+      );
+    }, 60_000);
+
     it('ships its fonts and loads no external fonts', async () => {
       const site = await buildKk();
       const fontsDir = resolve(site.distDir, 'assets', 'theme', 'fonts');
@@ -330,6 +359,35 @@ describe('kiezkicker theme', () => {
       const tags = last.find('a.tag');
       expect(tags.length).toBe(1);
       expect(tags.first().hasClass('kk-sticker')).toBe(true);
+    }, 60_000);
+
+    it('hides the date stamp when the date is hidden', async () => {
+      const site = await buildKk({
+        siteYaml: { photo_display_fields: ['-date'] },
+      });
+      const $ = await page(site, photoPage);
+      expect($('.kk-card').length).toBe(1);
+      expect($('.kk-stamp').length).toBe(0);
+    }, 60_000);
+
+    it('keeps the index card straight', async () => {
+      const site = await buildKk();
+      const css = await readFile(
+        resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+        'utf-8',
+      );
+      const rules =
+        css.replace(/\/\*[\s\S]*?\*\//gu, '').match(/[^{}]+\{[^{}]*\}/gu) ?? [];
+      const tilted = rules.filter((rule) => {
+        const [selector = '', body = ''] = rule.split('{');
+        return (
+          selector
+            .split(',')
+            .some((sel) => /\.kk-card\s*$/u.test(sel.trim())) &&
+          /(?:^|[;\s])transform\s*:/u.test(body)
+        );
+      });
+      expect(tilted).toEqual([]);
     }, 60_000);
 
     it('shows only existing rows for a sparse photo', async () => {

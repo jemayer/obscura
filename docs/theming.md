@@ -180,6 +180,7 @@ The homepage also gets:
 | `sizes` | Generate sizes attribute | `{{ photo \| sizes }}` |
 | `bestvariant` | Get best variant for width | `{{ variants \| bestvariant(800) }}` |
 | `responsiveimg` | Full `<img>` tag | `{{ photo \| responsiveimg("class") }}` |
+| `graphemes` | Split text into characters, keeping emoji and accents whole | `{% for ch in title \| graphemes %}` |
 | `bareslug` | Extract photo slug from namespaced slug | `{{ photo.slug \| bareslug }}` |
 | `url` | Build URL with base_path; non-ASCII characters are percent-encoded | `{{ "/blog/" \| url }}` |
 | `absurl` | Build absolute URL with base_url; non-ASCII characters are percent-encoded | `{{ "/blog/" \| absurl }}` |

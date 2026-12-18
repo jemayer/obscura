@@ -151,6 +151,17 @@ export function createRenderingEngine(
     );
   });
 
+  // Split text into user-perceived characters, keeping emoji and combining
+  // marks whole (Nunjucks' `list` splits UTF-16 code units):
+  // {% for ch in word | graphemes %}
+  const graphemeSegmenter = new Intl.Segmenter(undefined, {
+    granularity: 'grapheme',
+  });
+  env.addFilter('graphemes', (str: unknown) => {
+    if (typeof str !== 'string') return [];
+    return Array.from(graphemeSegmenter.segment(str), (s) => s.segment);
+  });
+
   // Extract bare photo slug from namespaced slug: {{ photo.slug | bareslug }}
   env.addFilter('bareslug', (slug: unknown) => {
     if (typeof slug !== 'string') return '';

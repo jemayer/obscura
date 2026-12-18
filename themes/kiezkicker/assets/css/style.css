@@ -2824,7 +2824,7 @@ a.kk-sticker:focus-visible {
   .photo-detail__body > .kk-card {
     grid-column: 2;
     grid-row: 1 / -1;
-    transform: rotate(0.8deg);
+    /* straight: EXIF values never tilt */
   }
 
   .kk-card .photo-meta {
