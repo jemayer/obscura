@@ -2954,20 +2954,26 @@ a.kk-sticker:focus-visible {
   container: kk-card / inline-size;
 }
 
+/* Narrow cards: the stamp sits bottom right, under the rows */
 .kk-card .kk-stamp {
   display: block;
   width: max-content;
-  margin: -0.25rem 0.25rem 0.75rem auto;
-  font-size: 1rem;
+  margin: 0.75rem 0.25rem 0.25rem auto;
+  /* small and only slightly tilted, so beside the header it stays inside
+     the header band and never covers the first row */
+  font-size: 0.85rem;
+  transform: rotate(-6deg);
   pointer-events: none;
 }
 
-@container kk-card (min-width: 22rem) {
+/* Wide cards: next to the header, as soon as heading (~188px), a gap and
+   the rotated stamp (~130px) fit side by side */
+@container kk-card (min-width: 21rem) {
   .kk-card .kk-stamp {
     position: absolute;
     margin: 0;
     right: 1rem;
-    top: 1rem;
+    top: 0.6rem;
   }
 }
 

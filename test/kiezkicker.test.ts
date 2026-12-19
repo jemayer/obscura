@@ -393,6 +393,29 @@ describe('kiezkicker theme', () => {
       expect($('.kk-card .kk-stamp').text().trim()).toBe('15 JUN 2024');
     }, 60_000);
 
+    it('never puts the date stamp between the card header and the rows', async () => {
+      const site = await buildKk();
+      const $ = await page(site, photoPage);
+      // narrow cards: the stamp follows the rows (bottom right), so the rows
+      // start right under the header
+      const children = $('.kk-card')
+        .children()
+        .map((_, el) => $(el).attr('class') ?? '')
+        .get();
+      expect(children.indexOf('kk-stamp')).toBeGreaterThan(
+        children.findIndex((c) => c.includes('photo-meta')),
+      );
+      // wide cards: next to the header from the width heading, gap and stamp
+      // need (about 326px), not later
+      const css = await readFile(
+        resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+        'utf-8',
+      );
+      expect(css).toMatch(
+        /@container kk-card \(min-width: 21rem\) \{\s*\.kk-card \.kk-stamp \{[^}]*position:\s*absolute/u,
+      );
+    }, 60_000);
+
     it('follows photo_display_fields', async () => {
       const site = await buildKk({
         siteYaml: { photo_display_fields: ['-camera'] },

@@ -157,12 +157,14 @@
       {% set monate = ['JAN', 'FEB', 'MÄR', 'APR', 'MAI', 'JUN', 'JUL', 'AUG', 'SEP', 'OKT', 'NOV', 'DEZ'] %}
       <div class="kk-card">
         <p class="kk-card__title">Karteikarte · Foto</p>
-        {% if "date" in site.photo_display_fields and photo.metadata.date %}
-        <span class="kk-stamp" aria-hidden="true">{{ photo.metadata.date | dateformat("DD") }} {{ monate[(photo.metadata.date | dateformat("MM") | int) - 1] }} {{ photo.metadata.date | dateformat("YYYY") }}</span>
-        {% endif %}
         <ul class="photo-meta">
           {{ card_rows | safe }}
         </ul>
+        {#- After the rows: on wide cards CSS lifts the stamp next to the
+            header, on narrow ones it sits bottom right. -#}
+        {% if "date" in site.photo_display_fields and photo.metadata.date %}
+        <span class="kk-stamp" aria-hidden="true">{{ photo.metadata.date | dateformat("DD") }} {{ monate[(photo.metadata.date | dateformat("MM") | int) - 1] }} {{ photo.metadata.date | dateformat("YYYY") }}</span>
+        {% endif %}
       </div>
       {% endif %}
 

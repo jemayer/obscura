@@ -1,11 +1,11 @@
 ---
 # obscura-oxjm
 title: 'Kiezkicker polish: date stamp, quote boxes, brighter Flutlicht'
-status: todo
+status: in-progress
 type: task
 priority: high
 created_at: 2026-12-19T00:50:01Z
-updated_at: 2026-12-19T00:50:01Z
+updated_at: 2026-12-19T08:16:02Z
 ---
 
 Follow-up polish for the Kiezkicker theme on branch `feat/kiezkicker-theme` (pushed, no PR yet; parent work: obscura-fbhy). Continue there and push when done; still no PR until the maintainer asks.
@@ -40,7 +40,7 @@ Dark mode could be a little lighter overall.
 - Update docs/theming.md or CHANGELOG only if something user-visible beyond polish changes
 
 ## Todo
-- [ ] Date stamp: higher, smaller gap between card header and first row
+- [x] Date stamp: higher, smaller gap between card header and first row
 - [ ] Quote boxes: no empty-looking last line
 - [ ] Flutlicht slightly brighter, contrast still AA
 - [ ] Checks, audit, commit with [this ticket ID], push the branch
