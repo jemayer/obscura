@@ -2973,7 +2973,8 @@ a.kk-sticker:focus-visible {
     position: absolute;
     margin: 0;
     right: 1rem;
-    top: 0.6rem;
+    /* straddles the red rule: the date above it, the frame hanging below */
+    top: 1.15rem;
   }
 }
 
