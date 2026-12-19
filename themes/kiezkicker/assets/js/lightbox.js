@@ -97,86 +97,11 @@
               return;
             }
 
-            var data = slide.data;
-            var parts = [];
-
-            if (data.title) {
-              parts.push(
-                '<span class="pswp-caption__title">' +
-                  escapeHtml(data.title) +
-                  '</span>',
-              );
-            }
-
-            var showDate = displayFields.indexOf('date') !== -1;
-            var showCamera = displayFields.indexOf('camera') !== -1;
-            var showLocation = displayFields.indexOf('location') !== -1;
-            var showPhotographer = displayFields.indexOf('photographer') !== -1;
-            var showLicense = displayFields.indexOf('license') !== -1;
-            var isMobile = window.matchMedia('(max-width: 48em)').matches;
-
-            var meta = [];
-            if (showLocation && data.location) meta.push(escapeHtml(data.location));
-            if (showCamera && !isMobile && data.camera) meta.push(escapeHtml(data.camera));
-            if (showDate && data.date) meta.push(escapeHtml(data.date));
-            if (showPhotographer && data.photographer) meta.push('by ' + escapeHtml(data.photographer));
-
-            if (meta.length) {
-              parts.push(
-                '<span class="pswp-caption__meta">' +
-                  meta.join(' &middot; ') +
-                  '</span>',
-              );
-            }
-
-            if (showLicense && data.license) {
-              var licenseLabels = {
-                'all-rights-reserved': '\u00A9 All Rights Reserved',
-                'CC-BY-4.0': 'CC BY 4.0',
-                'CC-BY-SA-4.0': 'CC BY-SA 4.0',
-                'CC-BY-NC-4.0': 'CC BY-NC 4.0',
-                'CC-BY-NC-SA-4.0': 'CC BY-NC-SA 4.0',
-                'CC-BY-ND-4.0': 'CC BY-ND 4.0',
-                'CC-BY-NC-ND-4.0': 'CC BY-NC-ND 4.0',
-                'CC0-1.0': 'CC0 1.0',
-              };
-              var licenseUrls = {
-                'CC-BY-4.0': 'https://creativecommons.org/licenses/by/4.0/',
-                'CC-BY-SA-4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
-                'CC-BY-NC-4.0': 'https://creativecommons.org/licenses/by-nc/4.0/',
-                'CC-BY-NC-SA-4.0': 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
-                'CC-BY-ND-4.0': 'https://creativecommons.org/licenses/by-nd/4.0/',
-                'CC-BY-NC-ND-4.0': 'https://creativecommons.org/licenses/by-nc-nd/4.0/',
-                'CC0-1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
-              };
-              var licenseLabel = licenseLabels[data.license] || data.license;
-              var licenseUrl = licenseUrls[data.license];
-              if (licenseUrl) {
-                parts.push(
-                  '<a class="pswp-caption__license" href="' +
-                    escapeHtml(licenseUrl) +
-                    '" target="_blank" rel="noopener noreferrer">' +
-                    escapeHtml(licenseLabel) +
-                    '</a>',
-                );
-              } else {
-                parts.push(
-                  '<span class="pswp-caption__license">' +
-                    escapeHtml(licenseLabel) +
-                    '</span>',
-                );
-              }
-            }
-
-            if (data.permalink) {
-              parts.push(
-                '<a class="pswp-caption__link" href="' +
-                  escapeHtml(data.permalink) +
-                  '">View details &rarr;</a>',
-              );
-            }
-
-            el.innerHTML = parts.join('');
+            el.innerHTML = captionHtml(
+              slide.data,
+              displayFields,
+              window.matchMedia(PHONE).matches,
+            );
           });
         },
       });
@@ -202,11 +127,114 @@
     lightbox.init();
   }
 
-  function escapeHtml(str) {
-    var div = document.createElement('div');
-    div.appendChild(document.createTextNode(str));
-    return div.innerHTML;
+  // Kiezkicker's phone breakpoint, the same as in style.css
+  var PHONE = '(max-width: 47.999em)';
+
+  var LICENSE_LABELS = {
+    'all-rights-reserved': '\u00A9 All Rights Reserved',
+    'CC-BY-4.0': 'CC BY 4.0',
+    'CC-BY-SA-4.0': 'CC BY-SA 4.0',
+    'CC-BY-NC-4.0': 'CC BY-NC 4.0',
+    'CC-BY-NC-SA-4.0': 'CC BY-NC-SA 4.0',
+    'CC-BY-ND-4.0': 'CC BY-ND 4.0',
+    'CC-BY-NC-ND-4.0': 'CC BY-NC-ND 4.0',
+    'CC0-1.0': 'CC0 1.0',
+  };
+
+  var LICENSE_URLS = {
+    'CC-BY-4.0': 'https://creativecommons.org/licenses/by/4.0/',
+    'CC-BY-SA-4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
+    'CC-BY-NC-4.0': 'https://creativecommons.org/licenses/by-nc/4.0/',
+    'CC-BY-NC-SA-4.0': 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+    'CC-BY-ND-4.0': 'https://creativecommons.org/licenses/by-nd/4.0/',
+    'CC-BY-NC-ND-4.0': 'https://creativecommons.org/licenses/by-nc-nd/4.0/',
+    'CC0-1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+  };
+
+  /**
+   * The caption under the photo, as HTML. `displayFields` is the site's
+   * lightbox_display_fields. On phones the caption is just the title and
+   * the link to the photo page, which lists everything else.
+   */
+  function captionHtml(data, displayFields, isPhone) {
+    var parts = [];
+
+    if (data.title) {
+      parts.push(
+        '<span class="pswp-caption__title">' + escapeHtml(data.title) + '</span>',
+      );
+    }
+
+    if (!isPhone) {
+      parts = parts.concat(details(data, displayFields));
+    }
+
+    if (data.permalink) {
+      parts.push(
+        '<a class="pswp-caption__link" href="' +
+          escapeHtml(data.permalink) +
+          '">View details &rarr;</a>',
+      );
+    }
+
+    return parts.join('');
   }
+
+  // Place, camera, date, photographer and licence, as far as chosen
+  function details(data, displayFields) {
+    var show = function (field) {
+      return displayFields.indexOf(field) !== -1;
+    };
+    var parts = [];
+
+    var meta = [];
+    if (show('location') && data.location) meta.push(escapeHtml(data.location));
+    if (show('camera') && data.camera) meta.push(escapeHtml(data.camera));
+    if (show('date') && data.date) meta.push(escapeHtml(data.date));
+    if (show('photographer') && data.photographer) {
+      meta.push('by ' + escapeHtml(data.photographer));
+    }
+
+    if (meta.length) {
+      parts.push(
+        '<span class="pswp-caption__meta">' + meta.join(' &middot; ') + '</span>',
+      );
+    }
+
+    if (show('license') && data.license) {
+      var licenseLabel = LICENSE_LABELS[data.license] || data.license;
+      var licenseUrl = LICENSE_URLS[data.license];
+      if (licenseUrl) {
+        parts.push(
+          '<a class="pswp-caption__license" href="' +
+            escapeHtml(licenseUrl) +
+            '" target="_blank" rel="noopener noreferrer">' +
+            escapeHtml(licenseLabel) +
+            '</a>',
+        );
+      } else {
+        parts.push(
+          '<span class="pswp-caption__license">' +
+            escapeHtml(licenseLabel) +
+            '</span>',
+        );
+      }
+    }
+
+    return parts;
+  }
+
+  // Text and attribute values alike: quotes too, for href="..."
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  window.KKLightbox = { caption: captionHtml };
 
   // Init on DOM ready
   if (document.readyState === 'loading') {

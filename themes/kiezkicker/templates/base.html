@@ -42,13 +42,19 @@
       {% for item in nav_items %}
       <a href="{{ item.href }}"{% if item.navKey and nav_current == item.navKey %} aria-current="page"{% endif %}{% if item.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
       {% endfor %}
-      <button class="theme-toggle" type="button" aria-label="Toggle Flutlicht (dark mode)" title="Flutlicht an/aus">
-        <span class="kk-ball" aria-hidden="true">⚽</span>
-      </button>
+      {#- Phones: the X sits right under the links, a cut-out like them
+          (hidden on wider screens, where there is no burger menu) -#}
+      <button class="site-nav__close" type="button" aria-label="Close menu"></button>
     </nav>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
       <span class="nav-toggle__line"></span>
       <span class="nav-toggle__line"></span>
+    </button>
+    {#- The ball is its own item, right of the burger: one tap to Flutlicht on
+        phones; on wider screens the burger is hidden and the ball follows
+        the menu links -#}
+    <button class="theme-toggle" type="button" aria-label="Toggle Flutlicht (dark mode)" title="Flutlicht an/aus">
+      <span class="kk-ball" aria-hidden="true">⚽</span>
     </button>
   </header>
 
@@ -122,6 +128,9 @@
       toggle.addEventListener('click', function() {
         isOpen() ? closeNav() : openNav();
       });
+
+      var closeBtn = nav.querySelector('.site-nav__close');
+      if (closeBtn) closeBtn.addEventListener('click', closeNav);
 
       // Close on Escape
       document.addEventListener('keydown', function(e) {

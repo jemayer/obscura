@@ -35,6 +35,42 @@ async function page(
   return cheerio.load(await readFile(resolve(site.distDir, path), 'utf-8'));
 }
 
+/** The built stylesheet with its comments stripped. */
+async function kkCss(site: FixtureBuild): Promise<string> {
+  return (
+    await readFile(
+      resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+      'utf-8',
+    )
+  ).replace(/\/\*[\s\S]*?\*\//gu, '');
+}
+
+const PHONE_HEAD = '@media (max-width: 47.999em) {';
+
+/** Every phone block (below 48em) of the comment-stripped CSS, joined. */
+function phoneCss(css: string): string {
+  const parts: string[] = [];
+  let start = css.indexOf(PHONE_HEAD);
+  while (start >= 0) {
+    const end = css.indexOf('\n}', start);
+    parts.push(css.slice(start, end));
+    start = css.indexOf(PHONE_HEAD, end);
+  }
+  return parts.join('\n');
+}
+
+/** The comment-stripped CSS without its phone blocks. */
+function outsidePhone(css: string): string {
+  let out = css;
+  let start = out.indexOf(PHONE_HEAD);
+  while (start >= 0) {
+    const end = out.indexOf('\n}', start);
+    out = out.slice(0, start) + out.slice(end + 2);
+    start = out.indexOf(PHONE_HEAD);
+  }
+  return out;
+}
+
 afterAll(async () => {
   await Promise.all(workDirs.map((d) => removeWorkDir(d)));
 });
@@ -691,44 +727,91 @@ describe('kiezkicker theme', () => {
       );
     }, 60_000);
 
-    it('opens the burger menu as a paper sheet readable in both modes', async () => {
+    it('opens the burger menu as a ransom note on frosted paper', async () => {
       const site = await buildKk();
-      const css = (
-        await readFile(
-          resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
-          'utf-8',
-        )
-      ).replace(/\/\*[\s\S]*?\*\//gu, '');
-      const head = '@media (max-width: 47.999em) {';
-      const parts: string[] = [];
-      let start = css.indexOf(head);
-      while (start >= 0) {
-        const end = css.indexOf('\n}', start);
-        parts.push(css.slice(start, end));
-        start = css.indexOf(head, end);
+      const css = await kkCss(site);
+      const phone = phoneCss(css);
+      // the page shows through, blurred; plain paper where color-mix or the
+      // blur is missing
+      expect(phone).toMatch(
+        /\.site-nav\s*\{[^}]*background:\s*var\(--kk-paper\);\s*background:\s*color-mix\(in srgb, var\(--kk-paper\) 78%, transparent\);[^}]*backdrop-filter:\s*blur\(6px\)/u,
+      );
+      // links are cut-out words: ink and paper swap by themselves in
+      // Flutlicht, so one rule set serves both modes
+      expect(phone).toMatch(
+        /\.site-nav a\s*\{[^}]*--kk-cut-text:\s*var\(--kk-paper\);[^}]*font-family:\s*var\(--kk-font-head\)[^}]*background:\s*var\(--kk-ink\);/u,
+      );
+      expect(phone).toMatch(
+        /\.site-nav a:nth-child\(even\)\s*\{[^}]*--kk-cut-text:\s*var\(--kk-ink\);[^}]*background:\s*var\(--kk-paper-light\)/u,
+      );
+      for (const n of ['4n + 1', '4n + 2', '4n + 3', '4n']) {
+        expect(phone, n).toMatch(
+          new RegExp(
+            `\\.site-nav\\.is-open a:nth-child\\(${n.replace(/\+/gu, '\\+')}\\)\\s*\\{[^}]*transform:\\s*rotate\\(`,
+            'u',
+          ),
+        );
       }
-      const phone = parts.join('\n');
-      // paper and ink swap by themselves in Flutlicht, so one rule set
-      // serves both modes: links never end up the colour of the sheet
+      // the current page is the red cut-out, no marker circle
       expect(phone).toMatch(
-        /\.site-nav\s*\{[^}]*background:\s*var\(--kk-paper\)/u,
-      );
-      expect(phone).toMatch(/\.site-nav a\s*\{[^}]*color:\s*var\(--kk-ink\)/u);
-      expect(phone).toMatch(
-        /\.site-nav a:hover,\s*\.site-nav a:focus-visible\s*\{[^}]*color:\s*var\(--kk-red-text\)/u,
+        /\.site-nav a\[aria-current="page"\]\s*\{[^}]*--kk-cut-text:\s*#fff;[^}]*background:\s*var\(--kk-red\)/u,
       );
       expect(phone).toMatch(
-        /\.nav-toggle\[aria-expanded="true"\] \.nav-toggle__line\s*\{[^}]*background:\s*var\(--kk-ink\)/u,
+        /\.site-nav a\[aria-current="page"\]::before\s*\{[^}]*content:\s*none/u,
       );
-      // no mode-specific overrides that invert the sheet or fill the marker
+      // a word lifts on hover and focus, at once, and is pressed on tap
+      expect(phone).toMatch(
+        /\.site-nav\.is-open a:hover,\s*\.site-nav\.is-open a:focus-visible\s*\{[^}]*transform:\s*rotate\(0\) translate\(-2px, -3px\);[^}]*transition-delay:\s*0s/u,
+      );
+      expect(phone).toMatch(
+        /\.site-nav\.is-open a:active\s*\{[^}]*transform:\s*rotate\(0\) translate\(2px, 2px\)/u,
+      );
+      // the general link hover colour must not reach a cut-out word: it
+      // made dark words on dark paper disappear
+      expect(phone).toMatch(
+        /\.site-nav\.is-open a:hover,\s*\.site-nav\.is-open a:focus-visible\s*\{[^}]*color:\s*var\(--kk-cut-text\)/u,
+      );
+      for (const sel of [
+        /\.site-nav a\s*\{([^}]*--kk-cut-ring[^}]*)\}/u,
+        /\.site-nav a:nth-child\(even\)\s*\{([^}]*)\}/u,
+        /\.site-nav a\[aria-current="page"\]\s*\{([^}]*)\}/u,
+      ]) {
+        expect(phone.match(sel)?.[1] ?? '', sel.source).toMatch(
+          /--kk-cut-text:[^;]+;[^}]*color:\s*var\(--kk-cut-text\)/u,
+        );
+      }
+      // the X is a cut-out under the list; the burger waits in the header
+      expect(phone).toMatch(
+        /\.site-nav__close\s*\{[^}]*display:\s*block;[^}]*background:\s*var\(--kk-ink\)/u,
+      );
+      expect(phone).toMatch(
+        /\.nav-toggle\[aria-expanded="true"\]\s*\{[^}]*visibility:\s*hidden/u,
+      );
+      expect(outsidePhone(css)).toMatch(
+        /\.site-nav__close\s*\{[^}]*display:\s*none/u,
+      );
+      // no mode-specific overrides that invert the sheet
       expect(css).not.toMatch(/\]\s*\.site-nav\b/u);
       expect(css).not.toMatch(/\]\s*\.nav-toggle\b/u);
-      // the marker circle is an outline, never a filled blob over the word
+      // the desktop marker circle is an outline, never a filled blob
       for (const m of css.matchAll(
         /\.site-nav a\[aria-current="page"\]::before\s*\{([^}]*)\}/gu,
       )) {
         expect(m[1]).not.toMatch(/background:\s*var/u);
       }
+    }, 60_000);
+
+    it('closes the menu with a button right under its links', async () => {
+      const site = await buildKk();
+      const $ = await page(site, 'index.html');
+      const close = $('nav.site-nav').children().last();
+      expect(close.is('button.site-nav__close')).toBe(true);
+      expect(close.attr('type')).toBe('button');
+      expect(close.attr('aria-label')).toBe('Close menu');
+      // wired to the same close as Escape and the burger
+      expect($('script:not([src])').text()).toMatch(
+        /querySelector\('\.site-nav__close'\)[\s\S]*addEventListener\('click', closeNav\)/u,
+      );
     }, 60_000);
 
     it('sets the homepage intro between its two rules with equal space', async () => {
@@ -1166,6 +1249,30 @@ describe('kiezkicker theme', () => {
       expect(css).toMatch(/\.kk-toc__cover::before\s*\{[^}]*var\(--kk-tape/u);
     }, 60_000);
 
+    it('gives a gallery cover the whole width on narrow screens, centred', async () => {
+      const site = await buildKk();
+      const css = await kkCss(site);
+      // narrow screens (below 40em): one gallery per row, cover on top, as
+      // wide as the column; on a phone held sideways no taller than 70% of
+      // the screen (3:2, so 105svh wide), the entry centred
+      const link =
+        /(?:^|\})\s*\.kk-toc__link\s*\{([^}]*)\}/u.exec(css)?.[1] ?? '';
+      expect(link).toMatch(
+        /width:\s*min\(100%, 105vh\);\s*width:\s*min\(100%, 105svh\);/u,
+      );
+      expect(link).toMatch(/margin-inline:\s*auto/u);
+      const cover =
+        /(?:^|\})\s*\.kk-toc__cover\s*\{([^}]*)\}/u.exec(css)?.[1] ?? '';
+      expect(cover).not.toMatch(/max-width/u);
+      // from 40em the typed line is back, as wide as the page
+      const wide = css.slice(
+        css.indexOf('@media (min-width: 40em) {\n  .kk-toc__link'),
+      );
+      expect(/\.kk-toc__link\s*\{([^}]*)\}/u.exec(wide)?.[1] ?? '').toMatch(
+        /width:\s*auto;[^}]*margin-inline:\s*0/u,
+      );
+    }, 60_000);
+
     it('keeps the blog contents apart from the other contents lists', async () => {
       // the gallery index ("Inhalt", .kk-toc) and the homepage's issue line
       // (.kk-issue) must not pick up the blog list's rules, and vice versa
@@ -1322,6 +1429,206 @@ describe('kiezkicker theme', () => {
       }
     }, 60_000);
   });
+});
+
+describe('phones: quiet zine, contact sheets', () => {
+  let built: Promise<FixtureBuild> | undefined;
+  const site = (): Promise<FixtureBuild> => (built ??= buildKk());
+
+  it('turns every photo grid into a contact sheet on phones', async () => {
+    const css = await kkCss(await site());
+    const phone = phoneCss(css);
+    // two columns, edge to edge, on the dark strip
+    expect(phone).toMatch(
+      /\.gallery-grid,\s*\.gallery-grid--masonry\s*\{[^}]*grid-template-columns:\s*repeat\(2, 1fr\)/u,
+    );
+    expect(phone).toMatch(
+      /\.gallery-grid\s*\{[^}]*margin-inline:\s*calc\(-1 \* var\(--space-lg\)\)[^}]*background:[^;]*var\(--kk-contact\)/u,
+    );
+    expect(phone).toMatch(/\.gallery-grid\s*\{[^}]*gap:\s*4px/u);
+    // no frame, paper, tilt or tape on thumbnails; no caption labels
+    expect(phone).toMatch(
+      /\.gallery-item\.kk-thumb\s*\{[^}]*border:\s*0;[^}]*background:\s*none;[^}]*box-shadow:\s*none;[^}]*padding:\s*0;[^}]*transform:\s*none/u,
+    );
+    expect(phone).toMatch(
+      /\.gallery-item\.kk-thumb:nth-child\(n\)\s*\{[^}]*transform:\s*none/u,
+    );
+    expect(phone).toMatch(
+      /\.gallery-item\.kk-thumb::before\s*\{[^}]*content:\s*none/u,
+    );
+    expect(phone).toMatch(/\.kk-thumb__labels\s*\{[^}]*display:\s*none/u);
+    // masonry stays tight: 4px instead of 2.75rem below each card
+    expect(phone).toMatch(
+      /\.gallery-grid--masonry \.gallery-item\.kk-thumb\s*\{[^}]*margin-bottom:\s*4px/u,
+    );
+    // focus stays visible without the paper card
+    expect(phone).toMatch(
+      /\.gallery-item\.kk-thumb:focus-visible\s*\{[^}]*outline:/u,
+    );
+    // one token, light :root only; nothing of this outside the phone block
+    expect(css.split('--kk-contact:').length - 1).toBe(1);
+    expect(outsidePhone(css)).not.toMatch(
+      /var\(--kk-contact\)|var\(--kk-edge-print\)|KONTAKTBOGEN|counter\(frame\)/u,
+    );
+  }, 60_000);
+
+  it('edges the contact sheet like a strip of film', async () => {
+    const css = await kkCss(await site());
+    const phone = phoneCss(css);
+    const rule = (sel: RegExp): string =>
+      phone.match(new RegExp(`${sel.source}\\s*\\{([^}]*)\\}`, 'u'))?.[1] ?? '';
+    // sprocket holes top and bottom, a DX code and grain: all drawn in
+    // the strip's background, so no markup and no grid cells
+    const strip = rule(/\n\s*\.gallery-grid/u);
+    expect(strip.split('data:image/svg+xml').length - 1).toBe(3);
+    expect(strip).toMatch(/var\(--kk-contact\)\s*;/u);
+    expect(strip).not.toContain('#'); // '#' in data URLs cuts them off
+    expect(strip).toMatch(/counter-reset:\s*frame/u);
+    // the edge print: decorative, so screen readers skip it
+    const print = rule(/\.gallery-grid::before/u);
+    expect(print).toMatch(
+      /content:\s*'[^']*KONTAKTBOGEN[^']*KIEZ 400[^']*'\s*\/\s*''/u,
+    );
+    expect(print).toMatch(/position:\s*absolute/u);
+    expect(print).toMatch(/inset-inline:\s*0;[^}]*text-align:\s*center/u);
+    expect(print).toMatch(/overflow:\s*hidden/u);
+    expect(print).toMatch(/color:\s*var\(--kk-edge-print\)/u);
+    // a number on every frame, counted in reading order
+    expect(rule(/\.gallery-item\.kk-thumb/u)).toMatch(
+      /counter-increment:\s*frame/u,
+    );
+    expect(rule(/\.gallery-item\.kk-thumb::after/u)).toMatch(
+      /content:\s*'\\25B8 ' counter\(frame\)\s*\/\s*''/u,
+    );
+    // one token, the same in both modes
+    expect(css.split('--kk-edge-print:').length - 1).toBe(1);
+  }, 60_000);
+
+  it('keeps the ball beside the burger, outside the menu', async () => {
+    const built = await site();
+    const $ = await page(built, 'index.html');
+    // its own item right of the burger, so Flutlicht is one tap away on
+    // phones; on wider screens the burger is hidden and the ball follows
+    // the menu links as before
+    expect($('.site-nav .theme-toggle').length).toBe(0);
+    const header = $('header.site-header').children().toArray();
+    const classes = header.map((el) => $(el).attr('class') ?? '');
+    expect(classes.slice(-2)).toEqual(['nav-toggle', 'theme-toggle']);
+    const css = await kkCss(built);
+    // nothing styles a ball inside the menu any more
+    expect(css).not.toMatch(/\.site-nav(?:\.is-open)? \.theme-toggle/u);
+    // the menu links are 1.5rem apart, header items 1rem: the ball makes
+    // up the difference, so on wider screens it stays where it was
+    expect(css).toMatch(
+      /@media \(min-width: 48em\) \{[^@]*?\.theme-toggle\s*\{[^}]*margin-left:\s*calc\(var\(--space-lg\) - var\(--space-md\)\)/u,
+    );
+  }, 60_000);
+
+  it('gives a single photo the whole sheet on phones', async () => {
+    const phone = phoneCss(await kkCss(await site()));
+    // one photo next to an empty dark frame looks like a failed load
+    expect(phone).toMatch(
+      /\.gallery-grid:has\(> \.gallery-item:only-child\)\s*\{[^}]*grid-template-columns:\s*1fr/u,
+    );
+    // masonry measures 4px rows with no gap; the strip's gap must not
+    // reach between those rows
+    expect(phone).toMatch(/\.gallery-grid--masonry\s*\{[^}]*row-gap:\s*0/u);
+  }, 60_000);
+
+  it('asks phones for thumbnails at half the window width', async () => {
+    const $ = await page(await site(), 'photography/test-gallery/index.html');
+    const sizes = $('.gallery-item.kk-thumb img').first().attr('sizes');
+    // two columns up to 64em, three beyond: never the full window
+    expect(sizes).toBe('(max-width: 63.999em) 50vw, 33vw');
+  }, 60_000);
+
+  it('sets the cover hero edge to edge with a typed caption on phones', async () => {
+    const phone = phoneCss(await kkCss(await site()));
+    expect(phone).toMatch(
+      /\.kk-cover__hero\s*\{[^}]*margin-inline:\s*calc\(-1 \* var\(--space-lg\)\)/u,
+    );
+    expect(phone).toMatch(
+      /\.kk-cover \.hero__image\s*\{[^}]*border:\s*0;[^}]*box-shadow:\s*none/u,
+    );
+    expect(phone).toMatch(/\.kk-cover__new\s*\{[^}]*display:\s*none/u);
+    // the two cut-outs become one typewritten line, aligned with the text
+    expect(phone).toMatch(
+      /\.kk-cover__headline\s*\{[^}]*display:\s*block;[^}]*padding-inline:\s*var\(--space-lg\)/u,
+    );
+    expect(phone).toMatch(
+      /\.kk-cover__headline \.kk-cut\s*\{[^}]*font-family:\s*var\(--kk-font-type\)[^}]*background:\s*none[^}]*transform:\s*none/u,
+    );
+    expect(phone).toMatch(
+      /\.kk-cover__headline \.kk-cut--light::before\s*\{[^}]*content:\s*' · '/u,
+    );
+    // the intro keeps the author's highlights
+    expect(phone).not.toMatch(/\.homepage-intro u\s*\{/u);
+    // the phone section wins by order, never by force
+    expect(phone).not.toContain('!important');
+  }, 60_000);
+
+  it('shows the photo page as photo plus a plain list on phones', async () => {
+    const built = await site();
+    const phone = phoneCss(await kkCss(built));
+    // photo: no frame, one strip of tape kept
+    expect(phone).toMatch(
+      /\.photo-detail__image img\s*\{[^}]*border:\s*0;[^}]*box-shadow:\s*none/u,
+    );
+    expect(phone).toMatch(
+      /\.photo-detail__image::after\s*\{[^}]*content:\s*none/u,
+    );
+    expect(phone).not.toMatch(
+      /\.photo-detail__image::before\s*\{[^}]*content:\s*none/u,
+    );
+    // through the shared size, so title and card stay in step
+    expect(phone).toMatch(
+      /\.photo-detail__body\s*\{[^}]*--kk-detail-title-size:\s*1\.9rem/u,
+    );
+    // the card becomes a plain list, field names kept (it never tilts,
+    // see "keeps the index card straight")
+    expect(phone).toMatch(
+      /\.kk-card\s*\{[^}]*background:\s*none;[^}]*border:\s*0;[^}]*box-shadow:\s*none;[^}]*padding:\s*0/u,
+    );
+    expect(phone).toMatch(/\.kk-card::before\s*\{[^}]*content:\s*none/u);
+    expect(phone).toMatch(
+      /\.kk-card \.photo-meta li\s*\{[^}]*border-bottom:\s*1px dashed var\(--kk-rule\)/u,
+    );
+    expect(phone).not.toMatch(/\.photo-meta__label\s*\{[^}]*display:\s*none/u);
+    expect(phone).toMatch(/\.kk-card \.kk-stamp\s*\{[^}]*display:\s*none/u);
+    // the tags row shows its field name like the others
+    expect(phone).toMatch(
+      /\.kk-card \.photo-meta__tags-row \.photo-meta__label\s*\{[^}]*position:\s*static;[^}]*width:\s*auto;[^}]*height:\s*auto;[^}]*clip:\s*auto/u,
+    );
+    // stickers flat
+    expect(phone).toMatch(
+      /\.kk-card \.photo-meta__tags a\.tag\.kk-sticker\s*\{[^}]*transform:\s*none;[^}]*box-shadow:\s*none/u,
+    );
+    // every field keeps its name
+    const $ = await page(
+      built,
+      'photography/test-gallery/test-photo/index.html',
+    );
+    const rows = $('.kk-card .photo-meta li');
+    expect(rows.length).toBeGreaterThanOrEqual(5);
+    expect($('.kk-card .photo-meta li .photo-meta__label').length).toBe(
+      rows.length,
+    );
+  }, 60_000);
+
+  it('calms the blog index on phones', async () => {
+    const phone = phoneCss(await kkCss(await site()));
+    expect(phone).toMatch(
+      /\.kk-lead__photo\s*\{[^}]*background:\s*none;[^}]*border:\s*0;[^}]*padding:\s*0;[^}]*box-shadow:\s*none;[^}]*transform:\s*none/u,
+    );
+    // the strip of tape stays
+    expect(phone).not.toMatch(
+      /\.kk-lead__photo::before\s*\{[^}]*content:\s*none/u,
+    );
+    // flat stickers; the same weight as the tilted even ones, so order wins
+    expect(phone).toMatch(
+      /\.kk-lead \.kk-sticker,\s*\.kk-posts \.kk-sticker\s*\{[^}]*transform:\s*none;[^}]*box-shadow:\s*none/u,
+    );
+  }, 60_000);
 });
 
 describe('editorial is untouched by the kiezkicker blog contents page', () => {
