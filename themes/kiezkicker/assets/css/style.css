@@ -2016,6 +2016,12 @@ body {
 /* Too narrow for title, subtitle and menu on one line: the subtitle gets a
    line of its own under the title instead of wrapping word by word. */
 @media (min-width: 48em) and (max-width: 68.749em) {
+  /* no line shared with the menu any more: centre the menu on the whole
+     title block instead of the title's first line */
+  .site-header {
+    align-items: center;
+  }
+
   .kk-ransom .site-title__separator {
     display: none;
   }

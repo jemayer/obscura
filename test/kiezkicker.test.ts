@@ -641,6 +641,9 @@ describe('kiezkicker theme', () => {
       expect(middle).toMatch(
         /\.kk-ransom \.site-title__separator\s*\{[^}]*display:\s*none/u,
       );
+      // with the subtitle on its own line there is no shared line left:
+      // the menu is centred on the whole title block, not stuck to the top
+      expect(middle).toMatch(/\.site-header\s*\{[^}]*align-items:\s*center/u);
     }, 60_000);
 
     it('gives quote boxes the same space at top and bottom', async () => {
