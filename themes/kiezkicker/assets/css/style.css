@@ -68,6 +68,10 @@
   --kk-tape: rgba(255, 253, 240, 0.78);
   --kk-speckle: rgba(63, 49, 32, 0.14);
   --kk-shadow-color: rgba(63, 49, 37, 0.24);
+  /* the desk the magazine lies on (wide screens only) */
+  --kk-desk: #d9d3c7;
+  --kk-sheet-shadow: 0 2px 0 #bbb3a4, 0 18px 40px rgba(0, 0, 0, 0.18);
+  --kk-sheet-edge: rgba(63, 49, 37, 0.18);
   --kk-shadow: 5px 5px 0 var(--kk-shadow-color);
   --kk-font-head: var(--font-display);
   --kk-font-type: var(--font-mono);
@@ -1463,6 +1467,9 @@ a.tag:hover {
     --kk-tape: rgba(239, 230, 216, 0.22);
     --kk-speckle: rgba(239, 230, 216, 0.06);
     --kk-shadow-color: rgba(0, 0, 0, 0.55);
+    --kk-desk: #0c0907;
+    --kk-sheet-shadow: 0 2px 0 #000, 0 18px 40px rgba(0, 0, 0, 0.6);
+    --kk-sheet-edge: rgba(0, 0, 0, 0.35);
   }
 }
 
@@ -1499,6 +1506,9 @@ a.tag:hover {
   --kk-tape: rgba(239, 230, 216, 0.22);
   --kk-speckle: rgba(239, 230, 216, 0.06);
   --kk-shadow-color: rgba(0, 0, 0, 0.55);
+  --kk-desk: #0c0907;
+  --kk-sheet-shadow: 0 2px 0 #000, 0 18px 40px rgba(0, 0, 0, 0.6);
+  --kk-sheet-edge: rgba(0, 0, 0, 0.35);
 }
 
 /* Theme toggle button */
@@ -1794,14 +1804,50 @@ a.tag:hover {
 
 body {
   background-color: var(--kk-paper);
+  color: var(--kk-ink);
+  font-family: var(--kk-font-body);
+  overflow-x: hidden;
+}
+
+/* The magazine sheet: header, content and footer on photocopied paper.
+   Narrow windows: it simply fills the window. */
+.kk-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background-color: var(--kk-paper);
   background-image:
     radial-gradient(var(--kk-speckle) 1px, transparent 1.3px),
     radial-gradient(var(--kk-speckle) 1px, transparent 1.6px);
   background-size: 5px 5px, 13px 11px;
   background-position: 0 0, 4px 6px;
-  color: var(--kk-ink);
-  font-family: var(--kk-font-body);
-  overflow-x: hidden;
+}
+
+.kk-page > main {
+  flex: 1;
+}
+
+/* Wide windows: a 1100px magazine on the desk, with a shadow and darker
+   copier edges, so the zine never stretches apart. Galleries keep three
+   columns. */
+@media (min-width: 73em) {
+  body {
+    background-color: var(--kk-desk);
+  }
+
+  .kk-page {
+    max-width: 1100px;
+    margin: 1.125rem auto 3rem;
+    box-shadow: inset 0 0 60px var(--kk-sheet-edge), var(--kk-sheet-shadow);
+  }
+}
+
+@media (min-width: 90em) {
+  .gallery-grid,
+  .gallery-grid--masonry {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 
 ::selection {

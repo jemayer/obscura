@@ -4,7 +4,7 @@
 
 ### New theme: Kiezkicker
 
-- **A second built-in theme**, `theme: kiezkicker`: a 90s fanzine from the Kiez, with the homepage as a zine cover, pasted-in thumbnails with label-maker captions, a typed index card for photo metadata, tag stickers, sticker walls for tags and locations, and a "Flutlicht" dark mode. Photos are never filtered. See [the theming guide](docs/theming.md#kiezkicker).
+- **A second built-in theme**, `theme: kiezkicker`: a 90s fanzine from the Kiez, laid out as one magazine sheet on wide screens, with the homepage as a zine cover, pasted-in thumbnails with label-maker captions, a typed index card for photo metadata, tag stickers, sticker walls for tags and locations, and a "Flutlicht" dark mode. Photos are never filtered. See [the theming guide](docs/theming.md#kiezkicker).
 - **For theme authors:** two new template variables, `galleries` (the listed galleries, on the homepage) and `build_month` (`MM/YYYY`, on every page), and a `graphemes` filter that splits text into characters without breaking emoji or accents. The theming guide now lists every required template and the rules every theme must follow: responsive down to 320px, the generator tag, the hooks `npm run recover` relies on, no third-party requests and relative URLs in CSS.
 - **Tests:** every built-in theme now runs through a shared contract suite and the recovery round trip.
 

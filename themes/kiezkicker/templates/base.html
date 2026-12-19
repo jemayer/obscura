@@ -27,6 +27,9 @@
   {% block head_extra %}{% endblock %}
 </head>
 <body>
+  {#- One magazine sheet: on wide screens it lies on a desk with a shadow,
+      on narrow ones it fills the window (see .kk-page in style.css) -#}
+  <div class="kk-page">
   <div class="kk-tape-stripe" aria-hidden="true"></div>
   <header class="site-header">
     <div class="site-title kk-ransom">
@@ -62,6 +65,7 @@
     </div>
   </footer>
   <div class="kk-tape-stripe" aria-hidden="true"></div>
+  </div>
 
   <script type="module">
     import PhotoSwipe from '{{ '/assets/vendor/photoswipe/photoswipe.esm.min.js' | url }}';

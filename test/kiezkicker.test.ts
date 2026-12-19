@@ -536,6 +536,43 @@ describe('kiezkicker theme', () => {
       );
     }, 60_000);
 
+    it('lays every page out on one magazine sheet', async () => {
+      const site = await buildKk();
+      const $ = await page(site, 'photography/test-gallery/index.html');
+      const sheet = $('body > .kk-page');
+      expect(sheet.length).toBe(1);
+      for (const part of ['.site-header', 'main', '.site-footer']) {
+        expect(sheet.children(part).length, part).toBe(1);
+      }
+      expect(sheet.children('.kk-tape-stripe').length).toBe(2);
+    }, 60_000);
+
+    it('shows the sheet as a magazine only on wide screens', async () => {
+      const site = await buildKk();
+      const css = (
+        await readFile(
+          resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+          'utf-8',
+        )
+      ).replace(/\/\*[\s\S]*?\*\//gu, '');
+      // the shadow and the width limit live in a min-width media query only
+      const wide = /@media \(min-width: 73em\) \{([\s\S]*?)\n\}/u.exec(css);
+      expect(wide, 'wide-screen block').not.toBeNull();
+      const block = wide?.[1] ?? '';
+      expect(block).toMatch(/\.kk-page\s*\{[^}]*max-width:\s*1100px/u);
+      expect(block).toMatch(/\.kk-page\s*\{[^}]*box-shadow:/u);
+      const outside = css.replace(wide?.[0] ?? '', '');
+      const pageRules =
+        outside.match(/(?:^|\})\s*\.kk-page\s*\{[^}]*\}/gu) ?? [];
+      for (const rule of pageRules) {
+        expect(rule).not.toMatch(/box-shadow|max-width/u);
+      }
+      // galleries keep three columns, however wide the window
+      expect(css).toMatch(
+        /@media \(min-width: 90em\) \{\s*\.gallery-grid,\s*\.gallery-grid--masonry\s*\{\s*grid-template-columns:\s*repeat\(3, 1fr\)/u,
+      );
+    }, 60_000);
+
     it('hides the date stamp when the date is hidden', async () => {
       const site = await buildKk({
         siteYaml: { photo_display_fields: ['-date'] },
