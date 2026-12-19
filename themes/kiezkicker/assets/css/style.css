@@ -2128,8 +2128,27 @@ body {
     color: var(--kk-ink);
   }
 
+  /* No room for the subtitle beside the burger: the cut-out title gets the
+     line to itself, near its desktop size. The subtitle stays in the
+     markup, in the link's aria-label and the tab title; the homepage shows
+     it in the masthead's subline. */
   .site-title.kk-ransom {
-    font-size: 0.95rem;
+    font-size: clamp(1.1rem, 5vw, 1.35rem);
+  }
+
+  .kk-ransom .site-title__separator,
+  .kk-ransom .site-title__subtitle {
+    display: none;
+  }
+
+  /* A word stays in one piece while it fits on a line; only a word longer
+     than the whole line wraps between its letters, instead of running
+     into the menu button. */
+  .kk-ransom__w {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    max-width: 100%;
   }
 }
 

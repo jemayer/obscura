@@ -646,6 +646,49 @@ describe('kiezkicker theme', () => {
       expect(middle).toMatch(/\.site-header\s*\{[^}]*align-items:\s*center/u);
     }, 60_000);
 
+    it('drops the header subtitle on phones and gives the title the room', async () => {
+      const site = await buildKk({
+        siteYaml: { title: 'Obscura', subtitle: 'Film, Beton & Kiez' },
+      });
+      const css = (
+        await readFile(
+          resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+          'utf-8',
+        )
+      ).replace(/\/\*[\s\S]*?\*\//gu, '');
+      const head = '@media (max-width: 47.999em) {';
+      const parts: string[] = [];
+      let start = css.indexOf(head);
+      while (start >= 0) {
+        const end = css.indexOf('\n}', start);
+        parts.push(css.slice(start, end));
+        start = css.indexOf(head, end);
+      }
+      const phone = parts.join('\n');
+      expect(phone).toMatch(
+        /\.kk-ransom \.site-title__separator,\s*\.kk-ransom \.site-title__subtitle\s*\{[^}]*display:\s*none/u,
+      );
+      // the cut-out title gets the line to itself, near its desktop size
+      expect(phone).toMatch(
+        /\.site-title\.kk-ransom\s*\{[^}]*font-size:\s*clamp\(1\.1rem, 5vw, 1\.35rem\)/u,
+      );
+      expect(phone).not.toMatch(/font-size:\s*0\.95rem/u);
+      // a word longer than the line wraps instead of running into the burger
+      expect(phone).toMatch(
+        /\.kk-ransom__w\s*\{[^}]*display:\s*inline-flex;[^}]*flex-wrap:\s*wrap/u,
+      );
+      // the subtitle stays in the markup: tab title and link label carry it
+      const $ = cheerio.load(
+        await readFile(resolve(site.distDir, 'index.html'), 'utf-8'),
+      );
+      expect($('header .site-title__subtitle').text()).toBe(
+        'Film, Beton & Kiez',
+      );
+      expect($('header .site-title a').attr('aria-label')).toContain(
+        'Film, Beton & Kiez',
+      );
+    }, 60_000);
+
     it('gives quote boxes the same space at top and bottom', async () => {
       const site = await buildKk();
       const css = (
