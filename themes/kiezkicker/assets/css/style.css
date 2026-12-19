@@ -198,17 +198,6 @@ a:hover {
   color: var(--color-text-secondary);
 }
 
-.site-title__separator {
-  opacity: 0.4;
-  margin: 0 0.15em;
-}
-
-.site-title__subtitle {
-  font-weight: 400;
-  letter-spacing: 0.05em;
-  opacity: 0.65;
-}
-
 .site-nav {
   display: flex;
   align-items: center;
@@ -1844,16 +1833,7 @@ body {
   transform: none;
 }
 
-.kk-ransom .site-title__separator,
-.kk-ransom .site-title__subtitle {
-  font-family: var(--kk-font-type);
-  font-size: 0.8rem;
-  letter-spacing: 0.04em;
-  color: var(--kk-ink-dim);
-  opacity: 1;
-}
-
-/* Desktop: title block and menu share one baseline, so the subtitle and
+/* Desktop: title block and menu share one baseline, so the title and
    the menu items sit on the same line (centring each block on its own put
    them 1-2px apart, as the cut-out letters make the title block taller). */
 @media (min-width: 48em) {
@@ -1888,17 +1868,6 @@ body {
      not transform, so the hover rotation still applies. */
   .kk-ball {
     translate: 0 -0.08em;
-  }
-}
-
-/* Too narrow for title, subtitle and menu on one line (below the 1100px
-   sheet): the subtitle is left out rather than wrapping or taking a line of
-   its own. It stays in the markup, in the link's aria-label and the tab
-   title; the homepage shows it in the masthead's subline. */
-@media (max-width: 68.749em) {
-  .kk-ransom .site-title__separator,
-  .kk-ransom .site-title__subtitle {
-    display: none;
   }
 }
 
@@ -2716,15 +2685,6 @@ a.kk-sticker:focus-visible {
    Gallery index: "Inhalt", a typed table of contents
    -------------------------------------------------------------------------- */
 
-.kk-toc__sub {
-  font-family: var(--kk-font-type);
-  font-size: 0.45em;
-  text-transform: none;
-  letter-spacing: 0;
-  margin-left: 0.4em;
-  opacity: 0.85;
-}
-
 .kk-toc {
   list-style: none;
   margin: var(--space-xl) 0 0;
@@ -3357,22 +3317,6 @@ a.tag.kk-sticker--brown:hover {
   font-size: 1.05rem;
   line-height: 1.6;
   margin-bottom: 1rem;
-}
-
-.kk-lead__more {
-  display: inline-block;
-  margin-top: 0.5rem;
-  font-family: var(--kk-font-head);
-  font-size: 1.05rem;
-  text-transform: uppercase;
-  color: var(--kk-red-text);
-  text-decoration: none;
-}
-
-.kk-lead__more:hover,
-.kk-lead__more:focus-visible {
-  color: var(--kk-red-text);
-  text-decoration: underline;
 }
 
 .kk-posts-head {

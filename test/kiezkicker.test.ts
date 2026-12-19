@@ -112,9 +112,7 @@ describe('kiezkicker theme', () => {
           .map((_, el) => $(el).text())
           .get(),
       ).toEqual(['Öl', '&', 'Kiez', 'Fotos']);
-      const clone = link.clone();
-      clone.find('.site-title__separator, .site-title__subtitle').remove();
-      expect(clone.text().trim()).toBe('Öl & Kiez Fotos');
+      expect(link.text().trim()).toBe('Öl & Kiez Fotos');
     }, 60_000);
 
     it('keeps emoji and combining marks whole in the ransom title', async () => {
@@ -131,9 +129,7 @@ describe('kiezkicker theme', () => {
       expect(letters).toContain('\u{1F4F7}');
       expect(letters).toContain('\u{1F1E9}\u{1F1EA}');
       expect(link.text()).not.toContain('\uFFFD');
-      const clone = link.clone();
-      clone.find('.site-title__separator, .site-title__subtitle').remove();
-      expect(clone.text().trim()).toBe(title);
+      expect(link.text().trim()).toBe(title);
     }, 60_000);
 
     it('gives screen readers the title as one name', async () => {
@@ -388,7 +384,9 @@ describe('kiezkicker theme', () => {
 
     it('renders the gallery index as a table of contents', async () => {
       const $ = await page(await buildKk(), 'photography/index.html');
-      expect($('h1').first().text()).toContain('Inhalt');
+      // just "Inhalt": the menu already says this is Photography
+      expect($('h1').first().text().trim()).toBe('Inhalt');
+      expect($('.kk-toc__sub')).toHaveLength(0);
       const rows = $('.kk-toc__row');
       expect(rows.length).toBe(1);
       expect(rows.first().find('.kk-toc__num').text().trim()).toBe('01');
@@ -632,7 +630,7 @@ describe('kiezkicker theme', () => {
       );
     }, 60_000);
 
-    it('lines the subtitle and the menu up on one baseline', async () => {
+    it('lines the title and the menu up on one baseline', async () => {
       const site = await buildKk();
       const css = (
         await readFile(
@@ -668,15 +666,11 @@ describe('kiezkicker theme', () => {
       expect(block('(min-width: 48em)')).toMatch(
         /\.kk-ball\s*\{[^}]*translate:\s*0 -0\.08em/u,
       );
-      // where title, subtitle and menu don't fit on one line, the subtitle
-      // is left out rather than wrapping or taking a line of its own
-      const narrow = block('(max-width: 68.749em)');
-      expect(narrow).toMatch(
-        /\.kk-ransom \.site-title__separator,\s*\.kk-ransom \.site-title__subtitle\s*\{[^}]*display:\s*none/u,
-      );
+      // the header never shows the subtitle, so it needs no rules for it
       expect(css).not.toMatch(
-        /\.kk-ransom \.site-title__subtitle\s*\{[^}]*display:\s*block/u,
+        /\.kk-ransom \.site-title__(subtitle|separator)/u,
       );
+      expect(css).not.toContain('(max-width: 68.749em)');
       // title and menu keep sharing one line: no centring override left
       expect(css).not.toContain('(min-width: 48em) and (max-width: 68.749em)');
     }, 60_000);
@@ -700,7 +694,6 @@ describe('kiezkicker theme', () => {
         start = css.indexOf(head, end);
       }
       const phone = parts.join('\n');
-      // (the subtitle itself is already gone below 68.75em, see above)
       // the cut-out title gets the line to itself, near its desktop size
       expect(phone).toMatch(
         /\.site-title\.kk-ransom\s*\{[^}]*font-size:\s*clamp\(1\.35rem, 6vw, 1\.6rem\)/u,
@@ -715,16 +708,19 @@ describe('kiezkicker theme', () => {
       expect(phone).toMatch(
         /\.kk-ransom__w\s*\{[^}]*display:\s*inline-flex;[^}]*flex-wrap:\s*wrap/u,
       );
-      // the subtitle stays in the markup: tab title and link label carry it
+      // the header shows the title only, at every width; the tab title and
+      // the link label still carry the subtitle
       const $ = cheerio.load(
         await readFile(resolve(site.distDir, 'index.html'), 'utf-8'),
       );
-      expect($('header .site-title__subtitle').text()).toBe(
-        'Film, Beton & Kiez',
-      );
+      expect(
+        $('header .site-title__subtitle, header .site-title__separator'),
+      ).toHaveLength(0);
+      expect($('header .site-title a').text().trim()).toBe('Obscura');
       expect($('header .site-title a').attr('aria-label')).toContain(
         'Film, Beton & Kiez',
       );
+      expect($('title').text()).toContain('Film, Beton & Kiez');
     }, 60_000);
 
     it('opens the burger menu as a ransom note on frosted paper', async () => {
@@ -1147,9 +1143,12 @@ describe('kiezkicker theme', () => {
       expect(lead.find('.kk-lead__kicker .kk-label').text().trim()).toBe(
         'Latest',
       );
-      expect(lead.find('a.kk-lead__more').attr('href')).toMatch(
+      // the title is the way in; no separate "Read on" link
+      expect(lead.find('.kk-lead__title a').attr('href')).toMatch(
         /\/blog\/hello-world\/$/u,
       );
+      expect(lead.find('.kk-lead__more')).toHaveLength(0);
+      expect(lead.text()).not.toMatch(/Read on/u);
     }, 60_000);
 
     it('lists the older posts as numbered contents', async () => {
