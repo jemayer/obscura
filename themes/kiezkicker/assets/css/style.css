@@ -3086,6 +3086,9 @@ a.tag.kk-sticker--brown:hover {
 
 .post-header h1 {
   display: inline-block;
+  /* scales down on phones: at a fixed 3rem ordinary words ("POLYCHROME")
+     were wider than a 320px screen and split mid-word. 3rem from 480px. */
+  font-size: clamp(2rem, 10vw, 3rem);
   background: var(--kk-ink);
   color: var(--kk-paper);
   padding: 0.08em 0.4em;

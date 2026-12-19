@@ -749,6 +749,25 @@ describe('kiezkicker theme', () => {
       expect(rule?.[1]).toMatch(/margin-bottom:\s*0/u);
     }, 60_000);
 
+    it('scales the post title down on phones, so ordinary words fit', async () => {
+      const site = await buildKk();
+      const css = (
+        await readFile(
+          resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+          'utf-8',
+        )
+      ).replace(/\/\*[\s\S]*?\*\//gu, '');
+      // a fixed 3rem split "POLYCHROME" at 320px; from 480px on it is 3rem
+      // again. Only words longer than the whole line may still break.
+      const h1 = [
+        ...css.matchAll(/(?:^|\})\s*\.post-header h1\s*\{([^}]*)\}/gu),
+      ]
+        .map((m) => m[1] ?? '')
+        .join('\n');
+      expect(h1).toMatch(/font-size:\s*clamp\(2rem, 10vw, 3rem\)/u);
+      expect(h1).toMatch(/overflow-wrap:\s*anywhere/u);
+    }, 60_000);
+
     it('gives quote boxes the same space at top and bottom', async () => {
       const site = await buildKk();
       const css = (
