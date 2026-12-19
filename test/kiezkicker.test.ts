@@ -627,6 +627,11 @@ describe('kiezkicker theme', () => {
       expect(block('(min-width: 48em)')).toMatch(
         /\.site-header\s*\{[^}]*min-height:\s*0/u,
       );
+      // the ball centred between cap height and baseline of the menu words
+      // (it hung 2px low); translate, so the hover rotation still composes
+      expect(block('(min-width: 48em)')).toMatch(
+        /\.kk-ball\s*\{[^}]*translate:\s*0 -0\.08em/u,
+      );
       // where title, subtitle and menu don't fit on one line, the subtitle
       // gets a line of its own instead of wrapping word by word
       const middle = block('(min-width: 48em) and (max-width: 68.749em)');

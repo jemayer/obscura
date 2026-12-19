@@ -2004,6 +2004,13 @@ body {
   .theme-toggle {
     margin-block: -0.75rem;
   }
+
+  /* The emoji's ink hangs low in its line: centre it between cap height
+     and baseline of the menu words (measured 2px low before). translate,
+     not transform, so the hover rotation still applies. */
+  .kk-ball {
+    translate: 0 -0.08em;
+  }
 }
 
 /* Too narrow for title, subtitle and menu on one line: the subtitle gets a
