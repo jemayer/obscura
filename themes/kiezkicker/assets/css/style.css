@@ -3173,6 +3173,21 @@ a.tag.kk-sticker--brown:hover {
   overflow-wrap: anywhere;
 }
 
+/* A link in the tape keeps the tape's colours: red on ink would fail AA */
+.post-body h2 a,
+.page-body h2 a {
+  color: inherit;
+  background-image: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.post-body h2 a:hover,
+.page-body h2 a:hover {
+  color: inherit;
+  text-decoration-thickness: 2px;
+}
+
 .post-body h3,
 .page-body h3 {
   margin-top: var(--space-lg);

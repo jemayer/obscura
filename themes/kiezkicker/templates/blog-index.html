@@ -30,6 +30,8 @@
     {% set lead_variant = lead_photo.variants | bestvariant(800) %}
     <a class="kk-lead__photo" href="{{ lead_href }}" tabindex="-1" aria-hidden="true">
       <img src="{{ lead_variant.path | url }}" alt=""
+           srcset="{{ lead_photo.variants | srcset }}"
+           sizes="(min-width: 73em) 600px, (min-width: 48em) 55vw, 100vw"
            width="{{ lead_variant.width }}" height="{{ lead_variant.height }}"
            style="--kk-ratio: {{ lead_variant.width }} / {{ lead_variant.height }}">
     </a>

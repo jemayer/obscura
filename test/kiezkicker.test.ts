@@ -913,6 +913,9 @@ describe('kiezkicker theme', () => {
       expect(Number(img.attr('width'))).toBeGreaterThan(0);
       expect(Number(img.attr('height'))).toBeGreaterThan(0);
       expect(img.attr('style')).toMatch(/--kk-ratio:/u);
+      // sharp on retina screens: the browser picks the variant
+      expect(img.attr('srcset')).toMatch(/\d+w/u);
+      expect(img.attr('sizes')).toBeTruthy();
       expect(lead.find('.kk-lead__kicker .kk-label').text().trim()).toBe(
         'Latest',
       );
@@ -1029,6 +1032,10 @@ describe('kiezkicker theme', () => {
       const arrow = rule('.post-body h3::before,\n.page-body h3::before');
       expect(arrow).toMatch(/content:\s*'\\25B8\\00a0'/u);
       expect(arrow).toMatch(/color:\s*var\(--kk-red-text\)/u);
+      // a link inside the tape keeps the tape's readable colours
+      const link = rule('.post-body h2 a,\n.page-body h2 a');
+      expect(link).toMatch(/color:\s*inherit/u);
+      expect(link).toMatch(/background-image:\s*none/u);
     }, 60_000);
   });
 });
