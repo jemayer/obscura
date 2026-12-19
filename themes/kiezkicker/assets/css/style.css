@@ -2428,7 +2428,15 @@ a.kk-sticker:focus-visible {
 }
 
 .gallery-grid--masonry {
-  gap: 2.75rem 2rem;
+  /* 4px rows with no gap between them; the vertical space is each card's
+     margin-bottom, which gallery-layout.js measures with the card */
+  row-gap: 0;
+  column-gap: 2rem;
+}
+
+.gallery-grid--masonry .gallery-item.kk-thumb {
+  align-self: start;
+  margin-bottom: 2.75rem;
 }
 
 .gallery-item.kk-thumb {
