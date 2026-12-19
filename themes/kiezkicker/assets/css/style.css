@@ -2742,13 +2742,18 @@ a.kk-sticker:focus-visible {
   gap: 0.2rem 0.8rem;
   align-items: baseline;
   color: var(--kk-ink);
+  /* narrow screens: one gallery to a row, its cover as wide as the column;
+     on a phone held sideways no taller than 70% of the screen (3:2 covers,
+     so 105svh wide), the entry centred */
+  width: min(100%, 105vh);
+  width: min(100%, 105svh);
+  margin-inline: auto;
 }
 
 .kk-toc__cover {
   grid-area: cover;
   position: relative;
   display: block;
-  max-width: 16rem;
   margin-bottom: var(--space-sm);
   border: 0;
   box-shadow: var(--kk-shadow);
@@ -2814,10 +2819,11 @@ a.kk-sticker:focus-visible {
     grid-template-areas: 'cover num title dots count';
     align-items: center;
     gap: 0 1rem;
+    width: auto;
+    margin-inline: 0;
   }
 
   .kk-toc__cover {
-    max-width: none;
     margin: 0;
   }
 

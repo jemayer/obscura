@@ -1249,6 +1249,30 @@ describe('kiezkicker theme', () => {
       expect(css).toMatch(/\.kk-toc__cover::before\s*\{[^}]*var\(--kk-tape/u);
     }, 60_000);
 
+    it('gives a gallery cover the whole width on narrow screens, centred', async () => {
+      const site = await buildKk();
+      const css = await kkCss(site);
+      // narrow screens (below 40em): one gallery per row, cover on top, as
+      // wide as the column; on a phone held sideways no taller than 70% of
+      // the screen (3:2, so 105svh wide), the entry centred
+      const link =
+        /(?:^|\})\s*\.kk-toc__link\s*\{([^}]*)\}/u.exec(css)?.[1] ?? '';
+      expect(link).toMatch(
+        /width:\s*min\(100%, 105vh\);\s*width:\s*min\(100%, 105svh\);/u,
+      );
+      expect(link).toMatch(/margin-inline:\s*auto/u);
+      const cover =
+        /(?:^|\})\s*\.kk-toc__cover\s*\{([^}]*)\}/u.exec(css)?.[1] ?? '';
+      expect(cover).not.toMatch(/max-width/u);
+      // from 40em the typed line is back, as wide as the page
+      const wide = css.slice(
+        css.indexOf('@media (min-width: 40em) {\n  .kk-toc__link'),
+      );
+      expect(/\.kk-toc__link\s*\{([^}]*)\}/u.exec(wide)?.[1] ?? '').toMatch(
+        /width:\s*auto;[^}]*margin-inline:\s*0/u,
+      );
+    }, 60_000);
+
     it('keeps the blog contents apart from the other contents lists', async () => {
       // the gallery index ("Inhalt", .kk-toc) and the homepage's issue line
       // (.kk-issue) must not pick up the blog list's rules, and vice versa
