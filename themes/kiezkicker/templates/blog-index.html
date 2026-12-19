@@ -53,18 +53,18 @@
   </article>
 
   {% if posts.length > 1 %}
-  <h2 class="kk-toc-head"><span class="kk-label">In this issue</span></h2>
-  <ol class="kk-toc">
+  <h2 class="kk-posts-head"><span class="kk-label">In this issue</span></h2>
+  <ol class="kk-posts">
     {% for post in posts %}{% if not loop.first %}
     {% set n = posts.length - loop.index + 1 %}
-    <li class="kk-toc__item">
-      <span class="kk-toc__no" aria-hidden="true">{{ ('0' ~ n) if n < 10 else n }}</span>
-      <div class="kk-toc__body">
-        <h3 class="kk-toc__title"><a href="{{ ('/blog/' + post.slug + '/') | url }}">{{ post.frontmatter.title }}</a></h3>
+    <li class="kk-posts__item">
+      <span class="kk-posts__no" aria-hidden="true">{{ ('0' ~ n) if n < 10 else n }}</span>
+      <div class="kk-posts__body">
+        <h3 class="kk-posts__title"><a href="{{ ('/blog/' + post.slug + '/') | url }}">{{ post.frontmatter.title }}</a></h3>
         {% if post.frontmatter.summary %}
-        <p class="kk-toc__summary">{{ post.frontmatter.summary }}</p>
+        <p class="kk-posts__summary">{{ post.frontmatter.summary }}</p>
         {% endif %}
-        <div class="kk-toc__meta">
+        <div class="kk-posts__meta">
           <time datetime="{{ post.frontmatter.date | isodate }}">{{ post.frontmatter.date | datereadable }}</time>
           {{ stickers(post.frontmatter.tags) }}
         </div>

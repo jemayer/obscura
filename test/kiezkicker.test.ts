@@ -932,33 +932,35 @@ describe('kiezkicker theme', () => {
         },
       });
       const $ = await page(site, 'blog/index.html');
-      expect($('h2.kk-toc-head .kk-label').text().trim()).toBe('In this issue');
-      const items = $('ol.kk-toc > li.kk-toc__item');
+      expect($('h2.kk-posts-head .kk-label').text().trim()).toBe(
+        'In this issue',
+      );
+      const items = $('ol.kk-posts > li.kk-posts__item');
       expect(items).toHaveLength(2);
       expect(
         items
-          .map((_, el) => $(el).find('.kk-toc__title a').text().trim())
+          .map((_, el) => $(el).find('.kk-posts__title a').text().trim())
           .get(),
       ).toEqual(['older', 'oldest']);
       // counted from the oldest post, so a post keeps its number
       expect(
-        items.map((_, el) => $(el).find('.kk-toc__no').text().trim()).get(),
+        items.map((_, el) => $(el).find('.kk-posts__no').text().trim()).get(),
       ).toEqual(['02', '01']);
-      expect(items.first().find('.kk-toc__no').attr('aria-hidden')).toBe(
+      expect(items.first().find('.kk-posts__no').attr('aria-hidden')).toBe(
         'true',
       );
-      expect(items.first().find('.kk-toc__summary').text().trim()).toBe(
+      expect(items.first().find('.kk-posts__summary').text().trim()).toBe(
         'About older',
       );
-      expect(items.first().find('.kk-toc__meta time')).toHaveLength(1);
-      expect(items.first().find('.kk-toc__meta .kk-sticker')).toHaveLength(1);
+      expect(items.first().find('.kk-posts__meta time')).toHaveLength(1);
+      expect(items.first().find('.kk-posts__meta .kk-sticker')).toHaveLength(1);
     }, 60_000);
 
     it('shows only the lead story for a single post', async () => {
       const $ = await page(await buildKk(), 'blog/index.html');
       expect($('.kk-lead')).toHaveLength(1);
-      expect($('.kk-toc')).toHaveLength(0);
-      expect($('.kk-toc-head')).toHaveLength(0);
+      expect($('.kk-posts')).toHaveLength(0);
+      expect($('.kk-posts-head')).toHaveLength(0);
     }, 60_000);
 
     it('drops the photo frame when the lead post has no photo', async () => {
@@ -997,8 +999,39 @@ describe('kiezkicker theme', () => {
         /\.kk-lead__title\s*\{[^}]*overflow-wrap:\s*anywhere/u,
       );
       expect(css).toMatch(
-        /\.kk-toc__title\s*\{[^}]*overflow-wrap:\s*anywhere/u,
+        /\.kk-posts__title\s*\{[^}]*overflow-wrap:\s*anywhere/u,
       );
+    }, 60_000);
+
+    it('keeps the blog contents apart from the other contents lists', async () => {
+      // the gallery index ("Inhalt", .kk-toc) and the homepage's issue line
+      // (.kk-issue) must not pick up the blog list's rules, and vice versa
+      const site = await buildKk();
+      const css = (
+        await readFile(
+          resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+          'utf-8',
+        )
+      ).replace(/\/\*[\s\S]*?\*\//gu, '');
+      expect(css.match(/(?:^|\})\s*\.kk-toc\s*\{/gu)).toHaveLength(1);
+      expect(css.match(/(?:^|\})\s*\.kk-toc__title\s*\{/gu)).toHaveLength(1);
+      const toc = /(?:^|\})\s*\.kk-toc\s*\{([^}]*)\}/u.exec(css)?.[1] ?? '';
+      expect(toc).not.toMatch(/border/u);
+      expect(toc).toMatch(/margin:\s*var\(--space-xl\) 0 0/u);
+      // .kk-issue: one rule plus its one media-query override, as before
+      expect(css.match(/(?:^|\}|\{)\s*\.kk-issue\s*\{/gu)).toHaveLength(2);
+      const templates = resolve(THEMES_DIR, 'kiezkicker', 'templates');
+      const blog = await readFile(
+        resolve(templates, 'blog-index.html'),
+        'utf-8',
+      );
+      expect(blog).not.toMatch(/kk-toc|kk-issue/u);
+      for (const name of ['homepage.html', 'gallery-index.html']) {
+        const other = await readFile(resolve(templates, name), 'utf-8');
+        expect(other, name).not.toMatch(/kk-posts/u);
+      }
+      const $ = await page(site, 'photography/index.html');
+      expect($('ol.kk-toc')).toHaveLength(1);
     }, 60_000);
 
     it('sets section headings as label tape and typewriter lines', async () => {

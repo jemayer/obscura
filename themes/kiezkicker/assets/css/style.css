@@ -3328,7 +3328,7 @@ a.tag.kk-sticker--brown:hover {
 }
 
 .kk-lead__title a,
-.kk-toc__title a {
+.kk-posts__title a {
   color: var(--kk-ink);
   text-decoration: none;
   /* a red underline that grows on hover and focus */
@@ -3339,8 +3339,8 @@ a.tag.kk-sticker--brown:hover {
 
 .kk-lead__title a:hover,
 .kk-lead__title a:focus-visible,
-.kk-toc__title a:hover,
-.kk-toc__title a:focus-visible {
+.kk-posts__title a:hover,
+.kk-posts__title a:focus-visible {
   color: var(--kk-ink);
   background-size: 100% 0.12em;
 }
@@ -3368,19 +3368,19 @@ a.tag.kk-sticker--brown:hover {
   text-decoration: underline;
 }
 
-.kk-toc-head {
+.kk-posts-head {
   margin: 0 0 1.25rem;
   font-size: inherit;
 }
 
-.kk-toc {
+.kk-posts {
   list-style: none;
   padding: 0;
   margin: 0;
   border-top: 3px solid var(--kk-ink);
 }
 
-.kk-toc__item {
+.kk-posts__item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0 1.25rem;
@@ -3388,7 +3388,7 @@ a.tag.kk-sticker--brown:hover {
   border-bottom: 2px dashed var(--kk-rule);
 }
 
-.kk-toc__no {
+.kk-posts__no {
   font-family: var(--kk-font-head);
   font-size: clamp(2.6rem, 8vw, 4rem);
   line-height: 0.85;
@@ -3396,7 +3396,7 @@ a.tag.kk-sticker--brown:hover {
   min-width: 2ch;
 }
 
-.kk-toc__title {
+.kk-posts__title {
   font-family: var(--kk-font-head);
   font-weight: 400;
   font-size: clamp(1.35rem, 3.4vw, 1.75rem);
@@ -3406,14 +3406,14 @@ a.tag.kk-sticker--brown:hover {
   overflow-wrap: anywhere;
 }
 
-.kk-toc__summary {
+.kk-posts__summary {
   font-family: var(--kk-font-body);
   color: var(--kk-ink);
   line-height: 1.55;
   margin: 0 0 0.6rem;
 }
 
-.kk-toc__meta {
+.kk-posts__meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -3422,13 +3422,13 @@ a.tag.kk-sticker--brown:hover {
   color: var(--kk-ink-dim);
 }
 
-.kk-toc__meta .kk-sticker {
+.kk-posts__meta .kk-sticker {
   font-size: 0.85rem;
 }
 
-.kk-toc__meta .tag.kk-sticker--red { color: var(--kk-on-red); }
-.kk-toc__meta .tag.kk-sticker--brown { color: #f6f3ed; }
-.kk-toc__meta .tag.kk-sticker:not(.kk-sticker--red):not(.kk-sticker--brown) {
+.kk-posts__meta .tag.kk-sticker--red { color: var(--kk-on-red); }
+.kk-posts__meta .tag.kk-sticker--brown { color: #f6f3ed; }
+.kk-posts__meta .tag.kk-sticker:not(.kk-sticker--red):not(.kk-sticker--brown) {
   color: var(--kk-ink);
 }
 
