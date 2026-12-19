@@ -885,3 +885,15 @@ describe('kiezkicker theme', () => {
     }, 60_000);
   });
 });
+
+describe('editorial is untouched by the kiezkicker blog contents page', () => {
+  it('leaves the editorial blog index without photos', async () => {
+    // The fixture post hello-world embeds test-photo; core now passes that
+    // photo to every theme's blog index, and editorial must ignore it.
+    const site = await buildFixtureWithTheme('editorial');
+    workDirs.push(site.workDir);
+    const $ = await page(site, 'blog/index.html');
+    expect($('.post-list__item')).toHaveLength(1);
+    expect($('.post-list img')).toHaveLength(0);
+  });
+});

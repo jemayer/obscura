@@ -387,16 +387,27 @@ export async function renderPhotoPage(
   );
 }
 
-/** Render the blog index (/blog/) */
+/**
+ * Render the blog index (/blog/). Themes also get `post_photos`: each post's
+ * first embedded photo (the one used as its og:image), or null, by slug.
+ */
 export async function renderBlogIndex(
   engine: RenderingEngine,
   posts: readonly BlogPost[],
+  galleries: readonly Gallery[],
   distDir: string,
 ): Promise<void> {
+  const photoIndex = buildPhotoIndex(galleries);
+  const postPhotos: Record<string, Photo | null> = {};
+  for (const post of posts) {
+    const firstRef = post.referencedPhotos[0];
+    postPhotos[post.slug] =
+      (firstRef ? photoIndex.get(firstRef)?.photo : undefined) ?? null;
+  }
   await renderToFile(
     engine,
     'blog-index.html',
-    { posts },
+    { posts, post_photos: postPhotos },
     distDir,
     'blog/index.html',
   );
@@ -605,7 +616,7 @@ export async function renderAll(
   }
 
   // Blog
-  await renderBlogIndex(engine, posts, distDir);
+  await renderBlogIndex(engine, posts, galleries, distDir);
   for (const post of posts) {
     await renderBlogPost(engine, post, galleries, distDir);
   }
