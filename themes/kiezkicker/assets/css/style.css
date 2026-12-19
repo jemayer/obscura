@@ -3515,8 +3515,8 @@ a.tag.kk-sticker--brown:hover {
 
 .photo-card__title {
   display: inline-block;
-  background: #111;
-  color: #f4f4f4;
+  background: var(--kk-red);
+  color: var(--kk-on-red);
   font-family: var(--kk-font-body);
   font-weight: 700;
   font-size: 0.78rem;

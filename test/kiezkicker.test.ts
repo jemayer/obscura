@@ -1100,6 +1100,13 @@ describe('kiezkicker theme', () => {
       expect(print).toMatch(/background:\s*var\(--kk-print\)/u);
       expect(print).toMatch(/padding:/u);
       expect(print).toMatch(/box-shadow:/u);
+      // the caption title is a red label-maker strip
+      const title =
+        [...css.matchAll(/(?:^|\})\s*\.photo-card__title\s*\{([^}]*)\}/gu)].at(
+          -1,
+        )?.[1] ?? '';
+      expect(title).toMatch(/background:\s*var\(--kk-red\)/u);
+      expect(title).toMatch(/color:\s*var\(--kk-on-red\)/u);
       // two strips of torn tape across the top corners of the print
       const tape =
         /\.photo-card__image::before,\s*\.photo-card__image::after,[^{]*\{([^}]*)\}/u.exec(
