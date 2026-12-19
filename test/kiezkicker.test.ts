@@ -1003,6 +1003,22 @@ describe('kiezkicker theme', () => {
       );
     }, 60_000);
 
+    it('tapes the gallery covers on without a white border', async () => {
+      const site = await buildKk();
+      const css = (
+        await readFile(
+          resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+          'utf-8',
+        )
+      ).replace(/\/\*[\s\S]*?\*\//gu, '');
+      const cover =
+        /(?:^|\})\s*\.kk-toc__cover\s*\{([^}]*)\}/u.exec(css)?.[1] ?? '';
+      expect(cover).toMatch(/padding:\s*0;/u);
+      expect(cover).not.toMatch(/background:\s*var\(--kk-paper-light\)/u);
+      // the tape strip stays
+      expect(css).toMatch(/\.kk-toc__cover::before\s*\{[^}]*var\(--kk-tape/u);
+    }, 60_000);
+
     it('keeps the blog contents apart from the other contents lists', async () => {
       // the gallery index ("Inhalt", .kk-toc) and the homepage's issue line
       // (.kk-issue) must not pick up the blog list's rules, and vice versa

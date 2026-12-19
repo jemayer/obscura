@@ -2756,10 +2756,9 @@ a.kk-sticker:focus-visible {
   display: block;
   max-width: 16rem;
   margin-bottom: var(--space-sm);
-  background: var(--kk-paper-light);
   border: 2px solid var(--kk-ink);
   box-shadow: var(--kk-shadow);
-  padding: 0.35rem;
+  padding: 0;
   transform: rotate(-1deg);
 }
 
