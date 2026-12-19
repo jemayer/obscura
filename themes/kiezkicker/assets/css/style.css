@@ -2740,11 +2740,15 @@ a.kk-sticker:focus-visible {
   border: 2px solid var(--kk-ink);
 }
 
+.photo-detail__body {
+  --kk-detail-title-size: clamp(1.8rem, 6vw, 3rem);
+}
+
 .photo-detail__title {
   font-family: var(--kk-font-head);
   font-weight: 400;
   text-transform: uppercase;
-  font-size: clamp(1.8rem, 6vw, 3rem);
+  font-size: var(--kk-detail-title-size);
   line-height: 1;
   letter-spacing: 0.01em;
   /* the theme's red, as on the masthead "!" and the stickers; large text,
@@ -2903,6 +2907,9 @@ a.kk-sticker:focus-visible {
     grid-column: 2;
     grid-row: 1 / -1;
     /* straight: EXIF values never tilt */
+    /* the card's top edge level with the top of the title letters: Anton's
+       capitals start 0.0625em below the line box (line-height 1) */
+    margin-top: calc(0.0625 * var(--kk-detail-title-size));
   }
 
   .kk-card .photo-meta {

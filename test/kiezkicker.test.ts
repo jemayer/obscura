@@ -515,6 +515,27 @@ describe('kiezkicker theme', () => {
       expect(circle).toMatch(/border-radius:\s*48%/u);
     }, 60_000);
 
+    it('lines the index card up with the top of the title letters', async () => {
+      const site = await buildKk();
+      const css = (
+        await readFile(
+          resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+          'utf-8',
+        )
+      ).replace(/\/\*[\s\S]*?\*\//gu, '');
+      const rules = css.match(/[^{}]+\{[^{}]*\}/gu) ?? [];
+      const last = (sel: string): string =>
+        rules.filter((r) => (r.split('{')[0] ?? '').trim() === sel).pop() ?? '';
+      // one size for the title and the card offset, so they move together
+      expect(last('.photo-detail__title')).toMatch(
+        /font-size:\s*var\(--kk-detail-title-size\)/u,
+      );
+      // the cap height of Anton starts 0.0625em below its line box
+      expect(last('.photo-detail__body > .kk-card')).toMatch(
+        /margin-top:\s*calc\(0\.0625 \* var\(--kk-detail-title-size\)\)/u,
+      );
+    }, 60_000);
+
     it('hides the date stamp when the date is hidden', async () => {
       const site = await buildKk({
         siteYaml: { photo_display_fields: ['-date'] },
