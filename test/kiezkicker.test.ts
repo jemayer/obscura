@@ -731,6 +731,24 @@ describe('kiezkicker theme', () => {
       }
     }, 60_000);
 
+    it('sets the homepage intro between its two rules with equal space', async () => {
+      const site = await buildKk();
+      const css = (
+        await readFile(
+          resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+          'utf-8',
+        )
+      ).replace(/\/\*[\s\S]*?\*\//gu, '');
+      // above the text: the intro's own rule plus space-xl; below it the
+      // content's space-xl up to the Recent Shots rule, and nothing extra
+      const rule =
+        /\.kk-cover \+ \.homepage-intro,\s*\.homepage-intro\s*\{([^}]*)\}/u.exec(
+          css,
+        );
+      expect(rule?.[1]).toMatch(/padding-top:\s*var\(--space-xl\)/u);
+      expect(rule?.[1]).toMatch(/margin-bottom:\s*0/u);
+    }, 60_000);
+
     it('gives quote boxes the same space at top and bottom', async () => {
       const site = await buildKk();
       const css = (

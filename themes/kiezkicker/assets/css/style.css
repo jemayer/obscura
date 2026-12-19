@@ -2434,6 +2434,9 @@ a.kk-sticker:focus-visible {
   text-align: left;
   border-top: 3px double var(--kk-ink);
   padding-top: var(--space-xl);
+  /* the content below brings its own space-xl before the Recent Shots
+     rule: no margin on top of it, so the text sits centred between them */
+  margin-bottom: 0;
 }
 
 .recent-shots__header {
