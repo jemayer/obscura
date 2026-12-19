@@ -963,10 +963,33 @@ describe('kiezkicker theme', () => {
       await checkWall(await buildKk(), 'locations/index.html', 'locations');
     }, 60_000);
 
-    it('says ABSEITS on the 404 page', async () => {
-      const $ = await page(await buildKk(), '404.html');
-      expect($('h1').first().text().trim()).toBe('ABSEITS!');
-      expect($('main a[href="/"]').length).toBeGreaterThan(0);
+    it('says ABSEITS on the 404 page, and nothing more', async () => {
+      const site = await buildKk();
+      const $ = await page(site, '404.html');
+      const block = $('main .kk-offside');
+      expect(block.find('h1').text().trim()).toBe('ABSEITS!');
+      expect(block.find('.kk-offside__code').text().trim()).toBe(
+        '404 · page not found',
+      );
+      // the header menu is always there: no message, no links of its own
+      expect(block.children().length).toBe(2);
+      expect($('main a').length).toBe(0);
+      expect($('.error-page__message, .error-page__links').length).toBe(0);
+      // title and code centred as one block between header and footer
+      const css = (
+        await readFile(
+          resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+          'utf-8',
+        )
+      ).replace(/\/\*[\s\S]*?\*\//gu, '');
+      expect(css).toMatch(
+        /main:has\(\.kk-offside\),\s*main:has\(\.kk-offside\) > \.content\s*\{[^}]*display:\s*flex;[^}]*flex-direction:\s*column/u,
+      );
+      const offside = /\.kk-offside\s*\{([^}]*)\}/u.exec(css)?.[1] ?? '';
+      expect(offside).toMatch(/flex:\s*1/u);
+      expect(offside).toMatch(/align-items:\s*center/u);
+      expect(offside).toMatch(/justify-content:\s*center/u);
+      expect(offside).toMatch(/text-align:\s*center/u);
     }, 60_000);
 
     it('tapes photo cards in posts', async () => {

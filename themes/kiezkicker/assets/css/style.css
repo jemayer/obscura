@@ -1393,45 +1393,6 @@ a.tag:hover {
   padding: var(--space-3xl) var(--space-lg);
 }
 
-.error-page__code {
-  font-family: var(--font-display);
-  font-size: 8rem;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--color-border);
-  margin-bottom: var(--space-md);
-}
-
-.error-page__message {
-  font-size: var(--font-size-lg);
-  color: var(--color-text-secondary);
-  margin-bottom: var(--space-xl);
-}
-
-.error-page__links {
-  display: flex;
-  justify-content: center;
-  gap: var(--space-lg);
-  font-size: var(--font-size-sm);
-}
-
-.error-page__links a {
-  color: var(--color-highlight);
-  border-bottom: none;
-  background-image: linear-gradient(var(--color-highlight), var(--color-highlight));
-  background-size: 0% 1px;
-  background-position: left bottom;
-  background-repeat: no-repeat;
-  transition:
-    background-size 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    color 0.25s var(--ease-out);
-}
-
-.error-page__links a:hover {
-  color: var(--color-highlight);
-  background-size: 100% 1px;
-}
-
 /* --------------------------------------------------------------------------
    Dark Mode
    -------------------------------------------------------------------------- */
@@ -3565,27 +3526,32 @@ a.tag.kk-sticker--brown:hover {
    404: Abseits!
    -------------------------------------------------------------------------- */
 
+/* Title and code as one block, centred in the space between header and
+   footer. No links of its own: the header menu is always there. */
+main:has(.kk-offside),
+main:has(.kk-offside) > .content {
+  display: flex;
+  flex-direction: column;
+}
+
 .kk-offside {
-  text-align: left;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
 }
 
 .kk-offside__title {
   font-size: clamp(3rem, 16vw, 8rem);
-  margin: var(--space-xl) 0 var(--space-md);
+  margin: 0 0 var(--space-md);
 }
 
 .kk-offside__code {
   font-family: var(--kk-font-type);
   font-size: 1.1rem;
   color: var(--kk-ink-dim);
-}
-
-.kk-offside .error-page__message {
-  font-family: var(--kk-font-type);
-}
-
-.kk-offside .error-page__links {
-  justify-content: flex-start;
 }
 
 /* --------------------------------------------------------------------------
