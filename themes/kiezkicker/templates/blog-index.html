@@ -5,33 +5,72 @@
 {% block title %}Blog — {{ site.title }}{% endblock %}
 {% block description %}Blog posts from {{ site.title }}{% endblock %}
 
+{% macro stickers(tags) %}
+  {% for tag in tags %}
+  <span class="tag kk-sticker kk-sticker--s{% if loop.index % 3 == 2 %} kk-sticker--red{% elif loop.index % 3 == 0 %} kk-sticker--brown{% endif %}">{{ tag }}</span>
+  {% endfor %}
+{% endmacro %}
+
+{#-
+  The contents page of an issue: the newest post as lead story, the rest
+  as a numbered list. Numbers count from the oldest post, so a post keeps
+  its number when new ones arrive.
+-#}
 {% block content %}
-<div class="content content--narrow">
+<div class="content">
   <h1 class="page-title">Blog</h1>
 
   {% if posts.length %}
-  <div class="post-list">
-    {% for post in posts %}
-    <article class="post-list__item">
-      <time class="post-list__date" datetime="{{ post.frontmatter.date | isodate }}">
-        {{ post.frontmatter.date | datereadable }}
-      </time>
-      <h2 class="post-list__title">
-        <a href="{{ ('/blog/' + post.slug + '/') | url }}">{{ post.frontmatter.title }}</a>
-      </h2>
-      {% if post.frontmatter.summary %}
-      <p class="post-list__summary">{{ post.frontmatter.summary }}</p>
+  {% set lead = posts[0] %}
+  {% set lead_href = ('/blog/' + lead.slug + '/') | url %}
+  {% set lead_photo = post_photos[lead.slug] if post_photos else null %}
+  {% set has_photo = lead_photo and lead_photo.variants.length %}
+  <article class="kk-lead{% if not has_photo %} kk-lead--text{% endif %}">
+    {% if has_photo %}
+    {% set lead_variant = lead_photo.variants | bestvariant(800) %}
+    <a class="kk-lead__photo" href="{{ lead_href }}" tabindex="-1" aria-hidden="true">
+      <img src="{{ lead_variant.path | url }}" alt=""
+           width="{{ lead_variant.width }}" height="{{ lead_variant.height }}"
+           style="--kk-ratio: {{ lead_variant.width }} / {{ lead_variant.height }}">
+    </a>
+    {% endif %}
+    <div class="kk-lead__text">
+      <p class="kk-lead__kicker">
+        <span class="kk-label kk-label--red">Latest</span>
+        <time datetime="{{ lead.frontmatter.date | isodate }}">{{ lead.frontmatter.date | datereadable }}</time>
+      </p>
+      <h2 class="kk-lead__title"><a href="{{ lead_href }}">{{ lead.frontmatter.title }}</a></h2>
+      {% if lead.frontmatter.summary %}
+      <p class="kk-lead__summary">{{ lead.frontmatter.summary }}</p>
       {% endif %}
-      {% if post.frontmatter.tags.length %}
-      <div class="post-list__tags">
-        {% for tag in post.frontmatter.tags %}
-        <span class="tag kk-sticker kk-sticker--s{% if loop.index % 3 == 2 %} kk-sticker--red{% elif loop.index % 3 == 0 %} kk-sticker--brown{% endif %}">{{ tag }}</span>
-        {% endfor %}
+      {% if lead.frontmatter.tags.length %}
+      <div class="post-list__tags">{{ stickers(lead.frontmatter.tags) }}</div>
+      {% endif %}
+      <a class="kk-lead__more" href="{{ lead_href }}">Read on <span aria-hidden="true">&rarr;</span></a>
+    </div>
+  </article>
+
+  {% if posts.length > 1 %}
+  <h2 class="kk-toc-head"><span class="kk-label">In this issue</span></h2>
+  <ol class="kk-toc">
+    {% for post in posts %}{% if not loop.first %}
+    {% set n = posts.length - loop.index + 1 %}
+    <li class="kk-toc__item">
+      <span class="kk-toc__no" aria-hidden="true">{{ ('0' ~ n) if n < 10 else n }}</span>
+      <div class="kk-toc__body">
+        <h3 class="kk-toc__title"><a href="{{ ('/blog/' + post.slug + '/') | url }}">{{ post.frontmatter.title }}</a></h3>
+        {% if post.frontmatter.summary %}
+        <p class="kk-toc__summary">{{ post.frontmatter.summary }}</p>
+        {% endif %}
+        <div class="kk-toc__meta">
+          <time datetime="{{ post.frontmatter.date | isodate }}">{{ post.frontmatter.date | datereadable }}</time>
+          {{ stickers(post.frontmatter.tags) }}
+        </div>
       </div>
-      {% endif %}
-    </article>
-    {% endfor %}
-  </div>
+    </li>
+    {% endif %}{% endfor %}
+  </ol>
+  {% endif %}
   {% endif %}
 </div>
 {% endblock %}

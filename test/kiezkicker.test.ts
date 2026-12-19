@@ -883,6 +883,120 @@ describe('kiezkicker theme', () => {
       expect(tag.text().trim()).toBe('test');
       expect(tag.hasClass('kk-sticker')).toBe(true);
     }, 60_000);
+
+    async function addPost(
+      dir: string,
+      slug: string,
+      date: string,
+      body = 'Just text.',
+    ): Promise<void> {
+      await writeFile(
+        resolve(dir, 'site', 'content', 'posts', `${slug}.md`),
+        `---\ntitle: ${slug}\ndate: ${date}\ntags:\n  - test\nsummary: About ${slug}\n---\n\n${body}\n`,
+      );
+    }
+
+    it('opens the blog with the newest post as lead story', async () => {
+      const site = await buildKk({
+        prepare: async (dir) => {
+          await addPost(dir, 'older', '2024-01-01');
+          await addPost(dir, 'oldest', '2023-01-01');
+        },
+      });
+      const $ = await page(site, 'blog/index.html');
+      const lead = $('.kk-lead');
+      expect(lead).toHaveLength(1);
+      expect(lead.hasClass('kk-lead--text')).toBe(false);
+      expect(lead.find('.kk-lead__title a').text().trim()).toBe('Hello World');
+      const img = lead.find('.kk-lead__photo img');
+      expect(img).toHaveLength(1);
+      expect(Number(img.attr('width'))).toBeGreaterThan(0);
+      expect(Number(img.attr('height'))).toBeGreaterThan(0);
+      expect(img.attr('style')).toMatch(/--kk-ratio:/u);
+      expect(lead.find('.kk-lead__kicker .kk-label').text().trim()).toBe(
+        'Latest',
+      );
+      expect(lead.find('a.kk-lead__more').attr('href')).toMatch(
+        /\/blog\/hello-world\/$/u,
+      );
+    }, 60_000);
+
+    it('lists the older posts as numbered contents', async () => {
+      const site = await buildKk({
+        prepare: async (dir) => {
+          await addPost(dir, 'older', '2024-01-01');
+          await addPost(dir, 'oldest', '2023-01-01');
+        },
+      });
+      const $ = await page(site, 'blog/index.html');
+      expect($('h2.kk-toc-head .kk-label').text().trim()).toBe('In this issue');
+      const items = $('ol.kk-toc > li.kk-toc__item');
+      expect(items).toHaveLength(2);
+      expect(
+        items
+          .map((_, el) => $(el).find('.kk-toc__title a').text().trim())
+          .get(),
+      ).toEqual(['older', 'oldest']);
+      // counted from the oldest post, so a post keeps its number
+      expect(
+        items.map((_, el) => $(el).find('.kk-toc__no').text().trim()).get(),
+      ).toEqual(['02', '01']);
+      expect(items.first().find('.kk-toc__no').attr('aria-hidden')).toBe(
+        'true',
+      );
+      expect(items.first().find('.kk-toc__summary').text().trim()).toBe(
+        'About older',
+      );
+      expect(items.first().find('.kk-toc__meta time')).toHaveLength(1);
+      expect(items.first().find('.kk-toc__meta .kk-sticker')).toHaveLength(1);
+    }, 60_000);
+
+    it('shows only the lead story for a single post', async () => {
+      const $ = await page(await buildKk(), 'blog/index.html');
+      expect($('.kk-lead')).toHaveLength(1);
+      expect($('.kk-toc')).toHaveLength(0);
+      expect($('.kk-toc-head')).toHaveLength(0);
+    }, 60_000);
+
+    it('drops the photo frame when the lead post has no photo', async () => {
+      const site = await buildKk({
+        prepare: async (dir) => {
+          await addPost(dir, 'newest', '2025-01-01');
+        },
+      });
+      const $ = await page(site, 'blog/index.html');
+      const lead = $('.kk-lead');
+      expect(lead.find('.kk-lead__title a').text().trim()).toBe('newest');
+      expect(lead.hasClass('kk-lead--text')).toBe(true);
+      expect(lead.find('.kk-lead__photo')).toHaveLength(0);
+    }, 60_000);
+
+    it('lays the lead story out in two columns only on wide screens', async () => {
+      const site = await buildKk();
+      const css = (
+        await readFile(
+          resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+          'utf-8',
+        )
+      ).replace(/\/\*[\s\S]*?\*\//gu, '');
+      const wide =
+        /@media \(min-width: 48em\) \{\s*\.kk-lead \{([^}]*)\}/u.exec(css);
+      expect(wide?.[1]).toMatch(/grid-template-columns:/u);
+      const outside = css.replace(wide?.[0] ?? '', '');
+      const base = /(?:^|\})\s*\.kk-lead\s*\{([^}]*)\}/u.exec(outside);
+      expect(base?.[1]).toMatch(/display:\s*grid/u);
+      expect(base?.[1]).not.toMatch(/grid-template-columns/u);
+      // the text-only lead never gets the photo column
+      expect(css).toMatch(
+        /\.kk-lead--text\s*\{[^}]*grid-template-columns:\s*1fr/u,
+      );
+      expect(css).toMatch(
+        /\.kk-lead__title\s*\{[^}]*overflow-wrap:\s*anywhere/u,
+      );
+      expect(css).toMatch(
+        /\.kk-toc__title\s*\{[^}]*overflow-wrap:\s*anywhere/u,
+      );
+    }, 60_000);
   });
 });
 

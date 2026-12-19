@@ -3194,6 +3194,187 @@ a.tag.kk-sticker--brown:hover {
   color: var(--kk-ink);
 }
 
+/* --------------------------------------------------------------------------
+   Blog index: the contents page of an issue. The newest post is the lead
+   story, pasted-in photo and all; the rest is a numbered contents list.
+   -------------------------------------------------------------------------- */
+
+.kk-lead {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  margin: var(--space-md) 0 3.5rem;
+}
+
+@media (min-width: 48em) {
+  .kk-lead {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+/* No photo: the text gets the whole width, no empty frame */
+.kk-lead--text {
+  grid-template-columns: 1fr;
+  max-width: var(--content-narrow);
+}
+
+.kk-lead__photo {
+  position: relative;
+  display: block;
+  background: var(--kk-paper-light);
+  border: 2px solid var(--kk-ink);
+  padding: 0.6rem;
+  box-shadow: var(--kk-shadow);
+  transform: rotate(-1.5deg);
+}
+
+.kk-lead__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--kk-ratio, 3 / 2);
+}
+
+/* a strip of tape over the top edge */
+.kk-lead__photo::before {
+  content: '';
+  position: absolute;
+  top: -0.7rem;
+  left: 50%;
+  width: 5rem;
+  height: 1.35rem;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: var(--kk-tape);
+  border-left: 1px dashed var(--kk-shadow-color);
+  border-right: 1px dashed var(--kk-shadow-color);
+}
+
+.kk-lead__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+  font-family: var(--kk-font-type);
+  color: var(--kk-ink-dim);
+}
+
+.kk-lead__title {
+  font-family: var(--kk-font-head);
+  font-weight: 400;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.02;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.kk-lead__title a,
+.kk-toc__title a {
+  color: var(--kk-ink);
+  text-decoration: none;
+  /* a red underline that grows on hover and focus */
+  background: linear-gradient(var(--kk-red), var(--kk-red)) 0 100% / 0 0.12em
+    no-repeat;
+  transition: background-size var(--duration-base) var(--ease-out);
+}
+
+.kk-lead__title a:hover,
+.kk-lead__title a:focus-visible,
+.kk-toc__title a:hover,
+.kk-toc__title a:focus-visible {
+  color: var(--kk-ink);
+  background-size: 100% 0.12em;
+}
+
+.kk-lead__summary {
+  font-family: var(--kk-font-body);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.kk-lead__more {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-family: var(--kk-font-head);
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  color: var(--kk-red-text);
+  text-decoration: none;
+}
+
+.kk-lead__more:hover,
+.kk-lead__more:focus-visible {
+  color: var(--kk-red-text);
+  text-decoration: underline;
+}
+
+.kk-toc-head {
+  margin: 0 0 1.25rem;
+  font-size: inherit;
+}
+
+.kk-toc {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 3px solid var(--kk-ink);
+}
+
+.kk-toc__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 1.25rem;
+  padding: 1.4rem 0;
+  border-bottom: 2px dashed var(--kk-rule);
+}
+
+.kk-toc__no {
+  font-family: var(--kk-font-head);
+  font-size: clamp(2.6rem, 8vw, 4rem);
+  line-height: 0.85;
+  color: var(--kk-red-text);
+  min-width: 2ch;
+}
+
+.kk-toc__title {
+  font-family: var(--kk-font-head);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 3.4vw, 1.75rem);
+  line-height: 1.1;
+  text-transform: uppercase;
+  margin: 0 0 0.4rem;
+  overflow-wrap: anywhere;
+}
+
+.kk-toc__summary {
+  font-family: var(--kk-font-body);
+  color: var(--kk-ink);
+  line-height: 1.55;
+  margin: 0 0 0.6rem;
+}
+
+.kk-toc__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  font-family: var(--kk-font-type);
+  color: var(--kk-ink-dim);
+}
+
+.kk-toc__meta .kk-sticker {
+  font-size: 0.85rem;
+}
+
+.kk-toc__meta .tag.kk-sticker--red { color: var(--kk-on-red); }
+.kk-toc__meta .tag.kk-sticker--brown { color: #f6f3ed; }
+.kk-toc__meta .tag.kk-sticker:not(.kk-sticker--red):not(.kk-sticker--brown) {
+  color: var(--kk-ink);
+}
+
 /* Kiezkicker: photo cards from {{< photo >}} shortcodes. Their markup is
    core's; the zine look is CSS only. The photo stays untouched. */
 .photo-card {
