@@ -630,6 +630,23 @@ describe('kiezkicker theme', () => {
       );
     }, 60_000);
 
+    it('gives quote boxes the same space at top and bottom', async () => {
+      const site = await buildKk();
+      const css = (
+        await readFile(
+          resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+          'utf-8',
+        )
+      ).replace(/\/\*[\s\S]*?\*\//gu, '');
+      // the last paragraph's margin must not read as an empty last line
+      expect(css).toMatch(
+        /\.post-body blockquote > :last-child,\s*\.page-body blockquote > :last-child\s*\{[^}]*margin-bottom:\s*0/u,
+      );
+      expect(css).toMatch(
+        /\.post-body blockquote > :first-child,\s*\.page-body blockquote > :first-child\s*\{[^}]*margin-top:\s*0/u,
+      );
+    }, 60_000);
+
     it('hides the date stamp when the date is hidden', async () => {
       const site = await buildKk({
         siteYaml: { photo_display_fields: ['-date'] },

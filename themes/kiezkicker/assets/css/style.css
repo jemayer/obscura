@@ -3144,6 +3144,18 @@ a.tag.kk-sticker--brown:hover {
   font-family: var(--kk-font-type);
 }
 
+/* Even space inside the box: the paragraphs' own margins would otherwise
+   add an empty-looking line at the bottom */
+.post-body blockquote > :first-child,
+.page-body blockquote > :first-child {
+  margin-top: 0;
+}
+
+.post-body blockquote > :last-child,
+.page-body blockquote > :last-child {
+  margin-bottom: 0;
+}
+
 .post-list__tags .tag.kk-sticker {
   margin: 0 0.5rem 0.5rem 0;
 }
