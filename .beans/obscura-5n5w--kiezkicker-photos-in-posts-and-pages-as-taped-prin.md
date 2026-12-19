@@ -5,7 +5,7 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-19T17:51:35Z
-updated_at: 2026-12-19T21:07:50Z
+updated_at: 2026-12-19T21:16:22Z
 ---
 
 Photo cards and Markdown images in .post-body/.page-body look like prints taped onto the page (mock 1). Spec: docs/superpowers/specs/2026-12-19-kiezkicker-taped-prints-design.md. CSS only; no core or editorial changes.
@@ -26,3 +26,7 @@ Photo cards and Markdown images in .post-body/.page-body look like prints taped 
 ## Follow-up: transparent pictures
 
 The print edge was a background behind the whole picture, so transparent PNG/WebP areas showed the nearly white print colour, a bright block in Flutlicht. The edge is now an inset box-shadow ring as wide as the padding (background: none, which also clears the base theme's placeholder), for photo shortcodes and plain Markdown images alike. Tape positions and the look of opaque photos are unchanged.
+
+## Follow-up: frosted edge
+
+After the ring, the 0.6rem edge felt too big. Picked mock A of three: a 0.35rem frosted edge (backdrop-filter blur(6px) over color-mix of --kk-paper-light at 55%), the mode's own paper tint, so transparent pictures sit on a frosted sheet in both modes. --kk-print is gone.

@@ -1218,14 +1218,19 @@ describe('kiezkicker theme', () => {
       expect(rule('.photo-card a')).toMatch(/display:\s*grid/u);
       expect(rule('.photo-card a')).toMatch(/justify-content:\s*center/u);
       const print = rule('.photo-card__image');
-      // the print edge is a ring the width of the padding, not a background:
-      // transparent parts of a picture show the page, never a bright block
-      // (in Flutlicht the print colour stays nearly white)
-      expect(print).toMatch(/padding:\s*0\.6rem/u);
-      expect(print).toMatch(/inset 0 0 0 0\.6rem var\(--kk-print\)/u);
-      expect(print).not.toMatch(/background:\s*var\(--kk-print\)/u);
-      // ...and it clears the base theme's placeholder background, too
-      expect(print).toMatch(/background:\s*none/u);
+      // a thin frosted edge: it blurs the page behind it, tinted with the
+      // mode's own paper, so transparent parts of a picture never turn into
+      // a bright block in Flutlicht
+      const frosted = (body: string): void => {
+        expect(body).toMatch(/padding:\s*0\.35rem/u);
+        expect(body).toMatch(
+          /background:\s*color-mix\(in srgb, var\(--kk-paper-light\) 55%, transparent\)/u,
+        );
+        expect(body).toMatch(/-webkit-backdrop-filter:\s*blur\(6px\)/u);
+        expect(body).toMatch(/(?:^|[;\s])backdrop-filter:\s*blur\(6px\)/u);
+        expect(body).not.toMatch(/--kk-print/u);
+      };
+      frosted(print);
       expect(print).toMatch(/box-shadow:/u);
       // the caption title is a red label-maker strip
       const title =
@@ -1255,9 +1260,7 @@ describe('kiezkicker theme', () => {
       const plain = rule(
         '.post-body p:has(> img) img,\n.page-body p:has(> img) img',
       );
-      expect(plain).toMatch(/padding:\s*0\.6rem/u);
-      expect(plain).toMatch(/inset 0 0 0 0\.6rem var\(--kk-print\)/u);
-      expect(plain).not.toMatch(/background:\s*var\(--kk-print\)/u);
+      frosted(plain);
       expect(plain).toMatch(/max-height:/u);
       // ...with the same tape: the paragraph's pseudo-elements share the rule
       expect(css).toMatch(
@@ -1270,8 +1273,10 @@ describe('kiezkicker theme', () => {
         .map((m) => m[1] ?? '')
         .join('\n');
       expect(narrow).toMatch(/\.photo-card__image::before[^{]*\{[^}]*width:/u);
-      // both tokens exist in light and in both Flutlicht blocks
-      for (const token of ['--kk-print', '--kk-tape-strong']) {
+      // the tape token exists in light and in both Flutlicht blocks; the
+      // old print colour is gone
+      expect(css).not.toContain('--kk-print');
+      for (const token of ['--kk-tape-strong']) {
         expect(css.split(`${token}:`).length - 1).toBeGreaterThanOrEqual(3);
       }
     }, 60_000);
