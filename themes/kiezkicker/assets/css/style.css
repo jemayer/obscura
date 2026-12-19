@@ -3399,9 +3399,15 @@ a.tag.kk-sticker--brown:hover {
 .photo-card__image {
   position: relative;
   overflow: visible;
-  background: var(--kk-print);
+  /* The print edge is an inset ring as wide as the padding, not a
+     background: transparent parts of a picture show the page, not a
+     bright block (the print stays nearly white in Flutlicht). The outer
+     shadow is only drawn outside the box. No placeholder background
+     from the base styles either. */
+  background: none;
   padding: 0.6rem;
   box-shadow:
+    inset 0 0 0 0.6rem var(--kk-print),
     0 1px 2px rgba(0, 0, 0, 0.2),
     0 14px 28px -10px rgba(40, 28, 16, 0.45);
 }
@@ -3490,9 +3496,10 @@ a.tag.kk-sticker--brown:hover {
   height: auto;
   max-height: min(80vh, 44rem);
   box-sizing: border-box;
+  /* print edge as a ring, as on .photo-card__image */
   padding: 0.6rem;
-  background: var(--kk-print);
   box-shadow:
+    inset 0 0 0 0.6rem var(--kk-print),
     0 1px 2px rgba(0, 0, 0, 0.2),
     0 14px 28px -10px rgba(40, 28, 16, 0.45);
 }

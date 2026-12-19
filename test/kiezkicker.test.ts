@@ -1218,8 +1218,14 @@ describe('kiezkicker theme', () => {
       expect(rule('.photo-card a')).toMatch(/display:\s*grid/u);
       expect(rule('.photo-card a')).toMatch(/justify-content:\s*center/u);
       const print = rule('.photo-card__image');
-      expect(print).toMatch(/background:\s*var\(--kk-print\)/u);
-      expect(print).toMatch(/padding:/u);
+      // the print edge is a ring the width of the padding, not a background:
+      // transparent parts of a picture show the page, never a bright block
+      // (in Flutlicht the print colour stays nearly white)
+      expect(print).toMatch(/padding:\s*0\.6rem/u);
+      expect(print).toMatch(/inset 0 0 0 0\.6rem var\(--kk-print\)/u);
+      expect(print).not.toMatch(/background:\s*var\(--kk-print\)/u);
+      // ...and it clears the base theme's placeholder background, too
+      expect(print).toMatch(/background:\s*none/u);
       expect(print).toMatch(/box-shadow:/u);
       // the caption title is a red label-maker strip
       const title =
@@ -1249,7 +1255,9 @@ describe('kiezkicker theme', () => {
       const plain = rule(
         '.post-body p:has(> img) img,\n.page-body p:has(> img) img',
       );
-      expect(plain).toMatch(/background:\s*var\(--kk-print\)/u);
+      expect(plain).toMatch(/padding:\s*0\.6rem/u);
+      expect(plain).toMatch(/inset 0 0 0 0\.6rem var\(--kk-print\)/u);
+      expect(plain).not.toMatch(/background:\s*var\(--kk-print\)/u);
       expect(plain).toMatch(/max-height:/u);
       // ...with the same tape: the paragraph's pseudo-elements share the rule
       expect(css).toMatch(
