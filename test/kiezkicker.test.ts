@@ -647,6 +647,71 @@ describe('kiezkicker theme', () => {
       );
     }, 60_000);
 
+    it('keeps Flutlicht readable and in sync', async () => {
+      const site = await buildKk();
+      const css = await readFile(
+        resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+        'utf-8',
+      );
+      const tokens = (block: string): Map<string, string> =>
+        new Map(
+          [...block.matchAll(/(--[\w-]+):\s*([^;]+);/gu)].map(
+            (m) => [m[1] ?? '', (m[2] ?? '').trim()] as [string, string],
+          ),
+        );
+      const attr = /:root\[data-theme="dark"\] \{([^}]*)\}/u.exec(css)?.[1];
+      const media =
+        /@media \(prefers-color-scheme: dark\) \{\s*:root:not\(\[data-theme="light"\]\) \{([^}]*)\}/u.exec(
+          css,
+        )?.[1];
+      expect(attr).toBeDefined();
+      expect(media).toBeDefined();
+      const dark = tokens(attr ?? '');
+      // the ⚽ switch and the system setting give the same Flutlicht
+      expect(tokens(media ?? '')).toEqual(dark);
+
+      const luminance = (hex: string): number => {
+        const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => {
+          const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+          return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+        });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+      };
+      const contrast = (a: string, b: string): number => {
+        const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+        return ((hi ?? 0) + 0.05) / ((lo ?? 0) + 0.05);
+      };
+      const get = (name: string): string => dark.get(name) ?? '#000000';
+      // a touch brighter than the first Flutlicht (#1b1611)
+      expect(luminance(get('--kk-paper'))).toBeGreaterThan(
+        luminance('#1b1611'),
+      );
+      // the desk stays darker than the sheet
+      expect(luminance(get('--kk-desk'))).toBeLessThan(
+        luminance(get('--kk-paper')),
+      );
+      // small text passes WCAG AA on paper and on cards
+      for (const bg of [
+        '--kk-paper',
+        '--kk-paper-light',
+        '--color-bg-subtle',
+      ]) {
+        for (const fg of [
+          '--kk-ink',
+          '--kk-ink-dim',
+          '--kk-red-text',
+          '--kk-brown',
+          '--color-text-tertiary',
+          '--color-link',
+        ]) {
+          expect(
+            contrast(get(fg), get(bg)),
+            `${fg} on ${bg}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    }, 60_000);
+
     it('hides the date stamp when the date is hidden', async () => {
       const site = await buildKk({
         siteYaml: { photo_display_fields: ['-date'] },
