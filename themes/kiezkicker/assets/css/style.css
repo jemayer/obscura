@@ -2049,7 +2049,16 @@ body {
   /* The cut-out title has the line to itself (no subtitle beside the
      burger), near its desktop size */
   .site-title.kk-ransom {
-    font-size: clamp(1.1rem, 5vw, 1.35rem);
+    font-size: clamp(1.35rem, 6vw, 1.6rem);
+  }
+
+  /* Letters in a flex row: no line-box space for descenders under them,
+     so the cut-outs centre on the burger instead of riding high */
+  .kk-ransom a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 0.15em;
   }
 
   /* A word stays in one piece while it fits on a line; only a word longer

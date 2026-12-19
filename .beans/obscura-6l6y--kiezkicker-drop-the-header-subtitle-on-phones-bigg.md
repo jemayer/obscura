@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-19T20:28:34Z
-updated_at: 2026-12-19T20:38:36Z
+updated_at: 2026-12-19T20:52:39Z
 ---
 
 On phones (<48em) the header subtitle wraps raggedly at 320px and shrinks the ransom title to 0.95rem. Hide separator + subtitle below 48em (masthead, <title> and aria-label still carry it) and give the title more room.
@@ -22,3 +22,7 @@ Below 48em the Kiezkicker header hides the separator and subtitle (still in the 
 ## Follow-up
 
 The subtitle is now left out below 68.75em (wherever it can't share the line with title and menu), not only on phones; the tablet range no longer gives it a line of its own.
+
+## Follow-up 2
+
+The phone title was still small (17.6–21.6px) and rode 2–4px high: the link's line box kept room for descenders under the inline-block letters. Now clamp(1.35rem, 6vw, 1.6rem) (21.6–25.6px), and the link is a wrapping flex row centred on the burger (measured: letters' middle within 0.1px of the burger's at 320/390/767px).

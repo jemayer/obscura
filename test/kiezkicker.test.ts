@@ -667,7 +667,12 @@ describe('kiezkicker theme', () => {
       // (the subtitle itself is already gone below 68.75em, see above)
       // the cut-out title gets the line to itself, near its desktop size
       expect(phone).toMatch(
-        /\.site-title\.kk-ransom\s*\{[^}]*font-size:\s*clamp\(1\.1rem, 5vw, 1\.35rem\)/u,
+        /\.site-title\.kk-ransom\s*\{[^}]*font-size:\s*clamp\(1\.35rem, 6vw, 1\.6rem\)/u,
+      );
+      // the letters are laid out as a flex row, so no line-box space for
+      // descenders sits under them and they centre on the burger
+      expect(phone).toMatch(
+        /\.kk-ransom a\s*\{[^}]*display:\s*flex;[^}]*flex-wrap:\s*wrap;[^}]*align-items:\s*center/u,
       );
       expect(phone).not.toMatch(/font-size:\s*0\.95rem/u);
       // a word longer than the line wraps instead of running into the burger
