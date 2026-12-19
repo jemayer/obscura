@@ -1617,27 +1617,6 @@ a.tag:hover {
     color: var(--kk-ink);
   }
 
-  /* Theme toggle repositioned inside overlay */
-  .site-nav .theme-toggle {
-    margin-top: var(--space-lg);
-    color: var(--kk-ink);
-    opacity: 0;
-    transform: translateY(1rem);
-    transition: opacity var(--duration-base) var(--ease-out),
-                transform var(--duration-base) var(--ease-out),
-                color var(--duration-fast) var(--ease-out);
-  }
-
-  .site-nav.is-open .theme-toggle {
-    opacity: 0.6;
-    transform: translateY(0);
-    transition-delay: 350ms;
-  }
-
-  .site-nav.is-open .theme-toggle:hover {
-    opacity: 1;
-  }
-
   /* Prevent body scroll when menu is open */
   html.nav-open {
     overflow: hidden;
@@ -1905,6 +1884,14 @@ body {
      row taller than the text and push it up */
   .theme-toggle {
     margin-block: -0.75rem;
+    /* outside the menu now: header items are 1rem apart, menu links
+       1.5rem, so the ball keeps its old place after the last link */
+    margin-left: calc(var(--space-lg) - var(--space-md));
+    /* the header lines items up on their baseline, which puts the
+       emoji's baseline on the text's; inside the menu the ball was
+       centred on the menu row, 5.53px lower (measured): back there */
+    position: relative;
+    top: 0.3457rem;
   }
 
   /* The emoji's ink hangs low in its line: centre it between cap height
@@ -2005,10 +1992,6 @@ body {
     background: none;
     border-color: var(--kk-red);
     transform: rotate(-3deg);
-  }
-
-  .site-nav .theme-toggle {
-    color: var(--kk-ink);
   }
 
   /* The cut-out title has the line to itself (no subtitle beside the

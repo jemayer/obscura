@@ -42,13 +42,16 @@
       {% for item in nav_items %}
       <a href="{{ item.href }}"{% if item.navKey and nav_current == item.navKey %} aria-current="page"{% endif %}{% if item.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
       {% endfor %}
-      <button class="theme-toggle" type="button" aria-label="Toggle Flutlicht (dark mode)" title="Flutlicht an/aus">
-        <span class="kk-ball" aria-hidden="true">⚽</span>
-      </button>
     </nav>
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
       <span class="nav-toggle__line"></span>
       <span class="nav-toggle__line"></span>
+    </button>
+    {#- The ball is its own item, right of the burger: one tap to Flutlicht on
+        phones; on wider screens the burger is hidden and the ball follows
+        the menu links -#}
+    <button class="theme-toggle" type="button" aria-label="Toggle Flutlicht (dark mode)" title="Flutlicht an/aus">
+      <span class="kk-ball" aria-hidden="true">⚽</span>
     </button>
   </header>
 

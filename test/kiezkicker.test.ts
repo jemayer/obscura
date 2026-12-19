@@ -1433,6 +1433,26 @@ describe('phones: quiet zine, contact sheets', () => {
     expect(css.split('--kk-edge-print:').length - 1).toBe(1);
   }, 60_000);
 
+  it('keeps the ball beside the burger, outside the menu', async () => {
+    const built = await site();
+    const $ = await page(built, 'index.html');
+    // its own item right of the burger, so Flutlicht is one tap away on
+    // phones; on wider screens the burger is hidden and the ball follows
+    // the menu links as before
+    expect($('.site-nav .theme-toggle').length).toBe(0);
+    const header = $('header.site-header').children().toArray();
+    const classes = header.map((el) => $(el).attr('class') ?? '');
+    expect(classes.slice(-2)).toEqual(['nav-toggle', 'theme-toggle']);
+    const css = await kkCss(built);
+    // nothing styles a ball inside the menu any more
+    expect(css).not.toMatch(/\.site-nav(?:\.is-open)? \.theme-toggle/u);
+    // the menu links are 1.5rem apart, header items 1rem: the ball makes
+    // up the difference, so on wider screens it stays where it was
+    expect(css).toMatch(
+      /@media \(min-width: 48em\) \{[^@]*?\.theme-toggle\s*\{[^}]*margin-left:\s*calc\(var\(--space-lg\) - var\(--space-md\)\)/u,
+    );
+  }, 60_000);
+
   it('gives a single photo the whole sheet on phones', async () => {
     const phone = phoneCss(await kkCss(await site()));
     // one photo next to an empty dark frame looks like a failed load
