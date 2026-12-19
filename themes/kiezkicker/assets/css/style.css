@@ -74,6 +74,10 @@
   --kk-shadow-color: rgba(63, 49, 37, 0.24);
   /* the desk the magazine lies on (wide screens only) */
   --kk-desk: #d9d3c7;
+  /* the dark strip of a contact sheet (phones), the same in Flutlicht */
+  --kk-contact: #16110d;
+  /* the edge print on its film rebate (phones), the same in Flutlicht */
+  --kk-edge-print: #e3a43c;
   --kk-sheet-shadow: 0 2px 0 #bbb3a4, 0 18px 40px rgba(0, 0, 0, 0.18);
   --kk-sheet-edge: rgba(63, 49, 37, 0.18);
   --kk-shadow: 5px 5px 0 var(--kk-shadow-color);
@@ -2318,7 +2322,10 @@ a.kk-sticker:focus-visible {
   color: var(--kk-ink);
   border: 2px solid var(--kk-ink);
   transform: rotate(1deg);
-  font-size: clamp(1rem, 3.5vw, 1.6rem) !important;
+}
+
+.kk-cover__headline .kk-cut--light {
+  font-size: clamp(1rem, 3.5vw, 1.6rem);
 }
 
 @media (min-width: 48em) {
@@ -3607,4 +3614,255 @@ main:has(.kk-offside) > .content {
 /* Zoomed in, the tape would scale with the photo: take it off */
 .pswp--zoomed-in .kk-lb-tape {
   opacity: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Phones: quiet zine, contact sheets
+   Below 48em the zine calms down. Photo grids become contact sheets: two
+   columns of bare prints on a dark strip, edge to edge. Reading pages keep
+   the zine voice with fewer props: one strip of tape, flat stickers, typed
+   captions. Tablets and desktops are untouched. Nothing here transforms or
+   filters a photo.
+   -------------------------------------------------------------------------- */
+
+@media (max-width: 47.999em) {
+  /* Contact sheet: the strip runs to the window edges and is edged like
+     35mm film. Sprocket holes at film scale (15 x 10px every 25px, 7-8 per
+     frame), lit from behind; edge print and a DX code outside the holes;
+     a little grain on the film base. All of it is background, so nothing
+     takes a grid cell. The SVGs can't read custom properties: their
+     colours repeat --kk-edge-print and the paper tones. */
+  .gallery-grid,
+  .gallery-grid--masonry {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .gallery-grid {
+    --kk-sprockets: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='25' height='12'><defs><filter id='b' filterUnits='userSpaceOnUse' x='0' y='0' width='25' height='12'><feGaussianBlur stdDeviation='0.45'/></filter><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='%23fbf4e4'/><stop offset='1' stop-color='%23e6d9bf'/></linearGradient></defs><rect x='5' y='1' width='15' height='10' rx='2.4' fill='url(%23g)' filter='url(%23b)'/></svg>");
+    --kk-dx-code: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='150' height='7' fill='%23e3a43c' fill-opacity='0.85'><rect x='10' width='2' height='7'/><rect x='13' width='1' height='7'/><rect x='15' width='1' height='7'/><rect x='19' width='2' height='7'/><rect x='21' width='1' height='7'/><rect x='23' width='1' height='7'/><rect x='27' width='2' height='7'/><rect x='31' width='1' height='7'/><rect x='33' width='1' height='7'/><rect x='37' width='2' height='7'/><rect x='39' width='1' height='7'/><rect x='43' width='1' height='7'/><rect x='45' width='2' height='7'/><rect x='47' width='1' height='7'/></svg>");
+    --kk-grain: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 0.9 0 0 0 0 0.8 0 0 0 0.07 0'/></filter><rect width='120' height='120' filter='url(%23n)'/></svg>");
+    position: relative;
+    margin-inline: calc(-1 * var(--space-lg));
+    padding: 2.45rem 4px;
+    background:
+      var(--kk-sprockets) 0 1.05rem / 25px 12px repeat-x,
+      var(--kk-sprockets) 0 calc(100% - 1.05rem) / 25px 12px repeat-x,
+      var(--kk-dx-code) 0 calc(100% - 0.3rem) / 150px 7px repeat-x,
+      var(--kk-grain) 0 0 / 120px 120px,
+      var(--kk-contact);
+    gap: 4px;
+    counter-reset: frame;
+  }
+
+  /* A single photo gets the whole sheet: beside it, an empty dark frame
+     would look like a photo that failed to load */
+  .gallery-grid:has(> .gallery-item:only-child) {
+    grid-template-columns: 1fr;
+  }
+
+  /* gallery-layout.js counts 4px rows with no gap between them; the space
+     under each print is its margin-bottom */
+  .gallery-grid--masonry {
+    row-gap: 0;
+    column-gap: 4px;
+  }
+
+  /* Edge print along the top rebate; decorative, so screen readers skip
+     it (the first content line is for browsers without alt text) */
+  .gallery-grid::before {
+    content: '\25B8 12      KONTAKTBOGEN      KIEZ 400      \25B8 12A';
+    content: '\25B8 12      KONTAKTBOGEN      KIEZ 400      \25B8 12A' / '';
+    position: absolute;
+    top: 0.3rem;
+    inset-inline: 0;
+    overflow: hidden;
+    white-space: pre;
+    text-align: center;
+    font-family: var(--kk-font-type);
+    font-weight: 700;
+    font-size: 0.6rem;
+    line-height: 1;
+    letter-spacing: 0.16em;
+    color: var(--kk-edge-print);
+    pointer-events: none;
+  }
+
+  /* Bare prints: no paper, frame, tilt, tape or labels */
+  .gallery-item.kk-thumb {
+    border: 0;
+    background: none;
+    box-shadow: none;
+    padding: 0;
+    transform: none;
+    counter-increment: frame;
+  }
+
+  .gallery-item.kk-thumb:nth-child(n) {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .gallery-item.kk-thumb::before {
+    content: none;
+  }
+
+  /* Frame number in the corner of each print, in reading order */
+  .gallery-item.kk-thumb::after {
+    content: '\25B8 ' counter(frame);
+    content: '\25B8 ' counter(frame) / '';
+    top: auto;
+    right: auto;
+    bottom: 0;
+    left: 0;
+    width: auto;
+    height: auto;
+    padding: 0.15rem 0.4rem 0.1rem 0.3rem;
+    background: rgba(22, 17, 13, 0.82);
+    border: 0;
+    transform: none;
+    color: var(--kk-edge-print);
+    font: 700 0.6rem / 1 var(--kk-font-type);
+    letter-spacing: 0.1em;
+  }
+
+  .kk-thumb__labels {
+    display: none;
+  }
+
+  .gallery-grid--masonry .gallery-item.kk-thumb {
+    margin-bottom: 4px;
+  }
+
+  /* Focus stays visible without the paper card: drawn inside the print */
+  .gallery-item.kk-thumb:focus-visible {
+    outline: 3px solid var(--kk-red);
+    outline-offset: -3px;
+  }
+
+  /* Cover: the photo runs edge to edge, bare; the cut-outs become one
+     typed caption line in the text column, and the NEU! sticker goes */
+  .kk-cover__hero {
+    margin-inline: calc(-1 * var(--space-lg));
+  }
+
+  .kk-cover .hero__image {
+    border: 0;
+    box-shadow: none;
+  }
+
+  .kk-cover__new {
+    display: none;
+  }
+
+  .kk-cover__headline {
+    display: block;
+    margin-top: var(--space-sm);
+    padding-inline: var(--space-lg);
+  }
+
+  .kk-cover__headline .kk-cut {
+    display: inline;
+    font-family: var(--kk-font-type);
+    font-size: 0.9rem;
+    text-transform: none;
+    letter-spacing: 0;
+    line-height: 1.5;
+    color: var(--kk-ink);
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+    transform: none;
+  }
+
+  .kk-cover__headline .kk-cut--light {
+    color: var(--kk-ink-dim);
+  }
+
+  .kk-cover__headline .kk-cut--light::before {
+    content: ' · ';
+  }
+
+  /* Photo page: the photo bare with one strip of tape; the index card
+     becomes a plain list that keeps every field name */
+  .photo-detail__image img {
+    border: 0;
+    box-shadow: none;
+  }
+
+  .photo-detail__image::after {
+    content: none;
+  }
+
+  .photo-detail__body {
+    --kk-detail-title-size: 1.9rem;
+  }
+
+  .kk-card {
+    background: none;
+    border: 0;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .kk-card::before {
+    content: none;
+  }
+
+  .kk-card__title {
+    margin: 0 0 0.35rem;
+    padding: 0;
+    border: 0;
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    color: var(--kk-ink-dim);
+  }
+
+  .kk-card .photo-meta li {
+    padding: 0.3rem 0;
+    border-bottom: 1px dashed var(--kk-rule);
+  }
+
+  .kk-card .photo-meta li.photo-meta__tags-row {
+    grid-template-columns: 8.5em 1fr;
+    margin-top: 0;
+    border-bottom: 0;
+  }
+
+  .kk-card .photo-meta__tags-row .photo-meta__label {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip: auto;
+    white-space: normal;
+  }
+
+  .kk-card .photo-meta__tags {
+    gap: 0.4rem;
+  }
+
+  .kk-card .photo-meta__tags a.tag.kk-sticker {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .kk-card .kk-stamp {
+    display: none;
+  }
+
+  /* Blog index: the lead photo bare with its strip of tape, stickers flat */
+  .kk-lead__photo {
+    background: none;
+    border: 0;
+    padding: 0;
+    box-shadow: none;
+    transform: none;
+  }
+
+  .kk-lead .kk-sticker,
+  .kk-posts .kk-sticker {
+    transform: none;
+    box-shadow: none;
+  }
 }

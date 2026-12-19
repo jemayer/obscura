@@ -28,7 +28,7 @@
          width="{{ thumb_variant.width }}" height="{{ thumb_variant.height }}"
          style="--kk-ratio: {{ thumb_variant.width }} / {{ thumb_variant.height }}"
          srcset="{{ thumb_photo.variants | srcset }}"
-         sizes="(max-width: 40em) 100vw, (max-width: 64em) 50vw, 33vw"
+         sizes="(max-width: 63.999em) 50vw, 33vw"
          alt="{{ thumb_photo.metadata.title or (thumb_photo.slug | bareslug) }}"
          loading="lazy" decoding="async">
     {% endif %}

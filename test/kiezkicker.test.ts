@@ -35,6 +35,42 @@ async function page(
   return cheerio.load(await readFile(resolve(site.distDir, path), 'utf-8'));
 }
 
+/** The built stylesheet with its comments stripped. */
+async function kkCss(site: FixtureBuild): Promise<string> {
+  return (
+    await readFile(
+      resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+      'utf-8',
+    )
+  ).replace(/\/\*[\s\S]*?\*\//gu, '');
+}
+
+const PHONE_HEAD = '@media (max-width: 47.999em) {';
+
+/** Every phone block (below 48em) of the comment-stripped CSS, joined. */
+function phoneCss(css: string): string {
+  const parts: string[] = [];
+  let start = css.indexOf(PHONE_HEAD);
+  while (start >= 0) {
+    const end = css.indexOf('\n}', start);
+    parts.push(css.slice(start, end));
+    start = css.indexOf(PHONE_HEAD, end);
+  }
+  return parts.join('\n');
+}
+
+/** The comment-stripped CSS without its phone blocks. */
+function outsidePhone(css: string): string {
+  let out = css;
+  let start = out.indexOf(PHONE_HEAD);
+  while (start >= 0) {
+    const end = out.indexOf('\n}', start);
+    out = out.slice(0, start) + out.slice(end + 2);
+    start = out.indexOf(PHONE_HEAD);
+  }
+  return out;
+}
+
 afterAll(async () => {
   await Promise.all(workDirs.map((d) => removeWorkDir(d)));
 });
@@ -1322,6 +1358,186 @@ describe('kiezkicker theme', () => {
       }
     }, 60_000);
   });
+});
+
+describe('phones: quiet zine, contact sheets', () => {
+  let built: Promise<FixtureBuild> | undefined;
+  const site = (): Promise<FixtureBuild> => (built ??= buildKk());
+
+  it('turns every photo grid into a contact sheet on phones', async () => {
+    const css = await kkCss(await site());
+    const phone = phoneCss(css);
+    // two columns, edge to edge, on the dark strip
+    expect(phone).toMatch(
+      /\.gallery-grid,\s*\.gallery-grid--masonry\s*\{[^}]*grid-template-columns:\s*repeat\(2, 1fr\)/u,
+    );
+    expect(phone).toMatch(
+      /\.gallery-grid\s*\{[^}]*margin-inline:\s*calc\(-1 \* var\(--space-lg\)\)[^}]*background:[^;]*var\(--kk-contact\)/u,
+    );
+    expect(phone).toMatch(/\.gallery-grid\s*\{[^}]*gap:\s*4px/u);
+    // no frame, paper, tilt or tape on thumbnails; no caption labels
+    expect(phone).toMatch(
+      /\.gallery-item\.kk-thumb\s*\{[^}]*border:\s*0;[^}]*background:\s*none;[^}]*box-shadow:\s*none;[^}]*padding:\s*0;[^}]*transform:\s*none/u,
+    );
+    expect(phone).toMatch(
+      /\.gallery-item\.kk-thumb:nth-child\(n\)\s*\{[^}]*transform:\s*none/u,
+    );
+    expect(phone).toMatch(
+      /\.gallery-item\.kk-thumb::before\s*\{[^}]*content:\s*none/u,
+    );
+    expect(phone).toMatch(/\.kk-thumb__labels\s*\{[^}]*display:\s*none/u);
+    // masonry stays tight: 4px instead of 2.75rem below each card
+    expect(phone).toMatch(
+      /\.gallery-grid--masonry \.gallery-item\.kk-thumb\s*\{[^}]*margin-bottom:\s*4px/u,
+    );
+    // focus stays visible without the paper card
+    expect(phone).toMatch(
+      /\.gallery-item\.kk-thumb:focus-visible\s*\{[^}]*outline:/u,
+    );
+    // one token, light :root only; nothing of this outside the phone block
+    expect(css.split('--kk-contact:').length - 1).toBe(1);
+    expect(outsidePhone(css)).not.toMatch(
+      /var\(--kk-contact\)|var\(--kk-edge-print\)|KONTAKTBOGEN|counter\(frame\)/u,
+    );
+  }, 60_000);
+
+  it('edges the contact sheet like a strip of film', async () => {
+    const css = await kkCss(await site());
+    const phone = phoneCss(css);
+    const rule = (sel: RegExp): string =>
+      phone.match(new RegExp(`${sel.source}\\s*\\{([^}]*)\\}`, 'u'))?.[1] ?? '';
+    // sprocket holes top and bottom, a DX code and grain: all drawn in
+    // the strip's background, so no markup and no grid cells
+    const strip = rule(/\n\s*\.gallery-grid/u);
+    expect(strip.split('data:image/svg+xml').length - 1).toBe(3);
+    expect(strip).toMatch(/var\(--kk-contact\)\s*;/u);
+    expect(strip).not.toContain('#'); // '#' in data URLs cuts them off
+    expect(strip).toMatch(/counter-reset:\s*frame/u);
+    // the edge print: decorative, so screen readers skip it
+    const print = rule(/\.gallery-grid::before/u);
+    expect(print).toMatch(
+      /content:\s*'[^']*KONTAKTBOGEN[^']*KIEZ 400[^']*'\s*\/\s*''/u,
+    );
+    expect(print).toMatch(/position:\s*absolute/u);
+    expect(print).toMatch(/inset-inline:\s*0;[^}]*text-align:\s*center/u);
+    expect(print).toMatch(/overflow:\s*hidden/u);
+    expect(print).toMatch(/color:\s*var\(--kk-edge-print\)/u);
+    // a number on every frame, counted in reading order
+    expect(rule(/\.gallery-item\.kk-thumb/u)).toMatch(
+      /counter-increment:\s*frame/u,
+    );
+    expect(rule(/\.gallery-item\.kk-thumb::after/u)).toMatch(
+      /content:\s*'\\25B8 ' counter\(frame\)\s*\/\s*''/u,
+    );
+    // one token, the same in both modes
+    expect(css.split('--kk-edge-print:').length - 1).toBe(1);
+  }, 60_000);
+
+  it('gives a single photo the whole sheet on phones', async () => {
+    const phone = phoneCss(await kkCss(await site()));
+    // one photo next to an empty dark frame looks like a failed load
+    expect(phone).toMatch(
+      /\.gallery-grid:has\(> \.gallery-item:only-child\)\s*\{[^}]*grid-template-columns:\s*1fr/u,
+    );
+    // masonry measures 4px rows with no gap; the strip's gap must not
+    // reach between those rows
+    expect(phone).toMatch(/\.gallery-grid--masonry\s*\{[^}]*row-gap:\s*0/u);
+  }, 60_000);
+
+  it('asks phones for thumbnails at half the window width', async () => {
+    const $ = await page(await site(), 'photography/test-gallery/index.html');
+    const sizes = $('.gallery-item.kk-thumb img').first().attr('sizes');
+    // two columns up to 64em, three beyond: never the full window
+    expect(sizes).toBe('(max-width: 63.999em) 50vw, 33vw');
+  }, 60_000);
+
+  it('sets the cover hero edge to edge with a typed caption on phones', async () => {
+    const phone = phoneCss(await kkCss(await site()));
+    expect(phone).toMatch(
+      /\.kk-cover__hero\s*\{[^}]*margin-inline:\s*calc\(-1 \* var\(--space-lg\)\)/u,
+    );
+    expect(phone).toMatch(
+      /\.kk-cover \.hero__image\s*\{[^}]*border:\s*0;[^}]*box-shadow:\s*none/u,
+    );
+    expect(phone).toMatch(/\.kk-cover__new\s*\{[^}]*display:\s*none/u);
+    // the two cut-outs become one typewritten line, aligned with the text
+    expect(phone).toMatch(
+      /\.kk-cover__headline\s*\{[^}]*display:\s*block;[^}]*padding-inline:\s*var\(--space-lg\)/u,
+    );
+    expect(phone).toMatch(
+      /\.kk-cover__headline \.kk-cut\s*\{[^}]*font-family:\s*var\(--kk-font-type\)[^}]*background:\s*none[^}]*transform:\s*none/u,
+    );
+    expect(phone).toMatch(
+      /\.kk-cover__headline \.kk-cut--light::before\s*\{[^}]*content:\s*' · '/u,
+    );
+    // the intro keeps the author's highlights
+    expect(phone).not.toMatch(/\.homepage-intro u\s*\{/u);
+    // the phone section wins by order, never by force
+    expect(phone).not.toContain('!important');
+  }, 60_000);
+
+  it('shows the photo page as photo plus a plain list on phones', async () => {
+    const built = await site();
+    const phone = phoneCss(await kkCss(built));
+    // photo: no frame, one strip of tape kept
+    expect(phone).toMatch(
+      /\.photo-detail__image img\s*\{[^}]*border:\s*0;[^}]*box-shadow:\s*none/u,
+    );
+    expect(phone).toMatch(
+      /\.photo-detail__image::after\s*\{[^}]*content:\s*none/u,
+    );
+    expect(phone).not.toMatch(
+      /\.photo-detail__image::before\s*\{[^}]*content:\s*none/u,
+    );
+    // through the shared size, so title and card stay in step
+    expect(phone).toMatch(
+      /\.photo-detail__body\s*\{[^}]*--kk-detail-title-size:\s*1\.9rem/u,
+    );
+    // the card becomes a plain list, field names kept (it never tilts,
+    // see "keeps the index card straight")
+    expect(phone).toMatch(
+      /\.kk-card\s*\{[^}]*background:\s*none;[^}]*border:\s*0;[^}]*box-shadow:\s*none;[^}]*padding:\s*0/u,
+    );
+    expect(phone).toMatch(/\.kk-card::before\s*\{[^}]*content:\s*none/u);
+    expect(phone).toMatch(
+      /\.kk-card \.photo-meta li\s*\{[^}]*border-bottom:\s*1px dashed var\(--kk-rule\)/u,
+    );
+    expect(phone).not.toMatch(/\.photo-meta__label\s*\{[^}]*display:\s*none/u);
+    expect(phone).toMatch(/\.kk-card \.kk-stamp\s*\{[^}]*display:\s*none/u);
+    // the tags row shows its field name like the others
+    expect(phone).toMatch(
+      /\.kk-card \.photo-meta__tags-row \.photo-meta__label\s*\{[^}]*position:\s*static;[^}]*width:\s*auto;[^}]*height:\s*auto;[^}]*clip:\s*auto/u,
+    );
+    // stickers flat
+    expect(phone).toMatch(
+      /\.kk-card \.photo-meta__tags a\.tag\.kk-sticker\s*\{[^}]*transform:\s*none;[^}]*box-shadow:\s*none/u,
+    );
+    // every field keeps its name
+    const $ = await page(
+      built,
+      'photography/test-gallery/test-photo/index.html',
+    );
+    const rows = $('.kk-card .photo-meta li');
+    expect(rows.length).toBeGreaterThanOrEqual(5);
+    expect($('.kk-card .photo-meta li .photo-meta__label').length).toBe(
+      rows.length,
+    );
+  }, 60_000);
+
+  it('calms the blog index on phones', async () => {
+    const phone = phoneCss(await kkCss(await site()));
+    expect(phone).toMatch(
+      /\.kk-lead__photo\s*\{[^}]*background:\s*none;[^}]*border:\s*0;[^}]*padding:\s*0;[^}]*box-shadow:\s*none;[^}]*transform:\s*none/u,
+    );
+    // the strip of tape stays
+    expect(phone).not.toMatch(
+      /\.kk-lead__photo::before\s*\{[^}]*content:\s*none/u,
+    );
+    // flat stickers; the same weight as the tilted even ones, so order wins
+    expect(phone).toMatch(
+      /\.kk-lead \.kk-sticker,\s*\.kk-posts \.kk-sticker\s*\{[^}]*transform:\s*none;[^}]*box-shadow:\s*none/u,
+    );
+  }, 60_000);
 });
 
 describe('editorial is untouched by the kiezkicker blog contents page', () => {
