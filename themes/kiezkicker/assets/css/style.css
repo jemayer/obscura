@@ -2756,7 +2756,7 @@ a.kk-sticker:focus-visible {
   display: block;
   max-width: 16rem;
   margin-bottom: var(--space-sm);
-  border: 2px solid var(--kk-ink);
+  border: 0;
   box-shadow: var(--kk-shadow);
   padding: 0;
   transform: rotate(-1deg);

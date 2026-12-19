@@ -1003,7 +1003,7 @@ describe('kiezkicker theme', () => {
       );
     }, 60_000);
 
-    it('tapes the gallery covers on without a white border', async () => {
+    it('tapes the gallery covers on without a frame', async () => {
       const site = await buildKk();
       const css = (
         await readFile(
@@ -1014,6 +1014,8 @@ describe('kiezkicker theme', () => {
       const cover =
         /(?:^|\})\s*\.kk-toc__cover\s*\{([^}]*)\}/u.exec(css)?.[1] ?? '';
       expect(cover).toMatch(/padding:\s*0;/u);
+      // no frame either: in Flutlicht the ink-coloured frame reads as a white border
+      expect(cover).toMatch(/border:\s*0;/u);
       expect(cover).not.toMatch(/background:\s*var\(--kk-paper-light\)/u);
       // the tape strip stays
       expect(css).toMatch(/\.kk-toc__cover::before\s*\{[^}]*var\(--kk-tape/u);
