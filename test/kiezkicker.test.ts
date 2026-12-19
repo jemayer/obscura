@@ -1273,6 +1273,22 @@ describe('kiezkicker theme', () => {
       );
     }, 60_000);
 
+    it('drops the issue number when the issue wraps under the title', async () => {
+      const css = await kkCss(await buildKk());
+      // below 40em the issue is one line under the title; "Ausgabe Dezember
+      // 2026" says it all, so "12/26" goes, in the same block as the wrap
+      const head = '@media (max-width: 39.999em) {\n  .kk-issue {';
+      const start = css.indexOf(head);
+      expect(start).toBeGreaterThan(-1);
+      const block = css.slice(start, css.indexOf('\n}', start));
+      expect(block).toMatch(/\.kk-issue\s*\{[^}]*flex:\s*1 0 100%/u);
+      expect(block).toMatch(/\.kk-issue__number\s*\{[^}]*display:\s*none/u);
+      // wider, the number stays: this is the only rule that hides it
+      expect(
+        css.match(/\.kk-issue__number\s*\{[^}]*display:\s*none/gu),
+      ).toHaveLength(1);
+    }, 60_000);
+
     it('keeps the blog contents apart from the other contents lists', async () => {
       // the gallery index ("Inhalt", .kk-toc) and the homepage's issue line
       // (.kk-issue) must not pick up the blog list's rules, and vice versa
@@ -1550,7 +1566,10 @@ describe('phones: quiet zine, contact sheets', () => {
     expect(phone).toMatch(
       /\.kk-cover \.hero__image\s*\{[^}]*border:\s*0;[^}]*box-shadow:\s*none/u,
     );
-    expect(phone).toMatch(/\.kk-cover__new\s*\{[^}]*display:\s*none/u);
+    // the NEU! sticker and the cover price go together: one rule hides both
+    expect(phone).toMatch(
+      /\.kk-cover__new,\s*\.kk-subline__price\s*\{[^}]*display:\s*none/u,
+    );
     // the two cut-outs become one typewritten line, aligned with the text
     expect(phone).toMatch(
       /\.kk-cover__headline\s*\{[^}]*display:\s*block;[^}]*padding-inline:\s*var\(--space-lg\)/u,

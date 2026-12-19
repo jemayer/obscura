@@ -2303,7 +2303,8 @@ a.kk-sticker:focus-visible {
   line-height: 1.4;
 }
 
-/* Phones: the issue becomes one line under the title */
+/* Phones: the issue becomes one line under the title, just "Ausgabe
+   Dezember 2026" (it says what "12/26" says) */
 @media (max-width: 39.999em) {
   .kk-issue {
     flex: 1 0 100%;
@@ -2311,6 +2312,10 @@ a.kk-sticker:focus-visible {
     align-items: baseline;
     gap: 0.6em;
     text-align: left;
+  }
+
+  .kk-issue__number {
+    display: none;
   }
 }
 
@@ -3840,7 +3845,9 @@ main:has(.kk-offside) > .content {
     box-shadow: none;
   }
 
-  .kk-cover__new {
+  /* the NEU! sticker and the cover price belong together: both go */
+  .kk-cover__new,
+  .kk-subline__price {
     display: none;
   }
 
