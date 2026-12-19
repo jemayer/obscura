@@ -573,6 +573,40 @@ describe('kiezkicker theme', () => {
       );
     }, 60_000);
 
+    it('lines the subtitle and the menu up on one baseline', async () => {
+      const site = await buildKk();
+      const css = (
+        await readFile(
+          resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+          'utf-8',
+        )
+      ).replace(/\/\*[\s\S]*?\*\//gu, '');
+      // every block for the query, joined (a query can occur more than once)
+      const block = (query: string): string => {
+        const head = `@media ${query} {`;
+        const parts: string[] = [];
+        let start = css.indexOf(head);
+        while (start >= 0) {
+          const end = css.indexOf('\n}', start);
+          parts.push(css.slice(start, end));
+          start = css.indexOf(head, end);
+        }
+        return parts.join('\n');
+      };
+      expect(block('(min-width: 48em)')).toMatch(
+        /\.site-header\s*\{[^}]*align-items:\s*baseline/u,
+      );
+      // where title, subtitle and menu don't fit on one line, the subtitle
+      // gets a line of its own instead of wrapping word by word
+      const middle = block('(min-width: 48em) and (max-width: 68.749em)');
+      expect(middle).toMatch(
+        /\.kk-ransom \.site-title__subtitle\s*\{[^}]*display:\s*block/u,
+      );
+      expect(middle).toMatch(
+        /\.kk-ransom \.site-title__separator\s*\{[^}]*display:\s*none/u,
+      );
+    }, 60_000);
+
     it('hides the date stamp when the date is hidden', async () => {
       const site = await buildKk({
         siteYaml: { photo_display_fields: ['-date'] },
