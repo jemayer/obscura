@@ -34,7 +34,7 @@ theme: kiezkicker
 A 90s fanzine from the Kiez: photocopied paper, tape, label-maker strips and a typewriter. English with German accents.
 
 - **One magazine sheet:** on wide screens (from about 1170px) the whole page is a 1100px magazine lying on a desk, with a shadow; galleries keep at most three columns. On narrower screens and phones the sheet simply fills the window, without shadow.
-- **Ransom-note title** in the header, cut out letter by letter. On phones the subtitle is left out of the header, so the title gets the line to itself.
+- **Ransom-note title** in the header, cut out letter by letter. Where the subtitle can't share the line with the title and the menu (below about 1100px), it is left out of the header; the homepage still shows it under the masthead. On phones the menu opens as a full sheet of zine paper.
 - **Homepage as a zine cover:** the title as a big masthead, the issue ("12/26 · Ausgabe Dezember 2026" from the build month), the subtitle and "gegen Spende · DM 2,–" under the rule, the hero photo with cut-out headlines and a "NEU!" sticker, and a contents teaser listing the first three galleries. The intro and recent shots follow.
 - **Thumbnails pasted in** with tape, captioned in label-maker tape (title, place and year). The big photo on the detail page and in the lightbox is taped up too.
 - **Photos in posts and pages as taped prints:** photo shortcodes and plain Markdown images sit on an off-white print edge with a soft shadow and two strips of torn tape across the top corners, the caption typed beneath. Upright photos become narrower prints, capped in height so they fit the screen.

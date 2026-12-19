@@ -633,20 +633,19 @@ describe('kiezkicker theme', () => {
         /\.kk-ball\s*\{[^}]*translate:\s*0 -0\.08em/u,
       );
       // where title, subtitle and menu don't fit on one line, the subtitle
-      // gets a line of its own instead of wrapping word by word
-      const middle = block('(min-width: 48em) and (max-width: 68.749em)');
-      expect(middle).toMatch(
+      // is left out rather than wrapping or taking a line of its own
+      const narrow = block('(max-width: 68.749em)');
+      expect(narrow).toMatch(
+        /\.kk-ransom \.site-title__separator,\s*\.kk-ransom \.site-title__subtitle\s*\{[^}]*display:\s*none/u,
+      );
+      expect(css).not.toMatch(
         /\.kk-ransom \.site-title__subtitle\s*\{[^}]*display:\s*block/u,
       );
-      expect(middle).toMatch(
-        /\.kk-ransom \.site-title__separator\s*\{[^}]*display:\s*none/u,
-      );
-      // with the subtitle on its own line there is no shared line left:
-      // the menu is centred on the whole title block, not stuck to the top
-      expect(middle).toMatch(/\.site-header\s*\{[^}]*align-items:\s*center/u);
+      // title and menu keep sharing one line: no centring override left
+      expect(css).not.toContain('(min-width: 48em) and (max-width: 68.749em)');
     }, 60_000);
 
-    it('drops the header subtitle on phones and gives the title the room', async () => {
+    it('gives the title the room on phones', async () => {
       const site = await buildKk({
         siteYaml: { title: 'Obscura', subtitle: 'Film, Beton & Kiez' },
       });
@@ -665,9 +664,7 @@ describe('kiezkicker theme', () => {
         start = css.indexOf(head, end);
       }
       const phone = parts.join('\n');
-      expect(phone).toMatch(
-        /\.kk-ransom \.site-title__separator,\s*\.kk-ransom \.site-title__subtitle\s*\{[^}]*display:\s*none/u,
-      );
+      // (the subtitle itself is already gone below 68.75em, see above)
       // the cut-out title gets the line to itself, near its desktop size
       expect(phone).toMatch(
         /\.site-title\.kk-ransom\s*\{[^}]*font-size:\s*clamp\(1\.1rem, 5vw, 1\.35rem\)/u,
@@ -687,6 +684,46 @@ describe('kiezkicker theme', () => {
       expect($('header .site-title a').attr('aria-label')).toContain(
         'Film, Beton & Kiez',
       );
+    }, 60_000);
+
+    it('opens the burger menu as a paper sheet readable in both modes', async () => {
+      const site = await buildKk();
+      const css = (
+        await readFile(
+          resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+          'utf-8',
+        )
+      ).replace(/\/\*[\s\S]*?\*\//gu, '');
+      const head = '@media (max-width: 47.999em) {';
+      const parts: string[] = [];
+      let start = css.indexOf(head);
+      while (start >= 0) {
+        const end = css.indexOf('\n}', start);
+        parts.push(css.slice(start, end));
+        start = css.indexOf(head, end);
+      }
+      const phone = parts.join('\n');
+      // paper and ink swap by themselves in Flutlicht, so one rule set
+      // serves both modes: links never end up the colour of the sheet
+      expect(phone).toMatch(
+        /\.site-nav\s*\{[^}]*background:\s*var\(--kk-paper\)/u,
+      );
+      expect(phone).toMatch(/\.site-nav a\s*\{[^}]*color:\s*var\(--kk-ink\)/u);
+      expect(phone).toMatch(
+        /\.site-nav a:hover,\s*\.site-nav a:focus-visible\s*\{[^}]*color:\s*var\(--kk-red-text\)/u,
+      );
+      expect(phone).toMatch(
+        /\.nav-toggle\[aria-expanded="true"\] \.nav-toggle__line\s*\{[^}]*background:\s*var\(--kk-ink\)/u,
+      );
+      // no mode-specific overrides that invert the sheet or fill the marker
+      expect(css).not.toMatch(/\]\s*\.site-nav\b/u);
+      expect(css).not.toMatch(/\]\s*\.nav-toggle\b/u);
+      // the marker circle is an outline, never a filled blob over the word
+      for (const m of css.matchAll(
+        /\.site-nav a\[aria-current="page"\]::before\s*\{([^}]*)\}/gu,
+      )) {
+        expect(m[1]).not.toMatch(/background:\s*var/u);
+      }
     }, 60_000);
 
     it('gives quote boxes the same space at top and bottom', async () => {

@@ -1543,7 +1543,8 @@ a.tag:hover {
 }
 
 /* --------------------------------------------------------------------------
-   Mobile Navigation — The Dark Curtain
+   Mobile Navigation — a sheet of zine paper (paper and ink swap by
+   themselves in Flutlicht, so one rule set serves both modes)
    -------------------------------------------------------------------------- */
 
 .nav-toggle {
@@ -1576,9 +1577,9 @@ a.tag:hover {
     transform-origin: center;
   }
 
-  /* X state — invert color to contrast against curtain */
+  /* X state, ink on the paper sheet */
   .nav-toggle[aria-expanded="true"] .nav-toggle__line {
-    background: var(--color-bg);
+    background: var(--kk-ink);
   }
 
   .nav-toggle[aria-expanded="true"] .nav-toggle__line:first-child {
@@ -1587,10 +1588,6 @@ a.tag:hover {
 
   .nav-toggle[aria-expanded="true"] .nav-toggle__line:last-child {
     transform: translateY(-3.75px) rotate(-45deg);
-  }
-
-  :root[data-theme="dark"] .nav-toggle[aria-expanded="true"] .nav-toggle__line {
-    background: var(--color-text);
   }
 
   /* Overlay nav */
@@ -1603,7 +1600,7 @@ a.tag:hover {
     align-items: center;
     justify-content: center;
     gap: var(--space-xl);
-    background: var(--color-text);
+    background: var(--kk-paper);
     opacity: 0;
     visibility: hidden;
     transition: opacity var(--duration-slow) var(--ease-out),
@@ -1617,13 +1614,13 @@ a.tag:hover {
                 visibility 0s linear 0s;
   }
 
-  /* Nav links — larger, serif, cinematic */
+  /* Nav links, large */
   .site-nav a {
     font-family: var(--font-display);
     font-size: var(--font-size-xl);
     text-transform: none;
     letter-spacing: var(--letter-spacing-tight);
-    color: var(--color-bg);
+    color: var(--kk-ink);
     opacity: 0;
     transform: translateY(1rem);
     transition: opacity var(--duration-base) var(--ease-out),
@@ -1644,7 +1641,7 @@ a.tag:hover {
 
   .site-nav a:hover,
   .site-nav a:focus-visible {
-    color: var(--color-bg-subtle);
+    color: var(--kk-red-text);
   }
 
   .site-nav a::after {
@@ -1652,25 +1649,13 @@ a.tag:hover {
   }
 
   .site-nav a[aria-current="page"] {
-    color: var(--color-bg);
-    opacity: 1;
-  }
-
-  .site-nav a[aria-current="page"]::before {
-    content: '';
-    position: absolute;
-    left: -1.25rem;
-    top: 50%;
-    width: 0.5rem;
-    height: 1.5px;
-    background: var(--color-bg);
-    transform: translateY(-50%);
+    color: var(--kk-ink);
   }
 
   /* Theme toggle repositioned inside overlay */
   .site-nav .theme-toggle {
     margin-top: var(--space-lg);
-    color: var(--color-bg);
+    color: var(--kk-ink);
     opacity: 0;
     transform: translateY(1rem);
     transition: opacity var(--duration-base) var(--ease-out),
@@ -1686,64 +1671,6 @@ a.tag:hover {
 
   .site-nav.is-open .theme-toggle:hover {
     opacity: 1;
-  }
-
-  /* Dark mode: invert the curtain to light */
-  :root[data-theme="dark"] .site-nav {
-    background: var(--color-bg);
-  }
-
-  :root[data-theme="dark"] .site-nav a {
-    color: var(--color-text);
-  }
-
-  :root[data-theme="dark"] .site-nav a:hover,
-  :root[data-theme="dark"] .site-nav a:focus-visible {
-    color: var(--color-text-secondary);
-  }
-
-  :root[data-theme="dark"] .site-nav a[aria-current="page"] {
-    color: var(--color-text);
-  }
-
-  :root[data-theme="dark"] .site-nav a[aria-current="page"]::before {
-    background: var(--color-text);
-  }
-
-  :root[data-theme="dark"] .site-nav .theme-toggle {
-    color: var(--color-text);
-  }
-
-  /* System dark when no explicit theme */
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .site-nav {
-      background: var(--color-bg);
-    }
-
-    :root:not([data-theme="light"]) .site-nav a {
-      color: var(--color-text);
-    }
-
-    :root:not([data-theme="light"]) .site-nav a:hover,
-    :root:not([data-theme="light"]) .site-nav a:focus-visible {
-      color: var(--color-text-secondary);
-    }
-
-    :root:not([data-theme="light"]) .site-nav a[aria-current="page"] {
-      color: var(--color-text);
-    }
-
-    :root:not([data-theme="light"]) .site-nav a[aria-current="page"]::before {
-      background: var(--color-text);
-    }
-
-    :root:not([data-theme="light"]) .site-nav .theme-toggle {
-      color: var(--color-text);
-    }
-
-    :root:not([data-theme="light"]) .nav-toggle[aria-expanded="true"] .nav-toggle__line {
-      background: var(--color-text);
-    }
   }
 
   /* Prevent body scroll when menu is open */
@@ -2023,23 +1950,14 @@ body {
   }
 }
 
-/* Too narrow for title, subtitle and menu on one line: the subtitle gets a
-   line of its own under the title instead of wrapping word by word. */
-@media (min-width: 48em) and (max-width: 68.749em) {
-  /* no line shared with the menu any more: centre the menu on the whole
-     title block instead of the title's first line */
-  .site-header {
-    align-items: center;
-  }
-
-  .kk-ransom .site-title__separator {
-    display: none;
-  }
-
+/* Too narrow for title, subtitle and menu on one line (below the 1100px
+   sheet): the subtitle is left out rather than wrapping or taking a line of
+   its own. It stays in the markup, in the link's aria-label and the tab
+   title; the homepage shows it in the masthead's subline. */
+@media (max-width: 68.749em) {
+  .kk-ransom .site-title__separator,
   .kk-ransom .site-title__subtitle {
-    display: block;
-    margin-top: 0.1rem;
-    line-height: 1.4;
+    display: none;
   }
 }
 
@@ -2128,17 +2046,10 @@ body {
     color: var(--kk-ink);
   }
 
-  /* No room for the subtitle beside the burger: the cut-out title gets the
-     line to itself, near its desktop size. The subtitle stays in the
-     markup, in the link's aria-label and the tab title; the homepage shows
-     it in the masthead's subline. */
+  /* The cut-out title has the line to itself (no subtitle beside the
+     burger), near its desktop size */
   .site-title.kk-ransom {
     font-size: clamp(1.1rem, 5vw, 1.35rem);
-  }
-
-  .kk-ransom .site-title__separator,
-  .kk-ransom .site-title__subtitle {
-    display: none;
   }
 
   /* A word stays in one piece while it fits on a line; only a word longer
