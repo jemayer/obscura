@@ -1037,6 +1037,75 @@ describe('kiezkicker theme', () => {
       expect(link).toMatch(/color:\s*inherit/u);
       expect(link).toMatch(/background-image:\s*none/u);
     }, 60_000);
+
+    it('pastes photos in posts as taped prints', async () => {
+      const site = await buildKk();
+      const css = (
+        await readFile(
+          resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+          'utf-8',
+        )
+      ).replace(/\/\*[\s\S]*?\*\//gu, '');
+      const rule = (selector: string, within = css): string => {
+        const escaped = selector.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+        const all = [
+          ...within.matchAll(
+            new RegExp(`(?:^|[}\\s])${escaped}\\s*\\{([^}]*)\\}`, 'gu'),
+          ),
+        ];
+        return all.at(-1)?.[1] ?? '';
+      };
+      // no ink box any more: the print lies on the page
+      const card = rule('.post-body .photo-card,\n.page-body .photo-card');
+      expect(card).toMatch(/border:\s*0/u);
+      expect(card).toMatch(/background:\s*none/u);
+      expect(card).toMatch(/box-shadow:\s*none/u);
+      // the print and its caption centre as one column, as wide as the photo
+      expect(rule('.photo-card a')).toMatch(/display:\s*grid/u);
+      expect(rule('.photo-card a')).toMatch(/justify-content:\s*center/u);
+      const print = rule('.photo-card__image');
+      expect(print).toMatch(/background:\s*var\(--kk-print\)/u);
+      expect(print).toMatch(/padding:/u);
+      expect(print).toMatch(/box-shadow:/u);
+      // two strips of torn tape across the top corners of the print
+      const tape =
+        /\.photo-card__image::before,\s*\.photo-card__image::after,[^{]*\{([^}]*)\}/u.exec(
+          css,
+        )?.[1] ?? '';
+      expect(tape).toMatch(/background:\s*var\(--kk-tape-strong\)/u);
+      expect(tape).toMatch(/clip-path:\s*polygon\(/u);
+      expect(css).toMatch(/\.photo-card__image::before\s*\{[^}]*rotate:\s*-/u);
+      expect(css).toMatch(/\.photo-card__image::after\s*\{[^}]*rotate:\s*\d/u);
+      // portraits: the height is capped, the print shrinks to the photo
+      const img = rule('.photo-card__image img');
+      expect(img).toMatch(/max-height:/u);
+      expect(img).toMatch(/width:\s*auto/u);
+      // plain Markdown images become taped prints too
+      // room above for the tape, which would otherwise cover the text
+      expect(rule('.post-body p:has(> img),\n.page-body p:has(> img)')).toMatch(
+        /margin-block:\s*var\(--space-xl\)/u,
+      );
+      const plain = rule(
+        '.post-body p:has(> img) img,\n.page-body p:has(> img) img',
+      );
+      expect(plain).toMatch(/background:\s*var\(--kk-print\)/u);
+      expect(plain).toMatch(/max-height:/u);
+      // ...with the same tape: the paragraph's pseudo-elements share the rule
+      expect(css).toMatch(
+        /\.photo-card__image::after,\s*\.post-body p:has\(> img\)::before,[^{]*\{[^}]*var\(--kk-tape-strong\)/u,
+      );
+      // smaller tape on phones, so nothing sticks out of the window
+      const narrow = [
+        ...css.matchAll(/@media \(max-width: 60em\) \{([\s\S]*?)\n\}/gu),
+      ]
+        .map((m) => m[1] ?? '')
+        .join('\n');
+      expect(narrow).toMatch(/\.photo-card__image::before[^{]*\{[^}]*width:/u);
+      // both tokens exist in light and in both Flutlicht blocks
+      for (const token of ['--kk-print', '--kk-tape-strong']) {
+        expect(css.split(`${token}:`).length - 1).toBeGreaterThanOrEqual(3);
+      }
+    }, 60_000);
   });
 });
 

@@ -66,6 +66,10 @@
   --kk-rule: #cfc5b4;
   --kk-on-red: #ffffff;
   --kk-tape: rgba(255, 253, 240, 0.78);
+  --kk-tape-strong: rgba(226, 216, 184, 0.86);
+  --kk-tape-edge: rgba(120, 100, 60, 0.25);
+  /* a photo print stays white, in Flutlicht too */
+  --kk-print: #fbf9f4;
   --kk-speckle: rgba(63, 49, 32, 0.14);
   --kk-shadow-color: rgba(63, 49, 37, 0.24);
   /* the desk the magazine lies on (wide screens only) */
@@ -1465,6 +1469,9 @@ a.tag:hover {
     --kk-red-text: #ff5d6d;
     --kk-rule: #54463a;
     --kk-tape: rgba(239, 230, 216, 0.22);
+    --kk-tape-strong: rgba(214, 203, 170, 0.88);
+    --kk-tape-edge: rgba(0, 0, 0, 0.35);
+    --kk-print: #f4f0e8;
     --kk-speckle: rgba(239, 230, 216, 0.06);
     --kk-shadow-color: rgba(0, 0, 0, 0.55);
     --kk-desk: #14100c;
@@ -1504,6 +1511,9 @@ a.tag:hover {
   --kk-red-text: #ff5d6d;
   --kk-rule: #54463a;
   --kk-tape: rgba(239, 230, 216, 0.22);
+  --kk-tape-strong: rgba(214, 203, 170, 0.88);
+  --kk-tape-edge: rgba(0, 0, 0, 0.35);
+  --kk-print: #f4f0e8;
   --kk-speckle: rgba(239, 230, 216, 0.06);
   --kk-shadow-color: rgba(0, 0, 0, 0.55);
   --kk-desk: #14100c;
@@ -3422,29 +3432,85 @@ a.tag.kk-sticker--brown:hover {
   color: var(--kk-ink);
 }
 
-/* Kiezkicker: photo cards from {{< photo >}} shortcodes. Their markup is
-   core's; the zine look is CSS only. The photo stays untouched. */
-.photo-card {
+/* Kiezkicker: photos in posts and pages are prints taped onto the page.
+   The photo-card markup is core's; the look is CSS only. No ink box: an
+   off-white print edge, a soft paper shadow and two strips of torn tape
+   across the top corners. The print never tilts, and the photo inside is
+   never transformed or filtered. */
+.post-body .photo-card,
+.page-body .photo-card {
   position: relative;
-  background: var(--kk-paper-light);
-  border: 2px solid var(--kk-ink);
-  box-shadow: var(--kk-shadow);
-  padding: 0.6rem 0.6rem 0.2rem;
-  /* no tilt: these photos are large, and photos stay level */
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  overflow: visible;
 }
 
-.photo-card::before {
+/* The print and its caption form one centred column as wide as the
+   photo, so portrait photos become narrower prints. */
+.photo-card a {
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
+  justify-content: center;
+}
+
+.photo-card__image {
+  position: relative;
+  overflow: visible;
+  background: var(--kk-print);
+  padding: 0.6rem;
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 14px 28px -10px rgba(40, 28, 16, 0.45);
+}
+
+.photo-card__image img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(80vh, 44rem);
+  margin-inline: auto;
+}
+
+/* Packing tape with torn ends, over the print's top corners */
+.photo-card__image::before,
+.photo-card__image::after,
+.post-body p:has(> img)::before,
+.post-body p:has(> img)::after,
+.page-body p:has(> img)::before,
+.page-body p:has(> img)::after {
   content: '';
   position: absolute;
-  z-index: 1;
-  top: -0.7rem;
-  left: 45%;
-  width: 5rem;
-  height: 1.35rem;
-  background: var(--kk-tape);
-  border-left: 1px dashed var(--kk-shadow-color);
-  border-right: 1px dashed var(--kk-shadow-color);
-  transform: rotate(-3deg);
+  z-index: 2;
+  top: -0.6rem;
+  width: 7.5rem;
+  height: 2.1rem;
+  background: var(--kk-tape-strong);
+  box-shadow: 0 1px 2px var(--kk-tape-edge);
+  pointer-events: none;
+  clip-path: polygon(
+    0 0, 4% 18%, 0 36%, 5% 55%, 1% 75%, 4% 100%,
+    100% 100%, 96% 80%, 100% 62%, 95% 44%, 100% 25%, 96% 0
+  );
+}
+
+.photo-card__image::before {
+  left: -2.2rem;
+  rotate: -38deg;
+}
+
+.photo-card__image::after {
+  right: -2.2rem;
+  rotate: 38deg;
+}
+
+.photo-card__info {
+  padding: 0.9rem 0.2rem 0;
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs) 0.75rem;
 }
 
 .photo-card__title {
@@ -3459,15 +3525,86 @@ a.tag.kk-sticker--brown:hover {
   padding: 0.2em 0.7em 0.15em;
 }
 
-.photo-card__info {
-  flex-wrap: wrap;
-  row-gap: var(--space-xs);
-}
-
 .photo-card__meta {
   font-family: var(--kk-font-type);
   color: var(--kk-ink-dim);
   white-space: normal;
+}
+
+/* Plain Markdown images: the same print, centred; the tape strips are the
+   paragraph's own pseudo-elements, laid into the image's grid cell. */
+.post-body p:has(> img),
+.page-body p:has(> img) {
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
+  justify-content: center;
+  margin-block: var(--space-xl);
+}
+
+.post-body p:has(> img) img,
+.page-body p:has(> img) img {
+  grid-area: 1 / 1;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(80vh, 44rem);
+  box-sizing: border-box;
+  padding: 0.6rem;
+  background: var(--kk-print);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.2),
+    0 14px 28px -10px rgba(40, 28, 16, 0.45);
+}
+
+.post-body p:has(> img)::before,
+.page-body p:has(> img)::before {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: start;
+  margin-left: -2.2rem;
+  rotate: -38deg;
+}
+
+.post-body p:has(> img)::after,
+.page-body p:has(> img)::after {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: end;
+  margin-right: -2.2rem;
+  rotate: 38deg;
+}
+
+/* Phones: smaller tape, pulled in, so nothing reaches past the window */
+@media (max-width: 60em) {
+  .photo-card__image::before,
+  .photo-card__image::after,
+  .post-body p:has(> img)::before,
+  .post-body p:has(> img)::after,
+  .page-body p:has(> img)::before,
+  .page-body p:has(> img)::after {
+    width: 4.5rem;
+    height: 1.6rem;
+  }
+
+  .photo-card__image::before {
+    left: -1rem;
+  }
+
+  .photo-card__image::after {
+    right: -1rem;
+  }
+
+  .post-body p:has(> img)::before,
+  .page-body p:has(> img)::before {
+    margin-left: -1rem;
+  }
+
+  .post-body p:has(> img)::after,
+  .page-body p:has(> img)::after {
+    margin-right: -1rem;
+  }
 }
 
 /* --------------------------------------------------------------------------
