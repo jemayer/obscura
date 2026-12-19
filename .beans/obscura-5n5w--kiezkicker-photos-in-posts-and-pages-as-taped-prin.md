@@ -5,7 +5,7 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-19T17:51:35Z
-updated_at: 2026-12-19T21:16:22Z
+updated_at: 2026-12-19T21:22:23Z
 ---
 
 Photo cards and Markdown images in .post-body/.page-body look like prints taped onto the page (mock 1). Spec: docs/superpowers/specs/2026-12-19-kiezkicker-taped-prints-design.md. CSS only; no core or editorial changes.
@@ -30,3 +30,7 @@ The print edge was a background behind the whole picture, so transparent PNG/Web
 ## Follow-up: frosted edge
 
 After the ring, the 0.6rem edge felt too big. Picked mock A of three: a 0.35rem frosted edge (backdrop-filter blur(6px) over color-mix of --kk-paper-light at 55%), the mode's own paper tint, so transparent pictures sit on a frosted sheet in both modes. --kk-print is gone.
+
+## Follow-up: print edge back
+
+Without the bright edge, photos lost their print look in Flutlicht. CSS can't tell transparent pictures apart, so both looks are combined: a 0.4rem bright --kk-print ring (inset box-shadow, token restored) around the frosted, mode-tinted sheet. Photos look like prints in both modes; transparent parts show the sheet.

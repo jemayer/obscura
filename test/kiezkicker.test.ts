@@ -1218,17 +1218,18 @@ describe('kiezkicker theme', () => {
       expect(rule('.photo-card a')).toMatch(/display:\s*grid/u);
       expect(rule('.photo-card a')).toMatch(/justify-content:\s*center/u);
       const print = rule('.photo-card__image');
-      // a thin frosted edge: it blurs the page behind it, tinted with the
-      // mode's own paper, so transparent parts of a picture never turn into
-      // a bright block in Flutlicht
+      // a bright print edge as a ring around a frosted sheet: photos keep
+      // their print look in both modes, while transparent parts of a picture
+      // show the sheet (the page blurred, tinted with the mode's own paper)
+      // and never turn into a bright block in Flutlicht
       const frosted = (body: string): void => {
-        expect(body).toMatch(/padding:\s*0\.35rem/u);
+        expect(body).toMatch(/padding:\s*0\.4rem/u);
+        expect(body).toMatch(/inset 0 0 0 0\.4rem var\(--kk-print\)/u);
         expect(body).toMatch(
           /background:\s*color-mix\(in srgb, var\(--kk-paper-light\) 55%, transparent\)/u,
         );
         expect(body).toMatch(/-webkit-backdrop-filter:\s*blur\(6px\)/u);
         expect(body).toMatch(/(?:^|[;\s])backdrop-filter:\s*blur\(6px\)/u);
-        expect(body).not.toMatch(/--kk-print/u);
       };
       frosted(print);
       expect(print).toMatch(/box-shadow:/u);
@@ -1273,10 +1274,8 @@ describe('kiezkicker theme', () => {
         .map((m) => m[1] ?? '')
         .join('\n');
       expect(narrow).toMatch(/\.photo-card__image::before[^{]*\{[^}]*width:/u);
-      // the tape token exists in light and in both Flutlicht blocks; the
-      // old print colour is gone
-      expect(css).not.toContain('--kk-print');
-      for (const token of ['--kk-tape-strong']) {
+      // both tokens exist in light and in both Flutlicht blocks
+      for (const token of ['--kk-print', '--kk-tape-strong']) {
         expect(css.split(`${token}:`).length - 1).toBeGreaterThanOrEqual(3);
       }
     }, 60_000);

@@ -68,6 +68,8 @@
   --kk-tape: rgba(255, 253, 240, 0.78);
   --kk-tape-strong: rgba(226, 216, 184, 0.86);
   --kk-tape-edge: rgba(120, 100, 60, 0.25);
+  /* a photo print stays bright, in Flutlicht too */
+  --kk-print: #fbf9f4;
   --kk-speckle: rgba(63, 49, 32, 0.14);
   --kk-shadow-color: rgba(63, 49, 37, 0.24);
   /* the desk the magazine lies on (wide screens only) */
@@ -1469,6 +1471,7 @@ a.tag:hover {
     --kk-tape: rgba(239, 230, 216, 0.22);
     --kk-tape-strong: rgba(214, 203, 170, 0.88);
     --kk-tape-edge: rgba(0, 0, 0, 0.35);
+    --kk-print: #f4f0e8;
     --kk-speckle: rgba(239, 230, 216, 0.06);
     --kk-shadow-color: rgba(0, 0, 0, 0.55);
     --kk-desk: #14100c;
@@ -1510,6 +1513,7 @@ a.tag:hover {
   --kk-tape: rgba(239, 230, 216, 0.22);
   --kk-tape-strong: rgba(214, 203, 170, 0.88);
   --kk-tape-edge: rgba(0, 0, 0, 0.35);
+  --kk-print: #f4f0e8;
   --kk-speckle: rgba(239, 230, 216, 0.06);
   --kk-shadow-color: rgba(0, 0, 0, 0.55);
   --kk-desk: #14100c;
@@ -3371,8 +3375,8 @@ a.tag.kk-sticker--brown:hover {
 
 /* Kiezkicker: photos in posts and pages are prints taped onto the page.
    The photo-card markup is core's; the look is CSS only. No ink box: a
-   thin frosted edge, a soft paper shadow and two strips of torn tape
-   across the top corners. The print never tilts, and the photo inside is
+   bright print edge around a frosted sheet, a soft paper shadow and two
+   strips of torn tape across the top corners. The print never tilts, and the photo inside is
    never transformed or filtered. */
 .post-body .photo-card,
 .page-body .photo-card {
@@ -3395,15 +3399,18 @@ a.tag.kk-sticker--brown:hover {
 .photo-card__image {
   position: relative;
   overflow: visible;
-  /* A thin frosted edge: it blurs the dotted page behind it, tinted with
-     the mode's own paper (cream in light, warm brown in Flutlicht).
-     Transparent parts of a picture show the same frosted sheet, never a
-     bright block. Replaces the base styles' placeholder background. */
-  padding: 0.35rem;
+  /* A bright print edge, drawn as an inset ring as wide as the padding,
+     around a frosted sheet: the dotted page behind it blurred and tinted
+     with the mode's own paper (cream in light, warm brown in Flutlicht).
+     Photos keep their print look in both modes; transparent parts of a
+     picture show the sheet, never a bright block. The background also
+     replaces the base styles' placeholder. */
+  padding: 0.4rem;
   background: color-mix(in srgb, var(--kk-paper-light) 55%, transparent);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   box-shadow:
+    inset 0 0 0 0.4rem var(--kk-print),
     0 1px 2px rgba(0, 0, 0, 0.18),
     0 12px 26px -12px rgba(30, 20, 10, 0.5);
 }
@@ -3492,12 +3499,13 @@ a.tag.kk-sticker--brown:hover {
   height: auto;
   max-height: min(80vh, 44rem);
   box-sizing: border-box;
-  /* the same frosted edge as on .photo-card__image */
-  padding: 0.35rem;
+  /* the same print edge and frosted sheet as on .photo-card__image */
+  padding: 0.4rem;
   background: color-mix(in srgb, var(--kk-paper-light) 55%, transparent);
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   box-shadow:
+    inset 0 0 0 0.4rem var(--kk-print),
     0 1px 2px rgba(0, 0, 0, 0.18),
     0 12px 26px -12px rgba(30, 20, 10, 0.5);
 }
