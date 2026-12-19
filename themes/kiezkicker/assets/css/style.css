@@ -1989,6 +1989,20 @@ body {
 @media (min-width: 48em) {
   .site-header {
     align-items: baseline;
+    /* Baseline alignment puts the row at the top of the header, so the
+       height comes from padding alone, not a min-height that only pads the
+       bottom. A little more on top: the cut-out letters (shifted, one
+       underlined) carry their ink low in the line. Measured: 15.5px above
+       the content, 15.2px below. */
+    min-height: 0;
+    padding-top: 1rem;
+    padding-bottom: 0.8rem;
+  }
+
+  /* The ball keeps its 44px tap target, but the button must not make the
+     row taller than the text and push it up */
+  .theme-toggle {
+    margin-block: -0.75rem;
   }
 }
 

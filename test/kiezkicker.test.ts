@@ -619,6 +619,14 @@ describe('kiezkicker theme', () => {
       expect(block('(min-width: 48em)')).toMatch(
         /\.site-header\s*\{[^}]*align-items:\s*baseline/u,
       );
+      // ...and the row sits in the middle: the ball's 44px tap target must
+      // not push the row up, and no minimum height pads only the bottom
+      expect(block('(min-width: 48em)')).toMatch(
+        /\.theme-toggle\s*\{[^}]*margin-block:\s*-0\.75rem/u,
+      );
+      expect(block('(min-width: 48em)')).toMatch(
+        /\.site-header\s*\{[^}]*min-height:\s*0/u,
+      );
       // where title, subtitle and menu don't fit on one line, the subtitle
       // gets a line of its own instead of wrapping word by word
       const middle = block('(min-width: 48em) and (max-width: 68.749em)');
