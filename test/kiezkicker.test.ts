@@ -495,6 +495,26 @@ describe('kiezkicker theme', () => {
       expect(toggle).toMatch(/min-width:\s*2\.75rem/u);
     }, 60_000);
 
+    it('circles the active gallery layout like the current page', async () => {
+      const site = await buildKk();
+      const css = (
+        await readFile(
+          resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+          'utf-8',
+        )
+      ).replace(/\/\*[\s\S]*?\*\//gu, '');
+      const rules = css.match(/[^{}]+\{[^{}]*\}/gu) ?? [];
+      const last = (sel: string): string =>
+        rules.filter((r) => (r.split('{')[0] ?? '').trim() === sel).pop() ?? '';
+      const active = last('.gallery-layout-toggle button.is-active');
+      expect(active).toMatch(/border-color:\s*transparent/u);
+      expect(active).toMatch(/box-shadow:\s*none/u);
+      expect(active).toMatch(/background:\s*none/u);
+      const circle = last('.gallery-layout-toggle button.is-active::before');
+      expect(circle).toMatch(/border:\s*2\.5px solid var\(--kk-red\)/u);
+      expect(circle).toMatch(/border-radius:\s*48%/u);
+    }, 60_000);
+
     it('hides the date stamp when the date is hidden', async () => {
       const site = await buildKk({
         siteYaml: { photo_display_fields: ['-date'] },

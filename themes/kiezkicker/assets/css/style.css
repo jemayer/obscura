@@ -2567,11 +2567,26 @@ a.kk-sticker:focus-visible {
   border: 2px solid transparent;
 }
 
+.gallery-layout-toggle button {
+  position: relative;
+}
+
 .gallery-layout-toggle button.is-active {
   color: var(--kk-ink);
-  border-color: var(--kk-ink);
-  background: var(--kk-paper-light);
-  box-shadow: 3px 3px 0 var(--kk-shadow-color);
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+/* The same hand-drawn marker circle as the current page in the nav */
+.gallery-layout-toggle button.is-active::before {
+  content: '';
+  position: absolute;
+  inset: 0.2rem;
+  border: 2.5px solid var(--kk-red);
+  border-radius: 48% 52% 44% 56% / 60% 40% 58% 42%;
+  transform: rotate(-4deg);
+  pointer-events: none;
 }
 
 .gallery-layout-toggle svg {
