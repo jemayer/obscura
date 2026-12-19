@@ -1,11 +1,11 @@
 ---
 # obscura-oxjm
 title: 'Kiezkicker polish: date stamp, quote boxes, brighter Flutlicht'
-status: in-progress
+status: completed
 type: task
 priority: high
 created_at: 2026-12-19T00:50:01Z
-updated_at: 2026-12-19T08:18:50Z
+updated_at: 2026-12-19T08:33:43Z
 ---
 
 Follow-up polish for the Kiezkicker theme on branch `feat/kiezkicker-theme` (pushed, no PR yet; parent work: obscura-fbhy). Continue there and push when done; still no PR until the maintainer asks.
@@ -44,4 +44,12 @@ Dark mode could be a little lighter overall.
 - [x] Quote boxes: no empty-looking last line
 - [x] Flutlicht slightly brighter, contrast still AA
 - [x] Checks, audit, commit with [this ticket ID]
-- [ ] Push the branch (when the maintainer asks)
+- [x] Push the branch (when the maintainer asks)
+
+## Summary of Changes
+
+- **Date stamp:** the stamp follows the rows in the markup. Wide cards (container 21rem and up, what heading, gap and stamp need) place it beside the header, smaller (0.85rem) and less tilted (-6deg), at top 1.15rem so it straddles the red rule. Narrow cards show it bottom right. Before, the desktop card (351px since the magazine sheet) was 1px under the old 22rem threshold, so the stamp dropped below the header and left a 58px gap. Beside the header it also covered long first rows (photographer). Swept 320-1600px: no collisions.
+- **Quote boxes:** first and last child in a blockquote drop their outer margins: 18px of space at top and bottom (was 18/34).
+- **Flutlicht:** dark surfaces a touch brighter (paper #241e18, cards #332a22, subtle #2c241d, borders #54463a/#3e332a, desk #14100c). Dark red text #ff5d6d keeps WCAG AA (4.71:1) on cards. A test checks AA for small-text colours, desk darker than sheet, and both dark blocks in sync.
+
+Commits: d3347ea, 277465c, 2a32c67, 7ef9875 (pushed to feat/kiezkicker-theme).
