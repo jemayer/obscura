@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% set nav_current = 'tags' %}
+
+{% block title %}{{ tag_page.tag }} — {{ site.title }}{% endblock %}
+
+{% block content %}
+<div class="content content--full">
+  <div class="tag-page__header">
+    <h1 class="page-title">tag: {{ tag_page.tag }} <span class="tag-page__count">{{ tag_page.photos.length }} photo{{ 's' if tag_page.photos.length != 1 else '' }}</span></h1>
+  </div>
+
+  {% if tag_page.photos.length %}
+  <div class="gallery-grid__toolbar">
+    {% include "partials/layout-toggle.html" %}
+  </div>
+  <div class="gallery-grid" data-default-layout="{{ site.gallery_default_layout }}" data-lightbox-fields="{{ site.lightbox_display_fields | join(',') }}">
+    {% for item in tag_page.photos %}
+    {% set thumb_photo = item.photo %}
+    {% set thumb_href = ('/photography/' + item.gallery.slug + '/' + (item.photo.slug | bareslug) + '/') | url %}
+    {% set thumb_index = loop.index %}
+    {% include "partials/thumb.html" %}
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <p class="tag-page__back">
+    <a href="{{ '/tags/' | url }}">&larr; All tags</a>
+  </p>
+</div>
+{% endblock %}

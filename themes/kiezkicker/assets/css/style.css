@@ -1,0 +1,3641 @@
+/* ==========================================================================
+   kiezkicker — Obscura theme
+   A 90s/2000s Kiez fanzine: paper, photocopy, tape, label maker, typewriter.
+   Started as a copy of editorial: its layout and responsive groundwork stay,
+   the Kiezkicker layer at the end of this file does the zine.
+   House rules: photos are never filtered or tilted; sharp corners, 2px ink
+   borders, hard shadows; rotation only on decoration; consistent, not
+   chaotic. Red is for stamps, stickers, highlights and markers only, and
+   never for small text on paper (contrast).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Custom Properties
+   -------------------------------------------------------------------------- */
+
+:root {
+  /* Typography — system stacks that feel editorial, not generic */
+  --font-display: 'Anton', Impact, 'Arial Narrow', sans-serif;
+  --font-body: 'Courier Prime', 'Courier New', Courier, monospace;
+  --font-mono: 'Special Elite', 'Courier Prime', 'Courier New', monospace;
+  --font-size-xs: 0.6875rem;
+  --font-size-sm: 0.8125rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.1875rem;
+  --font-size-xl: 1.625rem;
+  --font-size-2xl: 2.25rem;
+  --font-size-3xl: 3rem;
+  --line-height-tight: 1.2;
+  --line-height-base: 1.65;
+  --letter-spacing-tight: -0.015em;
+  --letter-spacing-wide: 0.1em;
+
+  /* Color — Kiez paper, brown ink, club red */
+  --color-bg: #f6f3ed;
+  --color-bg-subtle: #efe9df;
+  --color-surface: #fffdf8;
+  --color-text: #3f3125;
+  --color-text-secondary: #6b5a48;
+  --color-text-tertiary: #7a6753;
+  --color-border: #cfc5b4;
+  --color-border-subtle: #e2dacb;
+  --color-accent: #604734;
+  --color-accent-hover: #4a382a;
+  --color-link: #604734;
+  --color-link-hover: #3f3125;
+  --color-overlay: rgba(63, 49, 37, 0.75);
+  --color-overlay-light: rgba(63, 49, 37, 0.04);
+  /* Editorial uses the highlight colour for small link text: the darker
+     red keeps it above WCAG AA on paper. */
+  --color-highlight: #c00016;
+  --color-highlight-muted: rgba(226, 0, 26, 0.25);
+  --color-marker: rgba(226, 0, 26, 0.16);
+  --color-marker-edge: rgba(226, 0, 26, 0.06);
+  --color-marker-text: inherit;
+  --color-marker-glow: transparent;
+  --color-code-bg: var(--color-bg-subtle);
+
+  /* Kiezkicker tokens */
+  --kk-paper: #f6f3ed;
+  --kk-paper-light: #fffdf8;
+  --kk-ink: #3f3125;
+  --kk-ink-dim: #7a6753;
+  --kk-brown: #604734;
+  --kk-red: #e2001a;
+  --kk-red-text: #c00016;
+  --kk-rule: #cfc5b4;
+  --kk-on-red: #ffffff;
+  --kk-tape: rgba(255, 253, 240, 0.78);
+  --kk-tape-strong: rgba(226, 216, 184, 0.86);
+  --kk-tape-edge: rgba(120, 100, 60, 0.25);
+  /* a photo print stays bright, in Flutlicht too */
+  --kk-print: #fbf9f4;
+  --kk-speckle: rgba(63, 49, 32, 0.14);
+  --kk-shadow-color: rgba(63, 49, 37, 0.24);
+  /* the desk the magazine lies on (wide screens only) */
+  --kk-desk: #d9d3c7;
+  --kk-sheet-shadow: 0 2px 0 #bbb3a4, 0 18px 40px rgba(0, 0, 0, 0.18);
+  --kk-sheet-edge: rgba(63, 49, 37, 0.18);
+  --kk-shadow: 5px 5px 0 var(--kk-shadow-color);
+  --kk-font-head: var(--font-display);
+  --kk-font-type: var(--font-mono);
+  --kk-font-body: var(--font-body);
+  --kk-font-stamp: 'Stardos Stencil', 'Anton', Impact, sans-serif;
+
+  /* Spacing */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+  --space-3xl: 6rem;
+
+  /* Layout */
+  --content-width: 72rem;
+  --content-narrow: 42rem;
+  --header-height: 3.5rem;
+  --grid-gap: 0.375rem;
+
+  /* Transitions */
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --duration-slow: 600ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* --------------------------------------------------------------------------
+   Reset & Base
+   -------------------------------------------------------------------------- */
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--font-size-base);
+  line-height: var(--line-height-base);
+  color: var(--color-text);
+  background-color: var(--color-bg);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--color-link);
+  text-decoration: none;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+a:hover {
+  color: var(--color-link-hover);
+}
+
+/* --------------------------------------------------------------------------
+   Header & Navigation
+   -------------------------------------------------------------------------- */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 var(--space-lg);
+  background-color: var(--color-bg);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.site-title {
+  font-family: var(--font-body);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--color-text);
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  margin-right: var(--space-xl);
+  mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2rem), transparent);
+}
+
+.site-title a {
+  color: inherit;
+  display: block;
+  white-space: nowrap;
+}
+
+.site-title a:hover {
+  color: var(--color-text-secondary);
+}
+
+.site-title__separator {
+  opacity: 0.4;
+  margin: 0 0.15em;
+}
+
+.site-title__subtitle {
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  opacity: 0.65;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+  list-style: none;
+}
+
+.site-nav a {
+  font-size: var(--font-size-xs);
+  font-weight: 400;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  position: relative;
+}
+
+.site-nav a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 1px;
+  background: var(--color-text);
+  transition: width var(--duration-base) var(--ease-out);
+}
+
+.site-nav a:hover {
+  color: var(--color-text);
+}
+
+.site-nav a:hover::after {
+  width: 100%;
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--color-text);
+}
+
+.site-nav a[aria-current="page"]::after {
+  width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   Layout Containers
+   -------------------------------------------------------------------------- */
+
+.content {
+  flex: 1;
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-xl) var(--space-lg);
+}
+
+.content--narrow {
+  max-width: var(--content-narrow);
+}
+
+.content--full {
+  max-width: none;
+  padding-left: var(--space-lg);
+  padding-right: var(--space-lg);
+}
+
+/* --------------------------------------------------------------------------
+   Page Headings
+   -------------------------------------------------------------------------- */
+
+.page-title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+  margin-bottom: var(--space-xl);
+}
+
+.page-subtitle {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  font-weight: 400;
+  margin-top: var(--space-sm);
+  margin-bottom: var(--space-lg);
+  line-height: var(--line-height-base);
+}
+
+.section-label {
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+  margin-bottom: var(--space-lg);
+}
+
+.gallery-grid__toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: var(--space-sm);
+}
+
+/* --------------------------------------------------------------------------
+   Gallery Grid
+   -------------------------------------------------------------------------- */
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--grid-gap);
+}
+
+@media (min-width: 40em) {
+  .gallery-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 64em) {
+  .gallery-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (min-width: 90em) {
+  .gallery-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* Masonry layout variant — uses CSS Grid with JS-measured row spans */
+.gallery-grid--masonry {
+  display: grid;
+  grid-template-columns: 1fr;
+  grid-auto-rows: 4px;
+  gap: var(--grid-gap);
+}
+
+@media (min-width: 40em) {
+  .gallery-grid--masonry { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (min-width: 64em) {
+  .gallery-grid--masonry { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (min-width: 90em) {
+  .gallery-grid--masonry { grid-template-columns: repeat(4, 1fr); }
+}
+
+.gallery-grid--masonry .gallery-item {
+  aspect-ratio: auto;
+  overflow: hidden;
+  border-radius: 0;
+  /* Fallback height until JS computes the real row span */
+  grid-row-end: span 40;
+}
+
+.gallery-grid--masonry .gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Layout toggle — minimal, borderless */
+.gallery-layout-toggle {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: center;
+}
+
+.gallery-layout-toggle button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-border);
+  padding: 2px;
+  line-height: 1;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.gallery-layout-toggle button:hover {
+  color: var(--color-text-tertiary);
+}
+
+.gallery-layout-toggle button.is-active {
+  color: var(--color-text-secondary);
+}
+
+.gallery-layout-toggle svg {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+.gallery-item {
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  aspect-ratio: 3 / 2;
+  background-color: var(--color-bg-subtle);
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-slow) var(--ease-out),
+              filter var(--duration-slow) var(--ease-out);
+}
+
+/* Kiezkicker: photos are never transformed (no hover zoom). */
+
+.gallery-item__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    rgba(28, 27, 25, 0.65) 0%,
+    rgba(28, 27, 25, 0) 50%
+  );
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--space-sm) var(--space-md);
+  color: #ffffff;
+}
+
+.gallery-item:hover .gallery-item__overlay {
+  opacity: 1;
+}
+
+.gallery-item__title {
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.gallery-item__location {
+  font-size: var(--font-size-xs);
+  opacity: 0.65;
+  margin-top: 1px;
+}
+
+/* --------------------------------------------------------------------------
+   Gallery Index (list of galleries)
+   -------------------------------------------------------------------------- */
+
+.gallery-index-content.page-body {
+  margin-bottom: var(--space-xl);
+  max-width: none;
+}
+
+.gallery-content.page-body {
+  max-width: none;
+  margin-bottom: var(--space-lg);
+}
+
+.gallery-list {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-xl);
+}
+
+@media (min-width: 48em) {
+  .gallery-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.gallery-card {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background-color: var(--color-bg-subtle);
+}
+
+.gallery-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+.gallery-card:hover img {
+  transform: scale(1.02);
+}
+
+.gallery-card__info {
+  position: absolute;
+  bottom: var(--space-sm);
+  left: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  background: rgba(0, 0, 0, 0.65);
+  color: #f0eeea;
+}
+
+.gallery-card__title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.gallery-card__count {
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  opacity: 0.7;
+  padding-top: var(--space-xs);
+  border-top: 1.5px solid var(--color-highlight);
+}
+
+/* --------------------------------------------------------------------------
+   Photo Permalink Page
+   -------------------------------------------------------------------------- */
+
+.photo-detail {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-md) var(--space-lg);
+}
+
+.photo-detail__image {
+  margin-bottom: var(--space-xl);
+}
+
+.photo-detail__image img {
+  width: 100%;
+  height: auto;
+}
+
+.photo-detail__body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+  max-width: var(--content-narrow);
+}
+
+@media (min-width: 48em) {
+  .photo-detail__body {
+    grid-template-columns: 3fr 2fr;
+    grid-template-rows: auto 1fr;
+    max-width: none;
+  }
+
+  .photo-detail__title {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .photo-detail__caption {
+    grid-column: 1;
+    grid-row: 2;
+    align-self: start;
+  }
+
+  .photo-meta {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: start;
+  }
+
+  .photo-detail__body > .photo-backlinks {
+    grid-column: 1;
+  }
+
+  .photo-detail__back {
+    grid-column: 1 / -1;
+  }
+}
+
+.photo-detail__title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+}
+
+.photo-detail__caption {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-base);
+}
+
+.photo-meta {
+  list-style: none;
+  font-size: var(--font-size-sm);
+  border-top: 2px solid var(--color-highlight);
+  padding-top: var(--space-sm);
+}
+
+.photo-meta li {
+  display: flex;
+  justify-content: space-between;
+  padding: var(--space-sm) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.photo-meta__label {
+  color: var(--color-text-tertiary);
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+}
+
+.photo-meta__value {
+  color: var(--color-text);
+  text-align: right;
+  min-width: 0;
+}
+
+.photo-meta__value a:not(.tag) {
+  color: var(--color-highlight);
+  border-bottom: none;
+  background-image: linear-gradient(var(--color-highlight), var(--color-highlight));
+  background-size: 0% 1px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  padding-bottom: 1px;
+  transition:
+    background-size 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    color 0.25s var(--ease-out);
+}
+
+.photo-meta__value a:not(.tag):hover {
+  color: var(--color-highlight);
+  background-size: 100% 1px;
+}
+
+.photo-meta__tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0;
+}
+
+/* Back-links */
+
+.photo-backlinks {
+  margin-top: var(--space-xl);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-border);
+}
+
+.photo-backlinks__title {
+  font-size: var(--font-size-xs);
+  font-weight: 500;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--color-text-tertiary);
+  margin-bottom: var(--space-md);
+}
+
+.photo-backlinks__list {
+  list-style: none;
+}
+
+.photo-backlinks__list li {
+  margin-bottom: var(--space-sm);
+}
+
+.photo-backlinks__list a {
+  font-size: var(--font-size-sm);
+  color: var(--color-highlight);
+  border-bottom: none;
+  background-image: linear-gradient(var(--color-highlight), var(--color-highlight));
+  background-size: 0% 1px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  padding-bottom: 1px;
+  transition:
+    background-size 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    color 0.25s var(--ease-out);
+}
+
+.photo-backlinks__list a:hover {
+  color: var(--color-highlight);
+  background-size: 100% 1px;
+}
+
+.photo-detail__back {
+  grid-column: 1 / -1;
+  margin-top: var(--space-lg);
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.photo-detail__back a {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.photo-detail__back a:hover {
+  color: var(--color-text);
+}
+
+/* --------------------------------------------------------------------------
+   Photo Card (shortcode embed in blog posts)
+   -------------------------------------------------------------------------- */
+
+.photo-card {
+  margin: var(--space-xl) 0;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.photo-card a {
+  display: block;
+  text-decoration: none;
+  border-bottom: none;
+}
+
+.photo-card a:hover {
+  border-bottom: none;
+}
+
+.photo-card__image {
+  overflow: hidden;
+  background: var(--color-bg-subtle);
+}
+
+.photo-card__image img {
+  width: 100%;
+  height: auto;
+  display: block;
+  transition: transform var(--duration-slow) var(--ease-out);
+}
+
+
+.photo-card__info {
+  padding: var(--space-md);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-md);
+}
+
+.photo-card__title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+}
+
+.photo-card__meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+  white-space: nowrap;
+}
+
+/* --------------------------------------------------------------------------
+   Blog
+   -------------------------------------------------------------------------- */
+
+/* Blog index */
+
+.post-list {
+  list-style: none;
+  max-width: var(--content-narrow);
+}
+
+.post-list__item {
+  padding: var(--space-lg) 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.post-list__item:first-child {
+  padding-top: 0;
+}
+
+.post-list__date {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  margin-bottom: var(--space-xs);
+}
+
+.post-list__title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+  margin-bottom: var(--space-sm);
+}
+
+.post-list__title a {
+  color: var(--color-text);
+}
+
+.post-list__title a:hover {
+  color: var(--color-text-secondary);
+}
+
+.post-list__summary {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--line-height-base);
+}
+
+.post-list__tags {
+  margin-top: var(--space-sm);
+}
+
+.tag {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+  letter-spacing: 0.02em;
+}
+
+.tag + .tag::before {
+  content: ' · ';
+  color: var(--color-border);
+}
+
+/* Blog post body */
+
+.post-header {
+  max-width: var(--content-narrow);
+  margin-bottom: var(--space-2xl);
+}
+
+.post-header__date {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  margin-bottom: var(--space-sm);
+}
+
+.post-header__title {
+  font-family: var(--font-display);
+  font-size: var(--font-size-3xl);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.post-body {
+  max-width: var(--content-narrow);
+}
+
+.post-body h2 {
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  line-height: var(--line-height-tight);
+  margin-top: var(--space-2xl);
+  margin-bottom: var(--space-md);
+}
+
+.post-body h3 {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  margin-top: var(--space-xl);
+  margin-bottom: var(--space-sm);
+}
+
+.post-body p {
+  margin-bottom: var(--space-md);
+  line-height: var(--line-height-base);
+}
+
+.post-body blockquote,
+.page-body blockquote {
+  border-left: 2px solid var(--color-text);
+  padding-left: var(--space-lg);
+  margin: var(--space-xl) 0;
+  font-style: italic;
+  color: var(--color-text-secondary);
+}
+
+.post-body pre {
+  background: var(--color-code-bg);
+  padding: var(--space-md);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  margin: var(--space-lg) 0;
+  border: 1px solid var(--color-border-subtle);
+}
+
+.post-body code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--color-code-bg);
+  padding: 0.125rem 0.375rem;
+}
+
+.post-body pre code {
+  background: none;
+  padding: 0;
+}
+
+.post-body a,
+.page-body a {
+  color: var(--color-highlight);
+  border-bottom: none;
+  background-image: linear-gradient(var(--color-highlight), var(--color-highlight));
+  background-size: 0% 1px;
+  background-position: left bottom, left bottom;
+  background-repeat: no-repeat;
+  padding-bottom: 1px;
+  transition:
+    background-size 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    color 0.25s var(--ease-out);
+}
+
+.post-body a:hover,
+.page-body a:hover {
+  color: var(--color-highlight);
+  background-size: 100% 1px;
+}
+
+.post-body ul,
+.post-body ol {
+  margin-bottom: var(--space-md);
+  padding-left: var(--space-lg);
+}
+
+.post-body li {
+  margin-bottom: var(--space-sm);
+}
+
+.post-body hr {
+  border: none;
+  border-top: 1px solid var(--color-border);
+  margin: var(--space-2xl) 0;
+}
+
+/* Images and photo cards inside post/page body break out of narrow width.
+   Target width: 57rem (halves the margin between 42rem text and 72rem container).
+   Falls back to inline at small viewports. */
+.post-body p:has(> img),
+.post-body .photo-card,
+.page-body p:has(> img),
+.page-body .photo-card {
+  max-width: 57rem;
+  width: calc(100% + 15rem);
+  margin-left: -7.5rem;
+  margin-right: -7.5rem;
+}
+
+@media (max-width: 60em) {
+  .post-body p:has(> img),
+  .post-body .photo-card,
+  .page-body p:has(> img),
+  .page-body .photo-card {
+    width: 100%;
+    max-width: none;
+    margin-left: 0;
+    margin-right: 0;
+  }
+}
+
+.post-body .photo-card a,
+.post-body .photo-card a:hover,
+.page-body .photo-card a,
+.page-body .photo-card a:hover {
+  border-bottom: none;
+  background-image: none;
+  color: inherit;
+}
+
+/* --------------------------------------------------------------------------
+   Simple Pages (About, Contact)
+   -------------------------------------------------------------------------- */
+
+.page-body {
+  max-width: var(--content-narrow);
+}
+
+.page-body h2 {
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-weight: 700;
+  margin-top: var(--space-2xl);
+  margin-bottom: var(--space-md);
+}
+
+.page-body p {
+  margin-bottom: var(--space-md);
+  line-height: var(--line-height-base);
+}
+
+.page-body ul,
+.page-body ol {
+  margin-bottom: var(--space-md);
+  padding-left: var(--space-lg);
+}
+
+.page-body li {
+  margin-bottom: var(--space-sm);
+}
+
+.page-body pre {
+  background: var(--color-code-bg);
+  padding: var(--space-md);
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+  margin: var(--space-lg) 0;
+  border: 1px solid var(--color-border-subtle);
+}
+
+.page-body code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  background: var(--color-code-bg);
+  padding: 0.125rem 0.375rem;
+}
+
+.page-body pre code {
+  background: none;
+  padding: 0;
+}
+
+/* page-body a styles merged with .post-body a above */
+
+/* --------------------------------------------------------------------------
+   Tag Pages
+   -------------------------------------------------------------------------- */
+
+.tag-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: var(--space-sm);
+}
+
+.tag-card {
+  position: relative;
+  display: block;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: var(--color-surface);
+  border-radius: 2px;
+}
+
+.tag-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+
+.tag-card:hover .tag-card__image {
+  transform: scale(1.04);
+}
+
+.tag-card__overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--space-md);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.1) 50%, transparent 100%);
+  transition: background 0.3s ease;
+}
+
+.tag-card:hover .tag-card__overlay {
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.15) 50%, transparent 100%);
+}
+
+.tag-card__name {
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: #f0eeea;
+  line-height: 1.2;
+}
+
+.tag-card__count {
+  font-size: var(--font-size-xs);
+  color: rgba(240, 238, 234, 0.7);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  margin-top: 0.15em;
+}
+
+.tag-page__header {
+  margin-bottom: var(--space-lg);
+}
+
+.tag-page__count {
+  font-size: var(--font-size-sm);
+  font-weight: 400;
+  color: var(--color-text-tertiary);
+  margin-left: var(--space-xs);
+  white-space: nowrap;
+}
+
+.tag-page__back {
+  margin-top: var(--space-xl);
+}
+
+.tag-page__back a {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.tag-page__back a:hover {
+  color: var(--color-text);
+}
+
+/* Tags as links */
+a.tag {
+  text-decoration: none;
+  color: var(--color-text-tertiary);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+a.tag:hover {
+  color: var(--color-text);
+}
+
+/* --------------------------------------------------------------------------
+   Homepage — Hero
+   -------------------------------------------------------------------------- */
+
+.hero {
+  position: relative;
+  width: 100%;
+  height: calc(100vh - var(--header-height));
+  min-height: 400px;
+  overflow: hidden;
+  margin-bottom: var(--space-2xl);
+}
+
+.hero__image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.hero__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.55) 0%,
+    rgba(0, 0, 0, 0.15) 40%,
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.hero__content {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: var(--space-2xl) var(--space-lg);
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0.45) 0%,
+    rgba(0, 0, 0, 0.25) 60%,
+    transparent 100%
+  );
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+/* Thin accent rule — a warm editorial mark */
+.hero__rule {
+  width: 2.5rem;
+  height: 2px;
+  background: var(--color-highlight);
+  margin-bottom: var(--space-sm);
+  animation: hero-rule-draw 0.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.2s both;
+}
+
+@keyframes hero-rule-draw {
+  from { width: 0; opacity: 0; }
+  to { width: 2.5rem; opacity: 1; }
+}
+
+.hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 600;
+  font-style: italic;
+  line-height: var(--line-height-tight);
+  letter-spacing: -0.02em;
+  color: #f0eeea;
+  margin: 0;
+  animation: hero-fade-up 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.35s both;
+}
+
+@keyframes hero-fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.hero__subtitle {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 2vw, 1.35rem);
+  font-weight: 300;
+  font-style: normal;
+  line-height: 1.4;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(240, 238, 234, 0.7);
+  margin: var(--space-xs) 0 0;
+  animation: hero-fade-up 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.55s both;
+}
+
+@media (min-width: 48em) {
+  .hero {
+    height: calc(100vh - var(--header-height));
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Homepage — Intro Text
+   -------------------------------------------------------------------------- */
+
+.homepage-intro {
+  max-width: 50rem;
+  margin: 0 auto var(--space-2xl);
+  padding: 0 var(--space-lg);
+  font-family: var(--font-display);
+  font-size: var(--font-size-lg);
+  line-height: 1.6;
+  color: var(--color-text);
+  text-align: justify;
+  text-justify: inter-word;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 6 3 2;
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.homepage-intro p {
+  margin-bottom: var(--space-lg);
+}
+
+.homepage-intro p:last-child {
+  margin-bottom: 0;
+}
+
+.homepage-intro a {
+  color: var(--color-highlight);
+  border-bottom: none;
+  background-image: linear-gradient(var(--color-highlight), var(--color-highlight));
+  background-size: 0% 1px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  padding-bottom: 1px;
+  transition:
+    background-size 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    color 0.25s var(--ease-out);
+}
+
+.homepage-intro a:hover {
+  color: var(--color-highlight);
+  background-size: 100% 1px;
+}
+
+@media (min-width: 48em) {
+  .homepage-intro {
+    font-size: 1.3125rem;
+    line-height: 1.55;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Homepage — Recent Shots
+   -------------------------------------------------------------------------- */
+
+/* Prose text-marker highlights — used via <u> in Markdown content */
+.prose u,
+.page-body u,
+.post-body u {
+  text-decoration: none;
+  background-image:
+    linear-gradient(
+      170deg,
+      var(--color-marker-edge) 0%,
+      var(--color-marker) 18%,
+      var(--color-marker) 82%,
+      var(--color-marker-edge) 100%
+    );
+  background-repeat: no-repeat;
+  background-position: left center;
+  padding: 0.05em 0.15em;
+  margin: 0 -0.05em;
+  border-radius: 0.15em 0.25em 0.2em 0.18em;
+  color: var(--color-marker-text);
+  box-shadow: 0 0 8px var(--color-marker-glow), 0 0 2px var(--color-marker-glow);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Animated marker sweep on the homepage intro */
+.prose u {
+  background-size: 0% 100%;
+  color: inherit;
+  box-shadow: none;
+  animation: marker-sweep 0.7s var(--ease-out) forwards;
+  animation-delay: 0.3s;
+}
+
+@keyframes marker-sweep {
+  to {
+    background-size: 100% 100%;
+    color: var(--color-marker-text);
+    box-shadow: 0 0 8px var(--color-marker-glow), 0 0 2px var(--color-marker-glow);
+  }
+}
+
+/* Static marker on post/page bodies (no animation) */
+.page-body u,
+.post-body u {
+  background-size: 100% 100%;
+}
+
+.recent-shots__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.recent-shots__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.recent-shots__link {
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--color-text-secondary);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.recent-shots__link:hover {
+  color: var(--color-text);
+  border-color: var(--color-text);
+}
+
+/* --------------------------------------------------------------------------
+   Footer
+   -------------------------------------------------------------------------- */
+
+.site-footer {
+  border-top: 1px solid var(--color-border-subtle);
+  padding: var(--space-xl) var(--space-lg);
+  margin-top: auto;
+}
+
+.site-footer__inner {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-sm);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-tertiary);
+  text-align: center;
+}
+
+.site-footer a {
+  color: var(--color-text-tertiary);
+}
+
+.site-footer a:hover {
+  color: var(--color-text-secondary);
+}
+
+/* --------------------------------------------------------------------------
+   404 Page
+   -------------------------------------------------------------------------- */
+
+.error-page {
+  text-align: center;
+  padding: var(--space-3xl) var(--space-lg);
+}
+
+.error-page__code {
+  font-family: var(--font-display);
+  font-size: 8rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-border);
+  margin-bottom: var(--space-md);
+}
+
+.error-page__message {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-secondary);
+  margin-bottom: var(--space-xl);
+}
+
+.error-page__links {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-lg);
+  font-size: var(--font-size-sm);
+}
+
+.error-page__links a {
+  color: var(--color-highlight);
+  border-bottom: none;
+  background-image: linear-gradient(var(--color-highlight), var(--color-highlight));
+  background-size: 0% 1px;
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  transition:
+    background-size 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
+    color 0.25s var(--ease-out);
+}
+
+.error-page__links a:hover {
+  color: var(--color-highlight);
+  background-size: 100% 1px;
+}
+
+/* --------------------------------------------------------------------------
+   Dark Mode
+   -------------------------------------------------------------------------- */
+
+/* System preference — applies when no manual override is set */
+/* Flutlicht: floodlit night paper. Photos are never touched. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-bg: #241e18;
+    --color-bg-subtle: #2c241d;
+    --color-surface: #332a22;
+    --color-text: #efe6d8;
+    --color-text-secondary: #c2b29c;
+    --color-text-tertiary: #a8977f;
+    --color-border: #54463a;
+    --color-border-subtle: #3e332a;
+    --color-accent: #d9b38c;
+    --color-accent-hover: #e8c9a5;
+    --color-link: #e8c9a5;
+    --color-link-hover: #ffffff;
+    --color-overlay: rgba(36, 30, 24, 0.85);
+    --color-overlay-light: rgba(239, 230, 216, 0.04);
+    --color-highlight: #ff5d6d;
+    --color-highlight-muted: rgba(255, 93, 109, 0.3);
+    --color-marker: rgba(255, 93, 109, 0.25);
+    --color-marker-edge: rgba(255, 93, 109, 0.1);
+    --color-marker-text: inherit;
+    --color-marker-glow: transparent;
+    --color-code-bg: #2c241d;
+    --kk-paper: #241e18;
+    --kk-paper-light: #332a22;
+    --kk-ink: #efe6d8;
+    --kk-ink-dim: #c2b29c;
+    --kk-brown: #d9b38c;
+    --kk-red-text: #ff5d6d;
+    --kk-rule: #54463a;
+    --kk-tape: rgba(239, 230, 216, 0.22);
+    --kk-tape-strong: rgba(214, 203, 170, 0.88);
+    --kk-tape-edge: rgba(0, 0, 0, 0.35);
+    --kk-print: #f4f0e8;
+    --kk-speckle: rgba(239, 230, 216, 0.06);
+    --kk-shadow-color: rgba(0, 0, 0, 0.55);
+    --kk-desk: #14100c;
+    --kk-sheet-shadow: 0 2px 0 #000, 0 18px 40px rgba(0, 0, 0, 0.6);
+    --kk-sheet-edge: rgba(0, 0, 0, 0.35);
+  }
+}
+
+/* Manual Flutlicht override */
+:root[data-theme="dark"] {
+  --color-bg: #241e18;
+  --color-bg-subtle: #2c241d;
+  --color-surface: #332a22;
+  --color-text: #efe6d8;
+  --color-text-secondary: #c2b29c;
+  --color-text-tertiary: #a8977f;
+  --color-border: #54463a;
+  --color-border-subtle: #3e332a;
+  --color-accent: #d9b38c;
+  --color-accent-hover: #e8c9a5;
+  --color-link: #e8c9a5;
+  --color-link-hover: #ffffff;
+  --color-overlay: rgba(36, 30, 24, 0.85);
+  --color-overlay-light: rgba(239, 230, 216, 0.04);
+  --color-highlight: #ff5d6d;
+  --color-highlight-muted: rgba(255, 93, 109, 0.3);
+  --color-marker: rgba(255, 93, 109, 0.25);
+  --color-marker-edge: rgba(255, 93, 109, 0.1);
+  --color-marker-text: inherit;
+  --color-marker-glow: transparent;
+  --color-code-bg: #2c241d;
+  --kk-paper: #241e18;
+  --kk-paper-light: #332a22;
+  --kk-ink: #efe6d8;
+  --kk-ink-dim: #c2b29c;
+  --kk-brown: #d9b38c;
+  --kk-red-text: #ff5d6d;
+  --kk-rule: #54463a;
+  --kk-tape: rgba(239, 230, 216, 0.22);
+  --kk-tape-strong: rgba(214, 203, 170, 0.88);
+  --kk-tape-edge: rgba(0, 0, 0, 0.35);
+  --kk-print: #f4f0e8;
+  --kk-speckle: rgba(239, 230, 216, 0.06);
+  --kk-shadow-color: rgba(0, 0, 0, 0.55);
+  --kk-desk: #14100c;
+  --kk-sheet-shadow: 0 2px 0 #000, 0 18px 40px rgba(0, 0, 0, 0.6);
+  --kk-sheet-edge: rgba(0, 0, 0, 0.35);
+}
+
+/* Theme toggle button */
+.theme-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--color-text-secondary);
+  padding: var(--space-xs);
+  line-height: 1;
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.theme-toggle:hover {
+  color: var(--color-text);
+}
+
+.theme-toggle .kk-ball {
+  display: block;
+  font-size: 1.15rem;
+  line-height: 1;
+}
+
+/* --------------------------------------------------------------------------
+   Mobile Navigation — a sheet of zine paper (paper and ink swap by
+   themselves in Flutlicht, so one rule set serves both modes)
+   -------------------------------------------------------------------------- */
+
+.nav-toggle {
+  display: none;
+}
+
+@media (max-width: 47.999em) {
+  /* Hamburger button */
+  .nav-toggle {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    width: 2rem;
+    height: var(--header-height);
+    background: none;
+    border: none;
+    cursor: pointer;
+    z-index: 201;
+    padding: 0;
+  }
+
+  .nav-toggle__line {
+    display: block;
+    width: 1.25rem;
+    height: 1.5px;
+    background: var(--color-text);
+    transition: transform var(--duration-base) var(--ease-out),
+                opacity var(--duration-fast) var(--ease-out);
+    transform-origin: center;
+  }
+
+  /* X state, ink on the paper sheet */
+  .nav-toggle[aria-expanded="true"] .nav-toggle__line {
+    background: var(--kk-ink);
+  }
+
+  .nav-toggle[aria-expanded="true"] .nav-toggle__line:first-child {
+    transform: translateY(3.75px) rotate(45deg);
+  }
+
+  .nav-toggle[aria-expanded="true"] .nav-toggle__line:last-child {
+    transform: translateY(-3.75px) rotate(-45deg);
+  }
+
+  /* Overlay nav */
+  .site-nav {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xl);
+    background: var(--kk-paper);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity var(--duration-slow) var(--ease-out),
+                visibility 0s linear var(--duration-slow);
+  }
+
+  .site-nav.is-open {
+    opacity: 1;
+    visibility: visible;
+    transition: opacity var(--duration-slow) var(--ease-out),
+                visibility 0s linear 0s;
+  }
+
+  /* Nav links, large */
+  .site-nav a {
+    font-family: var(--font-display);
+    font-size: var(--font-size-xl);
+    text-transform: none;
+    letter-spacing: var(--letter-spacing-tight);
+    color: var(--kk-ink);
+    opacity: 0;
+    transform: translateY(1rem);
+    transition: opacity var(--duration-base) var(--ease-out),
+                transform var(--duration-base) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
+  }
+
+  .site-nav.is-open a {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Staggered entrance */
+  .site-nav.is-open a:nth-child(1) { transition-delay: 150ms; }
+  .site-nav.is-open a:nth-child(2) { transition-delay: 200ms; }
+  .site-nav.is-open a:nth-child(3) { transition-delay: 250ms; }
+  .site-nav.is-open a:nth-child(4) { transition-delay: 300ms; }
+
+  .site-nav a:hover,
+  .site-nav a:focus-visible {
+    color: var(--kk-red-text);
+  }
+
+  .site-nav a::after {
+    display: none;
+  }
+
+  .site-nav a[aria-current="page"] {
+    color: var(--kk-ink);
+  }
+
+  /* Theme toggle repositioned inside overlay */
+  .site-nav .theme-toggle {
+    margin-top: var(--space-lg);
+    color: var(--kk-ink);
+    opacity: 0;
+    transform: translateY(1rem);
+    transition: opacity var(--duration-base) var(--ease-out),
+                transform var(--duration-base) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
+  }
+
+  .site-nav.is-open .theme-toggle {
+    opacity: 0.6;
+    transform: translateY(0);
+    transition-delay: 350ms;
+  }
+
+  .site-nav.is-open .theme-toggle:hover {
+    opacity: 1;
+  }
+
+  /* Prevent body scroll when menu is open */
+  html.nav-open {
+    overflow: hidden;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Social Links
+   -------------------------------------------------------------------------- */
+
+.social-links {
+  display: flex;
+  gap: var(--space-md);
+  list-style: none;
+  padding: 0;
+  margin: 0 0 var(--space-xs);
+}
+
+.social-links__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-tertiary);
+  transition: color var(--duration-fast) var(--ease-out);
+}
+
+.social-links__link:hover {
+  color: var(--color-text);
+}
+
+.social-links__icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   Utilities
+   -------------------------------------------------------------------------- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ==========================================================================
+   KIEZKICKER LAYER
+   Everything below turns editorial's layout into the zine.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Paper
+   Speckle and copier edges live in the page background, behind the content,
+   so they can never sit on top of a photo.
+   -------------------------------------------------------------------------- */
+
+:root {
+  --header-height: 4rem;
+}
+
+body {
+  background-color: var(--kk-paper);
+  color: var(--kk-ink);
+  font-family: var(--kk-font-body);
+  overflow-x: hidden;
+}
+
+/* The magazine sheet: header, content and footer on photocopied paper.
+   Narrow windows: it simply fills the window. */
+.kk-page {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  background-color: var(--kk-paper);
+  background-image:
+    radial-gradient(var(--kk-speckle) 1px, transparent 1.3px),
+    radial-gradient(var(--kk-speckle) 1px, transparent 1.6px);
+  background-size: 5px 5px, 13px 11px;
+  background-position: 0 0, 4px 6px;
+}
+
+.kk-page > main {
+  flex: 1;
+}
+
+/* Wide windows: a 1100px magazine on the desk, with a shadow and darker
+   copier edges, so the zine never stretches apart. Galleries keep three
+   columns. */
+@media (min-width: 73em) {
+  body {
+    background-color: var(--kk-desk);
+  }
+
+  .kk-page {
+    max-width: 1100px;
+    margin: 1.125rem auto 3rem;
+    box-shadow: inset 0 0 60px var(--kk-sheet-edge), var(--kk-sheet-shadow);
+  }
+}
+
+@media (min-width: 90em) {
+  .gallery-grid,
+  .gallery-grid--masonry {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+::selection {
+  background: var(--kk-red);
+  color: var(--kk-on-red);
+}
+
+/* Barrier tape, top and bottom of every page */
+.kk-tape-stripe {
+  height: 8px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--kk-brown) 0 12px,
+    var(--kk-paper-light) 12px 24px,
+    var(--kk-red) 24px 36px,
+    var(--kk-paper-light) 36px 48px
+  );
+}
+
+/* --------------------------------------------------------------------------
+   Header: ransom-note title, typewriter nav, marker circle, ball
+   -------------------------------------------------------------------------- */
+
+.site-header {
+  position: relative;
+  height: auto;
+  min-height: var(--header-height);
+  gap: var(--space-md);
+  padding: var(--space-sm) var(--space-lg);
+  background-color: var(--kk-paper);
+  border-bottom: 3px double var(--kk-ink);
+}
+
+.site-title.kk-ransom {
+  font-family: var(--kk-font-type);
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 1.35rem;
+  overflow: visible;
+  mask-image: none;
+  -webkit-mask-image: none;
+  margin-right: 0;
+}
+
+.kk-ransom a {
+  white-space: normal;
+  line-height: 1.6;
+}
+
+.kk-ransom a:hover {
+  color: inherit;
+}
+
+.kk-ransom__l {
+  display: inline-block;
+  padding: 0 0.12em;
+  margin: 0 0.04em;
+  line-height: 1.15;
+}
+
+.kk-ransom__w {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.kk-ransom__l--space {
+  width: 0.35em;
+  padding: 0;
+}
+
+/* Seven cut-out styles, cycling by position: the same title always looks
+   the same, on every build and every visit. */
+.kk-ransom__l:nth-child(7n + 1) {
+  font-family: var(--kk-font-head);
+  background: var(--kk-ink);
+  color: var(--kk-paper);
+  transform: rotate(-4deg);
+}
+
+.kk-ransom__l:nth-child(7n + 2) {
+  font-family: var(--kk-font-type);
+  background: var(--kk-paper-light);
+  border: 1px solid var(--kk-rule);
+  transform: rotate(3deg);
+}
+
+.kk-ransom__l:nth-child(7n + 3) {
+  font-family: var(--kk-font-stamp);
+  color: var(--kk-red-text);
+  transform: rotate(-2deg) translateY(2px);
+}
+
+.kk-ransom__l:nth-child(7n + 4) {
+  font-family: Georgia, 'Times New Roman', serif;
+  font-style: italic;
+  background: var(--color-bg-subtle);
+  transform: rotate(5deg);
+}
+
+.kk-ransom__l:nth-child(7n + 5) {
+  font-family: var(--kk-font-head);
+  background: var(--kk-red);
+  color: var(--kk-on-red);
+  transform: rotate(-3deg);
+}
+
+.kk-ransom__l:nth-child(7n + 6) {
+  font-family: var(--kk-font-body);
+  font-weight: 700;
+  border-bottom: 3px solid var(--kk-ink);
+  transform: rotate(2deg);
+}
+
+.kk-ransom__l:nth-child(7n + 7) {
+  font-family: var(--kk-font-stamp);
+  background: var(--kk-brown);
+  color: var(--kk-paper);
+  transform: rotate(-5deg);
+}
+
+.kk-ransom__l--space:nth-child(n) {
+  background: none;
+  border: 0;
+  transform: none;
+}
+
+.kk-ransom .site-title__separator,
+.kk-ransom .site-title__subtitle {
+  font-family: var(--kk-font-type);
+  font-size: 0.8rem;
+  letter-spacing: 0.04em;
+  color: var(--kk-ink-dim);
+  opacity: 1;
+}
+
+/* Desktop: title block and menu share one baseline, so the subtitle and
+   the menu items sit on the same line (centring each block on its own put
+   them 1-2px apart, as the cut-out letters make the title block taller). */
+@media (min-width: 48em) {
+  .site-header {
+    align-items: baseline;
+    /* Baseline alignment puts the row at the top of the header, so the
+       height comes from padding alone, not a min-height that only pads the
+       bottom. A little more on top: the cut-out letters (shifted, one
+       underlined) carry their ink low in the line. Measured: 15.5px above
+       the content, 15.2px below. */
+    min-height: 0;
+    padding-top: 1rem;
+    padding-bottom: 0.8rem;
+  }
+
+  /* The ball keeps its 44px tap target, but the button must not make the
+     row taller than the text and push it up */
+  .theme-toggle {
+    margin-block: -0.75rem;
+  }
+
+  /* The emoji's ink hangs low in its line: centre it between cap height
+     and baseline of the menu words (measured 2px low before). translate,
+     not transform, so the hover rotation still applies. */
+  .kk-ball {
+    translate: 0 -0.08em;
+  }
+}
+
+/* Too narrow for title, subtitle and menu on one line (below the 1100px
+   sheet): the subtitle is left out rather than wrapping or taking a line of
+   its own. It stays in the markup, in the link's aria-label and the tab
+   title; the homepage shows it in the masthead's subline. */
+@media (max-width: 68.749em) {
+  .kk-ransom .site-title__separator,
+  .kk-ransom .site-title__subtitle {
+    display: none;
+  }
+}
+
+.site-nav a {
+  font-family: var(--kk-font-type);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--kk-ink);
+}
+
+.site-nav a::after {
+  display: none;
+}
+
+/* Hand-drawn marker circle around the current page */
+.site-nav a[aria-current="page"]::before {
+  content: '';
+  position: absolute;
+  inset: -0.45rem -0.7rem;
+  border: 2.5px solid var(--kk-red);
+  border-radius: 48% 52% 44% 56% / 60% 40% 58% 42%;
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+
+.theme-toggle {
+  /* just the ball; the button keeps a 44px tap target */
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--kk-ink);
+}
+
+.theme-toggle .kk-ball {
+  font-size: 1.5rem;
+  transition: transform 0.3s ease;
+}
+
+@media (hover: hover) {
+  .theme-toggle:hover .kk-ball {
+    transform: rotate(45deg);
+  }
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--kk-red-text);
+  outline-offset: 2px;
+  border-radius: 50%;
+}
+
+@media (max-width: 47.999em) {
+  .nav-toggle {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    align-items: center;
+  }
+
+  .nav-toggle__line {
+    height: 3px;
+    background: var(--kk-ink);
+  }
+
+  .site-nav a {
+    font-family: var(--kk-font-head);
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .site-nav a[aria-current="page"]::before {
+    inset: -0.3rem -0.6rem;
+    left: -0.6rem;
+    width: auto;
+    height: auto;
+    top: -0.3rem;
+    background: none;
+    border-color: var(--kk-red);
+    transform: rotate(-3deg);
+  }
+
+  .site-nav .theme-toggle {
+    color: var(--kk-ink);
+  }
+
+  /* The cut-out title has the line to itself (no subtitle beside the
+     burger), near its desktop size */
+  .site-title.kk-ransom {
+    font-size: clamp(1.35rem, 6vw, 1.6rem);
+  }
+
+  /* Letters in a flex row: no line-box space for descenders under them,
+     so the cut-outs centre on the burger instead of riding high */
+  .kk-ransom a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 0.15em;
+  }
+
+  /* A word stays in one piece while it fits on a line; only a word longer
+     than the whole line wraps between its letters, instead of running
+     into the menu button. */
+  .kk-ransom__w {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    max-width: 100%;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Footer
+   -------------------------------------------------------------------------- */
+
+.site-footer {
+  border-top: 3px double var(--kk-ink);
+  font-family: var(--kk-font-type);
+  color: var(--kk-ink-dim);
+}
+
+.kk-footer__zine {
+  font-family: var(--kk-font-type);
+}
+
+/* --------------------------------------------------------------------------
+   Shared zine pieces
+   -------------------------------------------------------------------------- */
+
+/* Cut-out headline block */
+.kk-cut,
+.page-title {
+  display: inline-block;
+  background: var(--kk-ink);
+  color: var(--kk-paper);
+  font-family: var(--kk-font-head);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  padding: 0.08em 0.4em;
+  box-shadow: 4px 4px 0 var(--kk-red);
+  transform: rotate(-1.2deg);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+/* Packing tape strip; place it with ::before / ::after on the taped thing */
+.kk-tape {
+  position: absolute;
+  width: 5rem;
+  height: 1.35rem;
+  background: var(--kk-tape);
+  border-left: 1px dashed var(--kk-shadow-color);
+  border-right: 1px dashed var(--kk-shadow-color);
+  pointer-events: none;
+}
+
+/* Label-maker tape */
+.kk-label {
+  display: inline-block;
+  max-width: 100%;
+  background: #111;
+  color: #f4f4f4;
+  font-family: var(--kk-font-body);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  line-height: 1.35;
+  padding: 0.2em 0.7em 0.15em;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3), 0 -1px 0 rgba(0, 0, 0, 0.8);
+  border-radius: 2px;
+  clip-path: polygon(0 0, 100% 0, 98.5% 50%, 100% 100%, 0 100%, 1.5% 50%);
+  overflow-wrap: anywhere;
+}
+
+.kk-label--red {
+  background: var(--kk-red);
+  color: var(--kk-on-red);
+}
+
+.kk-label--brown {
+  background: #604734;
+  color: #f6f3ed;
+  font-size: 0.68rem;
+}
+
+/* Die-cut sticker */
+.kk-sticker {
+  display: inline-block;
+  font-family: var(--kk-font-head);
+  font-weight: 400;
+  font-size: 1rem;
+  text-transform: lowercase;
+  line-height: 1.2;
+  /* Anton sits low in its line box: more padding below centres the
+     lowercase letters optically (measured against the x-height, with a
+     little lift for the drop shadow). */
+  padding: 0.22em 0.9em 0.33em;
+  background: var(--kk-paper-light);
+  color: var(--kk-ink);
+  border: 2px solid var(--kk-ink);
+  border-radius: 999px;
+  outline: 3px solid var(--kk-paper-light);
+  box-shadow: 4px 4px 0 var(--kk-shadow-color);
+  transform: rotate(-3deg);
+}
+
+.kk-sticker:nth-of-type(even) {
+  transform: rotate(2.5deg);
+}
+
+.kk-sticker--red {
+  background: var(--kk-red);
+  color: var(--kk-on-red);
+  border-color: var(--kk-red);
+}
+
+.kk-sticker--brown {
+  background: #604734;
+  color: #f6f3ed;
+  border-color: #604734;
+  border-radius: 4px;
+}
+
+a.kk-sticker:hover,
+a.kk-sticker:focus-visible {
+  transform: rotate(0) translate(-1px, -1px);
+}
+
+/* Rubber stamp */
+.kk-stamp {
+  display: inline-block;
+  color: var(--kk-red-text);
+  border: 3px solid var(--kk-red-text);
+  padding: 0.1em 0.5em;
+  font-family: var(--kk-font-stamp);
+  font-size: 1.15rem;
+  letter-spacing: 0.05em;
+  transform: rotate(-11deg);
+  opacity: 0.85;
+}
+
+/* --------------------------------------------------------------------------
+   Homepage: the cover of an issue
+   -------------------------------------------------------------------------- */
+
+.kk-cover {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: var(--space-lg) var(--space-lg) var(--space-xl);
+}
+
+.kk-masthead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-sm) var(--space-lg);
+  border-bottom: 2px solid var(--kk-ink);
+  padding-bottom: var(--space-sm);
+}
+
+.kk-masthead__name {
+  margin: 0;
+  min-width: 0;
+  font-family: var(--kk-font-head);
+  font-weight: 400;
+  font-size: clamp(3rem, 12vw, 7rem);
+  line-height: 0.86;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  color: var(--kk-ink);
+  overflow-wrap: anywhere;
+}
+
+.kk-masthead__bang {
+  color: var(--kk-red);
+}
+
+/* "12/26" big, "Ausgabe Dezember 2026" typed below, flush right */
+.kk-issue {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  font-family: var(--kk-font-type);
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+/* Phones: the issue becomes one line under the title */
+@media (max-width: 39.999em) {
+  .kk-issue {
+    flex: 1 0 100%;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 0.6em;
+    text-align: left;
+  }
+}
+
+.kk-issue__number {
+  font-family: var(--kk-font-head);
+  font-weight: 400;
+  font-size: 1.9rem;
+  line-height: 1;
+}
+
+/* Under the rule: subtitle left, price right */
+.kk-subline {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-xs) var(--space-lg);
+  margin: var(--space-sm) 0 var(--space-lg);
+  font-family: var(--kk-font-type);
+  font-size: 0.95rem;
+  color: var(--kk-ink);
+}
+
+.kk-subline p {
+  margin: 0;
+}
+
+.kk-subline__subtitle.hero__subtitle {
+  font-family: var(--kk-font-type);
+  font-size: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--kk-ink);
+  animation: none;
+}
+
+.kk-subline__price {
+  margin-left: auto;
+  white-space: nowrap;
+}
+
+.kk-cover__hero {
+  position: relative;
+  margin: var(--space-xl) 0 var(--space-lg);
+}
+
+.kk-cover__photo {
+  display: block;
+}
+
+.kk-cover .hero__image {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 80vh;
+  object-fit: cover;
+  border: 2px solid var(--kk-ink);
+}
+
+.kk-cover__new {
+  position: absolute;
+  top: -1.4rem;
+  right: 0.5rem;
+  width: 6.5rem;
+  height: 6.5rem;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  font-size: 1.4rem;
+  text-transform: uppercase;
+  transform: rotate(12deg);
+  border-radius: 50%;
+  outline: 3px dashed rgba(255, 255, 255, 0.75);
+  outline-offset: -8px;
+}
+
+/* Phones: the headline sits below the photo, never on top of it */
+.kk-cover__headline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.4rem;
+  margin-top: var(--space-md);
+}
+
+.kk-cover__headline .kk-cut {
+  font-size: clamp(1.3rem, 5vw, 2.1rem);
+}
+
+.kk-cut--light {
+  background: var(--kk-paper-light);
+  color: var(--kk-ink);
+  border: 2px solid var(--kk-ink);
+  transform: rotate(1deg);
+  font-size: clamp(1rem, 3.5vw, 1.6rem) !important;
+}
+
+@media (min-width: 48em) {
+  .kk-cover__headline {
+    position: absolute;
+    left: -0.6rem;
+    bottom: 2rem;
+    margin: 0;
+  }
+
+  .kk-cover__new {
+    top: -2rem;
+    right: 0.25rem;
+    width: 8rem;
+    height: 8rem;
+    font-size: 1.7rem;
+  }
+}
+
+/* Contents teaser: "01 Hafenkante · 24 photos" */
+.kk-contents {
+  list-style: none;
+  margin: var(--space-lg) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-md);
+  font-family: var(--kk-font-type);
+}
+
+@media (min-width: 48em) {
+  .kk-contents {
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--space-lg);
+  }
+}
+
+.kk-contents__item a {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+  border-top: 2px solid var(--kk-ink);
+  padding-top: var(--space-xs);
+  color: var(--kk-ink);
+}
+
+.kk-contents__num {
+  font-family: var(--kk-font-head);
+  font-size: 1.7rem;
+  color: var(--kk-red);
+}
+
+.kk-contents__title {
+  font-weight: 700;
+}
+
+.kk-contents__count {
+  color: var(--kk-ink-dim);
+}
+
+.kk-contents__item a:hover .kk-contents__title,
+.kk-contents__item a:focus-visible .kk-contents__title {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+/* Intro text: typewritten */
+.kk-cover + .homepage-intro,
+.homepage-intro {
+  font-family: var(--kk-font-body);
+  font-size: 1.05rem;
+  letter-spacing: 0;
+  text-align: left;
+  border-top: 3px double var(--kk-ink);
+  padding-top: var(--space-xl);
+  /* the content below brings its own space-xl before the Recent Shots
+     rule: no margin on top of it, so the text sits centred between them */
+  margin-bottom: 0;
+}
+
+.recent-shots__header {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+  border-top: 3px double var(--kk-ink);
+  padding-top: var(--space-xl);
+  margin-bottom: var(--space-xl);
+}
+
+.section-label.kk-cut {
+  font-size: clamp(1.3rem, 4vw, 2rem);
+  color: var(--kk-paper);
+  letter-spacing: 0.01em;
+  margin-bottom: 0;
+}
+
+.recent-shots__link {
+  font-family: var(--kk-font-type);
+  font-size: 0.9rem;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--kk-ink);
+  border-bottom: 2px solid var(--kk-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Pasted-in thumbnails
+   Paper with a hard shadow, two strips of tape, label-maker captions. The
+   paper tilts a little; the photo inside is never transformed or filtered.
+   -------------------------------------------------------------------------- */
+
+.gallery-grid {
+  gap: 2.75rem 2rem;
+  padding: 0.75rem 0.5rem 0;
+}
+
+.gallery-grid--masonry {
+  /* 4px rows with no gap between them; the vertical space is each card's
+     margin-bottom, which gallery-layout.js measures with the card */
+  row-gap: 0;
+  column-gap: 2rem;
+}
+
+.gallery-grid--masonry .gallery-item.kk-thumb {
+  align-self: start;
+  margin-bottom: 2.75rem;
+}
+
+.gallery-item.kk-thumb {
+  aspect-ratio: auto;
+  overflow: visible;
+  background: var(--kk-paper-light);
+  border: 2px solid var(--kk-ink);
+  box-shadow: var(--kk-shadow);
+  padding: 0.6rem 0.6rem 0;
+  color: var(--kk-ink);
+  transform: rotate(-0.6deg);
+  transition: transform var(--duration-base) var(--ease-out),
+              box-shadow var(--duration-base) var(--ease-out);
+}
+
+.gallery-item.kk-thumb:nth-child(3n + 2) {
+  transform: rotate(0.5deg);
+}
+
+.gallery-item.kk-thumb:nth-child(3n) {
+  transform: rotate(-0.3deg);
+}
+
+@media (min-width: 40em) {
+  .gallery-item.kk-thumb:nth-child(3n + 1) { transform: rotate(-1.6deg); }
+  .gallery-item.kk-thumb:nth-child(3n + 2) { transform: rotate(1.1deg); }
+  .gallery-item.kk-thumb:nth-child(3n) { transform: rotate(-0.6deg); }
+}
+
+/* Straighten on hover: a desktop extra, nothing depends on it */
+@media (hover: hover) {
+  .gallery-item.kk-thumb:hover {
+    transform: rotate(0) translate(-2px, -2px);
+    box-shadow: 8px 8px 0 var(--kk-shadow-color);
+  }
+}
+
+.gallery-item.kk-thumb:focus-visible {
+  transform: rotate(0);
+  outline: 3px solid var(--kk-red);
+  outline-offset: 3px;
+}
+
+.gallery-item.kk-thumb::before,
+.gallery-item.kk-thumb::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -0.75rem;
+  width: 4.5rem;
+  height: 1.35rem;
+  background: var(--kk-tape);
+  border-left: 1px dashed var(--kk-shadow-color);
+  border-right: 1px dashed var(--kk-shadow-color);
+  pointer-events: none;
+}
+
+.gallery-item.kk-thumb::before {
+  left: 1rem;
+  transform: rotate(-5deg);
+}
+
+.gallery-item.kk-thumb::after {
+  right: 1rem;
+  transform: rotate(4deg);
+}
+
+.kk-thumb__inner {
+  display: block;
+}
+
+.gallery-item.kk-thumb img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  transition: none;
+}
+
+/* In masonry the paper wraps its content; the JS-measured row span only
+   reserves the space. */
+.gallery-grid--masonry .gallery-item.kk-thumb {
+  align-self: start;
+  overflow: visible;
+}
+
+.gallery-grid--masonry .gallery-item.kk-thumb img {
+  /* the photo's own ratio, known before it loads (see partials/thumb.html) */
+  aspect-ratio: var(--kk-ratio, auto);
+  height: auto;
+}
+
+.kk-thumb__labels {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  padding: 0.55rem 0 0.7rem;
+  min-height: 1rem;
+}
+
+/* --------------------------------------------------------------------------
+   Page headings, gallery toolbar, layout toggle
+   -------------------------------------------------------------------------- */
+
+.page-title {
+  font-size: clamp(1.6rem, 6vw, 2.75rem);
+  margin-bottom: var(--space-lg);
+}
+
+.page-subtitle,
+.gallery-content {
+  font-family: var(--kk-font-type);
+  color: var(--kk-ink);
+}
+
+.gallery-grid__toolbar {
+  margin-bottom: var(--space-lg);
+}
+
+.gallery-layout-toggle button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  display: grid;
+  place-items: center;
+  color: var(--kk-ink-dim);
+  border: 2px solid transparent;
+}
+
+.gallery-layout-toggle button {
+  position: relative;
+}
+
+.gallery-layout-toggle button.is-active {
+  color: var(--kk-ink);
+  border-color: transparent;
+  background: none;
+  box-shadow: none;
+}
+
+/* The same hand-drawn marker circle as the current page in the nav */
+.gallery-layout-toggle button.is-active::before {
+  content: '';
+  position: absolute;
+  inset: 0.2rem;
+  border: 2.5px solid var(--kk-red);
+  border-radius: 48% 52% 44% 56% / 60% 40% 58% 42%;
+  transform: rotate(-4deg);
+  pointer-events: none;
+}
+
+.gallery-layout-toggle svg {
+  width: 15px;
+  height: 15px;
+}
+
+.tag-page__count {
+  font-family: var(--kk-font-type);
+  color: inherit;
+  font-size: 0.45em;
+  text-transform: none;
+  margin-left: 0.4em;
+}
+
+.tag-page__back a {
+  font-family: var(--kk-font-type);
+  border-bottom: 2px solid var(--kk-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Gallery index: "Inhalt", a typed table of contents
+   -------------------------------------------------------------------------- */
+
+.kk-toc__sub {
+  font-family: var(--kk-font-type);
+  font-size: 0.45em;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-left: 0.4em;
+  opacity: 0.85;
+}
+
+.kk-toc {
+  list-style: none;
+  margin: var(--space-xl) 0 0;
+  padding: 0;
+  font-family: var(--kk-font-type);
+  font-size: 1.05rem;
+}
+
+.kk-toc__row + .kk-toc__row {
+  margin-top: var(--space-lg);
+}
+
+.kk-toc__link {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'cover cover'
+    'num title'
+    'num count';
+  gap: 0.2rem 0.8rem;
+  align-items: baseline;
+  color: var(--kk-ink);
+}
+
+.kk-toc__cover {
+  grid-area: cover;
+  position: relative;
+  display: block;
+  max-width: 16rem;
+  margin-bottom: var(--space-sm);
+  border: 0;
+  box-shadow: var(--kk-shadow);
+  padding: 0;
+  transform: rotate(-1deg);
+}
+
+.kk-toc__cover::before {
+  content: '';
+  position: absolute;
+  top: -0.6rem;
+  left: 35%;
+  width: 3.5rem;
+  height: 1.1rem;
+  background: var(--kk-tape);
+  border-left: 1px dashed var(--kk-shadow-color);
+  border-right: 1px dashed var(--kk-shadow-color);
+  transform: rotate(-4deg);
+}
+
+.kk-toc__cover img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+}
+
+.kk-toc__num {
+  grid-area: num;
+  font-family: var(--kk-font-head);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--kk-red);
+}
+
+.kk-toc__title {
+  grid-area: title;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.kk-toc__count {
+  grid-area: count;
+  color: var(--kk-ink-dim);
+  white-space: nowrap;
+}
+
+.kk-toc__dots {
+  display: none;
+}
+
+.kk-toc__link:hover .kk-toc__title,
+.kk-toc__link:focus-visible .kk-toc__title {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+}
+
+/* From tablets up: one typed line per gallery with leader dots,
+   cover taped in on the left */
+@media (min-width: 40em) {
+  .kk-toc__link {
+    grid-template-columns: 7rem auto auto 1fr auto;
+    grid-template-areas: 'cover num title dots count';
+    align-items: center;
+    gap: 0 1rem;
+  }
+
+  .kk-toc__cover {
+    max-width: none;
+    margin: 0;
+  }
+
+  .kk-toc__dots {
+    display: block;
+    grid-area: dots;
+    align-self: center;
+    margin-top: 0.5em;
+    border-bottom: 3px dotted var(--kk-ink-dim);
+    min-width: 2rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Photo page: the photo straight and untouched, the typed index card
+   -------------------------------------------------------------------------- */
+
+.photo-detail__image img {
+  border: 2px solid var(--kk-ink);
+}
+
+.photo-detail__body {
+  --kk-detail-title-size: clamp(1.8rem, 6vw, 3rem);
+}
+
+.photo-detail__title {
+  font-family: var(--kk-font-head);
+  font-weight: 400;
+  text-transform: uppercase;
+  font-size: var(--kk-detail-title-size);
+  line-height: 1;
+  letter-spacing: 0.01em;
+  /* the theme's red, as on the masthead "!" and the stickers; large text,
+     so it passes AA (3:1) in both modes */
+  color: var(--kk-red);
+  overflow-wrap: anywhere;
+}
+
+.photo-detail__caption {
+  font-family: var(--kk-font-type);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  color: var(--kk-ink);
+}
+
+.kk-card {
+  position: relative;
+  align-self: start;
+  margin-top: var(--space-md);
+  padding: 1.1rem 1.25rem 1.25rem;
+  background-color: var(--kk-paper-light);
+  /* red header rule, then blue ruled lines */
+  background-image:
+    linear-gradient(transparent 0 2.65rem, var(--kk-red) 2.65rem calc(2.65rem + 2px), transparent calc(2.65rem + 2px)),
+    repeating-linear-gradient(transparent 0 1.6rem, rgba(96, 130, 200, 0.28) 1.6rem calc(1.6rem + 1px));
+  background-position: 0 0, 0 2.9rem;
+  border: 2px solid var(--kk-ink);
+  box-shadow: var(--kk-shadow);
+  color: var(--kk-ink);
+}
+
+.kk-card::before {
+  content: '';
+  position: absolute;
+  top: -0.7rem;
+  left: 40%;
+  width: 5rem;
+  height: 1.35rem;
+  background: var(--kk-tape);
+  border-left: 1px dashed var(--kk-shadow-color);
+  border-right: 1px dashed var(--kk-shadow-color);
+  transform: rotate(-3deg);
+}
+
+.kk-card__title {
+  margin: 0 0 1rem;
+  font-family: var(--kk-font-type);
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.kk-card .photo-meta {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  font-family: var(--kk-font-type);
+}
+
+.kk-card .photo-meta li {
+  display: grid;
+  grid-template-columns: 8.5em 1fr;
+  gap: 0 0.5rem;
+  padding: 0;
+  border: 0;
+  line-height: 1.6rem;
+}
+
+.kk-card .photo-meta__label {
+  font-family: var(--kk-font-type);
+  font-size: 0.95rem;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--kk-ink-dim);
+}
+
+.kk-card .photo-meta__value {
+  text-align: left;
+  font-family: var(--kk-font-type);
+  font-size: 0.95rem;
+  color: var(--kk-ink);
+  overflow-wrap: anywhere;
+}
+
+.kk-card .photo-meta__value a:not(.tag) {
+  color: var(--kk-ink);
+  border-bottom: 2px solid var(--kk-ink);
+}
+
+/* Tags: die-cut stickers stuck onto the card, over its bottom edge */
+.kk-card .photo-meta li.photo-meta__tags-row {
+  grid-template-columns: 1fr;
+  margin-top: 0.75rem;
+}
+
+.kk-card .photo-meta__tags-row .photo-meta__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.kk-card .photo-meta__tags {
+  display: flex;
+  flex-wrap: wrap;
+  /* never stretch: a sticker is as tall as its text */
+  align-self: start;
+  align-items: center;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 0.6rem 0.5rem;
+  position: relative;
+  z-index: 1;
+}
+
+.kk-card .photo-meta__tags a.tag.kk-sticker {
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.95rem;
+  letter-spacing: 0;
+}
+
+.kk-sticker::before,
+.tag.kk-sticker + .tag.kk-sticker::before {
+  content: none;
+}
+
+/* The stamp sits on its own line under the heading, right-aligned; on a
+   card wide enough for both, it is pressed onto the heading's right end.
+   Either way it stays fully on the card, as a real stamp would. */
+.kk-card {
+  container: kk-card / inline-size;
+}
+
+/* Narrow cards: the stamp sits bottom right, under the rows */
+.kk-card .kk-stamp {
+  display: block;
+  width: max-content;
+  margin: 0.75rem 0.25rem 0.25rem auto;
+  /* small and only slightly tilted, so beside the header it stays inside
+     the header band and never covers the first row */
+  font-size: 0.85rem;
+  transform: rotate(-6deg);
+  pointer-events: none;
+}
+
+/* Wide cards: next to the header, as soon as heading (~188px), a gap and
+   the rotated stamp (~130px) fit side by side */
+@container kk-card (min-width: 21rem) {
+  .kk-card .kk-stamp {
+    position: absolute;
+    margin: 0;
+    right: 1rem;
+    /* straddles the red rule: the date above it, the frame hanging below */
+    top: 1.15rem;
+  }
+}
+
+@media (min-width: 48em) {
+  .photo-detail__body > .kk-card {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    /* straight: EXIF values never tilt */
+    /* the card's top edge level with the top of the title letters: Anton's
+       capitals start 0.0625em below the line box (line-height 1) */
+    margin-top: calc(0.0625 * var(--kk-detail-title-size));
+  }
+
+  .kk-card .photo-meta {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+/* Hand-drawn arrow links */
+.kk-arrow-link {
+  font-family: var(--kk-font-type);
+  color: var(--kk-ink);
+  border-bottom: 2px solid var(--kk-ink);
+}
+
+.kk-arrow {
+  display: inline-block;
+  font-family: var(--kk-font-head);
+  font-size: 1.4em;
+  line-height: 1;
+  color: var(--kk-red);
+  transform: rotate(-8deg) translateY(1px);
+}
+
+.photo-backlinks__title {
+  font-family: var(--kk-font-type);
+}
+
+.photo-backlinks__list a {
+  font-family: var(--kk-font-type);
+  font-size: 0.95rem;
+}
+
+/* a.tag (editorial) outranks the sticker colours; restate them for links */
+a.tag.kk-sticker {
+  color: var(--kk-ink);
+}
+
+a.tag.kk-sticker--red,
+a.tag.kk-sticker--red:hover {
+  color: var(--kk-on-red);
+}
+
+a.tag.kk-sticker--brown,
+a.tag.kk-sticker--brown:hover {
+  color: #f6f3ed;
+}
+
+/* --------------------------------------------------------------------------
+   Sticker walls: tag and location indexes
+   -------------------------------------------------------------------------- */
+
+.kk-sticker-wall {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1.25rem 1rem;
+  padding: var(--space-lg) 0.5rem;
+}
+
+.kk-sticker-wall .kk-sticker {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45em;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.kk-sticker-wall .kk-sticker:nth-child(3n + 1) { transform: rotate(-3deg); }
+.kk-sticker-wall .kk-sticker:nth-child(3n + 2) { transform: rotate(2deg); }
+.kk-sticker-wall .kk-sticker:nth-child(3n) { transform: rotate(-1deg); }
+
+.kk-sticker--s { font-size: 1rem; }
+.kk-sticker--m { font-size: 1.35rem; }
+.kk-sticker--l { font-size: 1.8rem; }
+
+@media (max-width: 39.999em) {
+  .kk-sticker--m { font-size: 1.15rem; }
+  .kk-sticker--l { font-size: 1.35rem; }
+}
+
+.kk-sticker__count {
+  font-family: var(--kk-font-type);
+  font-size: 0.7em;
+}
+
+@media (hover: hover) {
+  .kk-sticker-wall .kk-sticker:hover {
+    transform: rotate(0) translate(-1px, -1px);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Blog and simple pages: typewritten, cut-out headlines, stickers
+   -------------------------------------------------------------------------- */
+
+.post-list__title,
+.post-header h1,
+.page-body h1 {
+  font-family: var(--kk-font-head);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.post-header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+.post-header__date {
+  font-family: var(--kk-font-type);
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: var(--kk-ink-dim);
+}
+
+.post-header h1 {
+  display: inline-block;
+  background: var(--kk-ink);
+  color: var(--kk-paper);
+  padding: 0.08em 0.4em;
+  box-shadow: 4px 4px 0 var(--kk-red);
+  transform: rotate(-1deg);
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.post-body,
+.page-body {
+  font-family: var(--kk-font-body);
+  color: var(--kk-ink);
+}
+
+/* Section headings stay quieter than the h1: h2 is a strip of
+   label-maker tape, h3 a typewritten line with a red arrow. */
+.post-body h2,
+.page-body h2 {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: var(--space-xl);
+  margin-bottom: var(--space-md);
+  padding: 0.3em 0.8em 0.25em;
+  font-family: var(--kk-font-body);
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.35;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  background: var(--kk-ink);
+  color: var(--kk-paper);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+  clip-path: polygon(0 0, 100% 0, 99% 50%, 100% 100%, 0 100%, 1% 50%);
+  rotate: -1deg;
+  overflow-wrap: anywhere;
+}
+
+/* A link in the tape keeps the tape's colours: red on ink would fail AA */
+.post-body h2 a,
+.page-body h2 a {
+  color: inherit;
+  background-image: none;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.post-body h2 a:hover,
+.page-body h2 a:hover {
+  color: inherit;
+  text-decoration-thickness: 2px;
+}
+
+.post-body h3,
+.page-body h3 {
+  margin-top: var(--space-lg);
+  margin-bottom: var(--space-sm);
+  font-family: var(--kk-font-type);
+  font-weight: 400;
+  font-size: 1.2rem;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.post-body h3::before,
+.page-body h3::before {
+  content: '\25B8\00a0';
+  color: var(--kk-red-text);
+}
+
+.post-body blockquote,
+.page-body blockquote {
+  border-left: 8px solid var(--kk-red);
+  background: var(--kk-paper-light);
+  border-top: 2px solid var(--kk-ink);
+  border-right: 2px solid var(--kk-ink);
+  border-bottom: 2px solid var(--kk-ink);
+  box-shadow: var(--kk-shadow);
+  padding: var(--space-md) var(--space-lg);
+  font-family: var(--kk-font-type);
+}
+
+/* Even space inside the box: the paragraphs' own margins would otherwise
+   add an empty-looking line at the bottom */
+.post-body blockquote > :first-child,
+.page-body blockquote > :first-child {
+  margin-top: 0;
+}
+
+.post-body blockquote > :last-child,
+.page-body blockquote > :last-child {
+  margin-bottom: 0;
+}
+
+.post-list__tags .tag.kk-sticker {
+  margin: 0 0.5rem 0.5rem 0;
+}
+
+.post-list__tags .tag.kk-sticker--red { color: var(--kk-on-red); }
+.post-list__tags .tag.kk-sticker--brown { color: #f6f3ed; }
+.post-list__tags .tag.kk-sticker:not(.kk-sticker--red):not(.kk-sticker--brown) {
+  color: var(--kk-ink);
+}
+
+/* --------------------------------------------------------------------------
+   Blog index: the contents page of an issue. The newest post is the lead
+   story, pasted-in photo and all; the rest is a numbered contents list.
+   -------------------------------------------------------------------------- */
+
+.kk-lead {
+  display: grid;
+  gap: 1.5rem 2.5rem;
+  margin: var(--space-md) 0 3.5rem;
+}
+
+@media (min-width: 48em) {
+  .kk-lead {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+}
+
+/* No photo: the text gets the whole width, no empty frame */
+.kk-lead--text {
+  grid-template-columns: 1fr;
+  max-width: var(--content-narrow);
+}
+
+.kk-lead__photo {
+  position: relative;
+  display: block;
+  background: var(--kk-paper-light);
+  border: 2px solid var(--kk-ink);
+  padding: 0.6rem;
+  box-shadow: var(--kk-shadow);
+  transform: rotate(-1.5deg);
+}
+
+.kk-lead__photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: var(--kk-ratio, 3 / 2);
+}
+
+/* a strip of tape over the top edge */
+.kk-lead__photo::before {
+  content: '';
+  position: absolute;
+  top: -0.7rem;
+  left: 50%;
+  width: 5rem;
+  height: 1.35rem;
+  translate: -50% 0;
+  rotate: -3deg;
+  background: var(--kk-tape);
+  border-left: 1px dashed var(--kk-shadow-color);
+  border-right: 1px dashed var(--kk-shadow-color);
+}
+
+.kk-lead__kicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+  font-family: var(--kk-font-type);
+  color: var(--kk-ink-dim);
+}
+
+.kk-lead__title {
+  font-family: var(--kk-font-head);
+  font-weight: 400;
+  font-size: clamp(2rem, 5vw, 3rem);
+  line-height: 1.02;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.kk-lead__title a,
+.kk-posts__title a {
+  color: var(--kk-ink);
+  text-decoration: none;
+  /* a red underline that grows on hover and focus */
+  background: linear-gradient(var(--kk-red), var(--kk-red)) 0 100% / 0 0.12em
+    no-repeat;
+  transition: background-size var(--duration-base) var(--ease-out);
+}
+
+.kk-lead__title a:hover,
+.kk-lead__title a:focus-visible,
+.kk-posts__title a:hover,
+.kk-posts__title a:focus-visible {
+  color: var(--kk-ink);
+  background-size: 100% 0.12em;
+}
+
+.kk-lead__summary {
+  font-family: var(--kk-font-body);
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin-bottom: 1rem;
+}
+
+.kk-lead__more {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-family: var(--kk-font-head);
+  font-size: 1.05rem;
+  text-transform: uppercase;
+  color: var(--kk-red-text);
+  text-decoration: none;
+}
+
+.kk-lead__more:hover,
+.kk-lead__more:focus-visible {
+  color: var(--kk-red-text);
+  text-decoration: underline;
+}
+
+.kk-posts-head {
+  margin: 0 0 1.25rem;
+  font-size: inherit;
+}
+
+.kk-posts {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  border-top: 3px solid var(--kk-ink);
+}
+
+.kk-posts__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 1.25rem;
+  padding: 1.4rem 0;
+  border-bottom: 2px dashed var(--kk-rule);
+}
+
+.kk-posts__no {
+  font-family: var(--kk-font-head);
+  font-size: clamp(2.6rem, 8vw, 4rem);
+  line-height: 0.85;
+  color: var(--kk-red-text);
+  min-width: 2ch;
+}
+
+.kk-posts__title {
+  font-family: var(--kk-font-head);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 3.4vw, 1.75rem);
+  line-height: 1.1;
+  text-transform: uppercase;
+  margin: 0 0 0.4rem;
+  overflow-wrap: anywhere;
+}
+
+.kk-posts__summary {
+  font-family: var(--kk-font-body);
+  color: var(--kk-ink);
+  line-height: 1.55;
+  margin: 0 0 0.6rem;
+}
+
+.kk-posts__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  font-family: var(--kk-font-type);
+  color: var(--kk-ink-dim);
+}
+
+.kk-posts__meta .kk-sticker {
+  font-size: 0.85rem;
+}
+
+.kk-posts__meta .tag.kk-sticker--red { color: var(--kk-on-red); }
+.kk-posts__meta .tag.kk-sticker--brown { color: #f6f3ed; }
+.kk-posts__meta .tag.kk-sticker:not(.kk-sticker--red):not(.kk-sticker--brown) {
+  color: var(--kk-ink);
+}
+
+/* Kiezkicker: photos in posts and pages are prints taped onto the page.
+   The photo-card markup is core's; the look is CSS only. No ink box: a
+   bright print edge around a frosted sheet, a soft paper shadow and two
+   strips of torn tape across the top corners. The print never tilts, and the photo inside is
+   never transformed or filtered. */
+.post-body .photo-card,
+.page-body .photo-card {
+  position: relative;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  overflow: visible;
+}
+
+/* The print and its caption form one centred column as wide as the
+   photo, so portrait photos become narrower prints. */
+.photo-card a {
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
+  justify-content: center;
+}
+
+.photo-card__image {
+  position: relative;
+  overflow: visible;
+  /* A bright print edge, drawn as an inset ring as wide as the padding,
+     around a frosted sheet: the dotted page behind it blurred and tinted
+     with the mode's own paper (cream in light, warm brown in Flutlicht).
+     Photos keep their print look in both modes; transparent parts of a
+     picture show the sheet, never a bright block. The background also
+     replaces the base styles' placeholder. */
+  padding: 0.4rem;
+  background: color-mix(in srgb, var(--kk-paper-light) 55%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow:
+    inset 0 0 0 0.4rem var(--kk-print),
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    0 12px 26px -12px rgba(30, 20, 10, 0.5);
+}
+
+.photo-card__image img {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(80vh, 44rem);
+  margin-inline: auto;
+}
+
+/* Packing tape with torn ends, over the print's top corners */
+.photo-card__image::before,
+.photo-card__image::after,
+.post-body p:has(> img)::before,
+.post-body p:has(> img)::after,
+.page-body p:has(> img)::before,
+.page-body p:has(> img)::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  top: -0.6rem;
+  width: 7.5rem;
+  height: 2.1rem;
+  background: var(--kk-tape-strong);
+  box-shadow: 0 1px 2px var(--kk-tape-edge);
+  pointer-events: none;
+  clip-path: polygon(
+    0 0, 4% 18%, 0 36%, 5% 55%, 1% 75%, 4% 100%,
+    100% 100%, 96% 80%, 100% 62%, 95% 44%, 100% 25%, 96% 0
+  );
+}
+
+.photo-card__image::before {
+  left: -2.2rem;
+  rotate: -38deg;
+}
+
+.photo-card__image::after {
+  right: -2.2rem;
+  rotate: 38deg;
+}
+
+.photo-card__info {
+  padding: 0.9rem 0.2rem 0;
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-xs) 0.75rem;
+}
+
+.photo-card__title {
+  display: inline-block;
+  background: var(--kk-red);
+  color: var(--kk-on-red);
+  font-family: var(--kk-font-body);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  padding: 0.2em 0.7em 0.15em;
+}
+
+.photo-card__meta {
+  font-family: var(--kk-font-type);
+  color: var(--kk-ink-dim);
+  white-space: normal;
+}
+
+/* Plain Markdown images: the same print, centred; the tape strips are the
+   paragraph's own pseudo-elements, laid into the image's grid cell. */
+.post-body p:has(> img),
+.page-body p:has(> img) {
+  display: grid;
+  grid-template-columns: minmax(0, max-content);
+  justify-content: center;
+  margin-block: var(--space-xl);
+}
+
+.post-body p:has(> img) img,
+.page-body p:has(> img) img {
+  grid-area: 1 / 1;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(80vh, 44rem);
+  box-sizing: border-box;
+  /* the same print edge and frosted sheet as on .photo-card__image */
+  padding: 0.4rem;
+  background: color-mix(in srgb, var(--kk-paper-light) 55%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow:
+    inset 0 0 0 0.4rem var(--kk-print),
+    0 1px 2px rgba(0, 0, 0, 0.18),
+    0 12px 26px -12px rgba(30, 20, 10, 0.5);
+}
+
+.post-body p:has(> img)::before,
+.page-body p:has(> img)::before {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: start;
+  margin-left: -2.2rem;
+  rotate: -38deg;
+}
+
+.post-body p:has(> img)::after,
+.page-body p:has(> img)::after {
+  position: relative;
+  grid-area: 1 / 1;
+  align-self: start;
+  justify-self: end;
+  margin-right: -2.2rem;
+  rotate: 38deg;
+}
+
+/* Phones: smaller tape, pulled in, so nothing reaches past the window */
+@media (max-width: 60em) {
+  .photo-card__image::before,
+  .photo-card__image::after,
+  .post-body p:has(> img)::before,
+  .post-body p:has(> img)::after,
+  .page-body p:has(> img)::before,
+  .page-body p:has(> img)::after {
+    width: 4.5rem;
+    height: 1.6rem;
+  }
+
+  .photo-card__image::before {
+    left: -1rem;
+  }
+
+  .photo-card__image::after {
+    right: -1rem;
+  }
+
+  .post-body p:has(> img)::before,
+  .page-body p:has(> img)::before {
+    margin-left: -1rem;
+  }
+
+  .post-body p:has(> img)::after,
+  .page-body p:has(> img)::after {
+    margin-right: -1rem;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   404: Abseits!
+   -------------------------------------------------------------------------- */
+
+.kk-offside {
+  text-align: left;
+}
+
+.kk-offside__title {
+  font-size: clamp(3rem, 16vw, 8rem);
+  margin: var(--space-xl) 0 var(--space-md);
+}
+
+.kk-offside__code {
+  font-family: var(--kk-font-type);
+  font-size: 1.1rem;
+  color: var(--kk-ink-dim);
+}
+
+.kk-offside .error-page__message {
+  font-family: var(--kk-font-type);
+}
+
+.kk-offside .error-page__links {
+  justify-content: flex-start;
+}
+
+/* --------------------------------------------------------------------------
+   Tape on big photos: the detail page and the lightbox get the same two
+   strips as the pasted-in thumbnails. The tape lies over the frame; the
+   photo itself is never transformed.
+   -------------------------------------------------------------------------- */
+
+.photo-detail__image {
+  position: relative;
+}
+
+.photo-detail__image::before,
+.photo-detail__image::after,
+.kk-lb-tape::before,
+.kk-lb-tape::after {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: -0.8rem;
+  width: clamp(4rem, 12vw, 7rem);
+  height: clamp(1.25rem, 3vw, 1.7rem);
+  background: var(--kk-tape);
+  border-left: 1px dashed var(--kk-shadow-color);
+  border-right: 1px dashed var(--kk-shadow-color);
+  pointer-events: none;
+}
+
+.photo-detail__image::before,
+.kk-lb-tape::before {
+  left: clamp(0.75rem, 3vw, 2rem);
+  transform: rotate(-5deg);
+}
+
+.photo-detail__image::after,
+.kk-lb-tape::after {
+  right: clamp(0.75rem, 3vw, 2rem);
+  transform: rotate(4deg);
+}
+
+/* Sized to the displayed image by lightbox.js */
+.kk-lb-tape {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+/* Zoomed in, the tape would scale with the photo: take it off */
+.pswp--zoomed-in .kk-lb-tape {
+  opacity: 0;
+}

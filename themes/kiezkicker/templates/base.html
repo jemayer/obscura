@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site.title }}{% if site.subtitle %} - {{ site.subtitle }}{% endif %}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ site.description or site.title }}{% endblock %}">
+  <meta name="generator" content="Obscura {{ build_timestamp }}" data-theme="{{ site.theme }}" data-version="{{ obscura_version }}">
+
+  {% block og_meta %}{% endblock %}
+
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/theme/images/favicon.svg' | url }}">
+  <link rel="alternate" type="application/rss+xml" title="{{ site.title }} RSS" href="{{ '/feed.xml' | url }}">
+  <link rel="stylesheet" href="{{ '/assets/theme/css/fonts.css' | url }}">
+  <link rel="stylesheet" href="{{ '/assets/theme/css/style.css' | url }}">
+  <link rel="stylesheet" href="{{ '/assets/vendor/photoswipe/photoswipe.css' | url }}">
+  <link rel="stylesheet" href="{{ '/assets/theme/css/lightbox.css' | url }}">
+
+  <script>
+    // Apply saved theme before first paint to prevent flash
+    (function() {
+      var t = localStorage.getItem('theme');
+      if (t) document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  {#- One magazine sheet: on wide screens it lies on a desk with a shadow,
+      on narrow ones it fills the window (see .kk-page in style.css) -#}
+  <div class="kk-page">
+  <div class="kk-tape-stripe" aria-hidden="true"></div>
+  <header class="site-header">
+    <div class="site-title kk-ransom">
+      {#- Ransom-note title: one cut-out per character, grouped by word so a
+          word never breaks, with no whitespace between the spans, so the
+          link's text still reads exactly as site.title. -#}
+      <a href="{{ '/' | url }}" aria-label="{{ site.title }}{% if site.subtitle %} - {{ site.subtitle }}{% endif %}">{% for word in site.title.split(' ') %}{% if not loop.first %}<span class="kk-ransom__l kk-ransom__l--space"> </span>{% endif %}<span class="kk-ransom__w">{% for ch in word | graphemes %}<span class="kk-ransom__l">{{ ch }}</span>{% endfor %}</span>{% endfor %}{% if site.subtitle %} <span class="site-title__separator">-</span> <span class="site-title__subtitle">{{ site.subtitle }}</span>{% endif %}</a>
+    </div>
+    <nav class="site-nav" id="site-nav">
+      {% for item in nav_items %}
+      <a href="{{ item.href }}"{% if item.navKey and nav_current == item.navKey %} aria-current="page"{% endif %}{% if item.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
+      {% endfor %}
+      <button class="theme-toggle" type="button" aria-label="Toggle Flutlicht (dark mode)" title="Flutlicht an/aus">
+        <span class="kk-ball" aria-hidden="true">⚽</span>
+      </button>
+    </nav>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <span class="nav-toggle__line"></span>
+      <span class="nav-toggle__line"></span>
+    </button>
+  </header>
+
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      {% include "partials/social-icons.html" %}
+      <span>&copy; {{ current_year }} {{ site.title }}</span>
+      <span>Built with <a href="https://github.com/jemayer/obscura">Obscura</a> {{ build_timestamp }}. Less webpack, more f‑stop!</span>
+      <span class="kk-footer__zine">Kopiert, getackert, verteilt.</span>
+    </div>
+  </footer>
+  <div class="kk-tape-stripe" aria-hidden="true"></div>
+  </div>
+
+  <script type="module">
+    import PhotoSwipe from '{{ '/assets/vendor/photoswipe/photoswipe.esm.min.js' | url }}';
+    window.PhotoSwipe = PhotoSwipe;
+  </script>
+  <script src="{{ '/assets/theme/js/lightbox.js' | url }}" defer></script>
+  <script>
+    (function() {
+      var btn = document.querySelector('.theme-toggle');
+      if (!btn) return;
+      btn.addEventListener('click', function() {
+        var root = document.documentElement;
+        var current = root.getAttribute('data-theme');
+        var isDark = current === 'dark' ||
+          (!current && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var next = isDark ? 'light' : 'dark';
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+      });
+    })();
+  </script>
+  <script src="{{ '/assets/theme/js/gallery-layout.js' | url }}"></script>
+  <script>
+    // Mobile nav toggle
+    (function() {
+      var toggle = document.querySelector('.nav-toggle');
+      var nav = document.querySelector('#site-nav');
+      if (!toggle || !nav) return;
+
+      var focusableEls = nav.querySelectorAll('a, button');
+      var firstFocusable = focusableEls[0];
+      var lastFocusable = focusableEls[focusableEls.length - 1];
+
+      function openNav() {
+        toggle.setAttribute('aria-expanded', 'true');
+        toggle.setAttribute('aria-label', 'Close menu');
+        nav.classList.add('is-open');
+        document.documentElement.classList.add('nav-open');
+        firstFocusable.focus();
+      }
+
+      function closeNav() {
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-label', 'Open menu');
+        nav.classList.remove('is-open');
+        document.documentElement.classList.remove('nav-open');
+        toggle.focus();
+      }
+
+      function isOpen() {
+        return toggle.getAttribute('aria-expanded') === 'true';
+      }
+
+      toggle.addEventListener('click', function() {
+        isOpen() ? closeNav() : openNav();
+      });
+
+      // Close on Escape
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && isOpen()) closeNav();
+      });
+
+      // Trap focus within open nav
+      nav.addEventListener('keydown', function(e) {
+        if (e.key !== 'Tab' || !isOpen()) return;
+        if (e.shiftKey && document.activeElement === firstFocusable) {
+          e.preventDefault();
+          lastFocusable.focus();
+        } else if (!e.shiftKey && document.activeElement === lastFocusable) {
+          e.preventDefault();
+          firstFocusable.focus();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

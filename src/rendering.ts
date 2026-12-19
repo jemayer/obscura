@@ -46,7 +46,8 @@ export interface RenderingEngine {
 
 /**
  * Create and configure the Nunjucks rendering environment.
- * Template search order: theme templates first, then fallback base templates.
+ * Only the active theme's templates/ folder is searched: every theme brings
+ * all the templates the build renders.
  */
 export function createRenderingEngine(
   themeTemplatesDir: string,
@@ -81,6 +82,14 @@ export function createRenderingEngine(
     ':' +
     String(now.getSeconds()).padStart(2, '0');
   env.addGlobal('build_timestamp', ts);
+
+  // Build month: "MM/YYYY", local time like build_timestamp.
+  env.addGlobal(
+    'build_month',
+    String(now.getMonth() + 1).padStart(2, '0') +
+      '/' +
+      String(now.getFullYear()),
+  );
 
   // Obscura version — read from package.json at startup. Used by the
   // recovery tool to negotiate parsing compatibility (see ADR-015).
@@ -140,6 +149,17 @@ export function createRenderingEngine(
     return new nunjucks.runtime.SafeString(
       responsiveImg(photo as Photo, siteConfig.base_path, cssClass),
     );
+  });
+
+  // Split text into user-perceived characters, keeping emoji and combining
+  // marks whole (Nunjucks' `list` splits UTF-16 code units):
+  // {% for ch in word | graphemes %}
+  const graphemeSegmenter = new Intl.Segmenter(undefined, {
+    granularity: 'grapheme',
+  });
+  env.addFilter('graphemes', (str: unknown) => {
+    if (typeof str !== 'string') return [];
+    return Array.from(graphemeSegmenter.segment(str), (s) => s.segment);
   });
 
   // Extract bare photo slug from namespaced slug: {{ photo.slug | bareslug }}
@@ -308,6 +328,7 @@ export async function renderHomepage(
     'homepage.html',
     {
       recent_photos: allPhotos,
+      galleries: galleries.filter((g) => g.listed),
       homepage_content: processedContent,
       hero: heroImage,
       recent_posts: recentPosts,
@@ -366,16 +387,27 @@ export async function renderPhotoPage(
   );
 }
 
-/** Render the blog index (/blog/) */
+/**
+ * Render the blog index (/blog/). Themes also get `post_photos`: each post's
+ * first embedded photo (the one used as its og:image), or null, by slug.
+ */
 export async function renderBlogIndex(
   engine: RenderingEngine,
   posts: readonly BlogPost[],
+  galleries: readonly Gallery[],
   distDir: string,
 ): Promise<void> {
+  const photoIndex = buildPhotoIndex(galleries);
+  const postPhotos: Record<string, Photo | null> = {};
+  for (const post of posts) {
+    const firstRef = post.referencedPhotos[0];
+    postPhotos[post.slug] =
+      (firstRef ? photoIndex.get(firstRef)?.photo : undefined) ?? null;
+  }
   await renderToFile(
     engine,
     'blog-index.html',
-    { posts },
+    { posts, post_photos: postPhotos },
     distDir,
     'blog/index.html',
   );
@@ -584,7 +616,7 @@ export async function renderAll(
   }
 
   // Blog
-  await renderBlogIndex(engine, posts, distDir);
+  await renderBlogIndex(engine, posts, galleries, distDir);
   for (const post of posts) {
     await renderBlogPost(engine, post, galleries, distDir);
   }

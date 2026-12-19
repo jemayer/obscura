@@ -1,0 +1,223 @@
+/**
+ * The theme contract: checks every built-in theme must pass. Themes are
+ * discovered from themes/*\/manifest.yaml, so a new theme is tested here
+ * without touching this file.
+ */
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { existsSync } from 'node:fs';
+import { readdir, readFile } from 'node:fs/promises';
+import { relative, resolve } from 'node:path';
+import * as cheerio from 'cheerio';
+import {
+  REQUIRED_TEMPLATES,
+  builtinThemes,
+  buildFixtureWithTheme,
+  removeWorkDir,
+  themeDir,
+  type FixtureBuild,
+} from './helpers/themes.js';
+
+const BASE_URL = 'https://test.example.com';
+
+async function filesUnder(dir: string, ext: string): Promise<string[]> {
+  const entries = await readdir(dir, { recursive: true, withFileTypes: true });
+  return entries
+    .filter((e) => e.isFile() && e.name.endsWith(ext))
+    .map((e) => resolve(e.parentPath, e.name));
+}
+
+async function load(
+  distDir: string,
+  page: string,
+): Promise<cheerio.CheerioAPI> {
+  return cheerio.load(await readFile(resolve(distDir, page), 'utf-8'));
+}
+
+/** The text of a meta value row whose label is exactly `label`. */
+function metaRow(
+  $: cheerio.CheerioAPI,
+  label: string,
+): cheerio.Cheerio<never> | undefined {
+  const match = $('.photo-meta__label')
+    .filter((_, el) => $(el).text().trim() === label)
+    .first();
+  if (match.length === 0) return undefined;
+  return match
+    .parent()
+    .find('.photo-meta__value')
+    .first() as cheerio.Cheerio<never>;
+}
+
+describe.each(builtinThemes())('theme contract: %s', (theme) => {
+  let site: FixtureBuild;
+  let subPathSite: FixtureBuild;
+  let htmlFiles: string[];
+
+  beforeAll(async () => {
+    site = await buildFixtureWithTheme(theme);
+    subPathSite = await buildFixtureWithTheme(theme, {
+      siteYaml: { base_url: `${BASE_URL}/sub/` },
+    });
+    htmlFiles = await filesUnder(site.distDir, '.html');
+  }, 120_000);
+
+  afterAll(async () => {
+    await removeWorkDir(site.workDir);
+    await removeWorkDir(subPathSite.workDir);
+  });
+
+  it('has every required template', () => {
+    for (const template of REQUIRED_TEMPLATES) {
+      expect(
+        existsSync(resolve(themeDir(theme), 'templates', template)),
+        template,
+      ).toBe(true);
+    }
+  });
+
+  it('builds successfully', () => {
+    expect(site.result.success).toBe(true);
+    expect(subPathSite.result.success).toBe(true);
+  });
+
+  it('renders every sitemap URL, the 404 page and the feed', async () => {
+    const $ = cheerio.load(
+      await readFile(resolve(site.distDir, 'sitemap.xml'), 'utf-8'),
+      { xml: true },
+    );
+    const locs = $('url > loc')
+      .map((_, el) => $(el).text().trim())
+      .get();
+    expect(locs.length).toBeGreaterThan(0);
+    for (const loc of locs) {
+      const path = decodeURI(loc.slice(BASE_URL.length));
+      expect(
+        existsSync(resolve(site.distDir, '.' + path, 'index.html')),
+        loc,
+      ).toBe(true);
+    }
+    expect(existsSync(resolve(site.distDir, '404.html'))).toBe(true);
+    expect(existsSync(resolve(site.distDir, 'feed.xml'))).toBe(true);
+  });
+
+  it('emits the generator tag on every page', async () => {
+    for (const file of htmlFiles) {
+      const $ = cheerio.load(await readFile(file, 'utf-8'));
+      const meta = $('meta[name="generator"]');
+      const where = relative(site.distDir, file);
+      expect(meta.attr('content') ?? '', where).toMatch(/^Obscura /u);
+      expect(meta.attr('data-theme'), where).toBe(theme);
+      expect(meta.attr('data-version') ?? '', where).not.toBe('');
+    }
+  });
+
+  it('emits the responsive viewport tag on every page', async () => {
+    for (const file of htmlFiles) {
+      const $ = cheerio.load(await readFile(file, 'utf-8'));
+      expect(
+        $('meta[name="viewport"]').attr('content') ?? '',
+        relative(site.distDir, file),
+      ).toContain('width=device-width');
+    }
+  });
+
+  it('makes no third-party requests', async () => {
+    const isThirdParty = (url: string | undefined): boolean =>
+      url !== undefined &&
+      /^https?:\/\//u.test(url) &&
+      !url.startsWith(BASE_URL);
+    for (const file of htmlFiles) {
+      const $ = cheerio.load(await readFile(file, 'utf-8'));
+      const where = relative(site.distDir, file);
+      const urls = [
+        ...$('link[href]')
+          .map((_, el) => $(el).attr('href'))
+          .get(),
+        ...$('script[src]')
+          .map((_, el) => $(el).attr('src'))
+          .get(),
+        ...$('img[src]')
+          .map((_, el) => $(el).attr('src'))
+          .get(),
+        ...$('source[srcset]')
+          .map((_, el) => $(el).attr('srcset'))
+          .get(),
+      ];
+      // Canonical and alternate links name the site's own URLs, not requests.
+      const requested = urls.filter(isThirdParty);
+      expect(requested, where).toEqual([]);
+    }
+    for (const css of await filesUnder(
+      resolve(site.distDir, 'assets', 'theme'),
+      '.css',
+    )) {
+      const text = await readFile(css, 'utf-8');
+      expect(text, css).not.toMatch(/@import/u);
+      expect(text, css).not.toMatch(/url\(\s*['"]?https?:/u);
+    }
+  });
+
+  it('uses relative asset URLs in CSS', async () => {
+    for (const css of await filesUnder(
+      resolve(subPathSite.distDir, 'assets', 'theme'),
+      '.css',
+    )) {
+      const text = await readFile(css, 'utf-8');
+      expect(text, css).not.toMatch(/url\(\s*['"]?\//u);
+    }
+  });
+
+  describe('keeps the recovery hooks', () => {
+    it('on every page', async () => {
+      for (const file of htmlFiles) {
+        if (file.endsWith('404.html')) continue;
+        const $ = cheerio.load(await readFile(file, 'utf-8'));
+        const where = relative(site.distDir, file);
+        expect($('header .site-title a').text().trim(), where).toMatch(
+          /^Test Site/u,
+        );
+        expect($('nav.site-nav > a[href]').length, where).toBeGreaterThan(0);
+      }
+    });
+
+    it('on the homepage', async () => {
+      const $ = await load(site.distDir, 'index.html');
+      expect($('img.hero__image').length).toBe(1);
+    });
+
+    it('on a gallery page', async () => {
+      const $ = await load(site.distDir, 'photography/test-gallery/index.html');
+      expect($('h1').first().text().trim()).toBe('Test Gallery');
+      expect($('.page-subtitle, .gallery-content').length).toBeGreaterThan(0);
+    });
+
+    it('on a photo page', async () => {
+      const $ = await load(
+        site.distDir,
+        'photography/test-gallery/test-photo/index.html',
+      );
+      expect($('.photo-detail__title').first().text().trim()).toBe(
+        'Test Photo',
+      );
+      expect($('.photo-detail__image img[src]').length).toBe(1);
+      for (const label of ['Date', 'Camera', 'Location', 'Tags']) {
+        expect(metaRow($, label), label).toBeDefined();
+      }
+      const tags = metaRow($, 'Tags')?.find('a.tag');
+      expect(tags?.first().text().trim()).toBe('test');
+    });
+
+    it('on a blog post', async () => {
+      const $ = await load(site.distDir, 'blog/hello-world/index.html');
+      expect($('article h1').first().text().trim()).toBe('Hello World');
+      expect($('article time[datetime]').length).toBeGreaterThan(0);
+      expect($('.post-body div.photo-card a[href]').length).toBe(1);
+      expect($('.post-list__tags .tag').first().text().trim()).toBe('test');
+    });
+
+    it('on a simple page', async () => {
+      const $ = await load(site.distDir, 'about/index.html');
+      expect($('.page-body').length).toBe(1);
+    });
+  });
+});

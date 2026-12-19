@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% set nav_current = 'tags' %}
+
+{% block title %}Tags — {{ site.title }}{% endblock %}
+
+{% block content %}
+<div class="content">
+  <h1 class="page-title">Tags</h1>
+
+  {% if tag_pages.length %}
+  {% set sorted_pages = tag_pages | sort(true, false, "photos.length") %}
+  {% set max_count = sorted_pages[0].photos.length %}
+  <div class="kk-sticker-wall">
+    {% for tp in sorted_pages %}
+    {% set n = tp.photos.length %}
+    {% if n * 3 <= max_count %}{% set size = 's' %}{% elif n * 3 <= max_count * 2 %}{% set size = 'm' %}{% else %}{% set size = 'l' %}{% endif %}
+    <a class="kk-sticker kk-sticker--{{ size }}{% if loop.index % 3 == 2 %} kk-sticker--red{% elif loop.index % 3 == 0 %} kk-sticker--brown{% endif %}" href="{{ ('/tags/' + tp.slug + '/') | url }}">
+      <span class="kk-sticker__name">{{ tp.tag }}</span>
+      <span class="kk-sticker__count" aria-label="{{ n }} photo{{ 's' if n != 1 }}">{{ n }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
