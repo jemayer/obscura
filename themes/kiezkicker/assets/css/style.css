@@ -1507,6 +1507,11 @@ a.tag:hover {
   line-height: 1;
 }
 
+/* The menu's own X exists only on phones (see below) */
+.site-nav__close {
+  display: none;
+}
+
 /* --------------------------------------------------------------------------
    Mobile Navigation — a sheet of zine paper (paper and ink swap by
    themselves in Flutlicht, so one rule set serves both modes)
@@ -1542,17 +1547,10 @@ a.tag:hover {
     transform-origin: center;
   }
 
-  /* X state, ink on the paper sheet */
-  .nav-toggle[aria-expanded="true"] .nav-toggle__line {
-    background: var(--kk-ink);
-  }
-
-  .nav-toggle[aria-expanded="true"] .nav-toggle__line:first-child {
-    transform: translateY(3.75px) rotate(45deg);
-  }
-
-  .nav-toggle[aria-expanded="true"] .nav-toggle__line:last-child {
-    transform: translateY(-3.75px) rotate(-45deg);
+  /* Open, the menu has its own X under the links (.site-nav__close);
+     the burger waits under the sheet */
+  .nav-toggle[aria-expanded="true"] {
+    visibility: hidden;
   }
 
   /* Overlay nav */
@@ -1564,8 +1562,13 @@ a.tag:hover {
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: var(--space-xl);
+    gap: 1.15rem;
+    /* frosted paper: the page shows through, blurred; plain paper where
+       color-mix is missing */
     background: var(--kk-paper);
+    background: color-mix(in srgb, var(--kk-paper) 78%, transparent);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
     opacity: 0;
     visibility: hidden;
     transition: opacity var(--duration-slow) var(--ease-out),
@@ -1579,13 +1582,8 @@ a.tag:hover {
                 visibility 0s linear 0s;
   }
 
-  /* Nav links, large */
+  /* Nav links fade and rise in (their cut-out look is further down) */
   .site-nav a {
-    font-family: var(--font-display);
-    font-size: var(--font-size-xl);
-    text-transform: none;
-    letter-spacing: var(--letter-spacing-tight);
-    color: var(--kk-ink);
     opacity: 0;
     transform: translateY(1rem);
     transition: opacity var(--duration-base) var(--ease-out),
@@ -1604,17 +1602,8 @@ a.tag:hover {
   .site-nav.is-open a:nth-child(3) { transition-delay: 250ms; }
   .site-nav.is-open a:nth-child(4) { transition-delay: 300ms; }
 
-  .site-nav a:hover,
-  .site-nav a:focus-visible {
-    color: var(--kk-red-text);
-  }
-
   .site-nav a::after {
     display: none;
-  }
-
-  .site-nav a[aria-current="page"] {
-    color: var(--kk-ink);
   }
 
   /* Prevent body scroll when menu is open */
@@ -1977,21 +1966,133 @@ body {
     background: var(--kk-ink);
   }
 
+  /* The open menu is a ransom note: every link a word cut out of a
+     magazine, alternately ink on paper and paper on ink, each a little
+     tilted. Ink and paper swap by themselves in Flutlicht. */
   .site-nav a {
+    --kk-cut-ring: 0 0 0 0 transparent;
+    --kk-cut-shadow: var(--kk-red);
+    --kk-cut-text: var(--kk-paper);
     font-family: var(--kk-font-head);
+    font-size: 2.2rem;
+    line-height: 1.05;
     text-transform: uppercase;
     letter-spacing: 0.02em;
+    padding: 0.06em 0.4em 0.02em;
+    background: var(--kk-ink);
+    color: var(--kk-cut-text);
+    box-shadow: var(--kk-cut-ring), 4px 4px 0 var(--kk-cut-shadow);
+    transition: opacity var(--duration-base) var(--ease-out),
+                transform 0.18s var(--ease-out),
+                box-shadow 0.18s var(--ease-out);
+  }
+
+  .site-nav a:nth-child(even) {
+    --kk-cut-ring: inset 0 0 0 2px var(--kk-ink);
+    --kk-cut-text: var(--kk-ink);
+    background: var(--kk-paper-light);
+    color: var(--kk-cut-text);
+  }
+
+  .site-nav.is-open a:nth-child(4n + 1) { transform: rotate(-2.2deg); }
+  .site-nav.is-open a:nth-child(4n + 2) { transform: rotate(1.6deg); }
+  .site-nav.is-open a:nth-child(4n + 3) { transform: rotate(-0.8deg); }
+  .site-nav.is-open a:nth-child(4n) { transform: rotate(2.4deg); }
+
+  /* The current page: the red cut-out, with an ink shadow */
+  .site-nav a[aria-current="page"] {
+    --kk-cut-ring: 0 0 0 0 transparent;
+    --kk-cut-shadow: var(--kk-ink);
+    --kk-cut-text: #fff;
+    background: var(--kk-red);
+    color: var(--kk-cut-text);
   }
 
   .site-nav a[aria-current="page"]::before {
-    inset: -0.3rem -0.6rem;
-    left: -0.6rem;
-    width: auto;
-    height: auto;
-    top: -0.3rem;
-    background: none;
-    border-color: var(--kk-red);
-    transform: rotate(-3deg);
+    content: none;
+  }
+
+  /* Pointed at or focused, a word straightens and lifts off the page,
+     at once (not after the entrance delay); tapped, it is pressed in.
+     The word keeps its own colour: the general link hover colour would
+     turn dark words dark on their dark paper. */
+  .site-nav.is-open a:hover,
+  .site-nav.is-open a:focus-visible {
+    color: var(--kk-cut-text);
+    transform: rotate(0) translate(-2px, -3px);
+    box-shadow: var(--kk-cut-ring), 7px 8px 0 var(--kk-cut-shadow);
+    transition-delay: 0s;
+  }
+
+  .site-nav.is-open a:focus-visible {
+    outline: 2px dashed var(--kk-ink);
+    outline-offset: 6px;
+  }
+
+  .site-nav.is-open a:active {
+    transform: rotate(0) translate(2px, 2px);
+    box-shadow: var(--kk-cut-ring), 1px 1px 0 var(--kk-cut-shadow);
+    transition-delay: 0s;
+  }
+
+  /* The X: one more cut-out, right under the links */
+  .site-nav__close {
+    display: block;
+    position: relative;
+    width: 3.25rem;
+    height: 3.25rem;
+    margin-top: 0.6rem;
+    padding: 0;
+    border: 0;
+    background: var(--kk-ink);
+    box-shadow: 4px 4px 0 var(--kk-red);
+    cursor: pointer;
+    opacity: 0;
+    transform: translateY(1rem) rotate(-4deg);
+    transition: opacity var(--duration-base) var(--ease-out),
+                transform 0.18s var(--ease-out),
+                box-shadow 0.18s var(--ease-out);
+  }
+
+  .site-nav__close::before,
+  .site-nav__close::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 1.35rem;
+    height: 3px;
+    background: var(--kk-paper);
+    translate: -50% -50%;
+    rotate: 45deg;
+  }
+
+  .site-nav__close::after {
+    rotate: -45deg;
+  }
+
+  .site-nav.is-open .site-nav__close {
+    opacity: 1;
+    transform: rotate(-4deg);
+    transition-delay: 350ms;
+  }
+
+  .site-nav.is-open .site-nav__close:hover,
+  .site-nav.is-open .site-nav__close:focus-visible {
+    transform: rotate(0) translate(-2px, -3px);
+    box-shadow: 7px 8px 0 var(--kk-red);
+    transition-delay: 0s;
+  }
+
+  .site-nav.is-open .site-nav__close:focus-visible {
+    outline: 2px dashed var(--kk-ink);
+    outline-offset: 6px;
+  }
+
+  .site-nav.is-open .site-nav__close:active {
+    transform: rotate(0) translate(2px, 2px);
+    box-shadow: 1px 1px 0 var(--kk-red);
+    transition-delay: 0s;
   }
 
   /* The cut-out title has the line to itself (no subtitle beside the

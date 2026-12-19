@@ -727,44 +727,91 @@ describe('kiezkicker theme', () => {
       );
     }, 60_000);
 
-    it('opens the burger menu as a paper sheet readable in both modes', async () => {
+    it('opens the burger menu as a ransom note on frosted paper', async () => {
       const site = await buildKk();
-      const css = (
-        await readFile(
-          resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
-          'utf-8',
-        )
-      ).replace(/\/\*[\s\S]*?\*\//gu, '');
-      const head = '@media (max-width: 47.999em) {';
-      const parts: string[] = [];
-      let start = css.indexOf(head);
-      while (start >= 0) {
-        const end = css.indexOf('\n}', start);
-        parts.push(css.slice(start, end));
-        start = css.indexOf(head, end);
+      const css = await kkCss(site);
+      const phone = phoneCss(css);
+      // the page shows through, blurred; plain paper where color-mix or the
+      // blur is missing
+      expect(phone).toMatch(
+        /\.site-nav\s*\{[^}]*background:\s*var\(--kk-paper\);\s*background:\s*color-mix\(in srgb, var\(--kk-paper\) 78%, transparent\);[^}]*backdrop-filter:\s*blur\(6px\)/u,
+      );
+      // links are cut-out words: ink and paper swap by themselves in
+      // Flutlicht, so one rule set serves both modes
+      expect(phone).toMatch(
+        /\.site-nav a\s*\{[^}]*--kk-cut-text:\s*var\(--kk-paper\);[^}]*font-family:\s*var\(--kk-font-head\)[^}]*background:\s*var\(--kk-ink\);/u,
+      );
+      expect(phone).toMatch(
+        /\.site-nav a:nth-child\(even\)\s*\{[^}]*--kk-cut-text:\s*var\(--kk-ink\);[^}]*background:\s*var\(--kk-paper-light\)/u,
+      );
+      for (const n of ['4n + 1', '4n + 2', '4n + 3', '4n']) {
+        expect(phone, n).toMatch(
+          new RegExp(
+            `\\.site-nav\\.is-open a:nth-child\\(${n.replace(/\+/gu, '\\+')}\\)\\s*\\{[^}]*transform:\\s*rotate\\(`,
+            'u',
+          ),
+        );
       }
-      const phone = parts.join('\n');
-      // paper and ink swap by themselves in Flutlicht, so one rule set
-      // serves both modes: links never end up the colour of the sheet
+      // the current page is the red cut-out, no marker circle
       expect(phone).toMatch(
-        /\.site-nav\s*\{[^}]*background:\s*var\(--kk-paper\)/u,
-      );
-      expect(phone).toMatch(/\.site-nav a\s*\{[^}]*color:\s*var\(--kk-ink\)/u);
-      expect(phone).toMatch(
-        /\.site-nav a:hover,\s*\.site-nav a:focus-visible\s*\{[^}]*color:\s*var\(--kk-red-text\)/u,
+        /\.site-nav a\[aria-current="page"\]\s*\{[^}]*--kk-cut-text:\s*#fff;[^}]*background:\s*var\(--kk-red\)/u,
       );
       expect(phone).toMatch(
-        /\.nav-toggle\[aria-expanded="true"\] \.nav-toggle__line\s*\{[^}]*background:\s*var\(--kk-ink\)/u,
+        /\.site-nav a\[aria-current="page"\]::before\s*\{[^}]*content:\s*none/u,
       );
-      // no mode-specific overrides that invert the sheet or fill the marker
+      // a word lifts on hover and focus, at once, and is pressed on tap
+      expect(phone).toMatch(
+        /\.site-nav\.is-open a:hover,\s*\.site-nav\.is-open a:focus-visible\s*\{[^}]*transform:\s*rotate\(0\) translate\(-2px, -3px\);[^}]*transition-delay:\s*0s/u,
+      );
+      expect(phone).toMatch(
+        /\.site-nav\.is-open a:active\s*\{[^}]*transform:\s*rotate\(0\) translate\(2px, 2px\)/u,
+      );
+      // the general link hover colour must not reach a cut-out word: it
+      // made dark words on dark paper disappear
+      expect(phone).toMatch(
+        /\.site-nav\.is-open a:hover,\s*\.site-nav\.is-open a:focus-visible\s*\{[^}]*color:\s*var\(--kk-cut-text\)/u,
+      );
+      for (const sel of [
+        /\.site-nav a\s*\{([^}]*--kk-cut-ring[^}]*)\}/u,
+        /\.site-nav a:nth-child\(even\)\s*\{([^}]*)\}/u,
+        /\.site-nav a\[aria-current="page"\]\s*\{([^}]*)\}/u,
+      ]) {
+        expect(phone.match(sel)?.[1] ?? '', sel.source).toMatch(
+          /--kk-cut-text:[^;]+;[^}]*color:\s*var\(--kk-cut-text\)/u,
+        );
+      }
+      // the X is a cut-out under the list; the burger waits in the header
+      expect(phone).toMatch(
+        /\.site-nav__close\s*\{[^}]*display:\s*block;[^}]*background:\s*var\(--kk-ink\)/u,
+      );
+      expect(phone).toMatch(
+        /\.nav-toggle\[aria-expanded="true"\]\s*\{[^}]*visibility:\s*hidden/u,
+      );
+      expect(outsidePhone(css)).toMatch(
+        /\.site-nav__close\s*\{[^}]*display:\s*none/u,
+      );
+      // no mode-specific overrides that invert the sheet
       expect(css).not.toMatch(/\]\s*\.site-nav\b/u);
       expect(css).not.toMatch(/\]\s*\.nav-toggle\b/u);
-      // the marker circle is an outline, never a filled blob over the word
+      // the desktop marker circle is an outline, never a filled blob
       for (const m of css.matchAll(
         /\.site-nav a\[aria-current="page"\]::before\s*\{([^}]*)\}/gu,
       )) {
         expect(m[1]).not.toMatch(/background:\s*var/u);
       }
+    }, 60_000);
+
+    it('closes the menu with a button right under its links', async () => {
+      const site = await buildKk();
+      const $ = await page(site, 'index.html');
+      const close = $('nav.site-nav').children().last();
+      expect(close.is('button.site-nav__close')).toBe(true);
+      expect(close.attr('type')).toBe('button');
+      expect(close.attr('aria-label')).toBe('Close menu');
+      // wired to the same close as Escape and the burger
+      expect($('script:not([src])').text()).toMatch(
+        /querySelector\('\.site-nav__close'\)[\s\S]*addEventListener\('click', closeNav\)/u,
+      );
     }, 60_000);
 
     it('sets the homepage intro between its two rules with equal space', async () => {
