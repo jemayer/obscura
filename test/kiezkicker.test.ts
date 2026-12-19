@@ -997,6 +997,39 @@ describe('kiezkicker theme', () => {
         /\.kk-toc__title\s*\{[^}]*overflow-wrap:\s*anywhere/u,
       );
     }, 60_000);
+
+    it('sets section headings as label tape and typewriter lines', async () => {
+      const site = await buildKk();
+      const css = (
+        await readFile(
+          resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+          'utf-8',
+        )
+      ).replace(/\/\*[\s\S]*?\*\//gu, '');
+      const rule = (selector: string): string => {
+        const escaped = selector.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+        const all = [
+          ...css.matchAll(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`, 'gu')),
+        ];
+        return all.at(-1)?.[1] ?? '';
+      };
+      const h2 = rule('.post-body h2,\n.page-body h2');
+      expect(h2).toMatch(/font-family:\s*var\(--kk-font-body\)/u);
+      expect(h2).toMatch(/text-transform:\s*uppercase/u);
+      expect(h2).toMatch(/letter-spacing:\s*0\.18em/u);
+      expect(h2).toMatch(/background:\s*var\(--kk-ink\)/u);
+      expect(h2).toMatch(/color:\s*var\(--kk-paper\)/u);
+      expect(h2).toMatch(/clip-path:\s*polygon\(/u);
+      expect(h2).toMatch(/display:\s*inline-block/u);
+      expect(h2).toMatch(/max-width:\s*100%/u);
+      expect(h2).toMatch(/overflow-wrap:\s*anywhere/u);
+      const h3 = rule('.post-body h3,\n.page-body h3');
+      expect(h3).toMatch(/font-family:\s*var\(--kk-font-type\)/u);
+      expect(h3).toMatch(/text-transform:\s*none/u);
+      const arrow = rule('.post-body h3::before,\n.page-body h3::before');
+      expect(arrow).toMatch(/content:\s*'\\25B8\\00a0'/u);
+      expect(arrow).toMatch(/color:\s*var\(--kk-red-text\)/u);
+    }, 60_000);
   });
 });
 

@@ -38,6 +38,7 @@ A 90s fanzine from the Kiez: photocopied paper, tape, label-maker strips and a t
 - **Thumbnails pasted in** with tape, captioned in label-maker tape (title, place and year). The big photo on the detail page and in the lightbox is taped up too.
 - **Gallery index as a table of contents** ("Inhalt") with leader dots.
 - **Photo page:** the metadata typed on an index card ("Karteikarte · Foto") with a date stamp; tags are die-cut stickers stuck onto the card.
+- **Blog as the contents page of an issue:** the newest post is the lead story, with the first photo embedded in it pasted on with tape; the older posts follow as a numbered contents list ("In this issue"), counted from the oldest post so every post keeps its number. Section headings in posts and pages are quieter than the title: h2 is a strip of label-maker tape, h3 a typewritten line with a red arrow.
 - **Tag and location indexes as sticker walls**, sized by photo count; the 404 page says "ABSEITS!".
 - **Flutlicht** (floodlight) dark mode, switched with the ⚽ button or following the system setting.
 
@@ -168,6 +169,10 @@ All templates have access to:
 The homepage also gets:
 
 - `galleries` — the listed galleries (those with `listed: true`), in the order of `galleries.yaml`
+
+The blog index (`blog-index.html`) also gets:
+
+- `post_photos` — for each post, by slug, the first photo embedded in it (the one used as its social preview image), or `null`. Kiezkicker shows it on the lead story; a theme can ignore it.
 
 ### Template Filters
 
