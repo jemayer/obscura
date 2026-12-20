@@ -54,7 +54,8 @@ Core types live in `src/types.ts` — these are the contract between pipeline st
   - `site/content/posts/` — Markdown blog posts
   - `site/content/pages/` — simple Markdown pages
   - `site/themes/` — user/custom themes (override built-in themes)
-- `themes/` — built-in themes (CSS, templates, manifest)
+- `themes/` — built-in themes, each one self-contained (manifest, templates, assets, README.md, and its own tests in `tests/`; see ADR-020)
+- `test/` — core tests and the shared theme contract
 - `examples/default-site/` — example content used by `npm run init`
 - `dist/` — generated site output (gitignored)
 - `.cache/` — build cache (image processing manifest, gitignored)

@@ -1,0 +1,62 @@
+# Kiezkicker
+
+A 90s fanzine from the Kiez: photocopied paper, tape, label-maker strips and a typewriter. English with German accents.
+
+```yaml
+theme: kiezkicker
+```
+
+![The Kiezkicker homepage: a zine cover with a ransom-note title, a big masthead and the hero photo with a NEU! sticker](../../docs/assets/kiezkicker-01.jpg)
+
+## What it looks like
+
+- **One magazine sheet:** on wide screens (from about 1170px) the whole page is a 1100px magazine lying on a desk, with a shadow; galleries keep at most three columns. On narrower screens and phones the sheet simply fills the window, without shadow.
+- **Ransom-note title** in the header, cut out letter by letter. The header shows the title alone, without the subtitle; the homepage shows the subtitle under the masthead, and the browser tab title carries it. On phones the menu opens as a ransom note on frosted paper (the page shows through, blurred): every link is a word cut out of a magazine, the current page in red, and the ✕ to close it is one more cut-out under the links. The ⚽ for Flutlicht sits right of the burger, so it is one tap away.
+- **Homepage as a zine cover:** the title as a big masthead, the issue ("12/26 · Ausgabe Dezember 2026" from the build month; below 40em, where it wraps under the title, just "Ausgabe Dezember 2026"), the subtitle and "gegen Spende · DM 2,–" under the rule, the hero photo with cut-out headlines and a "NEU!" sticker, and a contents teaser listing the first three galleries. The intro and recent shots follow.
+- **Thumbnails pasted in** with tape, captioned in label-maker tape (title, place and year). The big photo on the detail page and in the lightbox is taped up too.
+- **Photos in posts and pages as taped prints:** photo shortcodes and plain Markdown images get a thin bright print edge, in Flutlicht too, with a soft shadow and two strips of torn tape across the top corners, the caption typed beneath. Upright photos become narrower prints, capped in height so they fit the screen. Inside the edge lies a frosted sheet (the page behind it blurred, tinted with the mode's paper): transparent parts of a picture show that sheet, so they never turn into a bright block in Flutlicht.
+- **Gallery index as a table of contents** ("Inhalt") with leader dots. Below 40em each gallery gets a row of its own, with its cover above the line as wide as the column (on a phone held sideways, no taller than 70% of the screen, centred).
+- **Photo page:** the metadata typed on an index card ("Karteikarte · Foto") with a date stamp; tags are die-cut stickers stuck onto the card.
+- **Blog as the contents page of an issue:** the newest post is the lead story, with the first photo embedded in it pasted on with tape; the older posts follow as a numbered contents list ("In this issue"), counted from the oldest post so every post keeps its number. Section headings in posts and pages are quieter than the title: h2 is a strip of label-maker tape, h3 a typewritten line with a red arrow.
+- **On phones** (below 48em) the zine gets quieter: photo grids become two-column contact sheets edge to edge, edged like 35mm film (sprocket holes, edge print and a number on every frame), the cover photo runs full width with a centred typed caption (without the "NEU!" sticker and the cover price), and the photo page shows the photo and a plain list of its data. In the lightbox the caption is just the photo's title and the link to its photo page, which has all the data (on wider screens `lightbox_display_fields` decides as before).
+- **Tag and location indexes as sticker walls**, sized by photo count; the 404 page says "ABSEITS!".
+- **Flutlicht** (floodlight) dark mode, switched with the ⚽ button or following the system setting.
+
+Photos are never filtered, recoloured or transformed: the zine look stays around them. Fonts ship with the theme (Anton, Courier Prime, Special Elite, Stardos Stencil; licences in `assets/fonts/`), so the theme makes no third-party requests.
+
+## Tweaking it
+
+The general properties (`--font-*`, `--color-*`, `--space-*`) work as in Editorial. Kiezkicker's own look comes from its `--kk-*` tokens at the top of `assets/css/style.css`. The ones worth knowing:
+
+```css
+:root {
+  --kk-paper: #f6f3ed;      /* the page */
+  --kk-ink: #3f3125;        /* text, brown ink */
+  --kk-brown: #604734;      /* links and rules */
+  --kk-red: #e2001a;        /* club red: stickers, the current page */
+  --kk-tape: rgba(255, 253, 240, 0.78);  /* tape over thumbnails and prints */
+  --kk-desk: #d9d3c7;       /* the desk the magazine lies on (wide screens) */
+  --kk-contact: #16110d;    /* the contact sheet strip (phones) */
+  --kk-edge-print: #e3a43c; /* the edge print on the film (phones) */
+}
+```
+
+Flutlicht sets the tokens again, inside `@media (prefers-color-scheme: dark)` and for the ⚽ button's choice. The fonts are set in `--font-display` (Anton), `--font-body` (Courier Prime) and `--font-mono` (Special Elite); `assets/css/fonts.css` loads them from `assets/fonts/`.
+
+To change the theme, copy it to `site/themes/kiezkicker/` (your copy wins over the built-in one) and leave its tests behind, which only run inside the Obscura repo:
+
+```bash
+cp -r themes/kiezkicker site/themes/kiezkicker
+rm -r site/themes/kiezkicker/tests
+```
+
+See the [theming guide](../../docs/theming.md) for the templates, variables and filters.
+
+## Tests
+
+- `tests/kiezkicker.test.ts`: the site frame, the homepage cover, galleries, the photo page, blog, pages, sticker walls and 404, and the phone layout (contact sheets, the ransom-note menu, the calmer masthead).
+- `tests/lightbox.test.ts`: the lightbox caption, full on wide screens, title and link on phones.
+- `tests/masonry.test.ts`: the masonry layout script that places the pasted-in thumbnails.
+- The checks every theme must pass (all templates present, the build succeeds, no third-party requests, the recovery hooks and more) are shared and live in the core: `test/theme-contract.test.ts` and `test/recover/roundtrip.test.ts`.
+
+See [ADR-020](../../docs/adr/ADR-020-self-contained-themes.md) for how theme tests are organised.

@@ -29,8 +29,6 @@ type Caption = (
 const SCRIPT = resolve(
   import.meta.dirname,
   '..',
-  'themes',
-  'kiezkicker',
   'assets',
   'js',
   'lightbox.js',

@@ -33,7 +33,7 @@ npm run format:check   # or `npm run format` to fix
 npm test
 ```
 
-All four checks cover both `src/` and `test/`. Tests are type-checked through `test/tsconfig.json` (no output is emitted) and linted with the same strict rules as `src/`, with one exception: non-null assertions (`value!`) are allowed in tests (see [ADR-012](docs/adr/ADR-012-eslint-prettier.md)).
+All four checks cover `src/`, `test/` and the built-in themes' own tests in `themes/*/tests/`. Tests are type-checked through `test/tsconfig.json` (no output is emitted) and linted with the same strict rules as `src/`, with one exception: non-null assertions (`value!`) are allowed in tests (see [ADR-012](docs/adr/ADR-012-eslint-prettier.md)).
 
 GitHub Actions runs the same four checks on every pull request, on Node 22, 24, and 26 (see `.github/workflows/ci.yml`). The tests also run in `America/Los_Angeles` and `Pacific/Auckland`, because dates must not depend on the build machine's timezone ([ADR-017](docs/adr/ADR-017-content-dates.md)). To reproduce that locally: `TZ=America/Los_Angeles npm test`. When handling photo or post dates, always go through `src/dates.ts`. A pull request can only be merged once they pass. If your first pull request's checks show as waiting, that's expected: a maintainer has to approve CI runs for first-time contributors.
 
@@ -57,7 +57,7 @@ New code should fit into one of these categories. Never fail silently: if data i
 
 ## Tests
 
-A change isn't done until it's tested. Tests use [Vitest](https://vitest.dev/) and live in `test/`.
+A change isn't done until it's tested. Tests use [Vitest](https://vitest.dev/) and live in `test/`. A built-in theme keeps the tests that hold for it alone in its own folder, `themes/<name>/tests/`, so the theme stays one folder; the checks every theme must pass stay in `test/theme-contract.test.ts` (see [ADR-020](docs/adr/ADR-020-self-contained-themes.md)).
 
 - **Bug fixes** should include a test that fails without the fix.
 - **New behaviour** needs tests covering it, including edge cases and the error paths.

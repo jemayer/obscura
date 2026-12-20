@@ -127,7 +127,7 @@ describe('full build pipeline', () => {
     const html = await readFile(path, 'utf-8');
     expect(html).toContain('Hello World');
     expect(html).toMatch(
-      /<time class="post-list__date" datetime="2024-06-20">\s*20 June 2024\s*<\/time>/u,
+      /<time[^>]*datetime="2024-06-20">\s*20 June 2024\s*<\/time>/u,
     );
   });
 

@@ -27,8 +27,6 @@ function loadPlace(): Place {
   const file = resolve(
     import.meta.dirname,
     '..',
-    'themes',
-    'kiezkicker',
     'assets',
     'js',
     'gallery-layout.js',

@@ -10,6 +10,7 @@ import {
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
+import * as cheerio from 'cheerio';
 import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
 import { build, type BuildResult } from '../../src/build.js';
 
@@ -97,4 +98,49 @@ export async function buildFixtureWithTheme(
 
 export async function removeWorkDir(workDir: string): Promise<void> {
   await rm(workDir, { recursive: true, force: true });
+}
+
+/** Load a built page (path relative to `dist/`) for querying. */
+export async function page(
+  site: FixtureBuild,
+  path: string,
+): Promise<cheerio.CheerioAPI> {
+  return cheerio.load(await readFile(resolve(site.distDir, path), 'utf-8'));
+}
+
+/** The theme's built stylesheet, `assets/theme/css/style.css`, without comments. */
+export async function themeCss(site: FixtureBuild): Promise<string> {
+  return (
+    await readFile(
+      resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+      'utf-8',
+    )
+  ).replace(/\/\*[\s\S]*?\*\//gu, '');
+}
+
+/**
+ * Every top-level block opened by `head` (e.g. `@media (max-width: 47.999em) {`),
+ * joined. A block ends at the first closing brace at the start of a line.
+ */
+export function mediaBlocks(css: string, head: string): string {
+  const parts: string[] = [];
+  let start = css.indexOf(head);
+  while (start >= 0) {
+    const end = css.indexOf('\n}', start);
+    parts.push(css.slice(start, end));
+    start = css.indexOf(head, end);
+  }
+  return parts.join('\n');
+}
+
+/** The CSS with every top-level block opened by `head` cut out. */
+export function outsideMedia(css: string, head: string): string {
+  let out = css;
+  let start = out.indexOf(head);
+  while (start >= 0) {
+    const end = out.indexOf('\n}', start);
+    out = out.slice(0, start) + out.slice(end + 2);
+    start = out.indexOf(head);
+  }
+  return out;
 }

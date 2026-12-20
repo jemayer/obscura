@@ -75,6 +75,31 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
     }
   });
 
+  describe('is one self-contained folder (ADR-020)', () => {
+    it('has a README', () => {
+      expect(existsSync(resolve(themeDir(theme), 'README.md'))).toBe(true);
+    });
+
+    it('keeps its own tests in tests/', async () => {
+      const misplaced = (await filesUnder(themeDir(theme), '.test.ts'))
+        .map((file) => relative(themeDir(theme), file))
+        .filter((file) => !file.startsWith('tests/'));
+      expect(misplaced).toEqual([]);
+    });
+
+    it('ships neither its tests nor its README', async () => {
+      // Notes inside assets/ (e.g. fonts/README.md) may ship; the theme's
+      // own README.md beside manifest.yaml must not.
+      const shipped = (await filesUnder(site.distDir, '.ts')).map((file) =>
+        relative(site.distDir, file),
+      );
+      expect(shipped).toEqual([]);
+      expect(
+        existsSync(resolve(site.distDir, 'assets', 'theme', 'README.md')),
+      ).toBe(false);
+    });
+  });
+
   it('builds successfully', () => {
     expect(site.result.success).toBe(true);
     expect(subPathSite.result.success).toBe(true);

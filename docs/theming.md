@@ -13,7 +13,7 @@ Only the active theme's `templates/` folder is searched: a theme must bring ever
 
 ## Built-in Themes
 
-Obscura ships with two themes. Switch between them with one line in `site/config/site.yaml`.
+Obscura ships with two themes. Switch between them with one line in `site/config/site.yaml`. Each theme describes itself in a `README.md` in its folder: what it looks like, which custom properties to tweak, and its tests.
 
 ### Editorial (default)
 
@@ -23,7 +23,7 @@ theme: editorial
 
 ![The Editorial homepage: a light header with the title and menu, and the hero photo across the full width with the site title and subtitle set over it](assets/editorial-01.jpg)
 
-A clean, magazine-inspired theme with automatic dark mode. See [Customising the Editorial Theme](#customising-the-editorial-theme) below.
+A clean, magazine-inspired theme with automatic dark mode: the hero photo across the full width, galleries as a grid or masonry, and quiet typography around the photos. More in its [README](../themes/editorial/README.md), including the custom properties to tweak.
 
 ### Kiezkicker
 
@@ -33,21 +33,9 @@ theme: kiezkicker
 
 ![The Kiezkicker homepage: a zine cover with a ransom-note title, a big masthead and the hero photo with a NEU! sticker](assets/kiezkicker-01.jpg)
 
-A 90s fanzine from the Kiez: photocopied paper, tape, label-maker strips and a typewriter. English with German accents.
+A 90s fanzine from the Kiez: photocopied paper, tape, label-maker strips and a typewriter. English with German accents. The homepage is a zine cover with a ransom-note title, thumbnails are pasted in with tape, photo data is typed on an index card, the blog reads like the contents page of an issue, and the dark mode is called Flutlicht. On phones the zine gets quieter: two-column contact sheets edged like 35mm film and a ransom-note menu. Photos are never filtered, and the fonts ship with the theme.
 
-- **One magazine sheet:** on wide screens (from about 1170px) the whole page is a 1100px magazine lying on a desk, with a shadow; galleries keep at most three columns. On narrower screens and phones the sheet simply fills the window, without shadow.
-- **Ransom-note title** in the header, cut out letter by letter. The header shows the title alone, without the subtitle; the homepage shows the subtitle under the masthead, and the browser tab title carries it. On phones the menu opens as a ransom note on frosted paper (the page shows through, blurred): every link is a word cut out of a magazine, the current page in red, and the ✕ to close it is one more cut-out under the links. The ⚽ for Flutlicht sits right of the burger, so it is one tap away.
-- **Homepage as a zine cover:** the title as a big masthead, the issue ("12/26 · Ausgabe Dezember 2026" from the build month; below 40em, where it wraps under the title, just "Ausgabe Dezember 2026"), the subtitle and "gegen Spende · DM 2,–" under the rule, the hero photo with cut-out headlines and a "NEU!" sticker, and a contents teaser listing the first three galleries. The intro and recent shots follow.
-- **Thumbnails pasted in** with tape, captioned in label-maker tape (title, place and year). The big photo on the detail page and in the lightbox is taped up too.
-- **Photos in posts and pages as taped prints:** photo shortcodes and plain Markdown images get a thin bright print edge, in Flutlicht too, with a soft shadow and two strips of torn tape across the top corners, the caption typed beneath. Upright photos become narrower prints, capped in height so they fit the screen. Inside the edge lies a frosted sheet (the page behind it blurred, tinted with the mode's paper): transparent parts of a picture show that sheet, so they never turn into a bright block in Flutlicht.
-- **Gallery index as a table of contents** ("Inhalt") with leader dots. Below 40em each gallery gets a row of its own, with its cover above the line as wide as the column (on a phone held sideways, no taller than 70% of the screen, centred).
-- **Photo page:** the metadata typed on an index card ("Karteikarte · Foto") with a date stamp; tags are die-cut stickers stuck onto the card.
-- **Blog as the contents page of an issue:** the newest post is the lead story, with the first photo embedded in it pasted on with tape; the older posts follow as a numbered contents list ("In this issue"), counted from the oldest post so every post keeps its number. Section headings in posts and pages are quieter than the title: h2 is a strip of label-maker tape, h3 a typewritten line with a red arrow.
-- **On phones** (below 48em) the zine gets quieter: photo grids become two-column contact sheets edge to edge, edged like 35mm film (sprocket holes, edge print and a number on every frame), the cover photo runs full width with a centred typed caption (without the "NEU!" sticker and the cover price), and the photo page shows the photo and a plain list of its data. In the lightbox the caption is just the photo's title and the link to its photo page, which has all the data (on wider screens `lightbox_display_fields` decides as before).
-- **Tag and location indexes as sticker walls**, sized by photo count; the 404 page says "ABSEITS!".
-- **Flutlicht** (floodlight) dark mode, switched with the ⚽ button or following the system setting.
-
-Photos are never filtered, recoloured or transformed: the zine look stays around them. Fonts ship with the theme (Anton, Courier Prime, Special Elite, Stardos Stencil; licences in `themes/kiezkicker/assets/fonts/`), so the theme makes no third-party requests.
+Everything the theme does, on wide screens and on phones, is described in its [README](../themes/kiezkicker/README.md).
 
 ## Switching Themes
 
@@ -96,6 +84,8 @@ themes/editorial/
         └── lightbox.js  # PhotoSwipe integration
 ```
 
+A built-in theme also has a `README.md` describing it and a `tests/` folder with its own tests (see [How built-in themes are tested](#rules-every-theme-must-follow)). Neither is ever copied to `dist/`: the build reads only `manifest.yaml` and `templates/`, and copies only `assets/`. Both are optional for your own themes.
+
 ## Manifest
 
 Every theme needs a `manifest.yaml`:
@@ -107,55 +97,20 @@ version: "1.0.0"
 author: Obscura
 ```
 
-## Customising the Editorial Theme
-
-The editorial theme uses CSS custom properties for all colours, typography, and spacing. Override them in your own CSS or modify `style.css` directly.
-
-### Key Custom Properties
-
-```css
-:root {
-  /* Typography */
-  --font-display: 'Playfair Display', Georgia, serif;
-  --font-body: -apple-system, BlinkMacSystemFont, sans-serif;
-  --font-size-base: 1rem;
-
-  /* Colours */
-  --color-bg: #faf9f7;
-  --color-text: #1a1917;
-  --color-text-secondary: #6b6860;
-  --color-accent: #8b4513;
-  --color-border: #e8e6e1;
-
-  /* Spacing */
-  --space-sm: 0.5rem;
-  --space-md: 1rem;
-  --space-lg: 2rem;
-  --space-xl: 4rem;
-
-  /* Layout */
-  --content-width: 72rem;
-  --content-narrow: 42rem;
-}
-```
-
-### Dark Mode
-
-The editorial theme includes automatic dark mode via `@media (prefers-color-scheme: dark)`. It overrides the colour custom properties for dark backgrounds and light text.
-
 ## Customising a Built-in Theme
 
-The easiest way to customise is to fork a built-in theme:
+The easiest way to customise is to fork a built-in theme, without its tests (they only run inside the Obscura repo, and nothing under `site/` is tested):
 
 ```bash
 cp -r themes/editorial site/themes/editorial
+rm -r site/themes/editorial/tests
 ```
 
-Now edit `site/themes/editorial/` freely — your copy takes priority over the built-in one. When Obscura updates the built-in theme, your copy is unaffected.
+Every theme keeps its colours, typography and spacing in CSS custom properties at the top of `assets/css/style.css`; the theme's `README.md` lists the ones worth knowing. Now edit `site/themes/editorial/` freely — your copy takes priority over the built-in one. When Obscura updates the built-in theme, your copy is unaffected.
 
 ## Creating a New Theme
 
-1. Create a folder under `site/themes/` with your theme name (or copy a built-in theme there under a new name)
+1. Create a folder under `site/themes/` with your theme name (or copy a built-in theme there under a new name, without its `tests/`)
 2. Add a `manifest.yaml`
 3. Create the required templates (see the list above)
 4. Add your CSS/JS in `assets/`
@@ -221,7 +176,7 @@ These rules apply to every theme, built-in or custom. `npm test` checks the test
 How built-in themes are tested:
 
 - **Shared checks, for every theme:** `test/theme-contract.test.ts` and the recovery round trip in `test/recover/roundtrip.test.ts` find the built-in themes through their `manifest.yaml`, so a new theme is checked without writing a test. They check that all required templates exist and the build succeeds, that every sitemap URL renders, the generator and viewport tags on every page, that no requests go to third parties, relative asset URLs in the CSS, the recovery hooks on every page type, and that `npm run recover` rebuilds the site.
-- **Theme-specific tests, for its look:** a theme with its own design adds its own tests, like `test/kiezkicker*.test.ts` for Kiezkicker's phone layout, menu, lightbox caption and scripts. Editorial's look is covered by the core tests, which build with the default theme.
+- **Theme-specific tests, in the theme's folder:** each built-in theme keeps the tests that hold for it alone in `themes/<name>/tests/`, like Kiezkicker's phone layout, menu, lightbox caption and scripts, or Editorial's subtitle in the header. `npm test`, the type check, lint and format cover them like `test/`. Core behaviour that merely renders through the default theme stays in `test/`. The theme contract also checks that every built-in theme has a `README.md`, keeps its tests in `tests/`, and ships neither into `dist/`. See [ADR-020](adr/ADR-020-self-contained-themes.md).
 
 ### Responsive
 

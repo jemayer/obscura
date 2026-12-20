@@ -1,0 +1,137 @@
+/**
+ * Editorial-only behaviour: checks of Editorial's own markup that would not
+ * hold for another theme. The theme contract every theme must meet lives in
+ * the core's test/theme-contract.test.ts, and core behaviour that merely
+ * renders through the default theme stays in test/ (see ADR-020).
+ */
+import { describe, it, expect, afterAll } from 'vitest';
+import { resolve } from 'node:path';
+import { createRenderingEngine } from '../../../src/rendering.js';
+import type { SiteConfig } from '../../../src/types.js';
+import {
+  buildFixtureWithTheme,
+  page,
+  removeWorkDir,
+} from '../../../test/helpers/themes.js';
+
+const workDirs: string[] = [];
+
+afterAll(async () => {
+  await Promise.all(workDirs.map((d) => removeWorkDir(d)));
+});
+
+function makeConfig(overrides: Partial<SiteConfig> = {}): SiteConfig {
+  return {
+    base_url: 'https://example.com',
+    base_path: '',
+    title: 'Test Site',
+    theme: 'editorial',
+    recent_shots_count: 12,
+    images: { breakpoints: [400], webp_quality: 85, max_dimension: 2400 },
+    license: 'all-rights-reserved',
+    gallery_default_layout: 'masonry',
+    social_links: [],
+    photo_display_fields: [],
+    lightbox_display_fields: [],
+    ...overrides,
+  };
+}
+
+const THEME_TEMPLATES = resolve(import.meta.dirname, '..', 'templates');
+
+describe('subtitle template rendering', () => {
+  it('renders subtitle in hero when configured', () => {
+    const config = makeConfig({ subtitle: 'Landscapes & Portraits' });
+    const engine = createRenderingEngine(THEME_TEMPLATES, config);
+    const html = engine.env.render('homepage.html', {
+      site: config,
+      nav_items: [],
+      recent_photos: [],
+      hero: null,
+      current_year: 2026,
+    });
+    expect(html).toContain(
+      '<title>Test Site - Landscapes &amp; Portraits</title>',
+    );
+    expect(html).toContain('site-title__subtitle');
+    expect(html).toContain('Landscapes &amp; Portraits');
+  });
+
+  it('renders hero subtitle element inside hero section', () => {
+    const config = makeConfig({ subtitle: 'Fine Art' });
+    const engine = createRenderingEngine(THEME_TEMPLATES, config);
+    const html = engine.env.render('homepage.html', {
+      site: config,
+      nav_items: [],
+      recent_photos: [],
+      hero: {
+        photo: {
+          slug: 'test/photo',
+          variants: [],
+          metadata: { title: 'Test' },
+        },
+      },
+      current_year: 2026,
+    });
+    expect(html).toContain('<p class="hero__subtitle">Fine Art</p>');
+  });
+
+  it('does not render subtitle elements when not configured', () => {
+    const config = makeConfig();
+    const engine = createRenderingEngine(THEME_TEMPLATES, config);
+    const html = engine.env.render('homepage.html', {
+      site: config,
+      nav_items: [],
+      recent_photos: [],
+      hero: null,
+      current_year: 2026,
+    });
+    expect(html).toContain('<title>Test Site</title>');
+    expect(html).not.toContain('hero__subtitle');
+    expect(html).not.toContain('site-title__subtitle');
+    expect(html).not.toContain('site-title__separator');
+  });
+
+  it('renders subtitle in nav bar with dash separator', () => {
+    const config = makeConfig({ subtitle: 'Portraits' });
+    const engine = createRenderingEngine(THEME_TEMPLATES, config);
+    const html = engine.env.render('homepage.html', {
+      site: config,
+      nav_items: [],
+      recent_photos: [],
+      hero: null,
+      current_year: 2026,
+    });
+    expect(html).toContain('site-title__separator');
+    expect(html).toContain(
+      '<span class="site-title__subtitle">Portraits</span>',
+    );
+  });
+
+  it('does not include subtitle in footer copyright', () => {
+    const config = makeConfig({ subtitle: 'Portraits' });
+    const engine = createRenderingEngine(THEME_TEMPLATES, config);
+    const html = engine.env.render('homepage.html', {
+      site: config,
+      nav_items: [],
+      recent_photos: [],
+      hero: null,
+      current_year: 2026,
+    });
+    const footerMatch = html.match(/<footer[\s\S]*?<\/footer>/);
+    expect(footerMatch).toBeTruthy();
+    expect(footerMatch![0]).not.toContain('Portraits');
+  });
+});
+
+describe('editorial is untouched by the kiezkicker blog contents page', () => {
+  it('leaves the editorial blog index without photos', async () => {
+    // The fixture post hello-world embeds test-photo; core now passes that
+    // photo to every theme's blog index, and editorial must ignore it.
+    const site = await buildFixtureWithTheme('editorial');
+    workDirs.push(site.workDir);
+    const $ = await page(site, 'blog/index.html');
+    expect($('.post-list__item')).toHaveLength(1);
+    expect($('.post-list img')).toHaveLength(0);
+  });
+});
