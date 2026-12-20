@@ -3795,10 +3795,12 @@ main:has(.kk-offside) > .content {
     display: none;
   }
 
+  /* the caption centred under the full-width photo */
   .kk-cover__headline {
     display: block;
     margin-top: var(--space-sm);
     padding-inline: var(--space-lg);
+    text-align: center;
   }
 
   .kk-cover__headline .kk-cut {

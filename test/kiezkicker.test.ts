@@ -1569,9 +1569,10 @@ describe('phones: quiet zine, contact sheets', () => {
     expect(phone).toMatch(
       /\.kk-cover__new,\s*\.kk-subline__price\s*\{[^}]*display:\s*none/u,
     );
-    // the two cut-outs become one typewritten line, aligned with the text
+    // the two cut-outs become one typewritten line, centred under the
+    // full-width photo
     expect(phone).toMatch(
-      /\.kk-cover__headline\s*\{[^}]*display:\s*block;[^}]*padding-inline:\s*var\(--space-lg\)/u,
+      /\.kk-cover__headline\s*\{[^}]*display:\s*block;[^}]*padding-inline:\s*var\(--space-lg\);[^}]*text-align:\s*center/u,
     );
     expect(phone).toMatch(
       /\.kk-cover__headline \.kk-cut\s*\{[^}]*font-family:\s*var\(--kk-font-type\)[^}]*background:\s*none[^}]*transform:\s*none/u,
