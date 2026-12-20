@@ -36,7 +36,7 @@
       {#- Ransom-note title: one cut-out per character, grouped by word so a
           word never breaks, with no whitespace between the spans, so the
           link's text still reads exactly as site.title. -#}
-      <a href="{{ '/' | url }}" aria-label="{{ site.title }}{% if site.subtitle %} - {{ site.subtitle }}{% endif %}">{% for word in site.title.split(' ') %}{% if not loop.first %}<span class="kk-ransom__l kk-ransom__l--space"> </span>{% endif %}<span class="kk-ransom__w">{% for ch in word | graphemes %}<span class="kk-ransom__l">{{ ch }}</span>{% endfor %}</span>{% endfor %}{% if site.subtitle %} <span class="site-title__separator">-</span> <span class="site-title__subtitle">{{ site.subtitle }}</span>{% endif %}</a>
+      <a href="{{ '/' | url }}" aria-label="{{ site.title }}{% if site.subtitle %} - {{ site.subtitle }}{% endif %}">{% for word in site.title.split(' ') %}{% if not loop.first %}<span class="kk-ransom__l kk-ransom__l--space"> </span>{% endif %}<span class="kk-ransom__w">{% for ch in word | graphemes %}<span class="kk-ransom__l">{{ ch }}</span>{% endfor %}</span>{% endfor %}</a>
     </div>
     <nav class="site-nav" id="site-nav">
       {% for item in nav_items %}
