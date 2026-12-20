@@ -21,6 +21,8 @@ Obscura ships with two themes. Switch between them with one line in `site/config
 theme: editorial
 ```
 
+![The Editorial homepage: a light header with the title and menu, and the hero photo across the full width with the site title and subtitle set over it](assets/editorial-01.jpg)
+
 A clean, magazine-inspired theme with automatic dark mode. See [Customising the Editorial Theme](#customising-the-editorial-theme) below.
 
 ### Kiezkicker
