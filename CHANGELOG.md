@@ -1,17 +1,27 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 — 2026-12-20
+
+The first theme beyond Editorial, and the proof that Obscura's theming works: a theme is a folder of templates and CSS. Every built-in theme passes the same shared checks, and adds its own tests for its look. The build itself only gained a few template variables for it.
+
+### Upgrading from 0.3.0
+
+- **Nothing to do.** Existing sites build exactly as before: Editorial's output is unchanged apart from the build timestamp.
+- **To try the new theme,** set `theme: kiezkicker` in `site/config/site.yaml` and run `npm run build`. A normal build is enough, no clean build needed: it writes every page and the theme's CSS and scripts fresh, and reuses the processed images, which don't depend on the theme. Switching back works the same way (see [Switching Themes](docs/theming.md#switching-themes)).
 
 ### New theme: Kiezkicker
 
-- **A second built-in theme**, `theme: kiezkicker`: a 90s fanzine from the Kiez, laid out as one magazine sheet on wide screens, with the homepage as a zine cover, pasted-in thumbnails with label-maker captions, a typed index card for photo metadata, tag stickers, sticker walls for tags and locations, and a "Flutlicht" dark mode. The blog reads like the contents page of an issue, with the newest post as lead story. Photos in posts and pages are prints taped onto the page. Photos are never filtered. On phones, galleries are contact sheets, the pages are calmer, and the menu is a ransom note. See [the theming guide](docs/theming.md#kiezkicker).
+- **A second built-in theme**, `theme: kiezkicker`: a 90s fanzine from the Kiez, laid out as one magazine sheet on wide screens, with the homepage as a zine cover, pasted-in thumbnails with label-maker captions, a typed index card for photo metadata, tag stickers, sticker walls for tags and locations, and a "Flutlicht" dark mode. The blog reads like the contents page of an issue, with the newest post as lead story. Photos in posts and pages are prints taped onto the page. Photos are never filtered. See [the theming guide](docs/theming.md#kiezkicker).
+- **Made for phones too:** below 768px the zine gets quieter. Galleries become two-column contact sheets edged like 35mm film, the cover photo runs full width with a centred typed caption, the photo page shows the photo and a plain list of its data, and the lightbox caption is just the title and a link to the photo page. The menu opens as a ransom note on frosted paper, with the ⚽ for Flutlicht one tap away beside it. The theme works from 320px wide.
 - **For theme authors:** three new template variables, `galleries` (the listed galleries, on the homepage), `build_month` (`MM/YYYY`, on every page) and `post_photos` (each post's first embedded photo, on the blog index), and a `graphemes` filter that splits text into characters without breaking emoji or accents. The theming guide now lists every required template and the rules every theme must follow: responsive down to 320px, the generator tag, the hooks `npm run recover` relies on, no third-party requests and relative URLs in CSS.
-- **Tests:** every built-in theme now runs through a shared contract suite and the recovery round trip.
+- **Tests, shared and theme-specific:**
+  - *Shared:* every built-in theme, found through its `manifest.yaml`, runs through the theme contract and the `npm run recover` round trip, so a new theme gets these checks without writing a test. The contract checks that all required templates exist and the build succeeds, that every URL in the sitemap renders, that every page has the generator and viewport tags, that no requests go to third parties, that asset URLs in the CSS are relative, and that the hooks recovery relies on are on every page type.
+  - *Theme-specific:* Kiezkicker has 79 tests of its own for its look and behaviour: the phone layout, the contact sheets, the burger menu, the lightbox caption and the masonry layout script. Editorial's look is covered by the core tests, which build with the default theme. The [theming guide](docs/theming.md#rules-every-theme-must-follow) explains both.
 
 ### Smaller changes
 
 - **Example site:** the title is now just "Obscura", with "A Static Site Generator for Photographers only" as the subtitle, so new sites start with both fields in use. Existing sites are not affected.
-- **Documentation:** [CONTRIBUTING.md](CONTRIBUTING.md) has a new section on using AI coding agents.
+- **Documentation:** [CONTRIBUTING.md](CONTRIBUTING.md) now describes the short-lived branch workflow, the optional [beans](https://github.com/hmans/beans) tickets in `.beans/`, and how to use AI coding agents.
 
 ## 0.3.0 — 2026-12-11
 
