@@ -216,6 +216,11 @@ Each template receives specific context variables. Refer to the editorial theme 
 
 These rules apply to every theme, built-in or custom. `npm test` checks the testable ones for every built-in theme (`test/theme-contract.test.ts`); for a custom theme, check them yourself.
 
+How built-in themes are tested:
+
+- **Shared checks, for every theme:** `test/theme-contract.test.ts` and the recovery round trip in `test/recover/roundtrip.test.ts` find the built-in themes through their `manifest.yaml`, so a new theme is checked without writing a test. They check that all required templates exist and the build succeeds, that every sitemap URL renders, the generator and viewport tags on every page, that no requests go to third parties, relative asset URLs in the CSS, the recovery hooks on every page type, and that `npm run recover` rebuilds the site.
+- **Theme-specific tests, for its look:** a theme with its own design adds its own tests, like `test/kiezkicker*.test.ts` for Kiezkicker's phone layout, menu, lightbox caption and scripts. Editorial's look is covered by the core tests, which build with the default theme.
+
 ### Responsive
 
 Every theme has to work on phones. Write the CSS mobile-first and check:
