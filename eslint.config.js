@@ -16,9 +16,21 @@ export default tseslint.config(
     },
   },
   {
+    // Theme tests (ADR-020) have no tsconfig of their own: the nearest one is
+    // the root's, which covers src/ only. Type-check them with test/'s.
+    files: ['themes/*/tests/**/*.ts'],
+    languageOptions: {
+      parserOptions: {
+        projectService: false,
+        project: './test/tsconfig.json',
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+  },
+  {
     // In tests, a wrong `!` crashes the test, which fails it — the outcome we
     // want anyway. See ADR-012.
-    files: ['test/**/*.ts'],
+    files: ['test/**/*.ts', 'themes/*/tests/**/*.ts'],
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
     },

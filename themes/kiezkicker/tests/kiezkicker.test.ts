@@ -1,22 +1,26 @@
 /**
  * Kiezkicker-specific behaviour: the parts of the theme that are logic, not
- * looks. The theme contract every theme must meet lives in
- * theme-contract.test.ts.
+ * looks. The theme contract every theme must meet lives in the core's
+ * test/theme-contract.test.ts (see ADR-020).
  */
 import { describe, it, expect, afterAll, afterEach, vi } from 'vitest';
 import { appendFile, cp, readdir, readFile, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
 import { resolve } from 'node:path';
 import * as cheerio from 'cheerio';
-import { loadTheme } from '../src/theme.js';
+import { loadTheme } from '../../../src/theme.js';
 import {
   buildFixtureWithTheme,
+  mediaBlocks,
+  outsideMedia,
+  page,
   removeWorkDir,
+  themeCss as kkCss,
   type FixtureBuild,
   type FixtureBuildOptions,
-} from './helpers/themes.js';
+} from '../../../test/helpers/themes.js';
 
-const THEMES_DIR = resolve(import.meta.dirname, '..', 'themes');
+const THEMES_DIR = resolve(import.meta.dirname, '..', '..');
 
 const workDirs: string[] = [];
 
@@ -28,48 +32,13 @@ async function buildKk(
   return site;
 }
 
-async function page(
-  site: FixtureBuild,
-  path: string,
-): Promise<cheerio.CheerioAPI> {
-  return cheerio.load(await readFile(resolve(site.distDir, path), 'utf-8'));
-}
-
-/** The built stylesheet with its comments stripped. */
-async function kkCss(site: FixtureBuild): Promise<string> {
-  return (
-    await readFile(
-      resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
-      'utf-8',
-    )
-  ).replace(/\/\*[\s\S]*?\*\//gu, '');
-}
-
 const PHONE_HEAD = '@media (max-width: 47.999em) {';
 
 /** Every phone block (below 48em) of the comment-stripped CSS, joined. */
-function phoneCss(css: string): string {
-  const parts: string[] = [];
-  let start = css.indexOf(PHONE_HEAD);
-  while (start >= 0) {
-    const end = css.indexOf('\n}', start);
-    parts.push(css.slice(start, end));
-    start = css.indexOf(PHONE_HEAD, end);
-  }
-  return parts.join('\n');
-}
+const phoneCss = (css: string): string => mediaBlocks(css, PHONE_HEAD);
 
 /** The comment-stripped CSS without its phone blocks. */
-function outsidePhone(css: string): string {
-  let out = css;
-  let start = out.indexOf(PHONE_HEAD);
-  while (start >= 0) {
-    const end = out.indexOf('\n}', start);
-    out = out.slice(0, start) + out.slice(end + 2);
-    start = out.indexOf(PHONE_HEAD);
-  }
-  return out;
-}
+const outsidePhone = (css: string): string => outsideMedia(css, PHONE_HEAD);
 
 afterAll(async () => {
   await Promise.all(workDirs.map((d) => removeWorkDir(d)));
@@ -1648,16 +1617,4 @@ describe('phones: quiet zine, contact sheets', () => {
       /\.kk-lead \.kk-sticker,\s*\.kk-posts \.kk-sticker\s*\{[^}]*transform:\s*none;[^}]*box-shadow:\s*none/u,
     );
   }, 60_000);
-});
-
-describe('editorial is untouched by the kiezkicker blog contents page', () => {
-  it('leaves the editorial blog index without photos', async () => {
-    // The fixture post hello-world embeds test-photo; core now passes that
-    // photo to every theme's blog index, and editorial must ignore it.
-    const site = await buildFixtureWithTheme('editorial');
-    workDirs.push(site.workDir);
-    const $ = await page(site, 'blog/index.html');
-    expect($('.post-list__item')).toHaveLength(1);
-    expect($('.post-list img')).toHaveLength(0);
-  });
 });

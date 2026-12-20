@@ -1,0 +1,71 @@
+# Editorial
+
+Obscura's default theme: light background, strong typography, the photos first. Inspired by Foam magazine and LensCulture.
+
+```yaml
+theme: editorial
+```
+
+![The Editorial homepage: a light header with the title and menu, and the hero photo across the full width with the site title and subtitle set over it](../../docs/assets/editorial-01.jpg)
+
+## What it looks like
+
+- **Homepage:** the hero photo across the full width with the site title and subtitle set over it, then the intro and the most recent shots.
+- **Header:** the site title and subtitle, the menu, and a button for dark mode. On phones (below 48em) the menu folds into a burger.
+- **Galleries:** a grid or a masonry layout, per gallery (`layout` in `galleries.yaml`) or for the whole site (`gallery_default_layout`). Visitors can switch between them; the choice is kept.
+- **Lightbox:** [PhotoSwipe](https://photoswipe.com/), with the fields from `lightbox_display_fields` as caption.
+- **Photo page:** the photo with its metadata (`photo_display_fields`), tags and location.
+- **Blog, pages, tags and locations** in the same quiet typography.
+- **Dark mode:** follows the system setting; the button in the header overrides it, and the choice is kept.
+
+The fonts are system fonts, so the theme makes no third-party requests.
+
+## Tweaking it
+
+All colours, typography and spacing are CSS custom properties in `assets/css/style.css`. The ones worth knowing:
+
+```css
+:root {
+  /* Typography */
+  --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
+  --font-body: 'Helvetica Neue', Helvetica, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-size-base: 1rem;
+
+  /* Colours */
+  --color-bg: #f8f7f4;
+  --color-text: #1c1b19;
+  --color-text-secondary: #5c5850;
+  --color-accent: #1c1b19;
+  --color-highlight: #c45d3e;
+  --color-border: #ddd9d1;
+
+  /* Spacing */
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+
+  /* Layout */
+  --content-width: 72rem;
+  --content-narrow: 42rem;
+}
+```
+
+Dark mode sets the colour properties again, inside `@media (prefers-color-scheme: dark)` and for the button's choice.
+
+To change the theme, copy it to `site/themes/editorial/` (your copy wins over the built-in one) and leave its tests behind, which only run inside the Obscura repo:
+
+```bash
+cp -r themes/editorial site/themes/editorial
+rm -r site/themes/editorial/tests
+```
+
+See the [theming guide](../../docs/theming.md) for the templates, variables and filters.
+
+## Tests
+
+- `tests/editorial.test.ts`: checks that hold for Editorial alone: the subtitle in the header and over the hero photo, and the blog index without photos.
+- The checks every theme must pass (all templates present, the build succeeds, no third-party requests, the recovery hooks and more) are shared and live in the core: `test/theme-contract.test.ts` and `test/recover/roundtrip.test.ts`.
+- Much of the core's own test suite builds with Editorial, as the default theme.
+
+See [ADR-020](../../docs/adr/ADR-020-self-contained-themes.md) for how theme tests are organised.
