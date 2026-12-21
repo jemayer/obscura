@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% import "partials/pswp.html" as pswp %}
+{% import "partials/caption.html" as cap %}
+{% import "partials/reading-time.html" as rt %}
+
+{% set nav_current = 'blog' %}
+
+{% block title %}Blog — {{ site.title }}{% endblock %}
+{% block description %}Blog posts from {{ site.title }}{% endblock %}
+
+{% block section_line %}
+<div class="np-section-line">
+  <span>The Journal</span>
+  <span class="np-section-line__facts">{{ posts.length }} {{ 'entry' if posts.length == 1 else 'entries' }}</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<header class="np-section-head"><h1>The Journal</h1></header>
+
+{% if posts.length %}
+{% set lead = posts[0] %}
+{% set lead_photo = post_photos[lead.slug] if post_photos else null %}
+<article class="np-lead-story{% if not lead_photo %} np-lead-story--text{% endif %}">
+  {% if lead_photo and lead_photo.variants.length %}
+  <a class="np-lead-story__photo" href="{{ ('/blog/' + lead.slug + '/') | url }}">
+    <img src="{{ (lead_photo.variants | bestvariant(1600)).path | url }}" srcset="{{ lead_photo.variants | srcset }}" sizes="(max-width: 64em) 100vw, 46em" alt="{{ lead_photo.metadata.title or (lead_photo.slug | bareslug) }}" decoding="async">
+  </a>
+  {% endif %}
+  <div class="np-lead-story__text">
+    <p class="np-kicker"><time datetime="{{ lead.frontmatter.date | isodate }}">{{ lead.frontmatter.date | datereadable }}</time> · <span class="np-reading-time">{{ rt.reading_time(lead) }}</span></p>
+    <h2><a href="{{ ('/blog/' + lead.slug + '/') | url }}">{{ lead.frontmatter.title }}</a></h2>
+    {% if lead.frontmatter.summary %}<p class="np-dropcap np-lead-story__summary">{{ lead.frontmatter.summary }}</p>{% endif %}
+    <p class="np-more"><a href="{{ ('/blog/' + lead.slug + '/') | url }}">Continue reading →</a></p>
+  </div>
+</article>
+
+{% if posts.length > 1 %}
+<div class="np-teasers">
+  {% for post in posts.slice(1) %}
+  {% set photo = post_photos[post.slug] if post_photos else null %}
+  <article class="np-teaser{% if not (photo and photo.variants.length) %} np-teaser--no-photo{% endif %}">
+    <p class="np-kicker"><time datetime="{{ post.frontmatter.date | isodate }}">{{ post.frontmatter.date | datereadable }}</time></p>
+    <h2><a href="{{ ('/blog/' + post.slug + '/') | url }}">{{ post.frontmatter.title }}</a></h2>
+    <div class="np-teaser__photo">
+      {% if photo and photo.variants.length %}
+      <a href="{{ ('/blog/' + post.slug + '/') | url }}" tabindex="-1" aria-hidden="true"><img src="{{ (photo.variants | bestvariant(800)).path | url }}" srcset="{{ photo.variants | srcset }}" sizes="(max-width: 30em) 30vw, 25vw" alt="" loading="lazy" decoding="async"></a>
+      {% endif %}
+    </div>
+    <p class="np-teaser__summary">{{ post.frontmatter.summary }}</p>
+    <p class="np-teaser__time np-reading-time">{{ rt.reading_time(post) }}</p>
+  </article>
+  {% endfor %}
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% import "partials/pswp.html" as pswp %}
+{% import "partials/caption.html" as cap %}
+{% from "partials/spreads.html" import spreads %}
+
+{% set nav_current = 'locations' %}
+
+{% block title %}{{ location_page.location }} — {{ site.title }}{% endblock %}
+
+{% block section_line %}
+<div class="np-section-line">
+  <span><a href="{{ '/locations/' | url }}">Places</a> › <span class="np-name">{{ location_page.location }}</span></span>
+  <span class="np-section-line__facts">{{ location_page.photos.length }} photo{{ 's' if location_page.photos.length != 1 }}</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<header class="np-gallery-head">
+  <span class="np-kicker">Place</span>
+  <h1 class="np-name">{{ location_page.location }}</h1>
+</header>
+{% if location_page.photos.length %}
+{{ spreads(location_page.photos) }}
+{% endif %}
+{% endblock %}

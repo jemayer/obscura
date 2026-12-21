@@ -355,16 +355,21 @@ export async function renderGalleryIndex(
   );
 }
 
-/** Render a single gallery page (/photography/<slug>/) */
+/**
+ * Render a single gallery page (/photography/<slug>/). Themes also get
+ * `galleries`: the listed galleries in their order, as on the gallery index,
+ * e.g. to link the previous and next gallery.
+ */
 export async function renderGalleryPage(
   engine: RenderingEngine,
   gallery: Gallery,
+  galleries: readonly Gallery[],
   distDir: string,
 ): Promise<void> {
   await renderToFile(
     engine,
     'gallery.html',
-    { gallery },
+    { gallery, galleries: galleries.filter((g) => g.listed) },
     distDir,
     `photography/${gallery.slug}/index.html`,
   );
@@ -605,7 +610,7 @@ export async function renderAll(
   // Individual galleries and photos
   for (const gallery of galleries) {
     if (gallery.listed) {
-      await renderGalleryPage(engine, gallery, distDir);
+      await renderGalleryPage(engine, gallery, galleries, distDir);
     }
 
     for (const photo of gallery.photos) {

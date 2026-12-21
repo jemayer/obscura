@@ -1,0 +1,5 @@
+{#- reading_time(post): "4 min read" — words of the rendered text / 200, rounded up, at least 1 -#}
+{%- macro reading_time(post) -%}
+{%- set minutes = ((post.renderedContent | striptags | wordcount) / 200) | round(0, 'ceil') -%}
+{{ minutes if minutes > 0 else 1 }} min read
+{%- endmacro -%}

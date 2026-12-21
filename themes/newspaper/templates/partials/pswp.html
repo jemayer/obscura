@@ -1,0 +1,23 @@
+{#-
+  attrs(photo, href): the attributes the shared lightbox script reads from an
+  a.gallery-item (inside a .gallery-grid with data-lightbox-fields).
+  href is the photo page, already passed through | url.
+-#}
+{%- macro attrs(photo, href) -%}
+href="{{ href }}"
+   data-pswp-src="{% if photo.variants.length %}{{ (photo.variants | bestvariant(2400)).path | url }}{% endif %}"
+   data-pswp-width="{% if photo.variants.length %}{{ (photo.variants | bestvariant(2400)).width }}{% endif %}"
+   data-pswp-height="{% if photo.variants.length %}{{ (photo.variants | bestvariant(2400)).height }}{% endif %}"
+   data-pswp-title="{{ photo.metadata.title }}"
+   data-pswp-location="{{ photo.metadata.location }}"
+   data-pswp-camera="{{ photo.metadata.camera }}"
+   data-pswp-date="{% if photo.metadata.date %}{{ photo.metadata.date | dateformat }}{% endif %}"
+   data-pswp-license="{{ photo.metadata.license }}"
+   data-pswp-photographer="{{ photo.metadata.photographer }}"
+   data-pswp-permalink="{{ href }}"
+{%- endmacro -%}
+
+{#- photo_href(photo, gallery_slug): the photo page URL -#}
+{%- macro photo_href(photo, gallery_slug) -%}
+{{ ('/photography/' + gallery_slug + '/' + (photo.slug | bareslug) + '/') | url }}
+{%- endmacro -%}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% import "partials/pswp.html" as pswp %}
+{% import "partials/caption.html" as cap %}
+{% import "partials/reading-time.html" as rt %}
+
+{% set nav_current = 'blog' %}
+
+{% block title %}{{ post.frontmatter.title }} — {{ site.title }}{% endblock %}
+{% block description %}{{ post.frontmatter.summary or post.frontmatter.title }}{% endblock %}
+
+{% block og_meta %}
+<meta property="og:type" content="article">
+<meta property="og:title" content="{{ post.frontmatter.title }}">
+{% if post.frontmatter.summary %}
+<meta property="og:description" content="{{ post.frontmatter.summary }}">
+{% endif %}
+{% if og_image %}
+{% set og_variant = og_image.variants | bestvariant(1200) %}
+<meta property="og:image" content="{{ og_variant.path | absurl }}">
+<meta property="og:image:width" content="{{ og_variant.width }}">
+<meta property="og:image:height" content="{{ og_variant.height }}">
+<meta name="twitter:card" content="summary_large_image">
+{% endif %}
+<meta property="og:url" content="{{ ('/blog/' + post.slug + '/') | absurl }}">
+{% endblock %}
+
+{% block section_line %}
+<div class="np-section-line">
+  <span><a href="{{ '/blog/' | url }}">The Journal</a></span>
+  <span class="np-section-line__facts">{{ rt.reading_time(post) }}</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<article class="np-post">
+  <header class="np-post__head">
+    <span class="np-kicker">The Journal</span>
+    <h1>{{ post.frontmatter.title }}</h1>
+    <p class="np-post__dateline"><time datetime="{{ post.frontmatter.date | isodate }}">{{ post.frontmatter.date | datereadable }}</time></p>
+  </header>
+  <div class="np-post__layout">
+    <aside class="np-post__side">
+      <p><span class="np-post__label">Published</span> <time datetime="{{ post.frontmatter.date | isodate }}">{{ post.frontmatter.date | datereadable }}</time></p>
+      <p><span class="np-post__label">Reading time</span> <span class="np-reading-time">{{ rt.reading_time(post) }}</span></p>
+      {% if post.frontmatter.tags.length %}
+      <div class="post-list__tags"><span class="np-post__label">Tags</span> {% for tag in post.frontmatter.tags %}<a class="tag" href="{{ ('/tags/' + (tag | slugifytag) + '/') | url }}">{{ tag }}</a> {% endfor %}</div>
+      {% endif %}
+    </aside>
+    <div class="post-body np-prose np-post__text">
+      {{ post.renderedContent | safe_html }}
+    </div>
+  </div>
+</article>
+{% endblock %}

@@ -13,7 +13,7 @@ Only the active theme's `templates/` folder is searched: a theme must bring ever
 
 ## Built-in Themes
 
-Obscura ships with two themes. Switch between them with one line in `site/config/site.yaml`. Each theme describes itself in a `README.md` in its folder: what it looks like, which custom properties to tweak, and its tests.
+Obscura ships with three themes. Switch between them with one line in `site/config/site.yaml`. Each theme describes itself in a `README.md` in its folder: what it looks like, which custom properties to tweak, and its tests.
 
 ### Editorial (default)
 
@@ -36,6 +36,16 @@ theme: kiezkicker
 A 90s fanzine from the Kiez: photocopied paper, tape, label-maker strips and a typewriter. English with German accents. The homepage is a zine cover with a ransom-note title, thumbnails are pasted in with tape, photo data is typed on an index card, the blog reads like the contents page of an issue, and the dark mode is called Flutlicht. On phones the zine gets quieter: two-column contact sheets edged like 35mm film and a ransom-note menu. Photos are never filtered, and the fonts ship with the theme.
 
 Everything the theme does, on wide screens and on phones, is described in its [README](../themes/kiezkicker/README.md).
+
+### Newspaper
+
+```yaml
+theme: newspaper
+```
+
+![The Newspaper front page: a masthead with the site title and its tagline over a dateline between double rules, the hero photo as the lead story with headline and standfirst, and "In this edition" in a side column](assets/newspaper-01.jpg)
+
+A classical broadsheet set in type: warm newsprint, press ink, heavy serif headlines, double rules and a press-red accent, with small monospace labels. The front page has a masthead and a lead photo, the journal reads like a newspaper's pages with drop caps and pull quotes, and the dark mode is the paper's Late Edition. Galleries are printed as picture spreads: blocks of six photos in a large and a small row, numbered, with a captions block under each. Every page also works without photo titles: captions fall back to place and date. Photos are never filtered, and the fonts ship with the theme. More in its [README](../themes/newspaper/README.md).
 
 ## Switching Themes
 
@@ -124,7 +134,7 @@ All templates have access to:
 
 - `site` — the full site configuration object. Key fields: `title`, `subtitle`, `description`, `base_url`, `base_path`, `theme`, `language`, `license`, `default_photographer`, `hero_image`, `recent_shots_count`, `gallery_default_layout`, `photo_display_fields`, `lightbox_display_fields`, `social_links`, `navigation`, `images`
 - `current_year` — the current year (for copyright notices)
-- `build_month` — the month of the build as `MM/YYYY`, in local time (Kiezkicker prints it as the issue number)
+- `build_month` — the month of the build as `MM/YYYY`, in local time (Kiezkicker and Newspaper print it as the issue number)
 
 The homepage also gets:
 
@@ -132,7 +142,7 @@ The homepage also gets:
 
 The blog index (`blog-index.html`) also gets:
 
-- `post_photos` — for each post, by slug, the first photo embedded in it (the one used as its social preview image), or `null`. Kiezkicker shows it on the lead story; a theme can ignore it.
+- `post_photos` — for each post, by slug, the first photo embedded in it (the one used as its social preview image), or `null`. Kiezkicker and Newspaper show it on the lead story; a theme can ignore it.
 
 ### Template Filters
 
@@ -168,6 +178,8 @@ The lightbox reads its field list from the `data-lightbox-fields` attribute on t
 ### Page-Specific Variables
 
 Each template receives specific context variables. Refer to the editorial theme templates for examples.
+
+`gallery.html` gets the gallery as `gallery` and also `galleries`: the listed galleries in their order, the same list the gallery index gets. A theme can use it to number galleries or link the previous and next one (Newspaper does), or ignore it. Only listed galleries get a page of their own.
 
 ## Rules Every Theme Must Follow
 

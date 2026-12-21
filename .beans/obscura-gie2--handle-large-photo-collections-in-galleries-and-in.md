@@ -5,7 +5,7 @@ status: draft
 type: feature
 priority: normal
 created_at: 2026-03-05T13:42:22Z
-updated_at: 2026-03-05T13:42:22Z
+updated_at: 2026-12-21T17:20:25Z
 ---
 
 ## Problem
@@ -57,3 +57,7 @@ As a photographer's portfolio grows, gallery pages, tag pages, and location page
 - Should the approach differ between curated galleries (where order is intentional) and dynamic collections (tags/locations)?
 - Is there a hybrid that works — e.g. lazy loading by default, with pagination as an opt-in for very large sets?
 - How does this interact with "Recent Shots" on the homepage (which is already capped by `recent_shots_count`)?
+
+## Note (2026-12-21): Newspaper theme
+
+The Newspaper theme (obscura-uor3) lays out galleries as picture spreads of six photos each (Nunjucks `batch(6)`; each block splits 2 + 4 or 3 + 3 by orientation). Besides grid and masonry, pagination must keep these blocks whole: a page size that is a multiple of six, or a way for the theme to say where a page may break.

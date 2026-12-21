@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="{{ site.language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site.title }}{% if site.subtitle %} - {{ site.subtitle }}{% endif %}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ site.description or site.title }}{% endblock %}">
+  <meta name="generator" content="Obscura {{ build_timestamp }}" data-theme="{{ site.theme }}" data-version="{{ obscura_version }}">
+
+  {% block og_meta %}{% endblock %}
+
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/theme/images/favicon.svg' | url }}">
+  <link rel="alternate" type="application/rss+xml" title="{{ site.title }} RSS" href="{{ '/feed.xml' | url }}">
+  <link rel="stylesheet" href="{{ '/assets/theme/css/fonts.css' | url }}">
+  <link rel="stylesheet" href="{{ '/assets/theme/css/style.css' | url }}">
+  <link rel="stylesheet" href="{{ '/assets/vendor/photoswipe/photoswipe.css' | url }}">
+  <link rel="stylesheet" href="{{ '/assets/theme/css/lightbox.css' | url }}">
+
+  <script>
+    // Apply the saved edition before first paint to prevent a flash
+    (function() {
+      var t = localStorage.getItem('theme');
+      if (t) document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <div class="np-page">
+    <header class="np-bar">
+      <div class="site-title">
+        <a href="{{ '/' | url }}" title="{{ site.title }}">{{ site.title }}</a>
+      </div>
+      <nav class="site-nav" id="site-nav">
+        {% for item in nav_items %}
+        <a href="{{ item.href }}"{% if item.navKey and nav_current == item.navKey %} aria-current="page"{% endif %}{% if item.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
+        {% endfor %}
+      </nav>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">Menu</button>
+      <button class="theme-toggle" type="button" aria-label="Switch between the day edition and the Late Edition (dark)" title="Late Edition">
+        <span class="theme-toggle__day">Late<span class="np-not-s"> Edition</span></span><span class="theme-toggle__late">Day<span class="np-not-s"> Edition</span></span>
+      </button>
+    </header>
+
+    {% block section_line %}{% endblock %}
+
+    <main>
+      {% block content %}{% endblock %}
+    </main>
+
+    {#- the imprint, centred: credit and copyright (one line on wide screens),
+        the generator, the social icons as the last row -#}
+    <footer class="np-footer">
+      <p class="np-footer__imprint">
+        {%- if site.default_photographer %}<span class="site-credit">Photography by {{ site.default_photographer }}</span><span class="np-footer__sep" aria-hidden="true"> · </span>{% endif %}
+      {#- the licence of the site (site.yaml `license`), linked when it has a licence text -#}
+      <span class="np-footer__copy">&copy; {{ current_year }} {{ site.title }}
+        {%- if site.license == 'all-rights-reserved' %} · All rights reserved
+        {%- elif site.license | licenseurl %} · <a rel="license" href="{{ site.license | licenseurl }}">{{ site.license | licenselabel }}</a>
+        {%- elif site.license %} · {{ site.license | licenselabel }}
+        {%- endif %}</span>
+      </p>
+      <p class="np-footer__generator">Built with <a href="https://github.com/jemayer/obscura">Obscura</a> {{ build_timestamp }}. Less webpack, more f‑stop!</p>
+      {% include "partials/social-icons.html" %}
+    </footer>
+  </div>
+
+  <script type="module">
+    import PhotoSwipe from '{{ '/assets/vendor/photoswipe/photoswipe.esm.min.js' | url }}';
+    window.PhotoSwipe = PhotoSwipe;
+  </script>
+  <script src="{{ '/assets/theme/js/lightbox.js' | url }}" defer></script>
+  <script src="{{ '/assets/theme/js/site.js' | url }}" defer></script>
+</body>
+</html>
