@@ -98,6 +98,7 @@ The output lands in `dist/` — plain static files ready to deploy anywhere. Sub
   base_url: https://yoursite.com
   title: "Your Name Photography"
   subtitle: "Landscapes & Portraits"   # optional tagline
+  language: en                          # language of your texts: en, de, …
   license: CC-BY-4.0
   default_photographer: Your Name
   ```

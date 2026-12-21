@@ -14,6 +14,7 @@ import type {
   NavItem,
 } from './types.js';
 import { ALL_DISPLAY_FIELDS, EXIF_SUB_FIELDS } from './types.js';
+import { DEFAULT_LANGUAGE, checkLanguage } from './language.js';
 
 const DEFAULT_IMAGE_CONFIG: ImageConfig = {
   breakpoints: [400, 800, 1200, 2400],
@@ -36,11 +37,40 @@ const VALID_SOCIAL_PLATFORMS: readonly string[] = [
   'glass',
 ];
 
+/**
+ * The `language` from site.yaml as a canonical BCP 47 tag (`de-ch` → `de-CH`),
+ * or undefined when it isn't set. A malformed tag (`de_DE`), an unknown one
+ * (`xx`, `de-XX`) or a non-string is a config error: a wrong `lang` would
+ * quietly break hyphenation and screen readers.
+ */
+function parseLanguage(value: unknown): string | undefined {
+  if (value === undefined || value === null || value === '') return undefined;
+  const shown = JSON.stringify(value);
+  const advice = 'Use a language tag such as en, de or de-CH.';
+  if (typeof value !== 'string') {
+    throw new Error(`Invalid language in site.yaml: ${shown}. ${advice}`);
+  }
+  const check = checkLanguage(value);
+  if (check.ok) return check.tag;
+  if (check.reason === 'unknown') {
+    throw new Error(`Unknown language in site.yaml: ${shown}. ${advice}`);
+  }
+  const hint = value.includes('_')
+    ? ` Did you mean "${value.replaceAll('_', '-')}"?`
+    : '';
+  throw new Error(`Invalid language in site.yaml: ${shown}. ${advice}${hint}`);
+}
+
+const LANGUAGE_NOTICE =
+  `No language set in site.yaml, falling back to "${DEFAULT_LANGUAGE}" as a default. ` +
+  'Add language: (en, de, de-CH, …) to declare the language of your texts.';
+
 const DEFAULT_SITE_CONFIG: SiteConfig = {
   base_url: 'http://localhost:3000',
   base_path: '',
   title: 'My Photography',
   theme: 'editorial',
+  language: DEFAULT_LANGUAGE,
   recent_shots_count: 12,
   images: DEFAULT_IMAGE_CONFIG,
   license: DEFAULT_LICENSE,
@@ -65,6 +95,7 @@ interface RawSiteConfig {
   description?: string;
   subtitle?: string;
   theme?: string;
+  language?: unknown;
   recent_shots_count?: number;
   license?: string;
   default_photographer?: string;
@@ -256,7 +287,20 @@ function isGalleryConfig(value: unknown): value is RawGalleryConfig {
   return typeof value === 'object' && value !== null;
 }
 
+/** The site config, plus notices about defaults it fell back to. */
+export interface LoadedSiteConfig {
+  readonly config: SiteConfig;
+  /** Informational lines for the build output, e.g. a defaulted language. */
+  readonly notices: readonly string[];
+}
+
 export async function loadSiteConfig(projectRoot: string): Promise<SiteConfig> {
+  return (await loadSiteConfigWithNotices(projectRoot)).config;
+}
+
+export async function loadSiteConfigWithNotices(
+  projectRoot: string,
+): Promise<LoadedSiteConfig> {
   const filePath = resolve(projectRoot, 'site', 'config', 'site.yaml');
 
   if (!existsSync(filePath)) {
@@ -281,12 +325,15 @@ export async function loadSiteConfig(projectRoot: string): Promise<SiteConfig> {
   const raw = await loadYamlFile(filePath);
 
   if (!isSiteConfig(raw)) {
-    return DEFAULT_SITE_CONFIG;
+    return { config: DEFAULT_SITE_CONFIG, notices: [LANGUAGE_NOTICE] };
   }
 
   const baseUrl = raw.base_url ?? DEFAULT_SITE_CONFIG.base_url;
 
-  return {
+  const language = parseLanguage(raw.language);
+  const notices = language === undefined ? [LANGUAGE_NOTICE] : [];
+
+  const config: SiteConfig = {
     base_url: baseUrl,
     base_path: extractBasePath(baseUrl),
     title: raw.title ?? DEFAULT_SITE_CONFIG.title,
@@ -299,6 +346,7 @@ export async function loadSiteConfig(projectRoot: string): Promise<SiteConfig> {
         ? raw.subtitle
         : undefined,
     theme: raw.theme ?? DEFAULT_SITE_CONFIG.theme,
+    language: language ?? DEFAULT_LANGUAGE,
     recent_shots_count:
       raw.recent_shots_count ?? DEFAULT_SITE_CONFIG.recent_shots_count,
     license: raw.license ?? DEFAULT_LICENSE,
@@ -322,6 +370,7 @@ export async function loadSiteConfig(projectRoot: string): Promise<SiteConfig> {
     navigation: parseNavigation(raw.navigation),
     images: parseImageConfig(raw.images),
   };
+  return { config, notices };
 }
 
 export async function loadGalleryConfig(

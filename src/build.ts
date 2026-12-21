@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { cp, mkdir, readdir, rm } from 'node:fs/promises';
-import { loadSiteConfig, loadGalleryConfig } from './config.js';
+import { loadSiteConfigWithNotices, loadGalleryConfig } from './config.js';
 import { generateAllSidecars } from './sidecar.js';
 import { validateAllGalleryFormats } from './image-validation.js';
 import { loadGalleries } from './gallery.js';
@@ -30,6 +30,8 @@ import { formatPrunedImages, pruneOrphanedImages } from './image-prune.js';
 export interface BuildResult {
   readonly success: boolean;
   readonly warnings: readonly string[];
+  /** Informational lines, e.g. that the site language fell back to `en`. */
+  readonly notices: readonly string[];
   readonly pageCount: number;
   readonly photoCount: number;
   readonly durationMs: number;
@@ -53,7 +55,8 @@ export async function build(
   const warnings: string[] = [];
 
   // -- 1. Load configuration --
-  const siteConfig = await loadSiteConfig(projectDir);
+  const { config: siteConfig, notices } =
+    await loadSiteConfigWithNotices(projectDir);
   const galleryConfig = await loadGalleryConfig(projectDir);
 
   // -- 2. Resolve directories --
@@ -304,6 +307,7 @@ export async function build(
   return {
     success: true,
     warnings,
+    notices,
     pageCount,
     photoCount,
     durationMs,

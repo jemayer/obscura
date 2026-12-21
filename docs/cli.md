@@ -166,7 +166,7 @@ Reconstruct an editable Obscura project from a deployed site's URL. Use this whe
 
 **What recovery extracts:**
 
-- `site.yaml`: title, subtitle, description, base URL, theme, social links, default photographer, image breakpoints
+- `site.yaml`: title, subtitle, description, base URL, theme, language (unless it is the default, English), social links, default photographer, image breakpoints
 - `galleries.yaml`: every gallery's slug, title, description, layout, and listed flag
 - Per-photo sidecar YAML: title, caption, date, camera, lens, focal length, aperture, ISO, shutter speed, location, photographer, license, tags
 - Per-photo image: the largest variant offered by the upstream `<img srcset>` (typically the 2400 px WebP)

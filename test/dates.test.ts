@@ -112,6 +112,7 @@ describe('template date filters', () => {
     base_path: '',
     title: 'Test',
     theme: 'editorial',
+    language: 'en',
     recent_shots_count: 12,
     images: { breakpoints: [400], webp_quality: 85, max_dimension: 2400 },
     license: 'all-rights-reserved',

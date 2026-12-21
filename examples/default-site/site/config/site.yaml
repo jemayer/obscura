@@ -5,6 +5,10 @@ title: "Obscura"
 subtitle: "A Static Site Generator for Photographers only"
 # Short site description — used in OpenGraph previews when sharing your homepage.
 # description: "Photography portfolio by Your Name"
+# Language of your texts, as a language tag: en, de, de-CH, fr, …
+# Pages and the feed declare it, so browsers hyphenate and screen readers
+# pronounce your text correctly. Default: en (each build says so).
+# language: de
 theme: editorial
 recent_shots_count: 10
 # Default license for all photos (can be overridden per-photo in sidecar YAML).

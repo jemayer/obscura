@@ -27,9 +27,17 @@ async function main(): Promise<void> {
   const port = 3000;
   const clean = process.argv.includes('--clean');
 
-  // Load config to get base_path for URL stripping
-  const siteConfig = await loadSiteConfig(projectDir);
-  const basePath = siteConfig.base_path;
+  // Load config to get base_path for URL stripping. A config error ends dev
+  // with the same one-line message as a failed build, not a stack trace.
+  let basePath: string;
+  try {
+    basePath = (await loadSiteConfig(projectDir)).base_path;
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'unknown error';
+    console.error(`✗ Build failed: ${msg}`);
+    process.exitCode = 1;
+    return;
+  }
 
   // Initial build
   console.log(
@@ -39,6 +47,7 @@ async function main(): Promise<void> {
   );
   try {
     const result = await build(projectDir, { clean });
+    for (const notice of result.notices) console.log(`ℹ ${notice}`);
     console.log(
       `✓ Built ${String(result.pageCount)} pages in ${String(result.durationMs)}ms\n`,
     );
@@ -70,6 +79,7 @@ async function main(): Promise<void> {
     console.log(`\n↻ Change detected: ${changedPath}`);
     try {
       const result = await build(projectDir);
+      for (const notice of result.notices) console.log(`ℹ ${notice}`);
       console.log(
         `✓ Rebuilt ${String(result.pageCount)} pages in ${String(result.durationMs)}ms`,
       );
