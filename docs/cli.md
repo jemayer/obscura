@@ -210,7 +210,7 @@ Formats source files with Prettier.
 
 | Error | Cause | Fix |
 |-------|-------|-----|
-| `Unsupported image format` | Non-photo file in a gallery folder | Remove the file or move it elsewhere |
+| `Unsupported image format` | An image Obscura can't read in a gallery folder (HEIC, RAW, GIF, …) | Export it as JPEG, PNG, TIFF or WebP, or move it elsewhere |
 | `Photo not found: "slug"` | Shortcode references a photo that doesn't exist | Check the slug spelling and gallery name |
 | `Ambiguous photo slug "slug"` | Same filename in multiple galleries | Use the full `gallery/photo` form |
 | `Duplicate photo slug` | Two files with the same name in one gallery | Rename one of the files |

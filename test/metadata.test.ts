@@ -1,6 +1,14 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
+import { existsSync } from 'node:fs';
+import { readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { mergeMetadata } from '../src/metadata.js';
 import type { ExifData } from '../src/types.js';
+import {
+  buildFixtureWithTheme,
+  removeWorkDir,
+  type FixtureBuild,
+} from './helpers/themes.js';
 
 describe('mergeMetadata', () => {
   const baseExif: ExifData = {
@@ -284,5 +292,58 @@ describe('mergeMetadata', () => {
       'Site Owner',
     );
     expect(result.photographer).toBe('Site Owner');
+  });
+});
+
+describe('sidecar values YAML reads as numbers (obscura-c51x)', () => {
+  it('arrive as text', () => {
+    const result = mergeMetadata(
+      {},
+      {
+        title: 1984,
+        caption: 42,
+        location: 10115,
+        photographer: 7,
+        tags: [2024, 'berlin', 3.5],
+      },
+    );
+    expect(result.title).toBe('1984');
+    expect(result.caption).toBe('42');
+    expect(result.location).toBe('10115');
+    expect(result.photographer).toBe('7');
+    expect(result.tags).toEqual(['2024', 'berlin', '3.5']);
+  });
+
+  describe('in a build', () => {
+    let site: FixtureBuild;
+
+    beforeAll(async () => {
+      site = await buildFixtureWithTheme('editorial', {
+        prepare: async (workDir) => {
+          const sidecar = resolve(
+            workDir,
+            'site/content/photos/test-gallery/test-photo.yaml',
+          );
+          const yaml = await readFile(sidecar, 'utf8');
+          await writeFile(
+            sidecar,
+            yaml
+              .replace(/^title: .*$/mu, 'title: 1984')
+              .replace(/^ {2}- test$/mu, '  - 2024'),
+          );
+        },
+      });
+    }, 120_000);
+
+    afterAll(async () => {
+      await removeWorkDir(site.workDir);
+    });
+
+    it('builds, with a page for the numeric tag', () => {
+      expect(site.result.success).toBe(true);
+      expect(existsSync(resolve(site.distDir, 'tags/2024/index.html'))).toBe(
+        true,
+      );
+    });
   });
 });
