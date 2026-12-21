@@ -1349,9 +1349,18 @@ main {
   hyphens: auto;
 }
 
+/* pull quotes too; the epigraph at the very start stays centred */
+.post-body > blockquote,
+.np-simple .page-body > blockquote {
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+
 @media (min-width: 30em) {
   .post-body > p,
-  .np-simple .page-body > p {
+  .np-simple .page-body > p,
+  .post-body > blockquote:not(:first-child),
+  .np-simple .page-body > blockquote:not(:first-child) {
     text-align: justify;
   }
 }
@@ -1501,7 +1510,6 @@ main {
   font-style: italic;
   font-weight: 350;
   line-height: 1.45;
-  text-align: start;
   margin-bottom: 1.2rem;
 }
 

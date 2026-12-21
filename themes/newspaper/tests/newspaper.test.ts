@@ -482,6 +482,12 @@ describe('newspaper theme', () => {
   });
 
   describe('other pages', () => {
+    it('justifies the italic lead and pull quotes like the text', async () => {
+      const css = await themeCss(site);
+      expect(css).not.toMatch(/p:first-of-type\s*\{[^}]*text-align:\s*start/u);
+      expect(css).toMatch(/blockquote[^{]*\{[^}]*text-align:\s*justify/u);
+    });
+
     it('sets simple pages in one reading column, like a post', async () => {
       // Columns broke around photos and left holes (About, Contact)
       const css = await themeCss(site);
