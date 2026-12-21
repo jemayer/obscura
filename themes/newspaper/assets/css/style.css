@@ -1341,15 +1341,17 @@ main {
   }
 }
 
-/* One hyphenated text column with a drop cap; justified from M on (on
-   phones the lines are too short to justify without gaps) */
-.post-body > p {
+/* One hyphenated text column (posts and simple pages); justified from M
+   on (on phones the lines are too short to justify without gaps) */
+.post-body > p,
+.np-simple .page-body > p {
   -webkit-hyphens: auto;
   hyphens: auto;
 }
 
 @media (min-width: 30em) {
-  .post-body > p {
+  .post-body > p,
+  .np-simple .page-body > p {
     text-align: justify;
   }
 }
@@ -1363,8 +1365,9 @@ main {
   font-variation-settings: 'opsz' 144;
 }
 
-/* A quote at the very start of a post is its epigraph */
-.post-body > blockquote:first-child {
+/* A quote at the very start of a post or page is its epigraph */
+.post-body > blockquote:first-child,
+.np-simple .page-body > blockquote:first-child {
   border: 0;
   margin: 0 0 1.5rem;
   padding: 0 1.5rem;
@@ -1375,15 +1378,24 @@ main {
 
 /* Photos show whole, with their caption; on wide screens they break out of
    the text column (only where the page leaves room on both sides) */
-.post-body .photo-card {
+.post-body .photo-card,
+.np-simple .page-body .photo-card {
   margin: 1.5rem 0;
 }
 
-.post-body .photo-card img {
-  width: 100%;
+/* full width, but no taller than 80% of the screen: an upright photo
+   stands centred at its natural shape */
+.post-body .photo-card img,
+.np-simple .page-body .photo-card img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  max-height: 80vh;
+  margin-inline: auto;
 }
 
-.post-body .photo-card a {
+.post-body .photo-card a,
+.np-simple .page-body .photo-card a {
   text-decoration: none;
 }
 
@@ -1404,7 +1416,8 @@ main {
 }
 
 @media (min-width: 80em) {
-  .post-body .photo-card {
+  .post-body .photo-card,
+  .np-simple .page-body .photo-card {
     margin-inline: -4rem;
   }
 }
@@ -1473,50 +1486,23 @@ main {
 }
 
 /* ==========================================================================
-   Simple page (About): a large lead, then columns with rules
+   Simple page (About, Contact): one reading column like a post, the first
+   paragraph as a large lead. Text, epigraph and photos share the post's
+   rules above. (Columns broke around photos and left holes.)
    ========================================================================== */
 
 .np-simple .page-body {
-  max-width: 42em;
+  max-width: 38em;
   margin: 0 auto;
 }
 
-.np-simple .page-body > p:first-child {
-  font-size: clamp(1.25rem, 3vw, 1.6rem);
+.np-simple .page-body > p:first-of-type {
+  font-size: clamp(1.2rem, 2.6vw, 1.45rem);
   font-style: italic;
   font-weight: 350;
-  line-height: 1.4;
+  line-height: 1.45;
+  text-align: start;
   margin-bottom: 1.2rem;
-}
-
-.np-simple .page-body .photo-card {
-  margin: 1.2rem 0;
-}
-
-@media (min-width: 56em) {
-  .np-simple .page-body {
-    max-width: none;
-    columns: 3 16em;
-    column-gap: 2rem;
-    column-rule: 1px solid var(--np-rule);
-  }
-
-  .np-simple .page-body > p:first-child,
-  .np-simple .page-body > h2,
-  .np-simple .page-body > h3,
-  .np-simple .page-body > blockquote {
-    column-span: all;
-  }
-
-  .np-simple .page-body > p {
-    text-align: justify;
-    -webkit-hyphens: auto;
-    hyphens: auto;
-  }
-
-  .np-simple .page-body .photo-card {
-    break-inside: avoid;
-  }
 }
 
 /* ==========================================================================

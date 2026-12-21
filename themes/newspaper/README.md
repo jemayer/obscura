@@ -19,8 +19,8 @@ There are no other settings. The theme reads the site language (`language` in `s
 - **A gallery:** the picture page. Under the headline the gallery's text: its `index.md` if it has one, otherwise the description from `galleries.yaml`, never both. Section line with page number ("Page 2"), photo count and years. Then the photos as **picture spreads** (below), the photographers once at the end, and links to the previous and next gallery: "Continued on page 3".
 - **A photo:** the whole photo, never cropped, then the headline, the description, and the **picture desk**: the photo's data in a table with an ink header.
 - **The Journal:** the newest post as lead story with its first photo, a drop cap and the reading time; older posts in aligned columns.
-- **A post:** headline, dateline, one hyphenated column of text with a drop cap, the facts (date, reading time, tags) in a side column. A quote at the very start of a post is set as an epigraph, later quotes as pull quotes. Photos show whole, wider than the text on large screens.
-- **Simple pages (About):** the first paragraph as a large lead, the rest in up to three columns with rules.
+- **A post:** headline, dateline, one hyphenated column of text with a drop cap, the facts (date, reading time, tags) in a side column. A quote at the very start of a post is set as an epigraph, later quotes as pull quotes. Photos show whole, wider than the text on large screens and never taller than 80% of the screen.
+- **Simple pages (About, Contact):** one reading column like a post: the first paragraph as a large italic lead, the rest hyphenated and justified, a quote at the very start as epigraph, later quotes as pull quotes.
 - **Tags and places:** an alphabetical index with leader dots and counts, umlauts and accents sorted with their base letter; each tag and place page shows its photos as picture spreads. Names come lower case from the core and are shown with a capital at the start of every word ("Sankt Peter-Ording").
 - **404:** a correction notice.
 

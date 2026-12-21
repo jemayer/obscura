@@ -482,6 +482,15 @@ describe('newspaper theme', () => {
   });
 
   describe('other pages', () => {
+    it('sets simple pages in one reading column, like a post', async () => {
+      // Columns broke around photos and left holes (About, Contact)
+      const css = await themeCss(site);
+      expect(css).not.toMatch(/\.np-simple[^{]*\{[^}]*\bcolumns:/u);
+      expect(css).toMatch(
+        /\.np-simple \.page-body\s*\{[^}]*max-width:\s*38em/u,
+      );
+    });
+
     it('shows tag and place pages as picture spreads', async () => {
       const $ = await page(site, 'tags/test/index.html');
       expect($('.np-kicker').first().text().trim()).toBe('Tag');
