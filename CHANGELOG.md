@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Dependencies: `npm audit` is clean again.** `npm run recover` reads HTML with cheerio, whose parser libraries had published advisories (`parse5`: a crafted page could make it hang; `css-what`: three issues with crafted selectors). Cheerio's latest release doesn't use the fixed versions yet, so Obscura makes npm install them under it until it does.
 - **Kiezkicker:** the "NEU!" sticker on the front page is bigger and stuck over the cover photo's top-right corner, like a sticker on a magazine cover.
 - **Newspaper, a third built-in theme:** a classical broadsheet with warm newsprint, press ink, double rules and a press-red accent; its dark mode is the Late Edition. Set `theme: newspaper` in `site/config/site.yaml`. The front page has a masthead and the hero photo as lead story, the journal and posts get newspaper typography (drop caps, epigraphs, pull quotes, reading time), and galleries, tags and places are printed as picture spreads: blocks of six photos, numbered through the gallery, with a captions block under each. Pages work without photo titles: captions fall back to place and date. Fonts (Fraunces, JetBrains Mono) ship with the theme. See the [theming guide](docs/theming.md#newspaper).
 - **For theme authors:** `gallery.html` now also gets `galleries`, the listed galleries in their order, e.g. to link the previous and next gallery.
