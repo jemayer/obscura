@@ -49,16 +49,20 @@
       {% block content %}{% endblock %}
     </main>
 
+    {#- the imprint, centred: credit and copyright (one line on wide screens),
+        the generator, the social icons as the last row -#}
     <footer class="np-footer">
-      {% include "partials/social-icons.html" %}
-      {% if site.default_photographer %}<p class="site-credit">Photography by {{ site.default_photographer }}</p>{% endif %}
+      <p class="np-footer__imprint">
+        {%- if site.default_photographer %}<span class="site-credit">Photography by {{ site.default_photographer }}</span><span class="np-footer__sep" aria-hidden="true"> · </span>{% endif %}
       {#- the licence of the site (site.yaml `license`), linked when it has a licence text -#}
-      <p class="np-footer__copy">&copy; {{ current_year }} {{ site.title }}
+      <span class="np-footer__copy">&copy; {{ current_year }} {{ site.title }}
         {%- if site.license == 'all-rights-reserved' %} · All rights reserved
         {%- elif site.license | licenseurl %} · <a rel="license" href="{{ site.license | licenseurl }}">{{ site.license | licenselabel }}</a>
         {%- elif site.license %} · {{ site.license | licenselabel }}
-        {%- endif %}</p>
+        {%- endif %}</span>
+      </p>
       <p class="np-footer__generator">Built with <a href="https://github.com/jemayer/obscura">Obscura</a> {{ build_timestamp }}. Less webpack, more f‑stop!</p>
+      {% include "partials/social-icons.html" %}
     </footer>
   </div>
 

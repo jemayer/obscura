@@ -564,23 +564,51 @@ describe('newspaper theme', () => {
       );
     });
 
-    it('links a Creative Commons licence to its text', async () => {
-      const cc = await buildNp({
-        prepare: async (workDir) => {
-          const file = resolve(workDir, 'site', 'config', 'site.yaml');
-          await writeFile(
-            file,
-            `${await readFile(file, 'utf8')}\nlicense: CC-BY-4.0\n`,
-          );
-        },
+    describe('with licence, photographer and social links', () => {
+      let cc: FixtureBuild;
+      beforeAll(async () => {
+        cc = await buildNp({
+          prepare: async (workDir) => {
+            const file = resolve(workDir, 'site', 'config', 'site.yaml');
+            await writeFile(
+              file,
+              `${await readFile(file, 'utf8')}\nlicense: CC-BY-4.0\n` +
+                'default_photographer: A. Weber\n' +
+                'social_links:\n' +
+                '  - platform: instagram\n    url: https://example.com/a\n' +
+                '  - platform: github\n    url: https://example.com/b\n',
+            );
+          },
+        });
+      }, 60_000);
+
+      it('links a Creative Commons licence to its text', async () => {
+        const a = (await page(cc, 'index.html'))('.np-footer__copy a');
+        expect(a.text()).toBe('CC BY 4.0');
+        expect(a.attr('href')).toBe(
+          'https://creativecommons.org/licenses/by/4.0/',
+        );
+        expect(a.attr('rel')).toBe('license');
       });
-      const a = (await page(cc, 'index.html'))('.np-footer__copy a');
-      expect(a.text()).toBe('CC BY 4.0');
-      expect(a.attr('href')).toBe(
-        'https://creativecommons.org/licenses/by/4.0/',
-      );
-      expect(a.attr('rel')).toBe('license');
-    }, 60_000);
+
+      it('sets credit and copyright on one line, the icons last', async () => {
+        const $ = await page(cc, 'index.html');
+        const imprint = $('.np-footer__imprint');
+        expect(imprint.find('.site-credit').text().trim()).toBe(
+          'Photography by A. Weber',
+        );
+        expect(imprint.find('.np-footer__copy').length).toBe(1);
+        expect($('.np-footer').children().last().is('.social-links')).toBe(
+          true,
+        );
+        expect($('.np-footer .social-links a').length).toBe(2);
+      });
+    });
+
+    it('centres the footer', async () => {
+      const css = await themeCss(site);
+      expect(css).toMatch(/\.np-footer\s*\{[^}]*text-align:\s*center/u);
+    });
   });
 
   describe('tagline and gallery text', () => {
