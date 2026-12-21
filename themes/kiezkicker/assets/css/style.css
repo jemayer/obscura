@@ -2359,6 +2359,11 @@ a.kk-sticker:focus-visible {
   border: 2px solid var(--kk-ink);
 }
 
+.kk-cover__new-text {
+  display: block;
+  transform: rotate(16deg);
+}
+
 .kk-cover__new {
   position: absolute;
   top: -1.4rem;
@@ -2370,7 +2375,9 @@ a.kk-sticker:focus-visible {
   padding: 0;
   font-size: 1.4rem;
   text-transform: uppercase;
-  transform: rotate(12deg);
+  /* a circle looks the same turned: only the lettering is tilted, so the
+     box stays as small as the circle and never widens the page */
+  transform: none;
   border-radius: 50%;
   outline: 3px dashed rgba(255, 255, 255, 0.75);
   outline-offset: -8px;
@@ -2408,12 +2415,16 @@ a.kk-sticker:focus-visible {
     margin: 0;
   }
 
+  /* Stuck over the photo's top-right corner like a sticker on a cover:
+     about a third of it off the photo, reaching up (there is room above)
+     more than sideways (only the sheet's gutter), always on the paper,
+     clear of the price line, the same at every width */
   .kk-cover__new {
-    top: -2rem;
-    right: 0.25rem;
-    width: 8rem;
-    height: 8rem;
-    font-size: 1.7rem;
+    top: -2.8rem;
+    right: -1rem;
+    width: 9.5rem;
+    height: 9.5rem;
+    font-size: 2rem;
   }
 }
 

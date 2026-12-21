@@ -49,7 +49,7 @@
            decoding="async">
       {% endif %}
     </a>
-    <span class="kk-sticker kk-sticker--red kk-cover__new" aria-hidden="true">NEU!</span>
+    <span class="kk-sticker kk-sticker--red kk-cover__new" aria-hidden="true"><span class="kk-cover__new-text">NEU!</span></span>
     <div class="kk-cover__headline">
       <span class="kk-cut">{{ hero.photo.metadata.title or (hero.photo.slug | bareslug) }}</span>
       {% if hero.photo.metadata.location or hero.photo.metadata.date %}
