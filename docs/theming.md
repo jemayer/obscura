@@ -169,6 +169,8 @@ The lightbox reads its field list from the `data-lightbox-fields` attribute on t
 
 Each template receives specific context variables. Refer to the editorial theme templates for examples.
 
+`gallery.html` gets the gallery as `gallery` and also `galleries`: the listed galleries in their order, the same list the gallery index gets. A theme can use it to number galleries or link the previous and next one (Newspaper does), or ignore it. Only listed galleries get a page of their own.
+
 ## Rules Every Theme Must Follow
 
 These rules apply to every theme, built-in or custom. `npm test` checks the testable ones for every built-in theme (`test/theme-contract.test.ts`); for a custom theme, check them yourself.
