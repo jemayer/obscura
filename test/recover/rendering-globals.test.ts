@@ -18,6 +18,7 @@ const minimalSiteConfig: SiteConfig = {
   base_path: '',
   title: 'Test',
   theme: 'editorial',
+  language: 'en',
   recent_shots_count: 10,
   images: {
     breakpoints: [400, 800, 1200, 2400],

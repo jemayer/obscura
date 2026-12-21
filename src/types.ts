@@ -80,6 +80,11 @@ export interface SiteConfig {
   readonly description?: string | undefined;
   readonly subtitle?: string | undefined;
   readonly theme: string;
+  /**
+   * The site's language as a BCP 47 tag in canonical form (`en`, `de`,
+   * `de-CH`). Themes write it into `<html lang>` and the feed. Default `en`.
+   */
+  readonly language: string;
   readonly recent_shots_count: number;
   readonly images: ImageConfig;
   readonly license: string;

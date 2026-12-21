@@ -49,7 +49,9 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
 
   beforeAll(async () => {
     recoverDir = await mkdtemp(resolve(tmpdir(), 'obscura-rt-recover-'));
-    const fixture = await buildFixtureWithTheme(theme);
+    const fixture = await buildFixtureWithTheme(theme, {
+      siteYaml: { language: 'de' },
+    });
     buildDir = fixture.workDir;
     originalBuild = fixture.result;
 
@@ -172,7 +174,7 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
           resolve(recoverDir, 'site', 'config', 'site.yaml'),
           'utf-8',
         ),
-      ) as { title: string; theme: string };
+      ) as { title: string; theme: string; language?: string };
       const originalSite = parseYaml(
         await readFile(
           resolve(FIXTURE_DIR, 'site', 'config', 'site.yaml'),
@@ -180,6 +182,7 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
         ),
       ) as { title: string; theme: string };
       expect(recoveredSite.theme).toBe(theme);
+      expect(recoveredSite.language).toBe('de');
       expect(recoveredSite.title).toBe(originalSite.title);
 
       // Every original sidecar is recovered with the same values, in listed

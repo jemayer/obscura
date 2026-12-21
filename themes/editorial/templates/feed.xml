@@ -5,7 +5,7 @@
     <link>{{ '/' | absurl }}</link>
     <description>{{ site.title }}</description>
     <atom:link href="{{ '/feed.xml' | absurl }}" rel="self" type="application/rss+xml"/>
-    <language>en</language>
+    <language>{{ site.language }}</language>
     {% for post in posts %}
     <item>
       <title>{{ post.frontmatter.title }}</title>

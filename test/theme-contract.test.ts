@@ -55,8 +55,9 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
 
   beforeAll(async () => {
     site = await buildFixtureWithTheme(theme);
+    // The second build also sets a language, to check themes use it.
     subPathSite = await buildFixtureWithTheme(theme, {
-      siteYaml: { base_url: `${BASE_URL}/sub/` },
+      siteYaml: { base_url: `${BASE_URL}/sub/`, language: 'de-CH' },
     });
     htmlFiles = await filesUnder(site.distDir, '.html');
   }, 120_000);
@@ -143,6 +144,22 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
         $('meta[name="viewport"]').attr('content') ?? '',
         relative(site.distDir, file),
       ).toContain('width=device-width');
+    }
+  });
+
+  it('declares the site language on every page and in the feed', async () => {
+    for (const [build, lang] of [
+      [site, 'en'],
+      [subPathSite, 'de-CH'],
+    ] as const) {
+      for (const file of await filesUnder(build.distDir, '.html')) {
+        const $ = cheerio.load(await readFile(file, 'utf-8'));
+        expect($('html').attr('lang'), relative(build.distDir, file)).toBe(
+          lang,
+        );
+      }
+      const feed = await readFile(resolve(build.distDir, 'feed.xml'), 'utf-8');
+      expect(feed).toContain(`<language>${lang}</language>`);
     }
   });
 

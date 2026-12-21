@@ -12,6 +12,8 @@ async function main(): Promise<void> {
   try {
     const result = await build(projectDir, { clean });
 
+    for (const notice of result.notices) console.log(`ℹ ${notice}`);
+
     // Print warnings
     if (result.warnings.length > 0) {
       console.warn('\n⚠ Warnings:\n');

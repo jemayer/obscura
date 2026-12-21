@@ -122,7 +122,7 @@ Follow the [rules every theme must follow](#rules-every-theme-must-follow).
 
 All templates have access to:
 
-- `site` — the full site configuration object. Key fields: `title`, `subtitle`, `description`, `base_url`, `base_path`, `theme`, `license`, `default_photographer`, `hero_image`, `recent_shots_count`, `gallery_default_layout`, `photo_display_fields`, `lightbox_display_fields`, `social_links`, `navigation`, `images`
+- `site` — the full site configuration object. Key fields: `title`, `subtitle`, `description`, `base_url`, `base_path`, `theme`, `language`, `license`, `default_photographer`, `hero_image`, `recent_shots_count`, `gallery_default_layout`, `photo_display_fields`, `lightbox_display_fields`, `social_links`, `navigation`, `images`
 - `current_year` — the current year (for copyright notices)
 - `build_month` — the month of the build as `MM/YYYY`, in local time (Kiezkicker prints it as the issue number)
 
@@ -175,7 +175,7 @@ These rules apply to every theme, built-in or custom. `npm test` checks the test
 
 How built-in themes are tested:
 
-- **Shared checks, for every theme:** `test/theme-contract.test.ts` and the recovery round trip in `test/recover/roundtrip.test.ts` find the built-in themes through their `manifest.yaml`, so a new theme is checked without writing a test. They check that all required templates exist and the build succeeds, that every sitemap URL renders, the generator and viewport tags on every page, that no requests go to third parties, relative asset URLs in the CSS, the recovery hooks on every page type, and that `npm run recover` rebuilds the site.
+- **Shared checks, for every theme:** `test/theme-contract.test.ts` and the recovery round trip in `test/recover/roundtrip.test.ts` find the built-in themes through their `manifest.yaml`, so a new theme is checked without writing a test. They check that all required templates exist and the build succeeds, that every sitemap URL renders, the generator and viewport tags on every page, the site language on every page and in the feed, that no requests go to third parties, relative asset URLs in the CSS, the recovery hooks on every page type, and that `npm run recover` rebuilds the site.
 - **Theme-specific tests, in the theme's folder:** each built-in theme keeps the tests that hold for it alone in `themes/<name>/tests/`, like Kiezkicker's phone layout, menu, lightbox caption and scripts, or Editorial's subtitle in the header. `npm test`, the type check, lint and format cover them like `test/`. Core behaviour that merely renders through the default theme stays in `test/`. The theme contract also checks that every built-in theme has a `README.md`, keeps its tests in `tests/`, and ships neither into `dist/`. See [ADR-020](adr/ADR-020-self-contained-themes.md).
 
 ### Responsive
@@ -190,6 +190,20 @@ Every theme has to work on phones. Write the CSS mobile-first and check:
 - **Contrast** meets WCAG AA in light and dark mode: 4.5:1 for body text, 3:1 for large text.
 
 Check every page type (homepage, gallery index, gallery, photo, lightbox, blog index, post, page, tag and location pages, 404) at 320, 375, 768, 1024 and 1440px, in light and dark mode.
+
+### Language
+
+Declare the site's language on every page and in the feed, so browsers hyphenate and screen readers pronounce the text in the right language:
+
+```nunjucks
+<html lang="{{ site.language }}">
+```
+
+```xml
+<language>{{ site.language }}</language>
+```
+
+`site.language` is always set: the `language` from `site.yaml` as a canonical language tag (`en`, `de`, `de-CH`), or `en` when it isn't set.
 
 ### Generator tag
 
