@@ -53,20 +53,39 @@ describe('validateGalleryFormats', () => {
     await expect(validateGalleryFormats(dir)).resolves.toBeUndefined();
   });
 
-  it.each(['shot.heic', 'shot.CR2', 'shot.NEF', 'shot.gif', 'shot.avif'])(
-    'rejects %s with the offending path and a hint',
-    async (name) => {
-      await touch('fine.jpg', name);
-      const error: unknown = await validateGalleryFormats(dir).catch(
-        (e: unknown) => e,
-      );
-      expect(error).toBeInstanceOf(UnsupportedImageFormatError);
-      const err = error as UnsupportedImageFormatError;
-      expect(err.filePath).toBe(resolve(dir, name));
-      expect(err.message).toContain(resolve(dir, name));
-      expect(err.message).toContain('JPEG, PNG, TIFF, or WebP');
-    },
-  );
+  it('ignores files that are not images, like OS and editor files (obscura-skop)', async () => {
+    await touch(
+      'a.jpg',
+      'Thumbs.db',
+      'desktop.ini',
+      'a.xmp',
+      'notes.txt',
+      '~$draft.docx',
+      'a.jpg.tmp',
+    );
+    await expect(validateGalleryFormats(dir)).resolves.toBeUndefined();
+  });
+
+  it.each([
+    'shot.heic',
+    'shot.CR2',
+    'shot.NEF',
+    'shot.dng',
+    'shot.ARW',
+    'shot.gif',
+    'shot.avif',
+    'shot.psd',
+  ])('rejects %s with the offending path and a hint', async (name) => {
+    await touch('fine.jpg', name);
+    const error: unknown = await validateGalleryFormats(dir).catch(
+      (e: unknown) => e,
+    );
+    expect(error).toBeInstanceOf(UnsupportedImageFormatError);
+    const err = error as UnsupportedImageFormatError;
+    expect(err.filePath).toBe(resolve(dir, name));
+    expect(err.message).toContain(resolve(dir, name));
+    expect(err.message).toContain('JPEG, PNG, TIFF, or WebP');
+  });
 
   it('treats a missing gallery directory as empty', async () => {
     await expect(

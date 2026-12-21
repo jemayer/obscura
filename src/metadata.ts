@@ -4,8 +4,13 @@ import type { ExifData, PhotoMetadata } from './types.js';
 import { sidecarPathForPhoto } from './sidecar.js';
 import { parsePhotoDate } from './dates.js';
 
+/**
+ * A sidecar as YAML parsed it. The text fields are `unknown`: YAML reads
+ * `title: 1984` or `tags: [2024]` as numbers, so they are turned into
+ * strings here, once, before anything else sees them (obscura-c51x).
+ */
 interface RawSidecar {
-  title?: string;
+  title?: unknown;
   date?: string | Date;
   camera?: string;
   lens?: string;
@@ -15,10 +20,10 @@ interface RawSidecar {
   shutter_speed?: string;
   gps_lat?: number;
   gps_lon?: number;
-  location?: string;
-  caption?: string;
-  photographer?: string;
-  tags?: string[];
+  location?: unknown;
+  caption?: unknown;
+  photographer?: unknown;
+  tags?: unknown;
   license?: string;
 }
 
@@ -38,6 +43,23 @@ async function loadSidecar(photoPath: string): Promise<RawSidecar | undefined> {
   } catch {
     return undefined;
   }
+}
+
+/** A scalar as text: numbers and booleans become their YAML spelling. */
+function text(value: unknown): string | undefined {
+  if (typeof value === 'string') return value;
+  if (typeof value === 'number' || typeof value === 'boolean') {
+    return String(value);
+  }
+  return undefined;
+}
+
+function textList(value: unknown): readonly string[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item: unknown) => {
+    const t = text(item);
+    return t === undefined ? [] : [t];
+  });
 }
 
 function nonEmpty(value: string | undefined): string | undefined {
@@ -72,13 +94,13 @@ export function mergeMetadata(
     license: string;
     photographer: string;
   } = {
-    title: sidecar?.title ?? '',
-    location: sidecar?.location ?? '',
-    caption: sidecar?.caption ?? '',
-    tags: sidecar?.tags ?? [],
+    title: text(sidecar?.title) ?? '',
+    location: text(sidecar?.location) ?? '',
+    caption: text(sidecar?.caption) ?? '',
+    tags: textList(sidecar?.tags),
     license: nonEmpty(sidecar?.license) ?? defaultLicense,
     photographer:
-      nonEmpty(sidecar?.photographer) ??
+      nonEmpty(text(sidecar?.photographer)) ??
       exif.photographer ??
       defaultPhotographer,
   };

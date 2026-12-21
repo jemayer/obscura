@@ -209,6 +209,24 @@ export function createRenderingEngine(
     return new nunjucks.runtime.SafeString(str);
   });
 
+  // JSON for a <script> element (JSON-LD): {{ caption | jsonscript }}.
+  // JSON.stringify alone lets "</script>" close the element; escaping <, >
+  // and & (and the line separators JSON allows but JavaScript doesn't) as
+  // \uXXXX keeps the same JSON value and the text inside the script.
+  env.addFilter('jsonscript', (value: unknown) => {
+    // JSON.stringify returns undefined for a function, despite its type
+    const encoded: unknown = JSON.stringify(value ?? null);
+    const json = typeof encoded === 'string' ? encoded : 'null';
+    return new nunjucks.runtime.SafeString(
+      json
+        .replace(/</gu, '\\u003c')
+        .replace(/>/gu, '\\u003e')
+        .replace(/&/gu, '\\u0026')
+        .replace(/\u2028/gu, '\\u2028')
+        .replace(/\u2029/gu, '\\u2029'),
+    );
+  });
+
   // License label: {{ "CC-BY-4.0" | licenselabel }} → "CC BY 4.0"
   env.addFilter('licenselabel', (license: unknown) => {
     if (typeof license !== 'string') return '';

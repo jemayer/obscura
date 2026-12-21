@@ -35,16 +35,16 @@
 {
   "@context": "https://schema.org",
   "@type": "ImageObject",
-  "name": {{ (photo.metadata.title or (photo.slug | bareslug)) | dump | safe }},
+  "name": {{ (photo.metadata.title or (photo.slug | bareslug)) | jsonscript }},
   "contentUrl": "{% if photo.variants.length %}{{ (photo.variants | bestvariant(2400)).path | absurl }}{% endif %}"
   {%- if photo.metadata.caption %},
-  "description": {{ photo.metadata.caption | dump | safe }}
+  "description": {{ photo.metadata.caption | jsonscript }}
   {%- endif %}
   {%- if photo.metadata.license | licenseurl %},
   "license": "{{ photo.metadata.license | licenseurl }}"
   {%- endif %}
   {%- if photo.metadata.license %},
-  "copyrightNotice": {{ (photo.metadata.license | licenselabel) | dump | safe }}
+  "copyrightNotice": {{ (photo.metadata.license | licenselabel) | jsonscript }}
   {%- endif %}
 }
 </script>
