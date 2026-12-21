@@ -1,10 +1,11 @@
 ---
 # obscura-c51x
 title: A number as tag stops the build
-status: todo
+status: completed
 type: bug
+priority: normal
 created_at: 2026-12-21T19:47:58Z
-updated_at: 2026-12-21T19:47:58Z
+updated_at: 2026-12-21T21:23:44Z
 ---
 
 A sidecar with `tags: [2024]` (or any tag YAML reads as a number) stops the build in every theme: `slugifyTag` calls `toLowerCase` on a number (`text.toLowerCase is not a function`, reproduced on 0.3.1 main).
@@ -15,7 +16,14 @@ Fix in the core, once: turn the text fields of a sidecar (title, caption, locati
 
 ## Todo
 
-- [ ] Test: `tags: [2024]` builds, the tag page is /tags/2024/
-- [ ] Test: `title: 1984` arrives as the string "1984"
-- [ ] Coerce the sidecar's text fields to strings in `src/metadata.ts`
-- [ ] Changelog
+- [x] Test: `tags: [2024]` builds, the tag page is /tags/2024/
+- [x] Test: `title: 1984` arrives as the string "1984"
+- [x] Coerce the sidecar's text fields to strings in `src/metadata.ts`
+- [x] Changelog
+
+## Summary of Changes
+
+- `src/metadata.ts`: the sidecar's text fields are typed `unknown` as read, and title, caption, location, photographer and each tag go through `text()` (string as is, number/boolean as `String()`, anything else dropped).
+- Tests: unit test with numeric title, caption, place, photographer and tags; a fixture build with `title: 1984` and `tags: [2024]` succeeds and writes /tags/2024/.
+- Newspaper's `| string` in the caption stays as harmless belt and braces.
+- Docs: content-model note under the sidecar fields. Changelog.

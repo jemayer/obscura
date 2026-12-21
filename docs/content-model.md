@@ -26,6 +26,8 @@ Each photo in a gallery can have a companion YAML sidecar file with the same nam
 
 Sidecar values always win over EXIF data when both are present. Empty sidecar fields do not override EXIF values.
 
+A title, caption, place, photographer or tag that YAML reads as a number is used as text: `title: 1984` and `tags: [2024]` work without quotes.
+
 #### Dates
 
 Write dates as `YYYY-MM-DD` (optionally with a time, `YYYY-MM-DD HH:MM`). Obscura shows a date exactly as written, no matter which timezone the site is built in: `2024-06-15` is always "15 June 2024". A timezone suffix such as `-05:00` is ignored; the written day wins. The same applies to dates read from EXIF: a photo taken at 23:30 keeps that day.
