@@ -175,7 +175,7 @@ These rules apply to every theme, built-in or custom. `npm test` checks the test
 
 How built-in themes are tested:
 
-- **Shared checks, for every theme:** `test/theme-contract.test.ts` and the recovery round trip in `test/recover/roundtrip.test.ts` find the built-in themes through their `manifest.yaml`, so a new theme is checked without writing a test. They check that all required templates exist and the build succeeds, that every sitemap URL renders, the generator and viewport tags on every page, the site language on every page and in the feed, that no requests go to third parties, relative asset URLs in the CSS, the recovery hooks on every page type, and that `npm run recover` rebuilds the site.
+- **Shared checks, for every theme:** `test/theme-contract.test.ts` and the recovery round trip in `test/recover/roundtrip.test.ts` find the built-in themes through their `manifest.yaml`, so a new theme is checked without writing a test. They check that all required templates exist and the build succeeds, that every sitemap URL renders, the generator and viewport tags on every page, the site language on every page and in the feed, that long words may break (`overflow-wrap` on `body`), that no requests go to third parties, relative asset URLs in the CSS, the recovery hooks on every page type, and that `npm run recover` rebuilds the site.
 - **Theme-specific tests, in the theme's folder:** each built-in theme keeps the tests that hold for it alone in `themes/<name>/tests/`, like Kiezkicker's phone layout, menu, lightbox caption and scripts, or Editorial's subtitle in the header. `npm test`, the type check, lint and format cover them like `test/`. Core behaviour that merely renders through the default theme stays in `test/`. The theme contract also checks that every built-in theme has a `README.md`, keeps its tests in `tests/`, and ships neither into `dist/`. See [ADR-020](adr/ADR-020-self-contained-themes.md).
 
 ### Responsive
@@ -190,6 +190,16 @@ Every theme has to work on phones. Write the CSS mobile-first and check:
 - **Contrast** meets WCAG AA in light and dark mode: 4.5:1 for body text, 3:1 for large text.
 
 Check every page type (homepage, gallery index, gallery, photo, lightbox, blog index, post, page, tag and location pages, 404) at 320, 375, 768, 1024 and 1440px, in light and dark mode.
+
+### Long words
+
+Titles, captions and tags come from users, and some are long: a German compound such as "Grundstücksverkehrsgenehmigungszuständigkeitsübertragungsverordnung", a tag written as one word, a URL. None of them may widen the page or be cut off. What the built-in themes do:
+
+- `overflow-wrap: break-word` on `body`: a word breaks only when it doesn't fit on a line at all; ordinary words never break.
+- Headings hyphenate in the page's language (`hyphens: auto`, relying on `<html lang>`), limited to long words (`hyphenate-limit-chars: 12 5 5`), so short words stay whole.
+- Grid columns and flex items that hold text may shrink below their longest word: `minmax(0, 1fr)` instead of `1fr`, `min-width: 0` on flex items.
+
+Check a theme with long titles at 320px.
 
 ### Language
 

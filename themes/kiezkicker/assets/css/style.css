@@ -138,6 +138,19 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  /* A word too long for its line (a German compound, a URL) breaks instead
+     of widening the page; ordinary words never break. */
+  overflow-wrap: break-word;
+}
+
+/* Long words in headings hyphenate in the page's language (<html lang>);
+   words under 12 letters stay whole. */
+h1,
+h2,
+h3 {
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 5 5;
 }
 
 img {
@@ -535,14 +548,15 @@ a:hover {
 
 .photo-detail__body {
   display: grid;
-  grid-template-columns: 1fr;
+  /* minmax(0, …): columns may shrink below their longest word. */
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
   max-width: var(--content-narrow);
 }
 
 @media (min-width: 48em) {
   .photo-detail__body {
-    grid-template-columns: 3fr 2fr;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     grid-template-rows: auto 1fr;
     max-width: none;
   }
@@ -2409,14 +2423,14 @@ a.kk-sticker:focus-visible {
   margin: var(--space-lg) 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
   font-family: var(--kk-font-type);
 }
 
 @media (min-width: 48em) {
   .kk-contents {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-lg);
   }
 }
@@ -2438,6 +2452,7 @@ a.kk-sticker:focus-visible {
 }
 
 .kk-contents__title {
+  min-width: 0;
   font-weight: 700;
 }
 
@@ -2880,7 +2895,7 @@ a.kk-sticker:focus-visible {
 
 .kk-card .photo-meta li {
   display: grid;
-  grid-template-columns: 8.5em 1fr;
+  grid-template-columns: 8.5em minmax(0, 1fr);
   gap: 0 0.5rem;
   padding: 0;
   border: 0;
@@ -2937,8 +2952,12 @@ a.kk-sticker:focus-visible {
 }
 
 .kk-card .photo-meta__tags a.tag.kk-sticker {
-  flex: none;
-  white-space: nowrap;
+  /* Stickers move to the next line before they wrap; only a tag longer than
+     the whole card breaks. */
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-size: 0.95rem;
   letter-spacing: 0;
 }
@@ -3475,6 +3494,11 @@ a.tag.kk-sticker--brown:hover {
 
 .photo-card__title {
   display: inline-block;
+  min-width: 0;
+  max-width: 100%;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 5 5;
   background: var(--kk-red);
   color: var(--kk-on-red);
   font-family: var(--kk-font-body);

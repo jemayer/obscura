@@ -199,6 +199,18 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
     }
   });
 
+  it('lets a word too long for its line break instead of widening the page', async () => {
+    const css = (
+      await readFile(
+        resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+        'utf-8',
+      )
+    ).replace(/\/\*[\s\S]*?\*\//gu, '');
+    expect(css).toMatch(
+      /(?:^|\n|\})\s*body\s*\{[^}]*overflow-wrap:\s*(?:break-word|anywhere)/u,
+    );
+  });
+
   it('uses relative asset URLs in CSS', async () => {
     for (const css of await filesUnder(
       resolve(subPathSite.distDir, 'assets', 'theme'),

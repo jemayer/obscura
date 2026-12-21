@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Site language:** a new optional `language` in `site/config/site.yaml` (`en`, `de`, `de-CH`, …). Every page declares it in `<html lang>` and the RSS feed in `<language>`, so browsers hyphenate and screen readers pronounce your text in the right language. Until now every site declared English. Without the setting, pages come out exactly as before, and each build says it falls back to `en`. A malformed tag such as `de_DE` stops the build with a hint to the right form, and so does a language that doesn't exist, such as `xx` or `de-XX`. `npm run recover` restores the setting. Theme labels and the month names in dates stay English. See the [content model reference](docs/content-model.md#site-configuration).
+- **Long titles and long words fit on phones:** with long titles, long German compound words, long tags or long URLs, pages in Editorial and Kiezkicker no longer stick out sideways or get cut off. Long words hyphenate in headings (with the site language) and break only where nothing else fits; photo pages, posts and Kiezkicker's table of contents shrink with them. Normal content looks as before.
 - **For theme authors:** `site.language` is always set; a theme writes it into `<html lang>` and the feed. The theme contract checks this for every built-in theme (see [Language](docs/theming.md#language) in the theming guide).
 
 ## 0.3.1 — 2026-12-20
