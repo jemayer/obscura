@@ -22,19 +22,53 @@ export class UnsupportedImageFormatError extends Error {
   }
 }
 
+/**
+ * Image formats a photographer may drop into a gallery that Obscura can't
+ * read: these fail the build with a hint to export. Every other file that
+ * isn't a supported photo (sidecars, Markdown, Thumbs.db, desktop.ini,
+ * Lightroom's .xmp, notes) is ignored, as the rest of the pipeline does.
+ */
+const UNSUPPORTED_IMAGE_EXTENSIONS = new Set([
+  // phone and modern formats
+  '.heic',
+  '.heif',
+  '.avif',
+  '.jxl',
+  '.jp2',
+  '.gif',
+  '.bmp',
+  // editors
+  '.psd',
+  '.psb',
+  // camera RAW
+  '.dng',
+  '.cr2',
+  '.cr3',
+  '.crw',
+  '.nef',
+  '.nrw',
+  '.arw',
+  '.srf',
+  '.sr2',
+  '.orf',
+  '.rw2',
+  '.raf',
+  '.pef',
+  '.srw',
+  '.x3f',
+  '.rwl',
+  '.3fr',
+  '.iiq',
+  '.erf',
+  '.mrw',
+  '.kdc',
+  '.dcr',
+]);
+
 function isImageLikeFile(filename: string): boolean {
+  if (filename.startsWith('.')) return false;
   const ext = extname(filename).toLowerCase();
-  // Skip hidden files, YAML sidecars, and .gitkeep
-  if (
-    filename.startsWith('.') ||
-    ext === '.yaml' ||
-    ext === '.yml' ||
-    ext === '.md' ||
-    ext === ''
-  ) {
-    return false;
-  }
-  return true;
+  return SUPPORTED_EXTENSIONS.has(ext) || UNSUPPORTED_IMAGE_EXTENSIONS.has(ext);
 }
 
 function isSupportedFormat(filename: string): boolean {

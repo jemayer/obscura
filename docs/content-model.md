@@ -61,7 +61,7 @@ This is useful for longer introductions, photographer's notes, or contextual inf
 
 JPEG (`.jpg`, `.jpeg`), PNG (`.png`), TIFF (`.tif`, `.tiff`), WebP (`.webp`).
 
-Any other format in a gallery folder causes a build error.
+Other image formats in a gallery folder cause a build error with a hint to export: HEIC/HEIF, AVIF, GIF, Photoshop files and camera RAW files (`.dng`, `.cr2`, `.nef`, `.arw`, …). Everything else is ignored: the sidecars and `index.md`, hidden files like `.DS_Store`, and files your system or editor leaves behind, like `Thumbs.db`, `desktop.ini` or Lightroom's `.xmp` files.
 
 ## Site Configuration
 
