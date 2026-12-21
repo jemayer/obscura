@@ -5,7 +5,7 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { existsSync } from 'node:fs';
-import { readdir, readFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { relative, resolve } from 'node:path';
 import * as cheerio from 'cheerio';
 import {
@@ -18,6 +18,11 @@ import {
 } from './helpers/themes.js';
 
 const BASE_URL = 'https://test.example.com';
+
+/** Sidecar text that tries to break out of a <script> block (obscura-u8mz). */
+const HOSTILE_CAPTION =
+  'Fine </script><img src="x" onerror="alert(1)"> & <b>bold</b>';
+const HOSTILE_TITLE = 'Title </SCRIPT><script>alert(2)</script>';
 
 async function filesUnder(dir: string, ext: string): Promise<string[]> {
   const entries = await readdir(dir, { recursive: true, withFileTypes: true });
@@ -55,9 +60,26 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
 
   beforeAll(async () => {
     site = await buildFixtureWithTheme(theme);
-    // The second build also sets a language, to check themes use it.
+    // The second build also sets a language, to check themes use it, and
+    // gives the photo a caption and title that try to break out of a script.
     subPathSite = await buildFixtureWithTheme(theme, {
       siteYaml: { base_url: `${BASE_URL}/sub/`, language: 'de-CH' },
+      prepare: async (workDir) => {
+        const sidecar = resolve(
+          workDir,
+          'site/content/photos/test-gallery/test-photo.yaml',
+        );
+        const yaml = await readFile(sidecar, 'utf8');
+        await writeFile(
+          sidecar,
+          yaml
+            .replace(/^title: .*$/mu, `title: ${JSON.stringify(HOSTILE_TITLE)}`)
+            .replace(
+              /^caption: .*$/mu,
+              `caption: ${JSON.stringify(HOSTILE_CAPTION)}`,
+            ),
+        );
+      },
     });
     htmlFiles = await filesUnder(site.distDir, '.html');
   }, 120_000);
@@ -99,6 +121,25 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
         existsSync(resolve(site.distDir, 'assets', 'theme', 'README.md')),
       ).toBe(false);
     });
+  });
+
+  it('keeps sidecar text inside its script block (obscura-u8mz)', async () => {
+    const html = await readFile(
+      resolve(
+        subPathSite.distDir,
+        'photography/test-gallery/test-photo/index.html',
+      ),
+      'utf8',
+    );
+    const $ = cheerio.load(html);
+    expect($('img[src="x"]').length).toBe(0);
+    expect(html).not.toMatch(/<\/script><img/iu);
+    expect(html).not.toMatch(/<script>alert/iu);
+    const blocks = $('script[type="application/ld+json"]');
+    expect(blocks.length).toBe(1);
+    const data = JSON.parse(blocks.text()) as Record<string, unknown>;
+    expect(data['description']).toBe(HOSTILE_CAPTION);
+    expect(data['name']).toBe(HOSTILE_TITLE);
   });
 
   it('builds successfully', () => {

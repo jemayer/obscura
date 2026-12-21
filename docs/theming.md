@@ -162,6 +162,7 @@ The blog index (`blog-index.html`) also gets:
 | `absurl` | Build absolute URL with base_url; non-ASCII characters are percent-encoded | `{{ "/blog/" \| absurl }}` |
 | `truncatewords` | Truncate to N words | `{{ text \| truncatewords(50) }}` |
 | `safe_html` | Mark as safe (no escaping) | `{{ html \| safe_html }}` |
+| `jsonscript` | A value as JSON that is safe inside a `<script>` element, e.g. JSON-LD | `"description": {{ caption \| jsonscript }}` |
 
 ### Display Fields
 
@@ -187,8 +188,18 @@ These rules apply to every theme, built-in or custom. `npm test` checks the test
 
 How built-in themes are tested:
 
-- **Shared checks, for every theme:** `test/theme-contract.test.ts` and the recovery round trip in `test/recover/roundtrip.test.ts` find the built-in themes through their `manifest.yaml`, so a new theme is checked without writing a test. They check that all required templates exist and the build succeeds, that every sitemap URL renders, the generator and viewport tags on every page, the site language on every page and in the feed, that long words may break (`overflow-wrap` on `body`), that no requests go to third parties, relative asset URLs in the CSS, the recovery hooks on every page type, and that `npm run recover` rebuilds the site.
+- **Shared checks, for every theme:** `test/theme-contract.test.ts` and the recovery round trip in `test/recover/roundtrip.test.ts` find the built-in themes through their `manifest.yaml`, so a new theme is checked without writing a test. They check that all required templates exist and the build succeeds, that every sitemap URL renders, the generator and viewport tags on every page, the site language on every page and in the feed, that long words may break (`overflow-wrap` on `body`), that no requests go to third parties, relative asset URLs in the CSS, that sidecar text can't break out of the photo page's JSON-LD script, the recovery hooks on every page type, and that `npm run recover` rebuilds the site.
 - **Theme-specific tests, in the theme's folder:** each built-in theme keeps the tests that hold for it alone in `themes/<name>/tests/`, like Kiezkicker's phone layout, menu, lightbox caption and scripts, or Editorial's subtitle in the header. `npm test`, the type check, lint and format cover them like `test/`. Core behaviour that merely renders through the default theme stays in `test/`. The theme contract also checks that every built-in theme has a `README.md`, keeps its tests in `tests/`, and ships neither into `dist/`. See [ADR-020](adr/ADR-020-self-contained-themes.md).
+
+### Text inside a script
+
+Text from sidecars and config is written by people and can contain anything, including `</script>`. Inside HTML, Nunjucks escapes it. Inside a `<script>` element (JSON-LD, inline data) it doesn't help: write values there with `jsonscript`, never with `dump | safe`. `dump` produces valid JSON but leaves `</script>` intact, which closes the element and turns the rest of the text into HTML.
+
+```nunjucks
+<script type="application/ld+json">
+{ "name": {{ photo.metadata.title | jsonscript }} }
+</script>
+```
 
 ### Responsive
 
