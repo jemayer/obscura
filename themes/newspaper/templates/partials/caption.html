@@ -1,0 +1,28 @@
+{#-
+  The Captions rule (see the theme README), in one place:
+    placedate(photo) → "Montreal, 24 August 2024" (either part may be missing; may be empty)
+    caption(photo)   → "Harbour. Montreal, 24 August 2024." / "Montreal." / "Untitled."
+  A title already ending in . ! ? or … gets no second full stop.
+-#}
+{%- macro placedate(photo) -%}
+{%- set m = photo.metadata -%}
+{{- m.location if m.location else '' -}}
+{%- if m.location and m.date %}, {% endif -%}
+{%- if m.date %}{{ m.date | datereadable }}{% endif -%}
+{%- endmacro -%}
+
+{%- macro caption(photo) -%}
+{%- set m = photo.metadata -%}
+{#- a macro returns a string object, truthy even when empty: test its length -#}
+{%- set pd = placedate(photo) | trim -%}
+{%- if m.title -%}
+{#- YAML reads `title: 1984` as a number: make it text first -#}
+{%- set t = m.title | string -%}
+{{- t -}}{%- if t.slice(-1) not in '.!?…' %}.{% endif -%}
+{%- if pd | length %} {{ pd }}.{% endif -%}
+{%- elif pd | length -%}
+{{- pd }}.
+{%- else -%}
+Untitled.
+{%- endif -%}
+{%- endmacro -%}

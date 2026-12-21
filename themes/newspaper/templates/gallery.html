@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% import "partials/pswp.html" as pswp %}
+{% from "partials/spreads.html" import spreads %}
+
+{% set nav_current = 'photography' %}
+
+{% block title %}{{ gallery.title }} — {{ site.title }}{% endblock %}
+{% block description %}{{ gallery.description or gallery.title }}{% endblock %}
+
+{% block og_meta %}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ gallery.title }}">
+{% if gallery.description %}
+<meta property="og:description" content="{{ gallery.description }}">
+{% endif %}
+{% if gallery.photos.length and gallery.photos[0].variants.length %}
+{% set og_variant = gallery.photos[0].variants | bestvariant(1200) %}
+<meta property="og:image" content="{{ og_variant.path | absurl }}">
+<meta property="og:image:width" content="{{ og_variant.width }}">
+<meta property="og:image:height" content="{{ og_variant.height }}">
+<meta name="twitter:card" content="summary_large_image">
+{% endif %}
+<meta property="og:url" content="{{ ('/photography/' + gallery.slug + '/') | absurl }}">
+{% endblock %}
+
+{#- Facts for the section line and the credit, collected in one pass.
+    (A set inside a for loop does not leave it, so the lists are filled
+    with push.) -#}
+{% set years = [] %}
+{% set names = [] %}
+{% for p in gallery.photos %}
+  {% if p.metadata.date %}{% set _ = years.push(p.metadata.date | dateformat("YYYY")) %}{% endif %}
+  {% if p.metadata.photographer and not (p.metadata.photographer in names) %}{% set _ = names.push(p.metadata.photographer) %}{% endif %}
+{% endfor %}
+{% set years = years | sort %}
+{#- This gallery's place among the listed galleries: its page number -#}
+{% set pos = [] %}
+{% for g in galleries %}{% if g.slug == gallery.slug %}{% set _ = pos.push(loop.index0) %}{% endif %}{% endfor %}
+{% if pos.length %}
+  {% set page_no = pos[0] + 1 %}
+  {% set prev_g = galleries[pos[0] - 1] if pos[0] > 0 else null %}
+  {% set next_g = galleries[pos[0] + 1] if pos[0] + 1 < galleries.length else null %}
+{% endif %}
+
+{% block section_line %}
+<div class="np-section-line">
+  <span><a href="{{ '/photography/' | url }}">Galleries</a> › {{ gallery.title }}</span>
+  <span class="np-section-line__facts">
+    {%- if page_no %}Page {{ page_no }} · {% endif -%}
+    {{ gallery.photos.length }} photo{{ 's' if gallery.photos.length != 1 }}
+    {%- if years.length %} · {{ years | first }}{% if (years | last) != (years | first) %}–{{ years | last }}{% endif %}{% endif -%}
+  </span>
+</div>
+{% endblock %}
+
+{% block content %}
+<header class="np-gallery-head">
+  <span class="np-kicker">The picture page</span>
+  <h1>{{ gallery.title }}</h1>
+  {% if gallery.description %}<p class="page-subtitle np-standfirst">{{ gallery.description }}</p>{% endif %}
+</header>
+{% if gallery.renderedContent %}
+<div class="gallery-content np-prose">
+  {{ gallery.renderedContent | safe_html }}
+</div>
+{% endif %}
+
+{% if gallery.photos.length %}
+{{ spreads(gallery.photos, gallery) }}
+{% endif %}
+
+{% if names.length %}
+<p class="np-credit">Photos: {{ names | join(', ') }}</p>
+{% endif %}
+
+<nav class="np-continued" aria-label="Other galleries">
+  {% if prev_g %}<a rel="prev" href="{{ ('/photography/' + prev_g.slug + '/') | url }}">← Page {{ page_no - 1 }}: {{ prev_g.title }}</a>{% endif %}
+  <a class="np-continued__all" href="{{ '/photography/' | url }}">All galleries</a>
+  {% if next_g %}<a rel="next" href="{{ ('/photography/' + next_g.slug + '/') | url }}">Continued on page {{ page_no + 1 }}: {{ next_g.title }} →</a>{% endif %}
+</nav>
+{% endblock %}

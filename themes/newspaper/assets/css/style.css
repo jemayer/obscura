@@ -1,0 +1,1567 @@
+/* ==========================================================================
+   Newspaper: a classical broadsheet set in type
+   Warm newsprint, press ink, double rules, a press-red accent, monospace
+   labels against serif text. The dark mode is the paper's Late Edition.
+
+   Width ranges (em, so zoom and larger default fonts move them too):
+     S  below 30em   phones
+     M  30–48em      large phones, phones held sideways, small tablets
+     L  48–64em      tablets, narrow windows
+     XL from 64em    desktops
+   Components that appear at different widths react to their own width
+   (container queries), not the window's.
+   ========================================================================== */
+
+/* -- Tokens: override any of these in a custom theme ---------------------- */
+
+:root {
+  --np-paper: #f4f1e8;
+  --np-paper-2: #fbf9f2;
+  --np-ink: #1c1710;
+  --np-dim: #6f6558;
+  --np-rule: #d9d2c0;
+  --np-red: #a51e22;
+  --np-standfirst: #3b342a;
+
+  --np-serif: 'Fraunces', 'Iowan Old Style', Georgia, serif;
+  --np-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --np-max: 78em;
+  --np-gutter: clamp(1rem, 4vw, 2.5rem);
+  --np-col-gap: clamp(1rem, 2.5vw, 1.75rem);
+
+  color-scheme: light;
+}
+
+/* The Late Edition: the same paper at night */
+:root[data-theme="dark"] {
+  --np-paper: #17140f;
+  --np-paper-2: #201c16;
+  --np-ink: #ece4d4;
+  --np-dim: #a69b89;
+  --np-rule: #3a332a;
+  --np-red: #e2574d;
+  --np-standfirst: #cfc5b2;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --np-paper: #17140f;
+    --np-paper-2: #201c16;
+    --np-ink: #ece4d4;
+    --np-dim: #a69b89;
+    --np-rule: #3a332a;
+    --np-red: #e2574d;
+    --np-standfirst: #cfc5b2;
+    color-scheme: dark;
+  }
+}
+
+/* -- Base ------------------------------------------------------------------ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--np-paper);
+  color: var(--np-ink);
+  font-family: var(--np-serif);
+  font-size: 1.0625rem;
+  font-weight: 380;
+  line-height: 1.55;
+  font-optical-sizing: auto;
+  /* A word too long for its line (a German compound, a URL) breaks instead
+     of widening the page; ordinary words never break. */
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-weight: 850;
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  /* Long words hyphenate in the page's language (<html lang>); words under
+     12 letters stay whole. */
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 5 5;
+}
+
+p {
+  margin: 0;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  color: var(--np-red);
+}
+
+:focus-visible {
+  outline: 2px solid var(--np-red);
+  outline-offset: 2px;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+/* -- Small type: kickers, labels, numbers ---------------------------------- */
+
+.np-kicker,
+.np-mono {
+  font-family: var(--np-mono);
+  font-weight: 400;
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  line-height: 1.4;
+}
+
+.np-kicker {
+  display: block;
+  color: var(--np-red);
+  margin-bottom: 0.35rem;
+}
+
+.np-standfirst {
+  font-style: italic;
+  font-weight: 350;
+  font-size: 1.2rem;
+  line-height: 1.45;
+  color: var(--np-standfirst);
+  border-left: 3px solid var(--np-red);
+  padding-left: 0.8rem;
+  max-width: 42em;
+}
+
+/* -- The page ---------------------------------------------------------------- */
+
+.np-page {
+  max-width: var(--np-max);
+  margin: 0 auto;
+  padding: 0 var(--np-gutter) 2.5rem;
+}
+
+main {
+  display: block;
+  padding-top: 1.5rem;
+}
+
+/* -- Header bar ------------------------------------------------------------- */
+
+.np-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0.7rem 0 0.6rem;
+  border-bottom: 3px double var(--np-ink);
+  font-family: var(--np-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  position: relative;
+}
+
+.np-bar .site-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 600;
+}
+
+.np-bar .site-title a {
+  text-decoration: none;
+  /* The bar stays one line: a long title ends in "…" here (the front
+     page's masthead shows it whole) */
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.site-nav {
+  display: none;
+}
+
+.site-nav a {
+  text-decoration: none;
+}
+
+.site-nav a[aria-current="page"] {
+  color: var(--np-red);
+}
+
+.nav-toggle,
+.theme-toggle {
+  flex: none;
+  border: 1px solid var(--np-ink);
+  background: none;
+  padding: 0.35rem 0.55rem;
+  font-family: var(--np-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.theme-toggle__late {
+  display: none;
+}
+
+/* Words left out on phones (S) to keep the bar one line */
+@media (max-width: 29.999em) {
+  .np-not-s {
+    display: none;
+  }
+}
+
+:root[data-theme="dark"] .theme-toggle__day {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle__late {
+  display: inline;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle__day {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .theme-toggle__late {
+    display: inline;
+  }
+}
+
+/* The menu, opened: links below the bar, one per line */
+.site-nav.is-open {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  z-index: 10;
+  top: 100%;
+  left: 0;
+  right: 0;
+  background: var(--np-paper);
+  border-bottom: 3px double var(--np-ink);
+  padding: 0.5rem 0 0.8rem;
+}
+
+.site-nav.is-open a {
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--np-rule);
+}
+
+@media (min-width: 64em) {
+  .site-nav,
+  .site-nav.is-open {
+    display: flex;
+    flex-direction: row;
+    position: static;
+    gap: 1.4rem;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .site-nav.is-open a,
+  .site-nav a {
+    padding: 0;
+    border: 0;
+  }
+
+  .nav-toggle {
+    display: none;
+  }
+}
+
+/* -- Section line: breadcrumb left, page facts right ------------------------- */
+
+.np-section-line {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1.5rem;
+  padding: 0.45rem 0;
+  border-bottom: 1px solid var(--np-ink);
+  font-family: var(--np-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--np-dim);
+}
+
+.np-section-line a {
+  text-decoration: none;
+}
+
+.np-section-line__facts {
+  color: var(--np-ink);
+}
+
+/* -- Section masthead (Galleries, The Journal, …) ---------------------------- */
+
+.np-section-head {
+  text-align: center;
+  padding: 0.5rem 0 1rem;
+  border-bottom: 3px double var(--np-ink);
+  margin-bottom: 1.5rem;
+}
+
+.np-section-head h1 {
+  font-size: clamp(2.4rem, 8vw, 4.6rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+/* -- Prose (pages, posts, intros) -------------------------------------------- */
+
+.np-prose p + p,
+.np-prose p + ul,
+.np-prose p + ol,
+.np-prose ul + p,
+.np-prose ol + p {
+  margin-top: 0.85em;
+}
+
+.np-prose h2,
+.np-prose h3 {
+  margin: 1.4em 0 0.5em;
+}
+
+.np-prose h2 {
+  font-size: 1.6rem;
+}
+
+.np-prose h3 {
+  font-size: 1.25rem;
+}
+
+.np-prose ul,
+.np-prose ol {
+  padding-left: 1.2em;
+  margin: 0;
+}
+
+.np-prose blockquote {
+  margin: 1.2em 0;
+  padding: 0.7em 0;
+  border-top: 1px solid var(--np-ink);
+  border-bottom: 1px solid var(--np-ink);
+  font-style: italic;
+  font-size: 1.3rem;
+  line-height: 1.35;
+}
+
+/* -- Photo lists: the lightbox link around each photo ------------------------ */
+
+.gallery-item {
+  display: block;
+  text-decoration: none;
+}
+
+.np-cap {
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--np-dim);
+}
+
+/* -- Tags -------------------------------------------------------------------- */
+
+.tag {
+  display: inline-block;
+  border: 1px solid var(--np-ink);
+  padding: 0.1rem 0.45rem;
+  font-family: var(--np-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  text-decoration: none;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+/* -- Footer ------------------------------------------------------------------ */
+
+.np-footer {
+  margin-top: 3rem;
+  padding-top: 0.8rem;
+  border-top: 3px double var(--np-ink);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.5rem;
+  font-family: var(--np-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--np-dim);
+}
+
+.np-footer .social-links {
+  display: flex;
+  gap: 0.8rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.social-links__icon {
+  width: 1rem;
+  height: 1rem;
+  display: block;
+}
+
+.np-footer__generator {
+  flex-basis: 100%;
+}
+
+/* ==========================================================================
+   Gallery page: the picture page
+   ========================================================================== */
+
+.np-gallery-head {
+  margin-bottom: 1.25rem;
+}
+
+.np-gallery-head h1 {
+  font-size: clamp(2.2rem, 7vw, 4.4rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.6rem;
+}
+
+@media (min-width: 64em) {
+  /* Title and standfirst side by side */
+  .np-gallery-head:has(.np-standfirst) {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    column-gap: 2.5rem;
+    align-items: end;
+  }
+
+  .np-gallery-head .np-kicker {
+    grid-column: 1 / -1;
+  }
+
+  .np-gallery-head h1 {
+    margin-bottom: 0;
+  }
+}
+
+.gallery-content {
+  max-width: 42em;
+  margin-bottom: 1.5rem;
+}
+
+/* -- Spreads ------------------------------------------------------------------
+   Each photo gets flex-grow and flex-basis in proportion to its aspect ratio
+   (--np-r, from the template) and keeps that ratio, so all photos in a line
+   share one height and stay whole. --np-line is the lowest a line may get
+   before a photo wraps to the next line; --np-cap the tallest a photo may
+   get (a photo alone in its line, a phone held sideways). */
+
+.np-spreads {
+  container: spreads / inline-size;
+  --np-gap: clamp(0.5rem, 1.4vw, 0.9rem);
+}
+
+.np-spread + .np-spread {
+  margin-top: 2.5rem;
+}
+
+.np-spread__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  border-top: 3px double var(--np-ink);
+  padding: 0.4rem 0 0.8rem;
+  font-family: var(--np-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--np-dim);
+}
+
+.np-spread__head span:first-child {
+  color: var(--np-red);
+}
+
+.np-spread__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--np-gap);
+  --np-line: 14rem;
+  /* no photo taller than about 85% of the screen; a photo alone, 80% */
+  --np-cap: 85vh;
+}
+
+.np-spread__row--small {
+  margin-top: var(--np-gap);
+  --np-line: 9rem;
+}
+
+.np-spread__row:not(.np-spread__row--lead):not(.np-spread__row--small) {
+  --np-cap: 80vh;
+}
+
+.np-pic {
+  position: relative;
+  flex: var(--np-r) 1 calc(var(--np-r) * var(--np-line));
+  aspect-ratio: var(--np-r);
+  max-width: calc(var(--np-r) * var(--np-cap));
+  min-width: 0;
+  background: var(--np-rule);
+}
+
+.np-pic img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.np-pic__no {
+  position: absolute;
+  z-index: 1;
+  top: 0.4rem;
+  left: 0.4rem;
+  min-width: 1.5rem;
+  padding: 0.1rem 0.3rem;
+  background: var(--np-paper);
+  border: 1px solid var(--np-ink);
+  color: var(--np-ink);
+  font-family: var(--np-mono);
+  font-size: 0.66rem;
+  font-weight: 600;
+  text-align: center;
+  line-height: 1.4;
+}
+
+/* Phones: the large row stacks, each photo full width and whole; the small
+   row becomes two-by-two squares, cropped a little above centre. */
+/* From M on, a row never wraps: its photos shrink together and keep one
+   height. Wrapped, a photo left alone on the next line would grow far
+   taller than the others in its row. */
+@container spreads (min-width: 30.001em) {
+  .np-spread__row {
+    flex-wrap: nowrap;
+  }
+}
+
+@container spreads (max-width: 30em) {
+  .np-spread__row--lead .np-pic,
+  .np-spread__row:not(.np-spread__row--small) .np-pic {
+    flex-basis: 100%;
+  }
+
+  .np-spread__row--small {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .np-spread__row--small .np-pic {
+    aspect-ratio: 1;
+    max-width: none;
+  }
+
+  .np-spread__row--small .np-pic img {
+    object-position: 50% 30%;
+  }
+
+  /* An odd one out (a small row of three) takes the whole line */
+  .np-spread__row--small .np-pic:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    aspect-ratio: 2;
+  }
+}
+
+/* The captions block after each spread: number, then the caption line */
+.np-captions {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0.7rem 0 0;
+  border-top: 1px solid var(--np-ink);
+  columns: 16em;
+  column-gap: var(--np-col-gap);
+  column-rule: 1px solid var(--np-rule);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.np-captions li,
+.np-cap {
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 5 5;
+}
+
+.np-captions li {
+  break-inside: avoid;
+  display: grid;
+  grid-template-columns: 2rem minmax(0, 1fr);
+  padding-bottom: 0.45rem;
+}
+
+.np-captions li::before {
+  content: attr(value);
+  font-family: var(--np-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--np-red);
+  padding-top: 0.12rem;
+}
+
+.np-credit {
+  margin-top: 1.5rem;
+  font-family: var(--np-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--np-dim);
+}
+
+/* Previous and next gallery, like "Continued on page 3" */
+.np-continued {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.6rem 1.5rem;
+  margin-top: 2rem;
+  padding-top: 0.6rem;
+  border-top: 3px double var(--np-ink);
+  font-family: var(--np-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.np-continued a {
+  text-decoration: none;
+}
+
+.np-continued a[rel="next"] {
+  margin-left: auto;
+  color: var(--np-red);
+  text-align: right;
+}
+
+/* ==========================================================================
+   Photo page
+   ========================================================================== */
+
+.photo-detail__image {
+  margin: 0 0 1.5rem;
+}
+
+/* The whole photo, as large as the screen allows, never cropped */
+.photo-detail__image img {
+  width: auto;
+  max-width: 100%;
+  max-height: 85vh;
+  margin: 0 auto;
+  object-fit: contain;
+}
+
+.photo-detail__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+}
+
+@media (min-width: 64em) {
+  /* The picture desk beside the caption */
+  .photo-detail__body {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 3rem;
+  }
+}
+
+.np-photo__headline {
+  font-size: clamp(1.9rem, 5vw, 3.2rem);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+}
+
+.np-photo__dateline,
+.np-photo__credit {
+  margin-top: 0.6rem;
+  font-family: var(--np-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--np-dim);
+}
+
+.np-photo .photo-detail__caption {
+  margin-top: 1rem;
+}
+
+.np-photo__backlinks {
+  margin-top: 1.5rem;
+}
+
+.np-photo__backlinks ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  font-weight: 700;
+}
+
+.np-photo__back {
+  margin-top: 1.5rem;
+  font-family: var(--np-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.np-photo__back a {
+  text-decoration: none;
+}
+
+/* The picture desk: the photo's data under an inverted ink header */
+.np-desk {
+  border: 1px solid var(--np-ink);
+  align-self: start;
+}
+
+.np-desk__head {
+  background: var(--np-ink);
+  color: var(--np-paper);
+  font-family: var(--np-mono);
+  font-weight: 600;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.7rem;
+  line-height: 1.4;
+}
+
+.np-desk .photo-meta {
+  list-style: none;
+  margin: 0;
+  padding: 0 0.7rem;
+}
+
+.np-desk .photo-meta li {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--np-rule);
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.np-desk .photo-meta li:last-child {
+  border-bottom: 0;
+}
+
+.np-desk .photo-meta__label {
+  font-family: var(--np-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--np-dim);
+  padding-top: 0.15rem;
+}
+
+.np-desk .photo-meta__value {
+  min-width: 0;
+}
+
+.np-desk .photo-meta__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+/* ==========================================================================
+   Front page
+   ========================================================================== */
+
+.np-masthead {
+  text-align: center;
+  margin-top: -0.5rem;
+}
+
+.np-masthead__title {
+  font-size: clamp(2.6rem, 12vw, 7.4rem);
+  font-weight: 900;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+  padding: 0.6rem 0 0.8rem;
+}
+
+.np-dateline {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  border-top: 3px double var(--np-ink);
+  border-bottom: 1px solid var(--np-ink);
+  padding: 0.4rem 0;
+  font-family: var(--np-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* One edition label at a time */
+.np-dateline__late {
+  display: none;
+}
+
+:root[data-theme="dark"] .np-dateline__day {
+  display: none;
+}
+
+:root[data-theme="dark"] .np-dateline__late {
+  display: inline;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .np-dateline__day {
+    display: none;
+  }
+
+  :root:not([data-theme="light"]) .np-dateline__late {
+    display: inline;
+  }
+}
+
+@media (max-width: 29.999em) {
+  .np-dateline {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
+/* Lead photo with a side column; the side column below on narrower screens */
+.np-front {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+
+@media (min-width: 64em) {
+  .np-front:not(.np-front--no-lead) {
+    grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .np-front:not(.np-front--no-lead) .np-lead {
+    padding-right: 1.75rem;
+    border-right: 1px solid var(--np-rule);
+  }
+
+  .np-front:not(.np-front--no-lead) .np-front__side {
+    padding-left: 1.75rem;
+  }
+}
+
+.np-lead__headline {
+  font-size: clamp(2rem, 6vw, 3.6rem);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.6rem;
+}
+
+.np-lead .np-standfirst {
+  margin-bottom: 1rem;
+}
+
+.np-lead__photo img {
+  width: 100%;
+}
+
+/* The side column arranges itself by its own width: "In this edition" and
+   the journal side by side when there is room, one below the other else */
+.np-front__side {
+  container: side / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+  align-content: start;
+}
+
+@container side (min-width: 40em) {
+  .np-front__side > * {
+    min-width: 0;
+  }
+}
+
+@media (min-width: 48em) and (max-width: 63.999em) {
+  .np-front__side {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18em), 1fr));
+    gap: 2rem;
+  }
+}
+
+.np-front--no-lead .np-front__side {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18em), 1fr));
+}
+
+.np-contents {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.np-contents li {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr);
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--np-rule);
+}
+
+.np-contents li:first-child {
+  border-top: 1px solid var(--np-ink);
+}
+
+.np-contents__no {
+  font-family: var(--np-mono);
+  font-size: 0.72rem;
+  color: var(--np-red);
+  padding-top: 0.25rem;
+}
+
+.np-contents h3 {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.np-contents h3 a,
+.np-journal-teaser h3 a {
+  text-decoration: none;
+}
+
+.np-contents p {
+  font-size: 0.88rem;
+  color: var(--np-dim);
+  line-height: 1.35;
+  margin-top: 0.15rem;
+}
+
+.np-contents__count {
+  font-family: var(--np-mono);
+  font-size: 0.66rem !important;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.np-journal-teaser {
+  border-top: 1px solid var(--np-ink);
+  padding-top: 0.5rem;
+}
+
+.np-journal-teaser h3 {
+  font-size: 1.5rem;
+  font-weight: 850;
+  margin: 0.2rem 0 0.3rem;
+}
+
+.np-journal-teaser__date {
+  font-family: var(--np-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--np-dim);
+  margin-bottom: 0.6rem;
+}
+
+.np-more {
+  margin-top: 0.6rem;
+  font-family: var(--np-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.np-more a {
+  color: var(--np-red);
+  text-decoration: none;
+}
+
+/* Drop cap on the first paragraph of lead texts */
+.np-dropcap {
+  display: flow-root;
+}
+
+.np-dropcap::first-letter {
+  float: left;
+  font-size: 3.3em;
+  line-height: 0.82;
+  font-weight: 900;
+  padding: 0.06em 0.1em 0 0;
+  font-variation-settings: 'opsz' 144;
+}
+
+/* Latest pictures: aligned columns of upright boxes, each with its caption */
+.np-latest {
+  margin-top: 2.5rem;
+}
+
+.np-latest__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.3rem 1rem;
+  border-top: 3px double var(--np-ink);
+  padding-top: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.np-latest__head h2 {
+  font-size: 1.6rem;
+}
+
+.np-latest__head .np-kicker {
+  text-decoration: none;
+  margin: 0;
+}
+
+.np-latest__grid {
+  display: grid;
+  /* two columns on phones, at most four on wide screens */
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(9.5rem, 22%)), 1fr)
+  );
+  gap: 1.5rem var(--np-col-gap);
+}
+
+.np-latest__item {
+  margin: 0;
+}
+
+.np-latest__item img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.np-editor {
+  margin-top: 2.5rem;
+  border-top: 3px double var(--np-ink);
+  padding-top: 0.6rem;
+  max-width: 42em;
+}
+
+/* ==========================================================================
+   The Journal: lead story and older posts
+   ========================================================================== */
+
+.np-lead-story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem 2rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--np-ink);
+  margin-bottom: 2rem;
+}
+
+@media (min-width: 48em) {
+  .np-lead-story:not(.np-lead-story--text) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+}
+
+.np-lead-story__photo img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.np-lead-story h2 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 900;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.8rem;
+}
+
+.np-lead-story h2 a,
+.np-teaser h2 a {
+  text-decoration: none;
+}
+
+.np-lead-story__summary {
+  font-size: 1.15rem;
+  max-width: 36em;
+}
+
+/* Older posts: equal columns that share their rows (subgrid), so date,
+   headline, photo, summary and reading time line up across a row even when
+   a headline wraps. A post without a photo keeps its photo row, empty. */
+.np-teasers {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(15rem, 30%)), 1fr)
+  );
+  column-gap: var(--np-col-gap);
+  row-gap: 2rem;
+}
+
+.np-teaser {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.45rem;
+  align-content: start;
+  border-top: 3px double var(--np-ink);
+  padding-top: 0.5rem;
+}
+
+.np-teaser .np-kicker {
+  margin: 0;
+}
+
+.np-teaser h2 {
+  font-size: 1.45rem;
+  font-weight: 850;
+}
+
+.np-teaser__photo img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.np-teaser__summary {
+  font-size: 0.95rem;
+}
+
+.np-teaser__time {
+  font-family: var(--np-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--np-dim);
+}
+
+/* Phones: short articles with a square thumbnail beside the text */
+@media (max-width: 29.999em) {
+  .np-teaser {
+    grid-row: auto;
+    grid-template-rows: none;
+    grid-template-columns: minmax(0, 1fr) 5.5rem;
+    column-gap: 0.9rem;
+  }
+
+  .np-teaser > * {
+    grid-column: 1;
+  }
+
+  .np-teaser .np-teaser__photo {
+    grid-column: 2;
+    grid-row: 1 / span 4;
+  }
+
+  .np-teaser--no-photo .np-teaser__photo {
+    display: none;
+  }
+
+  .np-teaser--no-photo > * {
+    grid-column: 1 / -1;
+  }
+
+  .np-teaser__photo img {
+    aspect-ratio: 1;
+  }
+}
+
+/* ==========================================================================
+   A post
+   ========================================================================== */
+
+.np-post__head {
+  text-align: center;
+  max-width: 52em;
+  margin: 0 auto 1.5rem;
+}
+
+.np-post__head h1 {
+  font-size: clamp(2.1rem, 6vw, 4rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  margin: 0.2rem 0 0.8rem;
+}
+
+.np-post__dateline {
+  border-top: 3px double var(--np-ink);
+  border-bottom: 1px solid var(--np-ink);
+  padding: 0.35rem 0;
+  font-family: var(--np-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.np-post__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 38em);
+  justify-content: center;
+  gap: 1.25rem 3rem;
+}
+
+/* The side facts: below the title on narrow screens, a column on the right
+   from L on */
+.np-post__side {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  font-size: 0.9rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--np-rule);
+}
+
+.np-post__label {
+  display: block;
+  font-family: var(--np-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--np-dim);
+}
+
+.np-post__side .tag {
+  margin: 0.15rem 0.2rem 0 0;
+}
+
+@media (min-width: 48em) {
+  .np-post__layout {
+    grid-template-columns: minmax(0, 38em) minmax(0, 12em);
+  }
+
+  .np-post__side {
+    grid-column: 2;
+    grid-row: 1;
+    display: block;
+    border-bottom: 0;
+    border-left: 1px solid var(--np-rule);
+    padding: 0 0 0 1.25rem;
+    align-self: start;
+  }
+
+  .np-post__side > * + * {
+    margin-top: 0.9rem;
+  }
+
+  .np-post__text {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}
+
+/* One hyphenated text column with a drop cap; justified from M on (on
+   phones the lines are too short to justify without gaps) */
+.post-body > p {
+  -webkit-hyphens: auto;
+  hyphens: auto;
+}
+
+@media (min-width: 30em) {
+  .post-body > p {
+    text-align: justify;
+  }
+}
+
+.post-body > p:first-of-type::first-letter {
+  float: left;
+  font-size: 3.4em;
+  line-height: 0.8;
+  font-weight: 900;
+  padding: 0.07em 0.1em 0 0;
+  font-variation-settings: 'opsz' 144;
+}
+
+/* A quote at the very start of a post is its epigraph */
+.post-body > blockquote:first-child {
+  border: 0;
+  margin: 0 0 1.5rem;
+  padding: 0 1.5rem;
+  text-align: center;
+  font-size: 1.05rem;
+  color: var(--np-dim);
+}
+
+/* Photos show whole, with their caption; on wide screens they break out of
+   the text column (only where the page leaves room on both sides) */
+.post-body .photo-card {
+  margin: 1.5rem 0;
+}
+
+.post-body .photo-card img {
+  width: 100%;
+}
+
+.post-body .photo-card a {
+  text-decoration: none;
+}
+
+.photo-card__info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem 0.6rem;
+  margin-top: 0.4rem;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  color: var(--np-dim);
+}
+
+.photo-card__title {
+  min-width: 0;
+  font-weight: 700;
+  color: var(--np-ink);
+}
+
+@media (min-width: 80em) {
+  .post-body .photo-card {
+    margin-inline: -4rem;
+  }
+}
+
+/* ==========================================================================
+   Gallery index
+   ========================================================================== */
+
+.np-intro {
+  max-width: 42em;
+  margin: 0 auto 2rem;
+  font-size: 1.1rem;
+}
+
+.np-gallery-list {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(min(100%, max(16rem, 30%)), 1fr)
+  );
+  column-gap: var(--np-col-gap);
+  row-gap: 2.5rem;
+}
+
+.np-gallery-card {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 0.5rem;
+  align-content: start;
+  border-top: 3px double var(--np-ink);
+  padding-top: 0.5rem;
+}
+
+.np-gallery-card .np-kicker {
+  margin: 0;
+}
+
+.np-gallery-card__cover img {
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+
+.np-gallery-card h2 {
+  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-weight: 900;
+}
+
+.np-gallery-card h2 a {
+  text-decoration: none;
+}
+
+.np-gallery-card .np-standfirst {
+  font-size: 1rem;
+}
+
+.np-gallery-card__count {
+  font-family: var(--np-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--np-dim);
+}
+
+/* ==========================================================================
+   Simple page (About): a large lead, then columns with rules
+   ========================================================================== */
+
+.np-simple .page-body {
+  max-width: 42em;
+  margin: 0 auto;
+}
+
+.np-simple .page-body > p:first-child {
+  font-size: clamp(1.25rem, 3vw, 1.6rem);
+  font-style: italic;
+  font-weight: 350;
+  line-height: 1.4;
+  margin-bottom: 1.2rem;
+}
+
+.np-simple .page-body .photo-card {
+  margin: 1.2rem 0;
+}
+
+@media (min-width: 56em) {
+  .np-simple .page-body {
+    max-width: none;
+    columns: 3 16em;
+    column-gap: 2rem;
+    column-rule: 1px solid var(--np-rule);
+  }
+
+  .np-simple .page-body > p:first-child,
+  .np-simple .page-body > h2,
+  .np-simple .page-body > h3,
+  .np-simple .page-body > blockquote {
+    column-span: all;
+  }
+
+  .np-simple .page-body > p {
+    text-align: justify;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+  }
+
+  .np-simple .page-body .photo-card {
+    break-inside: avoid;
+  }
+}
+
+/* ==========================================================================
+   Indexes of tags and places
+   ========================================================================== */
+
+.np-index {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  columns: 15em;
+  column-gap: 2.5rem;
+  column-rule: 1px solid var(--np-rule);
+}
+
+.np-index__letter {
+  font-size: 1.6rem;
+  font-weight: 900;
+  border-bottom: 1px solid var(--np-ink);
+  margin-bottom: 0.3rem;
+}
+
+/* An entry, with its letter heading when it's the first of its letter:
+   never split across columns */
+.np-index__entry {
+  break-inside: avoid;
+  padding: 0.15rem 0;
+}
+
+/* The space between letters sits under the last entry of a letter, not
+   above the heading: at the end of a column it's invisible, so every
+   column starts level (Safari keeps a top margin after a column break) */
+.np-index__entry:has(+ .np-index__entry--first) {
+  padding-bottom: 0.95rem;
+}
+
+.np-index__line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+
+.np-index__entry a {
+  text-decoration: none;
+  min-width: 0;
+}
+
+/* Leader dots between the name and the count */
+.np-index__dots {
+  flex: 1 1 1rem;
+  border-bottom: 1px dotted var(--np-dim);
+  transform: translateY(-0.25em);
+}
+
+.np-index__count {
+  font-family: var(--np-mono);
+  font-size: 0.72rem;
+  color: var(--np-red);
+}
+
+/* ==========================================================================
+   404: a correction notice
+   ========================================================================== */
+
+.np-correction {
+  max-width: 36em;
+  margin: 2rem auto;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--np-ink);
+  border-top: 3px double var(--np-ink);
+}
+
+.np-correction h1 {
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  font-weight: 900;
+  margin-bottom: 0.8rem;
+}
+
+/* ==========================================================================
+   Long words in lines of mono labels: flex items may shrink below their
+   longest word, so a long title breaks instead of widening the page
+   ========================================================================== */
+
+.np-section-line > *,
+.np-continued > *,
+.np-spread__head > *,
+.np-latest__head > *,
+.np-dateline > *,
+.np-footer > * {
+  min-width: 0;
+}
+
+/* ==========================================================================
+   Tag and place names come lower case from the core (so they match however
+   they were typed): shown with a capital at the start of every word
+   ========================================================================== */
+
+.np-name {
+  text-transform: capitalize;
+}

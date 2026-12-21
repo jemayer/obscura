@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import "partials/pswp.html" as pswp %}
+{% import "partials/caption.html" as cap %}
+{% from "partials/index-list.html" import index_list %}
+
+{% set nav_current = 'tags' %}
+
+{% block title %}Tags — {{ site.title }}{% endblock %}
+
+{% block section_line %}
+<div class="np-section-line">
+  <span>Index</span>
+  <span class="np-section-line__facts">{{ tag_pages.length }} entr{{ 'y' if tag_pages.length == 1 else 'ies' }}</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<header class="np-section-head"><h1>Tags</h1></header>
+{% if tag_pages.length %}
+{{ index_list(tag_pages, 'tag', 'tags') }}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,84 @@
+{#-
+  Picture spreads: photos in blocks of six, each block two rows (a large
+  row and a smaller one), the way a newspaper prints a picture page.
+
+    spreads(items, gallery)
+      items    a list of photos (gallery page) or of { photo, gallery }
+               (tag and place pages)
+      gallery  the gallery of a gallery page, for "<title>, continued";
+               leave out for mixed lists
+
+  The split of a block of six: if at least two of its first three photos
+  are upright (taller than wide; square counts as wide), the large row
+  takes three photos and the small row three (3 + 3), otherwise 2 + 4.
+  A short last block: 1–3 photos form one row; 4–5 split 2 + the rest.
+  Numbers run 1 … n through the whole list. Each photo carries its aspect
+  ratio as --np-r; the CSS sizes the rows from it, so photos in a line share
+  one height and stay whole.
+-#}
+{%- from "partials/caption.html" import caption -%}
+{%- import "partials/pswp.html" as pswp -%}
+
+{%- macro upright(p) -%}
+{%- if p.variants.length and (p.variants | bestvariant(800)).height > (p.variants | bestvariant(800)).width %}1{% else %}0{% endif -%}
+{%- endmacro -%}
+
+{%- macro ratio(p) -%}
+{%- if p.variants.length %}{% set v = p.variants | bestvariant(800) %}{{ (v.width / v.height) | round(4) }}{% else %}1.5{% endif -%}
+{%- endmacro -%}
+
+{%- macro pic(it, gallery, num, sizes) -%}
+{%- set p = it.photo if it.photo else it -%}
+{%- set slug = it.gallery.slug if it.gallery else gallery.slug -%}
+<a class="gallery-item np-pic" style="--np-r: {{ ratio(p) }}" {{ pswp.attrs(p, pswp.photo_href(p, slug)) }}>
+  <span class="np-pic__no">{{ num }}</span>
+  {%- if p.variants.length %}
+  {%- set v = p.variants | bestvariant(800) %}
+  <img src="{{ v.path | url }}" width="{{ v.width }}" height="{{ v.height }}"
+       srcset="{{ p.variants | srcset }}" sizes="{{ sizes }}"
+       alt="{{ p.metadata.title or (p.slug | bareslug) }}" loading="lazy" decoding="async">
+  {%- endif %}
+</a>
+{%- endmacro -%}
+
+{%- macro spreads(items, gallery) -%}
+<div class="gallery-grid np-spreads" data-lightbox-fields="{{ site.lightbox_display_fields | join(',') }}">
+  {%- for block in items | batch(6) %}
+  {%- set first = loop.index0 * 6 + 1 %}
+  {%- set n = block.length %}
+  {%- if n == 6 %}
+    {%- set ups = (upright(block[0].photo or block[0]) | int) + (upright(block[1].photo or block[1]) | int) + (upright(block[2].photo or block[2]) | int) %}
+    {%- set lead = 3 if ups >= 2 else 2 %}
+  {%- elif n >= 4 %}
+    {%- set lead = 2 %}
+  {%- else %}
+    {%- set lead = n %}
+  {%- endif %}
+  <section class="np-spread">
+    {%- if not loop.first %}
+    <header class="np-spread__head">
+      <span>{% if n == 1 %}Picture {{ first }}{% else %}Pictures {{ first }}–{{ first + n - 1 }}{% endif %}</span>
+      {%- if gallery %}<span>{{ gallery.title }}, continued</span>{% endif %}
+    </header>
+    {%- endif %}
+    <div class="np-spread__row{% if lead < n %} np-spread__row--lead{% endif %}">
+      {%- for it in block.slice(0, lead) %}
+      {{ pic(it, gallery, first + loop.index0, '(max-width: 30em) 100vw, ' + ('33vw' if lead == 3 else '50vw')) }}
+      {%- endfor %}
+    </div>
+    {%- if lead < n %}
+    <div class="np-spread__row np-spread__row--small">
+      {%- for it in block.slice(lead) %}
+      {{ pic(it, gallery, first + lead + loop.index0, '(max-width: 30em) 50vw, 25vw') }}
+      {%- endfor %}
+    </div>
+    {%- endif %}
+    <ol class="np-captions" start="{{ first }}">
+      {%- for it in block %}
+      <li value="{{ first + loop.index0 }}">{{ caption(it.photo if it.photo else it) }}</li>
+      {%- endfor %}
+    </ol>
+  </section>
+  {%- endfor %}
+</div>
+{%- endmacro -%}

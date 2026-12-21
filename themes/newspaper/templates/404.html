@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% import "partials/pswp.html" as pswp %}
+{% import "partials/caption.html" as cap %}
+
+{% block title %}Page not found — {{ site.title }}{% endblock %}
+
+{% block content %}
+<article class="np-correction">
+  <span class="np-kicker">Correction</span>
+  <h1>This page does not exist</h1>
+  <p class="np-standfirst">An earlier edition linked to a page that has since been withdrawn.</p>
+  <p class="np-more"><a href="{{ '/' | url }}">To the front page →</a></p>
+</article>
+{% endblock %}

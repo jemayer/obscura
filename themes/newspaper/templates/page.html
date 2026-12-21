@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% import "partials/pswp.html" as pswp %}
+{% import "partials/caption.html" as cap %}
+
+{% set nav_current = page.slug %}
+
+{% block title %}{{ page.frontmatter.title }} — {{ site.title }}{% endblock %}
+
+{% block og_meta %}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ page.frontmatter.title }}">
+<meta property="og:url" content="{{ ('/' + page.slug + '/') | absurl }}">
+{% endblock %}
+
+{% block content %}
+<article class="np-simple">
+  <header class="np-section-head"><h1>{{ page.frontmatter.title }}</h1></header>
+  <div class="page-body np-prose">
+    {{ page.renderedContent | safe_html }}
+  </div>
+</article>
+{% endblock %}

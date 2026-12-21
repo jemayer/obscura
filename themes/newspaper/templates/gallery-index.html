@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% import "partials/pswp.html" as pswp %}
+{% import "partials/caption.html" as cap %}
+
+{% set nav_current = 'photography' %}
+
+{% block title %}Photography — {{ site.title }}{% endblock %}
+{% block description %}Photo galleries by {{ site.title }}{% endblock %}
+
+{% block section_line %}
+<div class="np-section-line">
+  <span>Galleries</span>
+  <span class="np-section-line__facts">{{ galleries.length }} galler{{ 'y' if galleries.length == 1 else 'ies' }}</span>
+</div>
+{% endblock %}
+
+{% block content %}
+<header class="np-section-head"><h1>Galleries</h1></header>
+{% if gallery_index_content %}
+<div class="np-prose np-intro">
+  {{ gallery_index_content | safe_html }}
+</div>
+{% endif %}
+{% if galleries.length %}
+<div class="np-gallery-list">
+  {% for gallery in galleries %}
+  <article class="np-gallery-card">
+    <p class="np-kicker">Page {{ loop.index }}</p>
+    <a class="np-gallery-card__cover" href="{{ ('/photography/' + gallery.slug + '/') | url }}" tabindex="-1" aria-hidden="true">
+      {% if gallery.photos.length and gallery.photos[0].variants.length %}
+      <img src="{{ (gallery.photos[0].variants | bestvariant(800)).path | url }}" srcset="{{ gallery.photos[0].variants | srcset }}" sizes="(max-width: 30em) 100vw, (max-width: 64em) 50vw, 33vw" alt="" loading="lazy" decoding="async">
+      {% endif %}
+    </a>
+    <h2><a href="{{ ('/photography/' + gallery.slug + '/') | url }}">{{ gallery.title }}</a></h2>
+    {#- kept when empty, so the rows of all cards line up -#}
+    <p class="np-gallery-card__desc{% if gallery.description %} np-standfirst{% endif %}">{{ gallery.description }}</p>
+    <p class="np-gallery-card__count">{{ gallery.photos.length }} photo{{ 's' if gallery.photos.length != 1 }}</p>
+  </article>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

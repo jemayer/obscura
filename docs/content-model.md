@@ -72,7 +72,7 @@ All site-wide settings live in `site/config/site.yaml`. Here is a complete refer
 | `subtitle` | string | no | — | Optional tagline displayed below the title on the homepage hero and as "Title - Subtitle" in the nav bar and browser title |
 | `description` | string | no | — | Short site description for OpenGraph/SEO meta tags (not displayed on the page) |
 | `language` | string | no | `en` | Language of your texts, as a language tag such as `en`, `de` or `de-CH`. Pages declare it (`<html lang>`), so browsers hyphenate and screen readers pronounce your text correctly; the RSS feed declares it too. Without it, each build says it falls back to `en`. A malformed tag such as `de_DE` or a language that doesn't exist such as `xx` or `de-XX` stops the build. It doesn't translate the theme's own labels or the month names in dates |
-| `theme` | string | yes | `editorial` | Theme to use: built-in `editorial` or `kiezkicker`, or a custom theme (looks in `site/themes/` first, then `themes/`) |
+| `theme` | string | yes | `editorial` | Theme to use: built-in `editorial`, `kiezkicker` or `newspaper`, or a custom theme (looks in `site/themes/` first, then `themes/`) |
 | `recent_shots_count` | number | yes | `12` | Number of photos shown in the "Recent Shots" section on the homepage |
 | `license` | string | yes | `all-rights-reserved` | Default license for all photos. Options: `all-rights-reserved`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `CC-BY-NC-4.0`, `CC-BY-NC-SA-4.0`, `CC-BY-ND-4.0`, `CC-BY-NC-ND-4.0`, `CC0-1.0`, or any custom text |
 | `default_photographer` | string | no | — | Default photographer name for all photos (can be overridden per-photo in sidecar YAML) |

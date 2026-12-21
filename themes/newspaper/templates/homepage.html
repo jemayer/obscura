@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% import "partials/pswp.html" as pswp %}
+{% import "partials/caption.html" as cap %}
+
+{% block title %}{{ site.title }}{% if site.subtitle %} - {{ site.subtitle }}{% endif %}{% endblock %}
+
+{% block og_meta %}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ site.title }}">
+{% if site.description %}
+<meta property="og:description" content="{{ site.description }}">
+{% endif %}
+{% if hero and hero.photo.variants.length %}
+{% set og_variant = hero.photo.variants | bestvariant(1200) %}
+<meta property="og:image" content="{{ og_variant.path | absurl }}">
+<meta property="og:image:width" content="{{ og_variant.width }}">
+<meta property="og:image:height" content="{{ og_variant.height }}">
+<meta name="twitter:card" content="summary_large_image">
+{% endif %}
+<meta property="og:url" content="{{ '/' | absurl }}">
+{% endblock %}
+
+{% set months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'] %}
+{#- build_timestamp is YYYYMMDD-HH:MM:SS: the issue date -#}
+{% set issue_date = (build_timestamp.slice(6, 8) | int) + ' ' + months[(build_timestamp.slice(4, 6) | int) - 1] + ' ' + build_timestamp.slice(0, 4) %}
+
+{#- The latest pictures, without the photo that already leads the page -#}
+{% set latest = [] %}
+{% for item in recent_photos %}
+  {% if not (hero and item.photo.slug == hero.photo.slug and item.gallery.slug == hero.gallery.slug) %}{% set _ = latest.push(item) %}{% endif %}
+{% endfor %}
+
+{% block content %}
+<header class="np-masthead">
+  <h1 class="np-masthead__title">{{ site.title }}</h1>
+  <p class="np-dateline">
+    <span>No. {{ build_month }}</span>
+    <span>{{ issue_date }}</span>
+    <span class="np-dateline__day">Photography Edition</span><span class="np-dateline__late">Late Edition</span>
+  </p>
+</header>
+
+{% if hero or galleries.length or recent_posts.length %}
+<div class="np-front{% if not hero %} np-front--no-lead{% endif %}">
+  {% if hero %}
+  {% set hp = hero.photo %}
+  {% set hpd = cap.placedate(hp) | trim %}
+  <article class="np-lead">
+    <span class="np-kicker">{{ hero.gallery.title }}</span>
+    {% if hp.metadata.title %}
+    <h2 class="np-lead__headline">{{ hp.metadata.title }}</h2>
+    {% elif hp.metadata.location %}
+    <h2 class="np-lead__headline">{{ hp.metadata.location }}</h2>
+    {% endif %}
+    {% if site.subtitle %}<p class="np-standfirst">{{ site.subtitle }}</p>{% endif %}
+    <a class="np-lead__photo" href="{{ pswp.photo_href(hp, hero.gallery.slug) }}">
+      {% if hp.variants.length %}
+      {% set hv = hp.variants | bestvariant(2400) %}
+      <img class="hero__image" src="{{ hv.path | url }}" width="{{ hv.width }}" height="{{ hv.height }}" srcset="{{ hp.variants | srcset }}" sizes="(max-width: 64em) 100vw, 52em" alt="{{ hp.metadata.title or (hp.slug | bareslug) }}" decoding="async">
+      {% endif %}
+    </a>
+    {% set facts = [] %}
+    {% if hpd | length %}{% set _ = facts.push(hpd) %}{% endif %}
+    {% if hp.metadata.photographer %}{% set _ = facts.push('Photo: ' + hp.metadata.photographer) %}{% endif %}
+    {% if hp.metadata.camera %}{% set _ = facts.push(hp.metadata.camera) %}{% endif %}
+    {% if facts.length %}<p class="np-cap">{{ facts | join(' · ') }}</p>{% endif %}
+  </article>
+  {% endif %}
+
+  {% if galleries.length or recent_posts.length %}
+  <aside class="np-front__side">
+    {% if galleries.length %}
+    <section class="np-front__contents">
+      <h2 class="np-kicker">In this edition</h2>
+      <ol class="np-contents">
+        {% for g in galleries %}
+        <li>
+          <span class="np-contents__no">{{ ('0' + loop.index) if loop.index < 10 else loop.index }}</span>
+          <div>
+            <h3><a href="{{ ('/photography/' + g.slug + '/') | url }}">{{ g.title }}</a></h3>
+            {% if g.description %}<p>{{ g.description }}</p>{% endif %}
+            <p class="np-contents__count">{{ g.photos.length }} photo{{ 's' if g.photos.length != 1 }}</p>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+    </section>
+    {% endif %}
+
+    {% if recent_posts.length %}
+    {% set post = recent_posts[0] %}
+    <section class="np-journal-teaser">
+      <h2 class="np-kicker">From the Journal</h2>
+      <h3><a href="{{ ('/blog/' + post.slug + '/') | url }}">{{ post.frontmatter.title }}</a></h3>
+      <p class="np-journal-teaser__date"><time datetime="{{ post.frontmatter.date | isodate }}">{{ post.frontmatter.date | datereadable }}</time></p>
+      {% if post.frontmatter.summary %}<p class="np-dropcap">{{ post.frontmatter.summary }}</p>{% endif %}
+      <p class="np-more"><a href="{{ ('/blog/' + post.slug + '/') | url }}">Continue reading →</a></p>
+    </section>
+    {% endif %}
+  </aside>
+  {% endif %}
+</div>
+{% endif %}
+
+{% if latest.length %}
+<section class="np-latest">
+  <header class="np-latest__head">
+    <h2>Latest pictures</h2>
+    <a class="np-kicker" href="{{ '/photography/' | url }}">All galleries →</a>
+  </header>
+  <div class="gallery-grid np-latest__grid" data-lightbox-fields="{{ site.lightbox_display_fields | join(',') }}">
+    {% for item in latest %}
+    <figure class="np-latest__item">
+      <a class="gallery-item" {{ pswp.attrs(item.photo, pswp.photo_href(item.photo, item.gallery.slug)) }}>
+        {% if item.photo.variants.length %}
+        <img src="{{ (item.photo.variants | bestvariant(800)).path | url }}" srcset="{{ item.photo.variants | srcset }}" sizes="(max-width: 30em) 100vw, (max-width: 64em) 50vw, 25vw" alt="{{ item.photo.metadata.title or (item.photo.slug | bareslug) }}" loading="lazy" decoding="async">
+        {% endif %}
+      </a>
+      <figcaption class="np-cap">{{ cap.caption(item.photo) }}</figcaption>
+    </figure>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if homepage_content %}
+<section class="homepage-intro np-prose np-editor">
+  <h2 class="np-kicker">From the editor</h2>
+  {{ homepage_content | safe_html }}
+</section>
+{% endif %}
+{% endblock %}
