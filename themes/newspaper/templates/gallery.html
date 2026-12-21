@@ -57,7 +57,9 @@
 <header class="np-gallery-head">
   <span class="np-kicker">The picture page</span>
   <h1>{{ gallery.title }}</h1>
-  {% if gallery.description %}<p class="page-subtitle np-standfirst">{{ gallery.description }}</p>{% endif %}
+  {#- one gallery text: index.md below the header, or else the description
+      beside it (recovery reads .page-subtitle only without index.md) -#}
+  {% if gallery.description and not gallery.renderedContent %}<p class="page-subtitle np-standfirst">{{ gallery.description }}</p>{% endif %}
 </header>
 {% if gallery.renderedContent %}
 <div class="gallery-content np-prose">

@@ -583,6 +583,59 @@ describe('newspaper theme', () => {
     }, 60_000);
   });
 
+  describe('tagline and gallery text', () => {
+    let tl: FixtureBuild;
+    beforeAll(async () => {
+      tl = await buildNp({
+        prepare: async (workDir) => {
+          const file = resolve(workDir, 'site', 'config', 'site.yaml');
+          await writeFile(
+            file,
+            `${await readFile(file, 'utf8')}\nsubtitle: Pictures of the harbour\n`,
+          );
+          await writeFile(
+            resolve(
+              workDir,
+              'site',
+              'content',
+              'photos',
+              'test-gallery',
+              'index.md',
+            ),
+            'The long story of this gallery.\n',
+          );
+        },
+      });
+    }, 60_000);
+
+    it('sets the site subtitle under the masthead as its tagline', async () => {
+      const $ = await page(tl, 'index.html');
+      expect($('.np-masthead .hero__subtitle').text().trim()).toBe(
+        'Pictures of the harbour',
+      );
+      expect($('.np-lead').text()).not.toContain('Pictures of the harbour');
+    });
+
+    it("gives the lead the hero photo's caption as standfirst", async () => {
+      const $ = await page(tl, 'index.html');
+      expect($('.np-lead .np-standfirst').text().trim()).toBe(
+        'A photo for testing',
+      );
+    });
+
+    it('shows a gallery text once: index.md instead of the description', async () => {
+      const $ = await page(tl, 'photography/test-gallery/index.html');
+      expect($('.gallery-content').text()).toContain(
+        'The long story of this gallery.',
+      );
+      expect($('.page-subtitle').length).toBe(0);
+      const plain = await page(site, 'photography/test-gallery/index.html');
+      expect(plain('.page-subtitle').text().trim()).toBe(
+        'A gallery for testing',
+      );
+    });
+  });
+
   describe('captions', () => {
     it.each(CAPTION_CASES)('%o reads "%s"', async (_photo, expected) => {
       const $ = await page(site, 'photography/captions/index.html');

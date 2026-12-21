@@ -808,9 +808,15 @@ main {
    Front page
    ========================================================================== */
 
+/* The masthead's letters sit centred between the header rule and the
+   dateline, measured by their ink: the same space above and below, and the
+   font's own space above its capitals and below its baseline taken out (in
+   em of the title, so it holds at every size) */
 .np-masthead {
+  --np-mast-space: clamp(1rem, 3vw, 1.75rem);
   text-align: center;
-  margin-top: -0.5rem;
+  margin-top: -1.5rem; /* starts at the header rule, not after main's padding */
+  padding-bottom: 1.5rem;
 }
 
 .np-masthead__title {
@@ -818,7 +824,25 @@ main {
   font-weight: 900;
   letter-spacing: -0.035em;
   line-height: 0.95;
-  padding: 0.6rem 0 0.8rem;
+  /* padding, not a negative margin: that would merge with the masthead's */
+  padding-top: max(0px, calc(var(--np-mast-space) - 0.06em));
+}
+
+/* without a tagline, the title's own space below the baseline goes too */
+.np-masthead__title:has(+ .np-dateline) {
+  margin-bottom: calc(-0.06em + 0.25rem); /* gentle: a descender (g, p) still needs room */
+}
+
+.np-masthead__tagline {
+  font-style: italic;
+  font-size: clamp(1rem, 2.4vw, 1.3rem);
+  color: var(--np-standfirst);
+  margin-top: 0.6rem;
+}
+
+.np-masthead .np-dateline {
+  /* less the room the tagline's descenders leave below its baseline */
+  margin-top: calc(var(--np-mast-space) - 0.25rem);
 }
 
 .np-dateline {

@@ -33,6 +33,8 @@
 {% block content %}
 <header class="np-masthead">
   <h1 class="np-masthead__title">{{ site.title }}</h1>
+  {#- the subtitle as the paper's tagline; .hero__subtitle is the recovery hook -#}
+  {% if site.subtitle %}<p class="np-masthead__tagline hero__subtitle">{{ site.subtitle }}</p>{% endif %}
   <p class="np-dateline">
     <span>No. {{ build_month }}</span>
     <span>{{ issue_date }}</span>
@@ -52,7 +54,7 @@
     {% elif hp.metadata.location %}
     <h2 class="np-lead__headline">{{ hp.metadata.location }}</h2>
     {% endif %}
-    {% if site.subtitle %}<p class="np-standfirst">{{ site.subtitle }}</p>{% endif %}
+    {% if hp.metadata.caption %}<p class="np-standfirst">{{ hp.metadata.caption }}</p>{% endif %}
     <a class="np-lead__photo" href="{{ pswp.photo_href(hp, hero.gallery.slug) }}">
       {% if hp.variants.length %}
       {% set hv = hp.variants | bestvariant(2400) %}

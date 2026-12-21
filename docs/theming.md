@@ -43,7 +43,7 @@ Everything the theme does, on wide screens and on phones, is described in its [R
 theme: newspaper
 ```
 
-![The Newspaper front page: a masthead with the site title over a dateline between double rules, the hero photo as the lead story with headline and standfirst, and "In this edition" and the newest journal entry in a side column](assets/newspaper-01.jpg)
+![The Newspaper front page: a masthead with the site title and its tagline over a dateline between double rules, the hero photo as the lead story with headline and standfirst, and "In this edition" and the newest journal entry in a side column](assets/newspaper-01.jpg)
 
 A classical broadsheet set in type: warm newsprint, press ink, heavy serif headlines, double rules and a press-red accent, with small monospace labels. The front page has a masthead and a lead photo, the journal reads like a newspaper's pages with drop caps and pull quotes, and the dark mode is the paper's Late Edition. Galleries are printed as picture spreads: blocks of six photos in a large and a small row, numbered, with a captions block under each. Every page also works without photo titles: captions fall back to place and date. Photos are never filtered, and the fonts ship with the theme. More in its [README](../themes/newspaper/README.md).
 
