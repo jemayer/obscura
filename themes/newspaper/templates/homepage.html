@@ -44,6 +44,9 @@
 
 {% if hero or galleries.length or recent_posts.length %}
 <div class="np-front{% if not hero %} np-front--no-lead{% endif %}">
+  {#- main column: the lead, the journal under it; the contents beside -#}
+  {% if hero or recent_posts.length %}
+  <div class="np-front__main">
   {% if hero %}
   {% set hp = hero.photo %}
   {% set hpd = cap.placedate(hp) | trim %}
@@ -69,7 +72,20 @@
   </article>
   {% endif %}
 
-  {% if galleries.length or recent_posts.length %}
+  {% if recent_posts.length %}
+  {% set post = recent_posts[0] %}
+  <section class="np-journal-teaser">
+    <h2 class="np-kicker">From the Journal</h2>
+    <h3><a href="{{ ('/blog/' + post.slug + '/') | url }}">{{ post.frontmatter.title }}</a></h3>
+    <p class="np-journal-teaser__date"><time datetime="{{ post.frontmatter.date | isodate }}">{{ post.frontmatter.date | datereadable }}</time></p>
+    {% if post.frontmatter.summary %}<p class="np-dropcap">{{ post.frontmatter.summary }}</p>{% endif %}
+    <p class="np-more"><a href="{{ ('/blog/' + post.slug + '/') | url }}">Continue reading →</a></p>
+  </section>
+  {% endif %}
+  </div>
+  {% endif %}
+
+  {% if galleries.length %}
   <aside class="np-front__side">
     {% if galleries.length %}
     <section class="np-front__contents">
@@ -89,16 +105,6 @@
     </section>
     {% endif %}
 
-    {% if recent_posts.length %}
-    {% set post = recent_posts[0] %}
-    <section class="np-journal-teaser">
-      <h2 class="np-kicker">From the Journal</h2>
-      <h3><a href="{{ ('/blog/' + post.slug + '/') | url }}">{{ post.frontmatter.title }}</a></h3>
-      <p class="np-journal-teaser__date"><time datetime="{{ post.frontmatter.date | isodate }}">{{ post.frontmatter.date | datereadable }}</time></p>
-      {% if post.frontmatter.summary %}<p class="np-dropcap">{{ post.frontmatter.summary }}</p>{% endif %}
-      <p class="np-more"><a href="{{ ('/blog/' + post.slug + '/') | url }}">Continue reading →</a></p>
-    </section>
-    {% endif %}
   </aside>
   {% endif %}
 </div>

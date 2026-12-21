@@ -844,7 +844,6 @@ main {
   --np-mast-space: clamp(1rem, 3vw, 1.75rem);
   text-align: center;
   margin-top: -1.5rem; /* starts at the header rule, not after main's padding */
-  padding-bottom: 1.5rem;
 }
 
 .np-masthead__title {
@@ -917,7 +916,8 @@ main {
   }
 }
 
-/* Lead photo with a side column; the side column below on narrower screens */
+/* Main column (lead photo, the journal under it) with the contents beside
+   it; on narrower screens all one below the other */
 .np-front {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -931,7 +931,7 @@ main {
     gap: 0;
   }
 
-  .np-front:not(.np-front--no-lead) .np-lead {
+  .np-front:not(.np-front--no-lead) .np-front__main {
     padding-right: 1.75rem;
     border-right: 1px solid var(--np-rule);
   }
@@ -956,30 +956,20 @@ main {
   width: 100%;
 }
 
-/* The side column arranges itself by its own width: "In this edition" and
-   the journal side by side when there is room, one below the other else */
-.np-front__side {
-  container: side / inline-size;
+.np-front__main {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.75rem;
+  gap: 2rem;
   align-content: start;
 }
 
-@container side (min-width: 40em) {
-  .np-front__side > * {
-    min-width: 0;
-  }
+.np-front__side > * {
+  min-width: 0;
 }
 
-@media (min-width: 48em) and (max-width: 63.999em) {
-  .np-front__side {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 18em), 1fr));
-    gap: 2rem;
-  }
-}
-
-.np-front--no-lead .np-front__side {
+/* Without a lead photo: the journal and the contents side by side when
+   there is room */
+.np-front--no-lead {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 18em), 1fr));
 }
 

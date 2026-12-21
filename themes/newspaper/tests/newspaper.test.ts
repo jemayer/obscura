@@ -409,6 +409,17 @@ describe('newspaper theme', () => {
   });
 
   describe('front page', () => {
+    it('sets the journal under the lead photo, the contents beside them', async () => {
+      // The contents column runs long; the journal under the lead keeps
+      // the lead column from ending in a gap
+      const $ = await page(site, 'index.html');
+      const main = $('.np-front__main');
+      expect(main.children('.np-lead').length).toBe(1);
+      expect(main.children('.np-journal-teaser').length).toBe(1);
+      expect($('.np-front__side .np-journal-teaser').length).toBe(0);
+      expect($('.np-front__side .np-front__contents').length).toBe(1);
+    });
+
     it('prints the masthead with issue number and both edition labels', async () => {
       const $ = await page(site, 'index.html');
       expect($('.np-masthead').text()).toContain('Test Site');
