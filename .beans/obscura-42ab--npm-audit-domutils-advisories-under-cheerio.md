@@ -5,7 +5,7 @@ status: todo
 type: bug
 priority: high
 created_at: 2026-12-23T09:18:50Z
-updated_at: 2026-12-23T09:18:50Z
+updated_at: 2026-12-23T12:16:24Z
 ---
 
 ## Problem
@@ -22,3 +22,15 @@ As in obscura-h76v: try an `overrides` entry for domutils ^4.1 (latest 4.1.2) un
 - [ ] Recover test suite green
 - [ ] npm audit clean
 - [ ] CHANGELOG Security entry
+
+## Findings (2026-12-23)
+
+No fix possible with overrides today; tried on a scratch branch off main, reverted:
+
+- Overriding domutils ^4.1.2 (with domhandler 6, htmlparser2 12, dom-serializer 3) clears npm audit, but 165 tests fail: css-select 5.2.2 (via cheerio-select 2.1.0) calls adapter.isTag, which domutils 4 removed.
+- Adding css-select ^7.0.0 fails too: cheerio-select 2.1.0 imports _compileToken, which css-select 7 no longer exports.
+- Upstream is mid-migration: cheerio main uses domutils 4 for its own deps but still nests domutils 3.2.2 under cheerio-select/css-select; cheerio-select main already depends on css-select ^7 and domutils ^4.1.2 (unreleased, last commit 2026-12-22).
+
+Fix once released: a new cheerio-select (css-select 7, domutils 4), then cheerio. Until then the risk is limited to npm run recover parsing outside HTML (CPU use on deeply nested documents); release notes should say so.
+
+Check: `npm view cheerio-select version` (> 2.1.0) and `npm view cheerio version` (> 1.2.0).
