@@ -25,7 +25,7 @@ In the editor: **↑↓** move between photos, **Tab** goes into the fields, **E
 ## The screen
 
 ```
- obscura · sidecar                       Sample Gallery · 3 of 24 · undo: 2
+ obscura · sidecar          Sample Gallery · 3 of 24 · by file name · undo: 2
 ╭────────────────────────────╮╭──────────────────────────────────────────────╮
 │✓ Dune Morning              ││                                              │
 │✓ Salt Flats                ││               [ photo preview ]              │
@@ -39,10 +39,11 @@ In the editor: **↑↓** move between photos, **Tab** goes into the fields, **E
 │all photos                24│ License   site default (© All Rights Reserved)
 ╰────────────────────────────╯
  Saved salt-flats.jpg
- ↑↓ photo · Tab fields · u undo · p copy previous · f filter · g galleries · q quit
+ ↑↓ photo · Tab fields · u undo · p copy previous · f filter · s sort · g galleries
+ q quit
 ```
 
-- **Header:** the gallery of the current photo, its position in the list (`3 of 24`), and how many changes you can undo.
+- **Header:** the gallery of the current photo, its position in the list (`3 of 24`), the [sort order](#sorting), and how many changes you can undo.
 - **Photo list** (left): one line per photo, its title or, until it has one, its file name. With several galleries open, the photos are grouped under gallery headings.
   - `✓` title, location, caption and tags are all filled in
   - `·` at least one of them is missing
@@ -88,6 +89,21 @@ The bar shows how much of each gallery is complete. **g** in the photo list brin
 3. **missing title**, **missing location**, **missing caption**, **missing tags**
 
 A photo you just completed stays in the list until you switch the filter, so it doesn't disappear under your cursor. To start with a filter: `--filter incomplete` (or `title`, `location`, `caption`, `tags`).
+
+## Sorting
+
+**s** in the photo list steps through four orders:
+
+| Order | |
+|---|---|
+| **by file name** (default) | as the files are named; with camera numbering, usually shooting order |
+| **newest first** | by photo date, as the galleries on the site show them |
+| **oldest first** | by photo date, in shooting order, handy for a series with **p** |
+| **by title** | A–Z, ignoring case |
+
+Photos without a date (or title) come last, by file name. With several galleries open, each gallery is sorted on its own, under its heading. The cursor stays on the photo you're on. Filter and sort combine: **f** decides which photos are listed, **s** in what order. To start with an order: `--sort newest` (or `oldest`, `title`, `name`).
+
+The photo date is the `date` in the sidecar, which the build fills in from EXIF.
 
 ## Editing fields
 
@@ -212,6 +228,7 @@ npm run sidecar -- [options]
   --plain              step-by-step editor instead of the full-screen one
   --gallery <slug>     edit this gallery (repeatable); default: ask
   --filter <filter>    incomplete, title, location, caption, tags or all (default)
+  --sort <order>       name (default), newest, oldest or title
   --preview=<kind>     kitty, iterm, truecolor, 256 or none (default: detected)
   --no-preview         same as --preview=none
 ```
@@ -233,6 +250,7 @@ npm run sidecar -- [options]
 | u | undo the last change |
 | p | copy location and tags from the photo above |
 | f | next filter |
+| s | next sort order |
 | g | choose galleries |
 | q, Esc | save and quit |
 | Ctrl+C | save and quit, from anywhere |

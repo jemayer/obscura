@@ -6,6 +6,7 @@ import {
   matchesFilter,
   type SidecarFilter,
 } from './sidecar-filters.js';
+import { sortTargets, type SidecarSort } from './sidecar-sort.js';
 import {
   createSession,
   discardPending,
@@ -145,6 +146,21 @@ export async function savePhoto(
   }
 }
 
+/** The photos the filter leaves, in the chosen order. */
+export function plainOrder(
+  state: SessionState,
+  filter: SidecarFilter,
+  sort: SidecarSort,
+): readonly number[] {
+  return sortTargets(
+    state.targets,
+    state.targets.flatMap((_, i) =>
+      matchesFilter(fieldValues(state, i), filter) ? [i] : [],
+    ),
+    sort,
+  );
+}
+
 /** The "Which photos?" choices, each with how many photos it leaves. */
 export function filterOptions(
   state: SessionState,
@@ -234,9 +250,7 @@ export async function runPlainEditor(
     }
     filter = picked;
   }
-  const order = state.targets.flatMap((_, i) =>
-    matchesFilter(fieldValues(state, i), filter) ? [i] : [],
-  );
+  const order = plainOrder(state, filter, props.initialSort ?? 'name');
   if (order.length === 0) {
     p.outro('No photos match that filter.');
     return { changed: false, failed: [] };

@@ -16,7 +16,14 @@ describe('parseSidecarArgs', () => {
       plain: false,
       galleries: [],
       filter: 'all',
+      sort: 'name',
     });
+  });
+
+  it('reads --sort', () => {
+    expect(parseSidecarArgs(['--sort', 'newest']).sort).toBe('newest');
+    expect(parseSidecarArgs(['--sort=title']).sort).toBe('title');
+    expect(() => parseSidecarArgs(['--sort', 'size'])).toThrow(/--sort/u);
   });
 
   it('reads every option', () => {
@@ -39,6 +46,7 @@ describe('parseSidecarArgs', () => {
       preview: '256',
       galleries: ['street', 'land'],
       filter: 'caption',
+      sort: 'name',
     });
   });
 

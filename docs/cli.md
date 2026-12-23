@@ -97,6 +97,7 @@ npm run sidecar -- [options]
   --plain              step-by-step editor instead of the full-screen one
   --gallery <slug>     edit this gallery (repeatable); default: ask
   --filter <filter>    incomplete, title, location, caption, tags or all (default)
+  --sort <order>       name (default), newest, oldest or title
   --preview=<kind>     kitty, iterm, truecolor, 256 or none (default: detected)
   --no-preview         same as --preview=none
 ```

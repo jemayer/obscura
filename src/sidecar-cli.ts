@@ -111,6 +111,7 @@ async function main(): Promise<void> {
         galleries,
         preselected: options.galleries,
         initialFilter: options.filter,
+        initialSort: options.sort,
         loadTargets,
         allTargets: await scan(galleries.map((g) => g.slug)),
         defaultLicense: siteConfig.license,

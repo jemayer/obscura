@@ -1,6 +1,7 @@
 import type { BuildOptions, BuildResult } from './build.js';
 import type { BuildReporter } from './build-events.js';
 import { SIDECAR_FILTERS, type SidecarFilter } from './sidecar-filters.js';
+import { SIDECAR_SORTS, type SidecarSort } from './sidecar-sort.js';
 import { PREVIEW_KINDS, type PreviewKind } from './terminal/capabilities.js';
 import type { EditorResult } from './tui/sidecar-app.js';
 
@@ -12,6 +13,7 @@ export interface SidecarOptions {
   readonly preview?: PreviewKind;
   readonly galleries: readonly string[];
   readonly filter: SidecarFilter;
+  readonly sort: SidecarSort;
 }
 
 export const SIDECAR_USAGE = `Usage: npm run sidecar -- [options]
@@ -21,6 +23,7 @@ export const SIDECAR_USAGE = `Usage: npm run sidecar -- [options]
   --plain              step-by-step editor instead of the full-screen one
   --gallery <slug>     edit this gallery (repeatable); default: ask
   --filter <filter>    incomplete, title, location, caption, tags or all (default)
+  --sort <order>       name (default), newest, oldest or title
   --preview=<kind>     kitty, iterm, truecolor, 256 or none (default: detected)
   --no-preview         same as --preview=none`;
 
@@ -36,6 +39,7 @@ export function parseSidecarArgs(argv: readonly string[]): SidecarOptions {
   let preview: PreviewKind | undefined;
   const galleries: string[] = [];
   let filter: SidecarFilter = 'all';
+  let sort: SidecarSort = 'name';
 
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i] ?? '';
@@ -79,6 +83,13 @@ export function parseSidecarArgs(argv: readonly string[]): SidecarOptions {
         filter = f;
         break;
       }
+      case '--sort': {
+        const v = value();
+        const found = SIDECAR_SORTS.find((x) => x === v);
+        if (!found) throw usageError(`--sort can't be "${v}".`);
+        sort = found;
+        break;
+      }
       default:
         throw usageError(`Unknown option ${arg}.`);
     }
@@ -90,6 +101,7 @@ export function parseSidecarArgs(argv: readonly string[]): SidecarOptions {
     ...(preview !== undefined ? { preview } : {}),
     galleries,
     filter,
+    sort,
   };
 }
 

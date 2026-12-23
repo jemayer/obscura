@@ -4,6 +4,7 @@ import {
   locationOptions,
   savePhoto,
   filterOptions,
+  plainOrder,
 } from '../src/sidecar-plain.js';
 import {
   createSession,
@@ -123,5 +124,14 @@ describe('filterOptions', () => {
       'Missing caption (3)',
       'Missing tags (0)',
     ]);
+  });
+});
+
+describe('plainOrder', () => {
+  it('lists the filtered photos in the chosen order', () => {
+    const state = createSession([t('c', 'Gamma'), t('a'), t('b', 'Alpha')]);
+    expect(plainOrder(state, 'all', 'name')).toEqual([1, 2, 0]);
+    expect(plainOrder(state, 'title', 'name')).toEqual([1]);
+    expect(plainOrder(state, 'all', 'title')).toEqual([2, 0, 1]);
   });
 });

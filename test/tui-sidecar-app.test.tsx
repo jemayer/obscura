@@ -360,4 +360,27 @@ describe('SidecarApp', () => {
       { tags: ['street', 'people'] },
     ]);
   });
+
+  it('s sorts the list and stays on the same photo', async () => {
+    const photos = [
+      target('alpha', { date: new Date('2026-01-01') }),
+      target('beta', { date: new Date('2026-03-01') }),
+      target('gamma', { date: new Date('2026-02-01') }),
+    ];
+    const h = await start(photos);
+    expect(h.frame()).toMatch(/1 of 3 · by file name/u);
+    await press(h.stdin, 's'); // newest first: beta, gamma, alpha
+    expect(h.frame()).toMatch(/3 of 3 · newest first/u);
+    await press(h.stdin, KEYS.up, 's'); // oldest first, still on gamma
+    expect(h.frame()).toMatch(/2 of 3 · oldest first/u);
+  });
+
+  it('starts with the sort it is given', async () => {
+    const h = await start(
+      [target('alpha', { title: 'Zebra' }), target('beta', { title: 'Apple' })],
+      { initialSort: 'title' },
+    );
+    expect(h.frame()).toMatch(/1 of 2 · by title/u);
+    expect(h.frame()).toMatch(/▸?.*Apple[\s\S]*Zebra/u);
+  });
 });

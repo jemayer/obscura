@@ -14,7 +14,7 @@
 - **Real photo previews** in Ghostty, Kitty, iTerm2 and WezTerm, coloured blocks elsewhere (such as Apple's Terminal), always in the right proportions.
 - **Saves as you go**, when you leave a photo, and `u` undoes, as often as you need. Fields can now be cleared, and any tag removed: ← selects it, Backspace removes it.
 - **Suggestions** for location and tags from all your photos, in the spelling they already use, so `berlin` doesn't become a second `Berlin`. Tags are saved lowercase.
-- **Find the work:** the gallery question shows how many photos each gallery has and how many are incomplete; `f` filters the list to incomplete photos or those missing one field, with a count; `--gallery` and `--filter` (e.g. `--filter incomplete`) start there directly.
+- **Find the work:** the gallery question shows how many photos each gallery has and how many are incomplete; `f` filters the list to incomplete photos or those missing one field, with a count; `s` sorts it by file name, photo date (newest or oldest first) or title; `--gallery` and `--filter` (e.g. `--filter incomplete`) start there directly.
 - **For series:** the previous photo's location comes first, and `p` copies location and tags from the previous photo.
 - **`npm run sidecar -- --build`** builds the site, opens the editor, and rebuilds when you quit if anything changed. One command for a new batch of photos.
 - **Works everywhere:** on small or basic terminals, or with `--plain`, the editor asks one question at a time, but can still go back and forth. Options `--gallery`, `--filter` and `--preview` skip the questions at the start.

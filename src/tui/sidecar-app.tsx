@@ -31,6 +31,12 @@ import {
   matchesFilter,
   type SidecarFilter,
 } from '../sidecar-filters.js';
+import {
+  SIDECAR_SORTS,
+  SORT_LABELS,
+  sortTargets,
+  type SidecarSort,
+} from '../sidecar-sort.js';
 import { GalleryPicker } from './gallery-picker.js';
 import { KeyBar, keyBarLines } from './key-bar.js';
 import { LicenseField } from './license-field.js';
@@ -44,6 +50,8 @@ export interface SidecarAppProps {
   /** Galleries from `--gallery`; empty = ask when there are several. */
   readonly preselected?: readonly string[];
   readonly initialFilter: SidecarFilter;
+  /** Default: by file name. */
+  readonly initialSort?: SidecarSort;
   readonly loadTargets: (
     slugs: readonly string[],
   ) => Promise<readonly SidecarEditTarget[]>;
@@ -87,9 +95,17 @@ const LIST_WIDTH = 30;
 /** Rows under the preview: EXIF line, fields, suggestions, hint, status. */
 const FIELDS_RESERVE = 15;
 
-function visibleOrder(state: SessionState, filter: Filter): readonly number[] {
-  return state.targets.flatMap((_, i) =>
-    matchesFilter(fieldValues(state, i), filter) ? [i] : [],
+function visibleOrder(
+  state: SessionState,
+  filter: Filter,
+  sort: SidecarSort,
+): readonly number[] {
+  return sortTargets(
+    state.targets,
+    state.targets.flatMap((_, i) =>
+      matchesFilter(fieldValues(state, i), filter) ? [i] : [],
+    ),
+    sort,
   );
 }
 
@@ -99,6 +115,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
     galleries,
     preselected = [],
     initialFilter,
+    initialSort = 'name',
     loadTargets,
     allTargets,
     defaultLicense,
@@ -137,6 +154,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
   const failures = useRef(new Map<string, SaveFailure>());
 
   const [filter, setFilter] = useState<Filter>(initialFilter);
+  const [sort, setSort] = useState<SidecarSort>(initialSort);
   const [order, setOrder] = useState<readonly number[]>([]);
   const [cursor, setCursor] = useState(0);
   const [focus, setFocus] = useState<Focus>('list');
@@ -164,7 +182,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
       }
       const next = createSession(targets);
       setSession(next);
-      setOrder(visibleOrder(next, filter));
+      setOrder(visibleOrder(next, filter, sort));
       setCursor(0);
       setFocus('list');
       setPhase('edit');
@@ -285,7 +303,11 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
       setSession(result.state);
       let at = order.indexOf(result.index);
       if (at < 0) {
-        const nextOrder = [...order, result.index].sort((a, b) => a - b);
+        const nextOrder = sortTargets(
+          result.state.targets,
+          [...order, result.index],
+          sort,
+        );
         setOrder(nextOrder);
         at = nextOrder.indexOf(result.index);
       }
@@ -315,8 +337,26 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
           (SIDECAR_FILTERS.indexOf(filter) + 1) % SIDECAR_FILTERS.length
         ] ?? 'all';
       setFilter(next);
-      setOrder(visibleOrder(state, next));
+      setOrder(visibleOrder(state, next, sort));
       setCursor(0);
+    });
+  };
+
+  /** Next order; the cursor stays on the same photo. */
+  const cycleSort = (): void => {
+    void saveIndex(current).then(() => {
+      const state = sessionRef.current;
+      if (!state) return;
+      const next =
+        SIDECAR_SORTS[
+          (SIDECAR_SORTS.indexOf(sort) + 1) % SIDECAR_SORTS.length
+        ] ?? 'name';
+      const nextOrder = visibleOrder(state, filter, next);
+      setSort(next);
+      setOrder(nextOrder);
+      setCursor(
+        current === undefined ? 0 : Math.max(0, nextOrder.indexOf(current)),
+      );
     });
   };
 
@@ -357,6 +397,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
       } else if (input === 'u') undo();
       else if (input === 'p') copyPrevious();
       else if (input === 'f') cycleFilter();
+      else if (input === 's') cycleSort();
       else if (input === 'g') {
         void saveIndex(current).then(() => {
           setPhase('pick');
@@ -451,7 +492,8 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
         </Text>
         <Text dimColor>
           {galleryLabel} · {order.length > 0 ? String(cursor + 1) : '0'} of{' '}
-          {String(order.length)} · undo: {String(session.undo.length)}{' '}
+          {String(order.length)} · {SORT_LABELS[sort]} · undo:{' '}
+          {String(session.undo.length)}{' '}
         </Text>
       </Box>
       <Box height={bodyRows}>

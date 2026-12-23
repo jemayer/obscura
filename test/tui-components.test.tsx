@@ -569,6 +569,7 @@ describe('KeyBar', () => {
       'u',
       'p',
       'f',
+      's',
       'g',
       'q',
     ]);
@@ -601,6 +602,7 @@ describe('KeyBar', () => {
       'Tab fields',
       'u undo',
       'p copy previous',
+      's sort',
       'f filter',
       'q quit',
     ]) {
