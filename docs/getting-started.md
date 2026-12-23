@@ -66,13 +66,15 @@ The welcome post created by `npm run init` has a working example you can use as 
 
 ## 4. Fill In Your Metadata
 
-The interactive sidecar editor walks you through each photo with a preview:
+The sidecar editor shows your photos one by one, with a preview, so you can add title, location, caption and tags: the things your camera doesn't know.
 
 ```bash
-npm run sidecar
+npm run sidecar -- --build
 ```
 
-It prompts for title, location, caption, and tags — the things your camera doesn't know. Press Enter to skip any field. You can also edit the YAML files by hand if you prefer (e.g., `site/content/photos/street/photo-name.yaml`).
+With `--build` it builds the site first, so new photos have their sidecars and images, and builds again when you quit if you changed anything. Move between photos with ↑↓, press Tab to edit the fields, and `q` to quit. Changes are saved as you go, and `u` undoes the last one. Location and tags suggest what your other photos already use. The [Sidecar Editor guide](sidecar-editor.md) explains every key and option.
+
+You can also edit the YAML files by hand if you prefer (e.g., `site/content/photos/street/photo-name.yaml`).
 
 ## 5. Build and Preview
 
