@@ -5,6 +5,7 @@
 ### Upgrading
 
 - Run `npm install` after pulling: the new editor brings new dependencies (Ink and React, for the terminal only; nothing changes in your site).
+- Prefer the old prompt-by-prompt style? `npm run sidecar -- --plain` gives you a step-by-step editor in the same style, now with back and forth, jump and undo.
 
 ### New sidecar editor
 

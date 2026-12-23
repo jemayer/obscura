@@ -177,6 +177,8 @@ If the preview looks wrong (garbled characters, a stretched image, nothing at al
 
 ## Step-by-step editor
 
+If you prefer answering prompts to a full-screen view, as in the sidecar editor up to Obscura 0.3.2, use `--plain`. Unlike the old editor, it shows a menu for each photo instead of walking through the four fields in a fixed order, and saves each change right away.
+
 On a terminal smaller than 80×24, with `TERM=dumb`, or with `--plain`, the editor asks one question at a time:
 
 ```
