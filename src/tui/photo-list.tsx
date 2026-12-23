@@ -90,7 +90,11 @@ export function PhotoList({
               >
                 {MARK[mark]}{' '}
               </Text>
-              <Box flexGrow={1}>
+              {/* Exact width: inside the border, minus mark and ●. */}
+              <Box
+                width={Math.max(1, width - 4 - (mark === 'pending' ? 2 : 0))}
+                flexShrink={0}
+              >
                 <Text inverse={isSelected} wrap="truncate">
                   {label}
                 </Text>

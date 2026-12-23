@@ -56,6 +56,31 @@ describe('PhotoList', () => {
     expect(out).toContain('all photos');
   });
 
+  it('cuts long titles off inside the box', () => {
+    const long = 'Obscura Local Development with a very long title';
+    const { lastFrame } = render(
+      <PhotoList
+        targets={[
+          target('a', 'land', long),
+          target('b', 'land', long),
+          target('c', 'land', long),
+        ]}
+        selected={0}
+        marks={['missing', 'pending', 'complete']}
+        height={5}
+        filterLabel="all photos"
+        focused
+        width={30}
+      />,
+    );
+    const lines = (lastFrame() ?? '').split('\n');
+    for (const line of lines) expect(Array.from(line)).toHaveLength(30);
+    for (const line of lines.slice(1, 4)) {
+      expect(line).toMatch(/^│. Obscura.*….*│$/u);
+    }
+    expect(lines[2]).toMatch(/●│$/u);
+  });
+
   it('shows gallery headings when photos come from several galleries', () => {
     const { lastFrame } = render(
       <PhotoList
