@@ -43,7 +43,7 @@ Add your photos to `site/content/photos/<gallery>/`, declare galleries in `site/
 
 See the **[Getting Started guide](docs/getting-started.md)** for the full walkthrough.
 
-![Screenshot of CLI sidecar editor](/docs/assets/sidecar.png)
+![Screenshot of the full-screen sidecar editor: photo list, preview, EXIF line and fields](/docs/assets/sidecar.jpg)
 
 ## Project Structure
 

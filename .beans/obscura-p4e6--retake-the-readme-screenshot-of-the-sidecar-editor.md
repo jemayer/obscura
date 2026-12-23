@@ -1,13 +1,18 @@
 ---
 # obscura-p4e6
 title: Retake the README screenshot of the sidecar editor
-status: todo
+status: completed
 type: task
+priority: normal
 created_at: 2026-12-23T11:08:06Z
-updated_at: 2026-12-23T11:08:06Z
+updated_at: 2026-12-23T12:21:29Z
 ---
 
 docs/assets/sidecar.png (README.md) still shows the old prompt-by-prompt sidecar editor. Retake it with the full-screen editor (obscura-lt6v), ideally in Ghostty or iTerm2 with a real photo preview and some suggestions open.
 
-- [ ] Take the screenshot (about 120×36, sample site or real photos)
-- [ ] Replace docs/assets/sidecar.png, check the README
+- [x] Take the screenshot (about 120×36, sample site or real photos)
+- [x] Replace docs/assets/sidecar.png, check the README
+
+## Summary of Changes
+
+Maintainer's screenshot of the full-screen editor (real photos, sorted by title, image preview). Scaled to 1800 px and saved as JPEG (134 KB, like the theme screenshots) as docs/assets/sidecar.jpg; the old 1.1 MB PNG of the prompt-by-prompt editor is removed and the README points to the new file with a descriptive alt text.
