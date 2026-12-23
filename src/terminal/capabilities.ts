@@ -28,6 +28,14 @@ export const MIN_ROWS = 24;
 /** Cell height ÷ width when the terminal doesn't say. */
 export const DEFAULT_CELL_RATIO = 2;
 
+/**
+ * The live Ink build view needs a terminal that can move the cursor; CI logs,
+ * pipes and dumb terminals get the plain lines.
+ */
+export function showsLiveProgress(t: TerminalInfo): boolean {
+  return t.isTTY && t.env['CI'] === undefined && t.env['TERM'] !== 'dumb';
+}
+
 export function detectUiMode(t: TerminalInfo, plain: boolean): UiMode {
   if (!t.isTTY) return 'none';
   if (plain || t.env['TERM'] === 'dumb') return 'plain';

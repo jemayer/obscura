@@ -138,7 +138,14 @@ export async function runSidecarFlow(
   deps: SidecarFlowDeps,
 ): Promise<number> {
   if (options.build && !(await reportedBuild(deps, options.clean))) return 1;
-  const { changed, failed } = await deps.edit();
+  let result: EditorResult;
+  try {
+    result = await deps.edit();
+  } catch (error: unknown) {
+    deps.log(`✗ ${error instanceof Error ? error.message : String(error)}`);
+    return 1;
+  }
+  const { changed, failed } = result;
   for (const f of failed) {
     deps.log(`✗ Not saved: ${f.filename} (${f.message})`);
   }

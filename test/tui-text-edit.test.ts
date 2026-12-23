@@ -48,8 +48,11 @@ describe('editText', () => {
     );
   });
 
-  it('treats the delete key like backspace (macOS sends it for ⌫)', () => {
-    expect(editText(at('Hamb'), '', key({ delete: true }))).toEqual(at('Ham'));
+  it('deletes after the cursor with delete (⌫ arrives as backspace)', () => {
+    expect(editText(at('Brlin', 2), '', key({ delete: true }))).toEqual(
+      at('Brin', 2),
+    );
+    expect(editText(at('Ham'), '', key({ delete: true }))).toEqual(at('Ham'));
   });
 
   it('moves the cursor with arrows, home and end', () => {

@@ -173,20 +173,27 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
   useEffect(() => {
     if (phase !== 'loading') return;
     let live = true;
-    void loadTargets(chosen).then((targets) => {
-      if (!live) return;
-      const previous = sessionRef.current;
-      if (previous) {
-        changedBefore.current ||= hasNetChanges(previous);
-        for (const t of previous.targets) known.current.set(t.sidecarPath, t);
-      }
-      const next = createSession(targets);
-      setSession(next);
-      setOrder(visibleOrder(next, filter, sort));
-      setCursor(0);
-      setFocus('list');
-      setPhase('edit');
-    });
+    loadTargets(chosen).then(
+      (targets) => {
+        if (!live) return;
+        const previous = sessionRef.current;
+        if (previous) {
+          changedBefore.current ||= hasNetChanges(previous);
+          for (const t of previous.targets) known.current.set(t.sidecarPath, t);
+        }
+        const next = createSession(targets);
+        setSession(next);
+        setOrder(visibleOrder(next, filter, sort));
+        setCursor(0);
+        setFocus('list');
+        setPhase('edit');
+      },
+      (error: unknown) => {
+        // Unmount cleanly (terminal restored); the flow reports the error.
+        if (live)
+          exit(error instanceof Error ? error : new Error(String(error)));
+      },
+    );
     return () => {
       live = false;
     };
@@ -291,6 +298,8 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
       const state = sessionRef.current;
       if (!state) return;
       if (current !== undefined && hasPending(state, current)) {
+        const target = state.targets[current];
+        if (target) failures.current.delete(target.sidecarPath);
         setSession(discardPending(state, current));
         setStatus('Dropped unsaved changes');
         return;

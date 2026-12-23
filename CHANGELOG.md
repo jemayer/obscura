@@ -21,7 +21,7 @@
 
 ### Build progress
 
-In a terminal, `npm run build` now shows each step with its duration and a progress bar while photos are processed, so a long clean build no longer looks stuck. In CI and when piped, the output is the same as before.
+In a terminal, `npm run build` now shows each step with its duration and a progress bar while photos are processed, so a long clean build no longer looks stuck. In CI, when piped and with `TERM=dumb`, the output is the same as before.
 
 ## 0.3.2 — 2026-12-21
 

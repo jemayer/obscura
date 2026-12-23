@@ -17,7 +17,7 @@ Runs the build pipeline with incremental image caching:
 9. Renders all templates
 10. Generates RSS feed and sitemap
 
-In a terminal, the build shows its progress live: each step with its duration, and a progress bar while photos are processed. When the output goes to a file or another program (CI, `| tee`), it prints the plain lines shown below.
+In a terminal, the build shows its progress live: each step with its duration, and a progress bar while photos are processed. When the output goes to a file or another program (CI, `| tee`), or the terminal can't move the cursor (`TERM=dumb`, e.g. Emacs' shell), it prints the plain lines shown below.
 
 Output goes to `dist/`. The image cache manifest is stored in `.cache/image-cache.json` and persists across builds. Previously processed images in `dist/assets/images/` are preserved, so only new or modified photos are re-processed. Images that no current photo produces are deleted, so `dist/` only ever contains what the site uses:
 

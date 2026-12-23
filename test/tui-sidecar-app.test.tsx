@@ -383,4 +383,40 @@ describe('SidecarApp', () => {
     expect(h.frame()).toMatch(/1 of 2 · by title/u);
     expect(h.frame()).toMatch(/▸?.*Apple[\s\S]*Zebra/u);
   });
+
+  it('exits with the error when the galleries cannot be loaded', async () => {
+    const r = renderSized(
+      <SidecarApp
+        galleries={[GALLERY('land')]}
+        preselected={['land']}
+        initialFilter="all"
+        loadTargets={() => Promise.reject(new Error('EACCES: land'))}
+        allTargets={[]}
+        defaultLicense="all-rights-reserved"
+        preview="none"
+        cellRatio={2}
+        write={() => Promise.resolve()}
+        writeRaw={() => undefined}
+        onExit={() => undefined}
+      />,
+      120,
+      40,
+    );
+    await expect(r.instance.waitUntilExit()).rejects.toThrow('EACCES: land');
+  });
+
+  it('forgets a failed save once its edits are dropped', async () => {
+    const h = await start(PHOTOS, {
+      write: () => Promise.reject(new Error('read-only')),
+    });
+    await press(h.stdin, KEYS.tab);
+    await type(h.stdin, 'Alpha');
+    await press(h.stdin, KEYS.escape, KEYS.down); // save fails on leaving
+    expect(h.frame()).toContain('Could not save alpha.jpg');
+    await settle(60);
+    await press(h.stdin, KEYS.up, 'u'); // drop the edits
+    await press(h.stdin, 'q');
+    await settle(60);
+    expect(h.onExit).toHaveBeenCalledWith({ changed: false, failed: [] });
+  });
 });

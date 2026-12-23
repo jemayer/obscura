@@ -14,6 +14,7 @@ import {
   detectPreview,
   detectUiMode,
   queryCellRatio,
+  showsLiveProgress,
   type TerminalInfo,
 } from './terminal/capabilities.js';
 import { createLiveReporter } from './tui/build-progress.js';
@@ -99,8 +100,9 @@ async function main(): Promise<void> {
 
   process.exitCode = await runSidecarFlow(options, {
     build: (buildOptions) => build(projectDir, buildOptions),
+    // --plain asks for no full-screen output, so plain progress lines too.
     reporter: () =>
-      process.env['CI'] === undefined
+      mode === 'full' && showsLiveProgress(terminal)
         ? createLiveReporter(projectDir)
         : createPlainReporter(),
     log: (line) => {

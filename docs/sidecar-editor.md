@@ -117,7 +117,7 @@ The photo date is the `date` in the sidecar, which the build fills in from EXIF.
 | **Enter** | take the highlighted suggestion and go on; with none highlighted, keep what you typed |
 | **Esc** | close the suggestion list, or back to the photo list |
 
-Editing text works as usual: Backspace and Delete, ←→, Home/End (also Ctrl+A/Ctrl+E), and Ctrl+U clears the field. Pasting works; line breaks in pasted text become spaces.
+Editing text works as usual: Backspace deletes before the cursor, Delete (fn+⌫ on a Mac) after it, ←→, Home/End (also Ctrl+A/Ctrl+E), and Ctrl+U clears the field. Pasting works; line breaks in pasted text become spaces.
 
 **Clearing a field:** delete its text. The key is then written empty, so the site shows nothing for it.
 
@@ -265,6 +265,7 @@ npm run sidecar -- [options]
 - **“The terminal is too small”**: make the window at least 80×24, or use `--plain`.
 - **The preview is garbled, stretched or missing**: choose it with `--preview=…` (see [Photo previews](#photo-previews)), or turn it off with `--no-preview`.
 - **`Could not save …`**: the sidecar file is broken or not writable. Open it, fix the YAML, and edit the photo again.
+- **The editor closes with an error after choosing galleries**: their photos couldn't be read, or a missing sidecar couldn't be written (often a folder without write permission). The message names the cause.
 - **A location keeps its old spelling**: other photos use that spelling for the same place, and the editor keeps one spelling per place. To change it everywhere, edit the sidecars of those photos by hand.
 
-The command exits with code 1 when it can't start (unknown option, no interactive terminal, broken config), when a build fails, or when a sidecar couldn't be saved.
+The command exits with code 1 when it can't start (unknown option, no interactive terminal, broken config), when a build fails, when the chosen galleries can't be loaded, or when a sidecar couldn't be saved.

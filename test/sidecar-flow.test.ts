@@ -85,6 +85,7 @@ function deps(
   options: {
     failFirstBuild?: boolean;
     failed?: readonly { filename: string; message: string }[];
+    editError?: Error;
   } = {},
 ): SidecarFlowDeps & { calls: string[] } {
   const calls: string[] = [];
@@ -110,6 +111,7 @@ function deps(
     reporter: () => reporter,
     edit: () => {
       calls.push('edit');
+      if (options.editError) return Promise.reject(options.editError);
       return Promise.resolve({ changed, failed: options.failed ?? [] });
     },
     log: (line) => {
@@ -160,5 +162,11 @@ describe('runSidecarFlow', () => {
       'log: ✗ Not saved: alpha.jpg (bad yaml)',
       'build',
     ]);
+  });
+
+  it('reports an editor that could not load its photos, with exit code 1', async () => {
+    const d = deps(false, { editError: new Error('EACCES: land') });
+    expect(await runSidecarFlow(OPTIONS, d)).toBe(1);
+    expect(d.calls).toEqual(['build(clean)', 'edit', 'log: ✗ EACCES: land']);
   });
 });

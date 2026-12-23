@@ -3,6 +3,7 @@ import { EventEmitter } from 'node:events';
 import {
   detectPreview,
   detectUiMode,
+  showsLiveProgress,
   parseCellSizeReply,
   queryCellRatio,
   type CellQueryInput,
@@ -117,5 +118,14 @@ describe('queryCellRatio', () => {
     ).toBe(2);
     expect(input.listenerCount('data')).toBe(0);
     expect(input.isRaw).toBe(false);
+  });
+});
+
+describe('showsLiveProgress', () => {
+  it('only on an interactive terminal outside CI that can move the cursor', () => {
+    expect(showsLiveProgress(term())).toBe(true);
+    expect(showsLiveProgress(term({}, { isTTY: false }))).toBe(false);
+    expect(showsLiveProgress(term({ CI: 'true' }))).toBe(false);
+    expect(showsLiveProgress(term({ TERM: 'dumb' }))).toBe(false);
   });
 });

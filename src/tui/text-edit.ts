@@ -22,9 +22,14 @@ export function editText(
     cursor: Math.max(0, Math.min(c, v.length)),
   });
 
-  if (key.backspace || key.delete) {
+  if (key.backspace) {
     if (cursor === 0) return state;
     return at(value.slice(0, cursor - 1) + value.slice(cursor), cursor - 1);
+  }
+  // Ink 8 reports the Mac's ⌫ as backspace; delete is the forward key.
+  if (key.delete) {
+    if (cursor >= value.length) return state;
+    return at(value.slice(0, cursor) + value.slice(cursor + 1), cursor);
   }
   if (key.leftArrow) return at(value, cursor - 1);
   if (key.rightArrow) return at(value, cursor + 1);

@@ -13,8 +13,9 @@ class SizedStdout extends EventEmitter {
     this.columns = columns;
     this.rows = rows;
   }
-  write = (frame: string): boolean => {
+  write = (frame: string, done?: () => void): boolean => {
     this.frames.push(frame);
+    done?.(); // Ink waits for this before it settles waitUntilExit
     return true;
   };
   lastFrame = (): string => this.frames.at(-1) ?? '';
