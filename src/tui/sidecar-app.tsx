@@ -1,0 +1,589 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Box, Text, render, useApp, useInput, useWindowSize } from 'ink';
+import { buildContextLine, type SidecarEditTarget } from '../sidecar-edit.js';
+import {
+  createSession,
+  discardPending,
+  fieldValues,
+  hasNetChanges,
+  hasPending,
+  isComplete,
+  saveEdits,
+  setPending,
+  undoLast,
+  type SessionState,
+  type WriteFn,
+} from '../sidecar-session.js';
+import { slugifyLocation } from '../slugs.js';
+import { canonicalSpelling, poolsFromTargets } from '../suggestions.js';
+import {
+  MIN_COLUMNS,
+  MIN_ROWS,
+  type PreviewKind,
+} from '../terminal/capabilities.js';
+import { KITTY_DELETE_ALL } from '../terminal/image.js';
+import type { GalleryEntry } from '../types.js';
+import type { Navigate } from './field-types.js';
+import {
+  FILTER_LABELS,
+  SIDECAR_FILTERS,
+  galleryCounts,
+  matchesFilter,
+  type SidecarFilter,
+} from '../sidecar-filters.js';
+import { GalleryPicker } from './gallery-picker.js';
+import { KeyBar } from './key-bar.js';
+import { LicenseField } from './license-field.js';
+import { PhotoList, type PhotoMark } from './photo-list.js';
+import { Preview } from './preview.js';
+import { TagField } from './tag-field.js';
+import { TextField } from './text-field.js';
+
+export interface SidecarAppProps {
+  readonly galleries: readonly GalleryEntry[];
+  /** Galleries from `--gallery`; empty = ask when there are several. */
+  readonly preselected?: readonly string[];
+  readonly initialFilter: SidecarFilter;
+  readonly loadTargets: (
+    slugs: readonly string[],
+  ) => Promise<readonly SidecarEditTarget[]>;
+  /** Every gallery's photos, scanned at start: the suggestion pool. */
+  readonly allTargets: readonly SidecarEditTarget[];
+  readonly defaultLicense: string;
+  readonly preview: PreviewKind;
+  readonly cellRatio: number;
+  readonly write: WriteFn;
+  /** Writes escape sequences to the terminal outside Ink (images). */
+  readonly writeRaw: (data: string) => void;
+  readonly onExit: (result: EditorResult) => void;
+}
+
+/** A sidecar whose changes could not be written. */
+export interface SaveFailure {
+  readonly filename: string;
+  readonly message: string;
+}
+
+/** How an editor session ended. */
+export interface EditorResult {
+  /** Any sidecar written, net of undo, in any gallery opened. */
+  readonly changed: boolean;
+  /** Sidecars still unsaved at the end, because writing them failed. */
+  readonly failed: readonly SaveFailure[];
+}
+
+type Focus = 'list' | 'title' | 'location' | 'caption' | 'tags' | 'license';
+const FIELD_ORDER: readonly Focus[] = [
+  'title',
+  'location',
+  'caption',
+  'tags',
+  'license',
+];
+
+type Filter = SidecarFilter;
+
+const LIST_WIDTH = 30;
+/** Rows under the preview: EXIF line, fields, suggestions, hint, status. */
+const FIELDS_RESERVE = 15;
+
+function visibleOrder(state: SessionState, filter: Filter): readonly number[] {
+  return state.targets.flatMap((_, i) =>
+    matchesFilter(fieldValues(state, i), filter) ? [i] : [],
+  );
+}
+
+/** Full-screen sidecar editor (obscura-lt6v, ADR-021). */
+export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
+  const {
+    galleries,
+    preselected = [],
+    initialFilter,
+    loadTargets,
+    allTargets,
+    defaultLicense,
+    preview,
+    cellRatio,
+    write,
+    writeRaw,
+    onExit,
+  } = props;
+  const { exit } = useApp();
+  const { columns, rows } = useWindowSize();
+
+  const needsPicker = preselected.length === 0 && galleries.length > 1;
+  const [phase, setPhase] = useState<'pick' | 'loading' | 'edit'>(
+    needsPicker ? 'pick' : 'loading',
+  );
+  const [chosen, setChosen] = useState<readonly string[]>(
+    preselected.length > 0 ? preselected : galleries.map((g) => g.slug),
+  );
+
+  // The session lives in a ref as well, so queued saves always work on the
+  // latest state; the React state only triggers redraws.
+  const sessionRef = useRef<SessionState | null>(null);
+  const [session, setSessionState] = useState<SessionState | null>(null);
+  const setSession = (next: SessionState): void => {
+    sessionRef.current = next;
+    setSessionState(next);
+  };
+  const queue = useRef<Promise<void>>(Promise.resolve());
+  const quitting = useRef(false);
+  // Survive switching galleries with g: whether an earlier session changed
+  // anything, and the saved values of its photos (for suggestions).
+  const changedBefore = useRef(false);
+  const known = useRef(new Map<string, SidecarEditTarget>());
+  // Failed saves by sidecar path, cleared when a later save succeeds.
+  const failures = useRef(new Map<string, SaveFailure>());
+
+  const [filter, setFilter] = useState<Filter>(initialFilter);
+  const [order, setOrder] = useState<readonly number[]>([]);
+  const [cursor, setCursor] = useState(0);
+  const [focus, setFocus] = useState<Focus>('list');
+  const [status, setStatus] = useState('');
+
+  const enqueue = (job: () => Promise<void>): Promise<void> => {
+    queue.current = queue.current.then(job).catch((error: unknown) => {
+      setStatus(
+        `Could not save: ${error instanceof Error ? error.message : String(error)}`,
+      );
+    });
+    return queue.current;
+  };
+
+  // -- Loading the chosen galleries --
+  useEffect(() => {
+    if (phase !== 'loading') return;
+    let live = true;
+    void loadTargets(chosen).then((targets) => {
+      if (!live) return;
+      const previous = sessionRef.current;
+      if (previous) {
+        changedBefore.current ||= hasNetChanges(previous);
+        for (const t of previous.targets) known.current.set(t.sidecarPath, t);
+      }
+      const next = createSession(targets);
+      setSession(next);
+      setOrder(visibleOrder(next, filter));
+      setCursor(0);
+      setFocus('list');
+      setPhase('edit');
+    });
+    return () => {
+      live = false;
+    };
+    // `filter` is read once, when the galleries load.
+  }, [phase, chosen, loadTargets]);
+
+  // Every photo with its latest saved values, for suggestions and counts.
+  const everyTarget = useMemo(() => {
+    const inSession = new Set(session?.targets.map((t) => t.sidecarPath));
+    const others = allTargets
+      .filter((t) => !inSession.has(t.sidecarPath))
+      .map((t) => known.current.get(t.sidecarPath) ?? t);
+    return [...others, ...(session?.targets ?? [])];
+  }, [allTargets, session?.targets]);
+  const pools = useMemo(() => poolsFromTargets(everyTarget), [everyTarget]);
+
+  const current = order[cursor];
+  const previousIndex = cursor > 0 ? order[cursor - 1] : undefined;
+
+  /** Saves the photo's unsaved edits (in the existing location spelling). */
+  const saveIndex = (index: number | undefined): Promise<void> =>
+    enqueue(async () => {
+      const before = sessionRef.current;
+      if (index === undefined || !before || !hasPending(before, index)) return;
+      let state = before;
+      const location = state.pending.get(index)?.location;
+      if (location !== undefined && location !== '') {
+        const spelling = canonicalSpelling(
+          pools.locations,
+          location,
+          slugifyLocation,
+        );
+        if (spelling !== location) {
+          state = setPending(state, index, { location: spelling });
+          setStatus(`Using the existing spelling “${spelling}”`);
+        }
+      }
+      const target = state.targets[index];
+      if (!target) return;
+      let next: SessionState;
+      try {
+        next = await saveEdits(state, index, write);
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : String(error);
+        failures.current.set(target.sidecarPath, {
+          filename: target.filename,
+          message,
+        });
+        setStatus(`Could not save ${target.filename}: ${message}`);
+        return;
+      }
+      failures.current.delete(target.sidecarPath);
+      // Keep edits made on other photos while the file was being written.
+      const latest = sessionRef.current ?? next;
+      const pending = new Map(latest.pending);
+      if (latest.pending.get(index) === before.pending.get(index)) {
+        pending.delete(index);
+      }
+      setSession({ ...next, pending });
+      if (next.undo.length > state.undo.length) {
+        const name = next.targets[index]?.filename ?? '';
+        setStatus((s) =>
+          s.startsWith('Using') ? `${s} · Saved ${name}` : `Saved ${name}`,
+        );
+      }
+    });
+
+  const move = (to: number): void => {
+    if (order.length === 0) return;
+    const next = Math.max(0, Math.min(order.length - 1, to));
+    if (next === cursor) return;
+    setStatus('');
+    void saveIndex(current);
+    setCursor(next);
+  };
+
+  const quit = (): void => {
+    if (quitting.current) return;
+    quitting.current = true;
+    void saveIndex(current)
+      .then(() => {
+        // Retry photos whose earlier save failed.
+        const state = sessionRef.current;
+        const pending = state ? [...state.pending.keys()] : [];
+        return Promise.all(pending.map((i) => saveIndex(i)));
+      })
+      .then(() => queue.current)
+      .then(() => {
+        if (preview === 'kitty') writeRaw(KITTY_DELETE_ALL);
+        const state = sessionRef.current;
+        onExit({
+          changed:
+            changedBefore.current || (state ? hasNetChanges(state) : false),
+          failed: [...failures.current.values()],
+        });
+        exit();
+      });
+  };
+
+  const undo = (): void => {
+    void enqueue(async () => {
+      const state = sessionRef.current;
+      if (!state) return;
+      if (current !== undefined && hasPending(state, current)) {
+        setSession(discardPending(state, current));
+        setStatus('Dropped unsaved changes');
+        return;
+      }
+      const result = await undoLast(state, write);
+      if (!result) {
+        setStatus('Nothing to undo');
+        return;
+      }
+      setSession(result.state);
+      let at = order.indexOf(result.index);
+      if (at < 0) {
+        const nextOrder = [...order, result.index].sort((a, b) => a - b);
+        setOrder(nextOrder);
+        at = nextOrder.indexOf(result.index);
+      }
+      setCursor(at);
+      setStatus(
+        `Undid the change to ${result.state.targets[result.index]?.filename ?? ''}`,
+      );
+    });
+  };
+
+  const copyPrevious = (): void => {
+    const state = sessionRef.current;
+    if (!state || current === undefined || previousIndex === undefined) return;
+    const prev = fieldValues(state, previousIndex);
+    setSession(
+      setPending(state, current, { location: prev.location, tags: prev.tags }),
+    );
+    setStatus('Copied location and tags from the previous photo');
+  };
+
+  const cycleFilter = (): void => {
+    void saveIndex(current).then(() => {
+      const state = sessionRef.current;
+      if (!state) return;
+      const next =
+        SIDECAR_FILTERS[
+          (SIDECAR_FILTERS.indexOf(filter) + 1) % SIDECAR_FILTERS.length
+        ] ?? 'all';
+      setFilter(next);
+      setOrder(visibleOrder(state, next));
+      setCursor(0);
+    });
+  };
+
+  const edit = (edits: Parameters<typeof setPending>[2]): void => {
+    const state = sessionRef.current;
+    if (!state || current === undefined) return;
+    setSession(setPending(state, current, edits));
+  };
+
+  const navigate = (to: Navigate): void => {
+    if (to === 'exit') {
+      setFocus('list');
+      return;
+    }
+    const i = FIELD_ORDER.indexOf(focus);
+    if (to === 'previous') {
+      setFocus(i <= 0 ? 'list' : (FIELD_ORDER[i - 1] ?? 'list'));
+    } else {
+      setFocus(FIELD_ORDER[(i + 1) % FIELD_ORDER.length] ?? 'title');
+    }
+  };
+
+  // Ctrl+C always saves and quits, wherever the focus is.
+  useInput((input, key) => {
+    if (key.ctrl && input === 'c') quit();
+  });
+
+  useInput(
+    (input, key) => {
+      if (key.upArrow) move(cursor - 1);
+      else if (key.downArrow) move(cursor + 1);
+      else if (key.pageUp) move(cursor - 10);
+      else if (key.pageDown) move(cursor + 10);
+      else if (key.home) move(0);
+      else if (key.end) move(order.length - 1);
+      else if (key.tab || key.return) {
+        if (current !== undefined) setFocus('title');
+      } else if (input === 'u') undo();
+      else if (input === 'p') copyPrevious();
+      else if (input === 'f') cycleFilter();
+      else if (input === 'g') {
+        void saveIndex(current).then(() => {
+          setPhase('pick');
+        });
+      } else if (input === 'q' || key.escape) quit();
+    },
+    { isActive: phase === 'edit' && focus === 'list' },
+  );
+
+  // -- Screens --
+  if (columns < MIN_COLUMNS || rows < MIN_ROWS) {
+    return (
+      <Box flexDirection="column" padding={1}>
+        <Text>
+          The terminal is too small for the editor (needs {MIN_COLUMNS}×
+          {MIN_ROWS}, now {String(columns)}×{String(rows)}).
+        </Text>
+        <Text dimColor>
+          Enlarge the window, or run npm run sidecar -- --plain. Ctrl+C quits.
+        </Text>
+      </Box>
+    );
+  }
+
+  if (phase === 'pick') {
+    return (
+      <Box
+        width={columns}
+        height={rows}
+        flexDirection="column"
+        alignItems="center"
+        justifyContent="center"
+      >
+        <GalleryPicker
+          galleries={galleries}
+          counts={galleryCounts(everyTarget)}
+          onPick={(slugs) => {
+            setChosen(slugs);
+            setPhase('loading');
+          }}
+          onCancel={quit}
+        />
+      </Box>
+    );
+  }
+
+  if (phase === 'loading' || !session) {
+    return <Text dimColor> Loading photos…</Text>;
+  }
+
+  const rightWidth = columns - LIST_WIDTH;
+  const bodyRows = rows - 2;
+  const previewBox = {
+    cols: Math.max(10, rightWidth - 2),
+    rows: Math.max(3, bodyRows - 2 - FIELDS_RESERVE),
+  };
+  const target = current !== undefined ? session.targets[current] : undefined;
+  const values =
+    current !== undefined ? fieldValues(session, current) : undefined;
+  const previous =
+    previousIndex !== undefined
+      ? fieldValues(session, previousIndex)
+      : undefined;
+  const marks: PhotoMark[] = session.targets.map((_, i) => {
+    if (hasPending(session, i)) return 'pending';
+    return isComplete(fieldValues(session, i)) ? 'complete' : 'missing';
+  });
+  const galleryLabel =
+    chosen.length === 1
+      ? (galleries.find((g) => g.slug === chosen[0])?.title ?? chosen[0])
+      : 'all galleries';
+  // Right column minus the fields' left padding.
+  const fieldWidth = rightWidth - 1;
+  const locationHint =
+    values && focus === 'location' && values.location !== ''
+      ? canonicalSpelling(pools.locations, values.location, slugifyLocation)
+      : undefined;
+
+  return (
+    <Box flexDirection="column" width={columns} height={rows}>
+      <Box justifyContent="space-between">
+        <Text bold color="magenta">
+          {' '}
+          obscura · sidecar
+        </Text>
+        <Text dimColor>
+          {galleryLabel} · {order.length > 0 ? String(cursor + 1) : '0'} of{' '}
+          {String(order.length)} · undo: {String(session.undo.length)}{' '}
+        </Text>
+      </Box>
+      <Box height={bodyRows}>
+        <PhotoList
+          targets={order.flatMap((i) => {
+            const t = session.targets[i];
+            return t ? [t] : [];
+          })}
+          selected={cursor}
+          marks={order.map((i) => marks[i] ?? 'missing')}
+          height={bodyRows - 3}
+          filterLabel={FILTER_LABELS[filter]}
+          total={session.targets.length}
+          focused={focus === 'list'}
+          width={LIST_WIDTH}
+        />
+        <Box flexDirection="column" width={rightWidth}>
+          {target && values ? (
+            <>
+              <Box borderStyle="round" borderColor="gray">
+                <Preview
+                  photoPath={target.photoPath}
+                  kind={preview}
+                  box={previewBox}
+                  cellRatio={cellRatio}
+                  imageId={1000 + (current ?? 0)}
+                  origin={{ x: LIST_WIDTH + 1, y: 2 }}
+                  writeRaw={writeRaw}
+                />
+              </Box>
+              <Text dimColor wrap="truncate">
+                {' '}
+                {buildContextLine(target)}
+              </Text>
+              <Box flexDirection="column" paddingLeft={1}>
+                <TextField
+                  key={`title-${String(current)}`}
+                  label="Title"
+                  value={values.title}
+                  focused={focus === 'title'}
+                  onChange={(title) => {
+                    edit({ title });
+                  }}
+                  onNavigate={navigate}
+                  width={fieldWidth}
+                />
+                <TextField
+                  key={`location-${String(current)}`}
+                  label="Location"
+                  value={values.location}
+                  focused={focus === 'location'}
+                  onChange={(location) => {
+                    edit({ location });
+                  }}
+                  onNavigate={navigate}
+                  width={fieldWidth}
+                  suggestionPool={pools.locations}
+                  slugify={slugifyLocation}
+                  {...(previous ? { previous: previous.location } : {})}
+                  {...(locationHint !== undefined &&
+                  locationHint !== values.location
+                    ? { hint: `will be saved as “${locationHint}”` }
+                    : {})}
+                />
+                <TextField
+                  key={`caption-${String(current)}`}
+                  label="Caption"
+                  value={values.caption}
+                  focused={focus === 'caption'}
+                  onChange={(caption) => {
+                    edit({ caption });
+                  }}
+                  onNavigate={navigate}
+                  width={fieldWidth}
+                  multiline
+                />
+                <TagField
+                  key={`tags-${String(current)}`}
+                  tags={values.tags}
+                  focused={focus === 'tags'}
+                  pool={pools.tags}
+                  onChange={(tags) => {
+                    edit({ tags });
+                  }}
+                  onNavigate={navigate}
+                />
+                <LicenseField
+                  key={`license-${String(current)}`}
+                  value={values.license}
+                  defaultLicense={defaultLicense}
+                  focused={focus === 'license'}
+                  onChange={(license) => {
+                    edit({ license });
+                  }}
+                  onNavigate={navigate}
+                />
+              </Box>
+            </>
+          ) : (
+            <Box padding={1}>
+              <Text dimColor>
+                No photos match “{FILTER_LABELS[filter]}”. Press f for the next
+                filter, g for other galleries, q to quit.
+              </Text>
+            </Box>
+          )}
+          <Box flexGrow={1} />
+          <Text color="green" wrap="truncate">
+            {' '}
+            {status}
+          </Text>
+        </Box>
+      </Box>
+      <KeyBar
+        context={
+          focus === 'list' ? 'list' : focus === 'tags' ? 'tags' : 'field'
+        }
+      />
+    </Box>
+  );
+}
+
+/**
+ * Runs the editor full-screen (alternate screen buffer) and resolves when it
+ * quits, with whether any sidecar changed.
+ */
+export async function runSidecarApp(
+  props: Omit<SidecarAppProps, 'onExit'>,
+): Promise<EditorResult> {
+  let result: EditorResult = { changed: false, failed: [] };
+  const instance = render(
+    <SidecarApp
+      {...props}
+      onExit={(r) => {
+        result = r;
+      }}
+    />,
+    { alternateScreen: true, exitOnCtrlC: false, patchConsole: false },
+  );
+  await instance.waitUntilExit();
+  return result;
+}

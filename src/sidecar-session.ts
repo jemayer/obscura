@@ -1,0 +1,264 @@
+import type {
+  SidecarEditTarget,
+  SidecarEdits,
+  SidecarSnapshot,
+} from './sidecar-edit.js';
+
+/**
+ * Editing session shared by both sidecar editors: which photos are being
+ * edited, what has been typed but not saved yet, and how to undo saves.
+ * Plain functions over immutable state; writing goes through `WriteFn`.
+ */
+
+export interface FieldValues {
+  readonly title: string;
+  readonly location: string;
+  readonly caption: string;
+  readonly tags: readonly string[];
+  readonly license: string | undefined;
+}
+
+export interface UndoEntry {
+  readonly index: number;
+  /** The values the save replaced; `license: null` means there was none. */
+  readonly previous: SidecarEdits;
+}
+
+export interface SessionState {
+  /** `currentValues` is what the sidecar file holds now. */
+  readonly targets: readonly SidecarEditTarget[];
+  /** Field values when the session started. */
+  readonly original: readonly FieldValues[];
+  readonly pending: ReadonlyMap<number, SidecarEdits>;
+  readonly undo: readonly UndoEntry[];
+}
+
+export type WriteFn = (
+  sidecarPath: string,
+  edits: SidecarEdits,
+) => Promise<void>;
+
+type Field = keyof FieldValues;
+const FIELDS: readonly Field[] = [
+  'title',
+  'location',
+  'caption',
+  'tags',
+  'license',
+];
+
+function valuesOf(snapshot: SidecarSnapshot): FieldValues {
+  return {
+    title: snapshot.title,
+    location: snapshot.location,
+    caption: snapshot.caption,
+    tags: snapshot.tags,
+    license: snapshot.license,
+  };
+}
+
+function sameValue(
+  a: FieldValues[Field] | null,
+  b: FieldValues[Field] | null,
+): boolean {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((x, i) => x === b[i]);
+  }
+  return (a ?? undefined) === (b ?? undefined);
+}
+
+function targetAt(state: SessionState, index: number): SidecarEditTarget {
+  const t = state.targets[index];
+  if (!t) throw new RangeError(`No photo at index ${String(index)}`);
+  return t;
+}
+
+function withEdits(values: FieldValues, edits: SidecarEdits): FieldValues {
+  return {
+    title: edits.title ?? values.title,
+    location: edits.location ?? values.location,
+    caption: edits.caption ?? values.caption,
+    tags: edits.tags ?? values.tags,
+    license:
+      edits.license === null ? undefined : (edits.license ?? values.license),
+  };
+}
+
+type MutableEdits = { -readonly [K in keyof SidecarEdits]: SidecarEdits[K] };
+
+/** Only the keys of `edits` whose value differs from `values`. */
+function changedEdits(values: FieldValues, edits: SidecarEdits): SidecarEdits {
+  const result: MutableEdits = {};
+  const { title, location, caption, tags, license } = edits;
+  if (title !== undefined && title !== values.title) result.title = title;
+  if (location !== undefined && location !== values.location) {
+    result.location = location;
+  }
+  if (caption !== undefined && caption !== values.caption) {
+    result.caption = caption;
+  }
+  if (tags !== undefined && !sameValue(tags, values.tags)) result.tags = tags;
+  if (license !== undefined && !sameValue(license, values.license)) {
+    result.license = license;
+  }
+  return result;
+}
+
+/** The values `edits` would overwrite, in a form that writes them back. */
+function previousFor(values: FieldValues, edits: SidecarEdits): SidecarEdits {
+  const result: MutableEdits = {};
+  if (edits.title !== undefined) result.title = values.title;
+  if (edits.location !== undefined) result.location = values.location;
+  if (edits.caption !== undefined) result.caption = values.caption;
+  if (edits.tags !== undefined) result.tags = values.tags;
+  if (edits.license !== undefined) result.license = values.license ?? null;
+  return result;
+}
+
+function withSaved(
+  state: SessionState,
+  index: number,
+  edits: SidecarEdits,
+): readonly SidecarEditTarget[] {
+  return state.targets.map((t, i) => {
+    if (i !== index) return t;
+    const next = withEdits(valuesOf(t.currentValues), edits);
+    const rest = { ...t.currentValues };
+    delete rest.license;
+    return {
+      ...t,
+      currentValues: {
+        ...rest,
+        title: next.title,
+        location: next.location,
+        caption: next.caption,
+        tags: next.tags,
+        ...(next.license !== undefined ? { license: next.license } : {}),
+      },
+    };
+  });
+}
+
+function withoutPending(
+  pending: ReadonlyMap<number, SidecarEdits>,
+  index: number,
+): ReadonlyMap<number, SidecarEdits> {
+  const next = new Map(pending);
+  next.delete(index);
+  return next;
+}
+
+export function createSession(
+  targets: readonly SidecarEditTarget[],
+): SessionState {
+  return {
+    targets,
+    original: targets.map((t) => valuesOf(t.currentValues)),
+    pending: new Map(),
+    undo: [],
+  };
+}
+
+/** Saved values with any unsaved edits on top. */
+export function fieldValues(state: SessionState, index: number): FieldValues {
+  const saved = valuesOf(targetAt(state, index).currentValues);
+  const pending = state.pending.get(index);
+  return pending ? withEdits(saved, pending) : saved;
+}
+
+/** Merges `edits` into the photo's unsaved edits. */
+export function setPending(
+  state: SessionState,
+  index: number,
+  edits: SidecarEdits,
+): SessionState {
+  targetAt(state, index);
+  const pending = new Map(state.pending);
+  pending.set(index, { ...(state.pending.get(index) ?? {}), ...edits });
+  return { ...state, pending };
+}
+
+export function discardPending(
+  state: SessionState,
+  index: number,
+): SessionState {
+  return { ...state, pending: withoutPending(state.pending, index) };
+}
+
+export function hasPending(state: SessionState, index: number): boolean {
+  const pending = state.pending.get(index);
+  if (!pending) return false;
+  const saved = valuesOf(targetAt(state, index).currentValues);
+  return Object.keys(changedEdits(saved, pending)).length > 0;
+}
+
+/**
+ * Writes the photo's unsaved edits that actually change something, and
+ * records what they replaced for undo. Nothing to change: no write.
+ */
+export async function saveEdits(
+  state: SessionState,
+  index: number,
+  write: WriteFn,
+): Promise<SessionState> {
+  const pending = state.pending.get(index);
+  const cleared = withoutPending(state.pending, index);
+  if (!pending) return state;
+  const target = targetAt(state, index);
+  const saved = valuesOf(target.currentValues);
+  const edits = changedEdits(saved, pending);
+  if (Object.keys(edits).length === 0) return { ...state, pending: cleared };
+
+  await write(target.sidecarPath, edits);
+  return {
+    targets: withSaved(state, index, edits),
+    original: state.original,
+    pending: cleared,
+    undo: [...state.undo, { index, previous: previousFor(saved, edits) }],
+  };
+}
+
+/**
+ * Undoes the last save. Unsaved edits on that photo are dropped first,
+ * without writing anything; the save stays on the stack.
+ */
+export async function undoLast(
+  state: SessionState,
+  write: WriteFn,
+): Promise<{ readonly state: SessionState; readonly index: number } | null> {
+  const entry = state.undo.at(-1);
+  if (!entry) return null;
+  if (hasPending(state, entry.index)) {
+    return { state: discardPending(state, entry.index), index: entry.index };
+  }
+  await write(targetAt(state, entry.index).sidecarPath, entry.previous);
+  return {
+    state: {
+      targets: withSaved(state, entry.index, entry.previous),
+      original: state.original,
+      pending: withoutPending(state.pending, entry.index),
+      undo: state.undo.slice(0, -1),
+    },
+    index: entry.index,
+  };
+}
+
+/** True if any sidecar differs from how the session found it. */
+export function hasNetChanges(state: SessionState): boolean {
+  return state.targets.some((t, i) => {
+    const original = state.original[i];
+    if (!original) return false;
+    const now = valuesOf(t.currentValues);
+    return FIELDS.some((f) => !sameValue(now[f], original[f]));
+  });
+}
+
+/** Title, location, caption and at least one tag are filled in. */
+export function isComplete(values: FieldValues): boolean {
+  return (
+    values.title !== '' &&
+    values.location !== '' &&
+    values.caption !== '' &&
+    values.tags.length > 0
+  );
+}
