@@ -1,4 +1,3 @@
-import { cameraName, tidyLens } from './camera-names.js';
 import exifr from 'exifr';
 import { readFile } from 'node:fs/promises';
 import type { ExifData } from './types.js';
@@ -54,6 +53,18 @@ const EXIF_PICK_FIELDS = [
   'Artist',
 ];
 
+function buildCameraString(
+  make: string | undefined,
+  model: string | undefined,
+): string | undefined {
+  if (!model) return undefined;
+  // Many cameras include the make in the model string (e.g. "NIKON D850")
+  if (make && !model.toUpperCase().startsWith(make.toUpperCase())) {
+    return `${make} ${model}`;
+  }
+  return model;
+}
+
 export function formatShutterSpeed(seconds: number): string {
   if (seconds >= 1) {
     return `${String(seconds)}s`;
@@ -68,8 +79,8 @@ function buildExifData(parsed: ExifrOutput): ExifData {
   const date =
     parsePhotoDate(parsed.DateTimeOriginal) ??
     parsePhotoDate(parsed.CreateDate);
-  const camera = cameraName(parsed.Make, parsed.Model);
-  const lens = parsed.LensModel ? tidyLens(parsed.LensModel) : undefined;
+  const camera = buildCameraString(parsed.Make, parsed.Model);
+  const lens = parsed.LensModel;
   const focal_length =
     parsed.FocalLength !== undefined
       ? Math.round(parsed.FocalLength * 100) / 100

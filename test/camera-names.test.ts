@@ -40,6 +40,9 @@ describe('tidyCamera (names already stored in sidecars)', () => {
     ['RICOH IMAGING COMPANY, LTD. PENTAX K-3 Mark III', 'PENTAX K-3 Mark III'],
     ['NIKON CORPORATION NIKON Z 6', 'NIKON Z 6'],
     ['OLYMPUS IMAGING CORP. E-M5', 'OLYMPUS E-M5'],
+    ['OLYMPUS CORPORATION E-M1MarkII', 'OLYMPUS E-M1MarkII'],
+    ['OM Digital Solutions OM-1', 'OM-1'],
+    ['PENTAX Corporation PENTAX K-5', 'PENTAX K-5'],
   ])('%s → %s', (stored, expected) => {
     expect(tidyCamera(stored)).toBe(expected);
   });

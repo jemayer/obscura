@@ -3,9 +3,9 @@
  *
  * Some makers write their company name as the EXIF make ("LEICA CAMERA AG",
  * "RICOH IMAGING COMPANY, LTD."), which made camera names like
- * "LEICA CAMERA AG LEICA Q2". Sidecars keep the name they were generated
- * with, so names are tidied both when reading EXIF and when reading sidecars;
- * the YAML files stay as they are.
+ * "LEICA CAMERA AG LEICA Q2". EXIF and sidecars keep the camera's own text;
+ * names are tidied only when shown (site and sidecar editors), so a mistake
+ * here never ends up in a file.
  */
 
 /** Company suffixes after the brand in an EXIF make, longest first. */
@@ -26,7 +26,7 @@ const SIBLING_BRANDS: Readonly<Record<string, readonly string[]>> = {
 const startsWith = (text: string, prefix: string): boolean =>
   text.toUpperCase().startsWith(prefix.toUpperCase());
 
-/** The camera's name from EXIF make and model, brand once, no company. */
+/** Make and model as one name, brand once, no company (used by tidyCamera). */
 export function cameraName(
   make: string | undefined,
   model: string | undefined,
@@ -45,7 +45,7 @@ export function cameraName(
   return `${brand} ${model}`;
 }
 
-/** Tidies a camera name stored by an older build; others stay as written. */
+/** Tidies a stored "make model" name; any other name stays as written. */
 export function tidyCamera(stored: string): string {
   const match = STORED_WITH_SUFFIX.exec(stored);
   if (!match?.[1] || !match[2]) return stored;

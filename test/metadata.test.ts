@@ -11,6 +11,15 @@ import {
 } from './helpers/themes.js';
 
 describe('mergeMetadata', () => {
+  it('tidies camera and lens names from EXIF', () => {
+    const result = mergeMetadata(
+      { camera: 'LEICA CAMERA AG LEICA Q2', lens: '28.0 mm' },
+      undefined,
+    );
+    expect(result.camera).toBe('LEICA Q2');
+    expect(result.lens).toBe('28 mm');
+  });
+
   it('tidies camera and lens names stored by older builds', () => {
     const result = mergeMetadata(
       {},

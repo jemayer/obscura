@@ -66,11 +66,13 @@ describe('formatShutterSpeed', () => {
 describe('readExif', () => {
   let dir: string;
   let withExifPath: string;
+  let leicaPath: string;
   let noExifPath: string;
 
   beforeAll(async () => {
     dir = await mkdtemp(resolve(tmpdir(), 'obscura-exif-'));
     withExifPath = resolve(dir, 'with-exif.jpg');
+    leicaPath = resolve(dir, 'leica.jpg');
     noExifPath = resolve(dir, 'no-exif.jpg');
 
     const base = () =>
@@ -96,7 +98,25 @@ describe('readExif', () => {
         .toBuffer(),
     );
     await writeFile(noExifPath, await base().jpeg().toBuffer());
+    await writeFile(
+      leicaPath,
+      await base()
+        .withExif({
+          IFD0: { Make: 'LEICA CAMERA AG', Model: 'LEICA Q2' },
+          IFD2: { LensModel: '28.0 mm' },
+        })
+        .jpeg()
+        .toBuffer(),
+    );
   }, 30_000);
+
+  // New sidecars keep the camera's own text; names are tidied when shown
+  // (obscura-3ui8), so a mistake in the tidying never ends up in files.
+  it('keeps the make, model and lens as the camera wrote them', async () => {
+    const result = await readExif(leicaPath);
+    expect(result.data.camera).toBe('LEICA CAMERA AG LEICA Q2');
+    expect(result.data.lens).toBe('28.0 mm');
+  });
 
   afterAll(async () => {
     await rm(dir, { recursive: true, force: true });

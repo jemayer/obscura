@@ -108,9 +108,12 @@ export function mergeMetadata(
 
   // Sidecar wins on conflict; filter out epoch dates from EXIF too
   const date = sidecarDate ?? parsePhotoDate(exif.date);
-  // Sidecars from older builds may hold "LEICA CAMERA AG LEICA Q2".
-  const camera = sidecarCamera ? tidyCamera(sidecarCamera) : exif.camera;
-  const lens = sidecarLens ? tidyLens(sidecarLens) : exif.lens;
+  // Files keep the camera's own text ("LEICA CAMERA AG LEICA Q2"); the
+  // names are tidied only here, for showing (obscura-3ui8).
+  const rawCamera = sidecarCamera ?? exif.camera;
+  const rawLens = sidecarLens ?? exif.lens;
+  const camera = rawCamera === undefined ? undefined : tidyCamera(rawCamera);
+  const lens = rawLens === undefined ? undefined : tidyLens(rawLens);
   const focal_length = sidecar?.focal_length ?? exif.focal_length;
   const iso = sidecar?.iso ?? exif.iso;
   const aperture = sidecar?.aperture ?? exif.aperture;
