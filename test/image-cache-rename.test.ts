@@ -12,6 +12,7 @@ import {
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import sharp from 'sharp';
+import type { BuildEvent } from '../src/build-events.js';
 import { processAllPhotosWithCache } from '../src/image-cache.js';
 import { pruneOrphanedImages } from '../src/image-prune.js';
 import type { ImageConfig } from '../src/types.js';
@@ -107,7 +108,6 @@ beforeEach(async () => {
       .jpeg()
       .toFile(resolve(root, 'src', file));
   }
-  vi.spyOn(console, 'log').mockImplementation(() => undefined);
   await processAllPhotosWithCache(photos(), root, distDir, CONFIG);
 });
 
@@ -124,14 +124,14 @@ describe('cache entries with outdated file names', () => {
       iphone: await inode('IMG_8532-thumb.webp'),
       plain: await inode('plain-400w.webp'),
     };
-    const log = vi.mocked(console.log);
-    log.mockClear();
+    const events: BuildEvent[] = [];
 
     const results = await processAllPhotosWithCache(
       photos(),
       root,
       distDir,
       CONFIG,
+      (e) => events.push(e),
     );
 
     // Exact new names, nothing left under the old ones
@@ -161,12 +161,15 @@ describe('cache entries with outdated file names', () => {
         '/assets/images/g/l1005559-600w.webp',
       ],
     );
-    expect(log).toHaveBeenCalledWith(
-      'Image cache: 3/3 photos skipped (unchanged)',
-    );
-    expect(log).toHaveBeenCalledWith(
-      'Image cache: renamed the images of 2 photos to the current naming scheme (no re-encoding)',
-    );
+    expect(events).toContainEqual({
+      type: 'notice',
+      message: 'Image cache: 3/3 photos skipped (unchanged)',
+    });
+    expect(events).toContainEqual({
+      type: 'notice',
+      message:
+        'Image cache: renamed the images of 2 photos to the current naming scheme (no re-encoding)',
+    });
   });
 
   it('re-encodes when a file under the old name is missing', async () => {
@@ -203,11 +206,12 @@ describe('cache entries with outdated file names', () => {
   });
 
   it('says nothing about renaming when no names changed', async () => {
-    const log = vi.mocked(console.log);
-    log.mockClear();
-    await processAllPhotosWithCache(photos(), root, distDir, CONFIG);
+    const events: BuildEvent[] = [];
+    await processAllPhotosWithCache(photos(), root, distDir, CONFIG, (e) =>
+      events.push(e),
+    );
     expect(
-      log.mock.calls.some(([line]) => String(line).includes('renamed')),
+      events.some((e) => e.type === 'notice' && e.message.includes('renamed')),
     ).toBe(false);
   });
 });

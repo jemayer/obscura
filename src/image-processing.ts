@@ -98,6 +98,7 @@ export async function processPhoto(
   gallerySlug: string,
   distDir: string,
   config: ImageConfig,
+  onWarning: (message: string) => void = () => undefined,
 ): Promise<ProcessPhotoResult> {
   const outDir = outputDir(distDir, gallerySlug);
   await ensureDir(outDir);
@@ -143,7 +144,7 @@ export async function processPhoto(
     variants.length > 0 ? Math.max(...variants.map((v) => v.width)) : 0;
 
   if (maxGeneratedWidth === 0 && effectiveWidth > 0) {
-    console.warn(
+    onWarning(
       `Warning: ${basename(sourcePath)} is only ${String(sourceWidth)}x${String(sourceHeight)}, ` +
         `smaller than the smallest breakpoint (${String(Math.min(...config.breakpoints))}px). ` +
         `It will be served at its native size.`,

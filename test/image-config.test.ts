@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { parseImageConfig } from '../src/config.js';
+import { imageConfigWarnings, parseImageConfig } from '../src/config.js';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -40,19 +40,25 @@ describe('parseImageConfig', () => {
     );
   });
 
-  it('warns when max_dimension is below the smallest breakpoint', () => {
+  it('reports a warning when max_dimension is below the smallest breakpoint', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     const config = parseImageConfig({
       breakpoints: [400, 800],
       max_dimension: 300,
     });
     expect(config.max_dimension).toBe(300);
-    expect(warn).toHaveBeenCalledWith(expect.stringContaining('max_dimension'));
+    expect(warn).not.toHaveBeenCalled();
+    expect(imageConfigWarnings(config)).toEqual([
+      'Warning: images.max_dimension (300) is smaller than the smallest breakpoint (400). ' +
+        'Every breakpoint will be skipped and photos will get a single variant no larger than 300px.',
+    ]);
   });
 
-  it('does not warn when max_dimension covers the smallest breakpoint', () => {
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
-    parseImageConfig({ breakpoints: [400, 800], max_dimension: 400 });
-    expect(warn).not.toHaveBeenCalled();
+  it('reports nothing when max_dimension covers the smallest breakpoint', () => {
+    expect(
+      imageConfigWarnings(
+        parseImageConfig({ breakpoints: [400, 800], max_dimension: 400 }),
+      ),
+    ).toEqual([]);
   });
 });

@@ -26,6 +26,7 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { formatPrunedImages, pruneOrphanedImages } from '../src/image-prune.js';
 import { build } from '../src/build.js';
+import type { BuildEvent } from '../src/build-events.js';
 
 describe('pruneOrphanedImages', () => {
   let distDir: string;
@@ -176,8 +177,6 @@ describe('incremental build removes orphaned images', () => {
     await mkdir(images('test-gallery'), { recursive: true });
     await writeFile(images('test-gallery', 'IMG_1234-400w.webp'), '');
 
-    vi.spyOn(console, 'log').mockImplementation(() => undefined);
-    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     await build(siteDir);
   }, 60_000);
 
@@ -199,21 +198,21 @@ describe('incremental build removes orphaned images', () => {
     const keptMtime = (await stat(kept)).mtimeMs;
     await rm(photos('test-gallery', 'extra.jpg'));
     await rm(photos('test-gallery', 'extra.yaml'));
-    const log = vi.mocked(console.log);
-    log.mockClear();
+    const events: BuildEvent[] = [];
 
-    const result = await build(siteDir);
+    const result = await build(siteDir, { onEvent: (e) => events.push(e) });
 
     expect(result.prunedImages).toEqual([
       'assets/images/test-gallery/extra-100w.webp',
       'assets/images/test-gallery/extra-thumb.webp',
     ]);
-    expect(log).toHaveBeenCalledWith(
-      'Removed 2 image files no longer used by any photo:',
-    );
-    expect(log).toHaveBeenCalledWith(
-      '  - assets/images/test-gallery/extra-{100w,thumb}.webp',
-    );
+    expect(events).toContainEqual({
+      type: 'pruned',
+      files: [
+        'assets/images/test-gallery/extra-100w.webp',
+        'assets/images/test-gallery/extra-thumb.webp',
+      ],
+    });
     expect(await manifest()).not.toContain('test-gallery/extra');
     // Unchanged photos stay cache hits: their files are not rewritten.
     expect((await stat(kept)).mtimeMs).toBe(keptMtime);
@@ -278,12 +277,11 @@ describe('incremental build removes orphaned images', () => {
       'assets/images/logo-light.svg',
     ]);
 
-    const log = vi.mocked(console.log);
-    log.mockClear();
-    expect((await build(siteDir)).prunedImages).toEqual([]);
+    const events: BuildEvent[] = [];
     expect(
-      log.mock.calls.some(([line]) => String(line).startsWith('Removed')),
-    ).toBe(false);
+      (await build(siteDir, { onEvent: (e) => events.push(e) })).prunedImages,
+    ).toEqual([]);
+    expect(events.some((e) => e.type === 'pruned')).toBe(false);
   }, 60_000);
 });
 
@@ -334,8 +332,6 @@ describe('image names on case-insensitive file systems', () => {
     await writeFile(resolve(gallery(), 'L1005559-100w.webp'), 'old');
     await writeFile(resolve(gallery(), 'L1005559-thumb.webp'), 'old');
 
-    vi.spyOn(console, 'log').mockImplementation(() => undefined);
-    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     await build(siteDir);
   }, 60_000);
 

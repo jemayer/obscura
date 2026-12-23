@@ -1,40 +1,26 @@
 import { resolve } from 'node:path';
 import { build } from './build.js';
+import { createPlainReporter } from './reporters/plain.js';
+import { createLiveReporter } from './tui/build-progress.js';
 
 async function main(): Promise<void> {
   const projectDir = resolve(process.cwd());
   const clean = process.argv.includes('--clean');
+  // Live progress on a terminal; the plain lines everywhere else (CI, pipes).
+  const reporter =
+    process.stdout.isTTY && process.env['CI'] === undefined
+      ? createLiveReporter(projectDir)
+      : createPlainReporter();
 
-  console.log(
-    clean ? 'Obscura — clean build…\n' : 'Obscura — building site…\n',
-  );
-
+  reporter.start(clean);
   try {
-    const result = await build(projectDir, { clean });
-
-    for (const notice of result.notices) console.log(`ℹ ${notice}`);
-
-    // Print warnings
-    if (result.warnings.length > 0) {
-      console.warn('\n⚠ Warnings:\n');
-      for (const warning of result.warnings) {
-        console.warn(warning);
-      }
-      console.warn('');
-    }
-
-    console.log(
-      `✓ Built ${String(result.pageCount)} pages, ${String(result.photoCount)} photos in ${String(result.durationMs)}ms`,
-    );
+    const result = await build(projectDir, {
+      clean,
+      onEvent: reporter.onEvent,
+    });
+    await reporter.finish(result);
   } catch (error: unknown) {
-    if (error instanceof Error) {
-      console.error(`\n✗ Build failed: ${error.message}`);
-      if (error.cause instanceof Error) {
-        console.error(`  Caused by: ${error.cause.message}`);
-      }
-    } else {
-      console.error('\n✗ Build failed with an unknown error');
-    }
+    await reporter.fail(error);
     process.exitCode = 1;
   }
 }
