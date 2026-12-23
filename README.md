@@ -20,7 +20,7 @@ Your content lives in Markdown and YAML. Your site belongs to you.
 
 - **Automatic image processing** — resizes at configurable breakpoints, converts to WebP, generates thumbnails and `srcset` for responsive loading. Output is capped at a configurable longest side (`images.max_dimension`, default 2400px) so huge originals don't ship as huge WebPs. Powered by [sharp](https://sharp.pixelplumbing.com/).
 - **EXIF extraction** — camera, lens, date, GPS coordinates pulled straight from your files. No manual data entry required.
-- **Sidecar metadata** — auto-generated YAML sidecars let you add titles, locations, captions, and tags. An interactive CLI editor (`npm run sidecar`) walks you through each photo.
+- **Sidecar metadata** — auto-generated YAML sidecars let you add titles, locations, captions, and tags. A full-screen terminal editor (`npm run sidecar`) shows each photo with a preview, suggests locations and tags you already use, saves as you go, and can build the site before and after (`--build`).
 - **Photo shortcodes in blog posts** — embed any photo in a blog post with `{{< photo "gallery/shot" >}}`. Renders as a styled card with metadata. Cross-references link back from photos to the posts that feature them.
 - **Gallery browsing with lightbox** — [PhotoSwipe](https://photoswipe.com/)-powered full-screen viewer with keyboard and swipe navigation.
 - **Theming** — ships with three themes: `editorial`, a polished magazine look with automatic dark mode; `kiezkicker`, a 90s fanzine with tape, label-maker strips and a typewriter; and `newspaper`, a classical broadsheet with picture spreads. CSS custom properties make it easy to customise or build your own.
@@ -43,7 +43,7 @@ Add your photos to `site/content/photos/<gallery>/`, declare galleries in `site/
 
 See the **[Getting Started guide](docs/getting-started.md)** for the full walkthrough.
 
-![Screenshot of CLI sidecar editor](/docs/assets/sidecar.png)
+![Screenshot of the full-screen sidecar editor: photo list, preview, EXIF line and fields](/docs/assets/sidecar.jpg)
 
 ## Project Structure
 
@@ -87,6 +87,7 @@ Recovery requires the upstream site to have been built by Obscura — it identif
 - **[Theming](docs/theming.md)** — customising the look of your site
 - **[Deployment](docs/deployment.md)** — GitHub Pages, Netlify, Cloudflare Pages, rsync
 - **[CLI Reference](docs/cli.md)** — all commands and flags
+- **[Sidecar Editor](docs/sidecar-editor.md)** — the terminal editor for titles, locations, captions and tags: screen, keys, previews
 - **[Product Requirements](docs/product/PRD.md)** — full spec and design decisions
 
 ## Contributing

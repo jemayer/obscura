@@ -1,5 +1,28 @@
 # Changelog
 
+## Unreleased
+
+### Upgrading
+
+- Run `npm install` after pulling: the new editor brings new dependencies (Ink and React, for the terminal only; nothing changes in your site).
+- Prefer the old prompt-by-prompt style? `npm run sidecar -- --plain` gives you a step-by-step editor in the same style, now with back and forth, jump and undo.
+
+### New sidecar editor
+
+`npm run sidecar` is now a full-screen editor: a list of your photos on the left; the photo, its EXIF data and all fields on the right. Move freely between photos, forwards and back, and edit any field directly. The new [Sidecar Editor guide](docs/sidecar-editor.md) explains the screen and every key.
+
+- **Real photo previews** in Ghostty, Kitty, iTerm2 and WezTerm, coloured blocks elsewhere (such as Apple's Terminal), always in the right proportions.
+- **Saves as you go**, when you leave a photo, and `u` undoes, as often as you need. Fields can now be cleared, and any tag removed: ← selects it, Backspace removes it.
+- **Suggestions** for location and tags from all your photos, in the spelling they already use, so `berlin` doesn't become a second `Berlin`. Tags are saved lowercase.
+- **Find the work:** the gallery question shows how many photos each gallery has and how many are incomplete; `f` filters the list to incomplete photos or those missing one field, with a count; `s` sorts it by file name, photo date (newest or oldest first) or title; `--gallery` and `--filter` (e.g. `--filter incomplete`) start there directly.
+- **For series:** the previous photo's location comes first, and `p` copies location and tags from the previous photo.
+- **`npm run sidecar -- --build`** builds the site, opens the editor, and rebuilds when you quit if anything changed. One command for a new batch of photos.
+- **Works everywhere:** on small or basic terminals, or with `--plain`, the editor asks one question at a time, but can still go back and forth. Options `--gallery`, `--filter` and `--preview` skip the questions at the start.
+
+### Build progress
+
+In a terminal, `npm run build` now shows each step with its duration and a progress bar while photos are processed, so a long clean build no longer looks stuck. In CI, when piped and with `TERM=dumb`, the output is the same as before.
+
 ## 0.3.2 — 2026-12-21
 
 A third built-in theme, Newspaper, and a site language for `<html lang>` and the feed. Plus a round of fixes: a security fix on photo pages, two things that stopped the build, long words on phones, and a clean `npm audit`.

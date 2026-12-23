@@ -1,0 +1,271 @@
+# The Sidecar Editor
+
+`npm run sidecar` is a terminal editor for the metadata your camera doesn't know: **title, location, caption, tags and license**. It shows your photos one by one with a preview, suggests what your other photos already use, and saves as you go.
+
+Everything it edits lives in the sidecar YAML file next to each photo (`site/content/photos/street/morning-light.yaml` for `morning-light.jpg`). You can still edit those files by hand; the editor changes only the keys you edit and leaves comments and key order as they are.
+
+## Quick start
+
+After copying a batch of new photos into `site/content/photos/<gallery>/`:
+
+```bash
+npm run sidecar -- --build --filter incomplete
+```
+
+This builds the site (so every new photo has its sidecar and images), opens the editor on the photos that still miss something, and builds again when you quit, if anything changed.
+
+To edit without building:
+
+```bash
+npm run sidecar
+```
+
+In the editor: **↑↓** move between photos, **Tab** goes into the fields, **Esc** back to the list, **u** undoes, **q** quits. Changes are saved as you go.
+
+## The screen
+
+```
+ obscura · sidecar          Sample Gallery · 3 of 24 · by file name · undo: 2
+╭────────────────────────────╮╭──────────────────────────────────────────────╮
+│✓ Dune Morning              ││                                              │
+│✓ Salt Flats                ││               [ photo preview ]              │
+│· ridge-at-dusk.jpg        ●││                                              │
+│· tidepool.jpg              │╰──────────────────────────────────────────────╯
+│· coastal-fog.jpg           │ FUJIFILM X-T5 · 2026-09-14 · 23mm · f/8 · 1/250s
+│                            │ Title     Ridge at dusk
+│                            │ Location  Dolomites
+│                            │ Caption   ▏
+│                            │ Tags      mountains  light
+│all photos                24│ License   site default (© All Rights Reserved)
+╰────────────────────────────╯
+ Saved salt-flats.jpg
+ ↑↓ photo · Tab fields · u undo · p copy previous · f filter · s sort · g galleries
+ q quit
+```
+
+- **Header:** the gallery of the current photo, its position in the list (`3 of 24`), the [sort order](#sorting), and how many changes you can undo.
+- **Photo list** (left): one line per photo, its title or, until it has one, its file name. With several galleries open, the photos are grouped under gallery headings.
+  - `✓` title, location, caption and tags are all filled in
+  - `·` at least one of them is missing
+  - `●` changes on this photo that aren't saved yet
+  - The bottom line names the filter and how many photos it shows (`missing caption   9 of 24`).
+- **Preview** (right): the photo, in the right proportions (see [Photo previews](#photo-previews)).
+- **EXIF line:** camera, date, lens, focal length, aperture, shutter speed; read-only.
+- **Fields:** title, location, caption, tags, license. The field you're in is highlighted.
+- **Status line:** what just happened: `Saved …`, `Using the existing spelling “Hamburg, Germany”`, `Could not save …`, `Undid the change to …`.
+- **Key bar:** the keys that work right now, keys in colour. It changes when you're in a field or in the tags, and wraps onto a second line when the window is narrow.
+
+The editor needs at least 80×24 characters. If you make the window smaller, it says so and continues when it's big enough again. On a smaller terminal from the start, it uses the [step-by-step editor](#step-by-step-editor).
+
+## Choosing galleries
+
+With more than one gallery, the editor first asks which one to edit:
+
+```
+╭───────────────────────────────────────────────────────────────╮
+│                                                               │
+│  Which galleries?                                             │
+│  Incomplete: title, location, caption or tags still missing.  │
+│                                                               │
+│  ▸ Street          48 photos   ████████░░  12 incomplete      │
+│    Landscapes       6 photos   ██████████  complete           │
+│    Post Assets      0 photos   empty                          │
+│  ───────────────────────────────────────────────────────────  │
+│    All galleries   54 photos   ████████░░  12 incomplete      │
+│                                                               │
+│  ↑↓ choose · Enter start · q quit                             │
+│                                                               │
+╰───────────────────────────────────────────────────────────────╯
+```
+
+The bar shows how much of each gallery is complete. **g** in the photo list brings this question back (your changes are saved first). To skip it, name the gallery when you start: `npm run sidecar -- --gallery street`, repeatable for several galleries.
+
+## Finding the work: filters
+
+**f** in the photo list steps through:
+
+1. **all photos**
+2. **incomplete**: title, location, caption or tags missing
+3. **missing title**, **missing location**, **missing caption**, **missing tags**
+
+A photo you just completed stays in the list until you switch the filter, so it doesn't disappear under your cursor. To start with a filter: `--filter incomplete` (or `title`, `location`, `caption`, `tags`).
+
+## Sorting
+
+**s** in the photo list steps through four orders:
+
+| Order | |
+|---|---|
+| **by file name** (default) | as the files are named; with camera numbering, usually shooting order |
+| **newest first** | by photo date, as the galleries on the site show them |
+| **oldest first** | by photo date, in shooting order, handy for a series with **p** |
+| **by title** | A–Z, ignoring case |
+
+Photos without a date (or title) come last, by file name. With several galleries open, each gallery is sorted on its own, under its heading. The cursor stays on the photo you're on. Filter and sort combine: **f** decides which photos are listed, **s** in what order. To start with an order: `--sort newest` (or `oldest`, `title`, `name`).
+
+The photo date is the `date` in the sidecar, which the build fills in from EXIF.
+
+## Editing fields
+
+**Tab** or **Enter** in the photo list goes into the fields, starting with the title. Each key has one job there:
+
+| Key | In a field |
+|---|---|
+| **Tab** / **Shift-Tab** | next / previous field, keeping exactly what you typed |
+| **↓** / **↑** | next / previous field; while a suggestion list is open, through the list |
+| **←** / **→** | inside the field: the text cursor, on into the tags, or the license options |
+| **Enter** | take the highlighted suggestion and go on; with none highlighted, keep what you typed |
+| **Esc** | close the suggestion list, or back to the photo list |
+
+Editing text works as usual: Backspace deletes before the cursor, Delete (fn+⌫ on a Mac) after it, ←→, Home/End (also Ctrl+A/Ctrl+E), and Ctrl+U clears the field. Pasting works; line breaks in pasted text become spaces.
+
+**Clearing a field:** delete its text. The key is then written empty, so the site shows nothing for it.
+
+### Title and caption
+
+Plain text. A long caption wraps; while you're in it, you see the lines around the cursor, otherwise its first three lines.
+
+### Location
+
+While you type, the editor suggests locations your photos already use, in all galleries, with the number of photos using each:
+
+```
+Location  ham▏
+          Hamburg, Germany (12)
+          Hamelin, Germany (2)
+```
+
+- Once you type, the best match is highlighted: **Enter** takes it, **↓↑** pick another one, **Tab** keeps exactly what you typed.
+- In a field you only pass through, nothing is highlighted, so Enter keeps its value.
+- **One spelling per place:** the site treats `berlin` and `Berlin` as the same location. If you type a variant of a location other photos already use, the editor saves it in their spelling, shows `will be saved as “Berlin”` under the field, and says so in the status line after saving.
+- With the field empty, the first suggestion is the previous photo's location (handy for a series).
+
+### Tags
+
+```
+Tags      street  harbour  night  peo▏
+          people (31)
+```
+
+- **Comma** adds exactly what you typed and you stay in the field for the next tag. **Enter** adds the highlighted suggestion (the best match once you type), or what you typed if nothing matches. **Tab** adds what you typed and moves on.
+- Tags are always lowercase. Typing `Street` adds `street`.
+- A tag that differs from an existing one only by hyphens is pointed out: `streetphotography` → `similar to street-photography`.
+- **Removing tags:** **←** at the start of the input selects the last tag (`[night ✕]`), **←/→** move between tags, **Backspace** or **Delete** removes the selected one. **→** past the last tag, or typing, goes back to the input. Backspace with nothing typed removes the last tag directly.
+- Whatever you typed but didn't add yet is added when you leave the field, including on Ctrl+C.
+
+### License
+
+```
+License   ◂ site default (© All Rights Reserved) ▸
+```
+
+**←/→** go through *site default*, the Creative Commons licenses, *All Rights Reserved* and *custom text…*, and wrap around at either end.
+
+- **site default** removes the license from the sidecar, so the license in `site.yaml` applies.
+- On **custom text…** (or an existing custom license), **Enter** starts typing and **Enter** again keeps the text. **Esc** stops typing without changing anything.
+
+## Series of photos
+
+When several photos share a place and topic:
+
+- **p** in the photo list copies location and tags from the photo above.
+- An empty location field suggests the previous photo's location first.
+
+## Saving and undo
+
+- **Saving is automatic.** A photo's changes are written when you move to another photo, switch filter or gallery, quit, or press Ctrl+C. Only the keys you changed are written.
+- **u** in the photo list undoes the last saved change and jumps to that photo, as often as you like. If the current photo has unsaved changes, u drops those first. The undo history starts fresh when you pick other galleries with g, and ends when you quit.
+- **If a sidecar can't be written**, for example a hand-edited file with a YAML error, the status line says so and the changes stay in the editor. Quitting tries again; anything still unsaved is listed when the editor closes (`✗ Not saved: tidepool.jpg (…)`) and the command exits with an error.
+
+## Photo previews
+
+| Terminal | Preview |
+|---|---|
+| Ghostty, Kitty | the real photo |
+| iTerm2, WezTerm | the real photo |
+| other terminals with 24-bit colour | coloured blocks |
+| other colour terminals | coloured blocks, 256 colours |
+| `NO_COLOR` set, or `--no-preview` | none |
+
+The editor asks the terminal for the size of its character cells, so landscape, portrait and square photos keep their proportions. A photo that can't be read shows `no preview`; the editor keeps working.
+
+If the preview looks wrong (garbled characters, a stretched image, nothing at all), choose the kind yourself: `--preview=kitty`, `iterm`, `truecolor`, `256` or `none`. Checked in Ghostty, iTerm2 and Apple's Terminal; other terminals: tell us how it looks.
+
+## Step-by-step editor
+
+If you prefer answering prompts to a full-screen view, as in the sidecar editor up to Obscura 0.3.2, use `--plain`. Unlike the old editor, it shows a menu for each photo instead of walking through the four fields in a fixed order, and saves each change right away.
+
+On a terminal smaller than 80×24, with `TERM=dumb`, or with `--plain`, the editor asks one question at a time:
+
+```
+◇  Photo 3 of 24 — ridge-at-dusk.jpg
+│  [preview in coloured blocks]
+│  FUJIFILM X-T5 · 2026-09-14 · 23mm · f/8 · 1/250s
+│
+◆  What now?
+│  ● Edit title         Ridge at dusk
+│  ○ Edit location      —
+│  ○ Edit caption       —
+│  ○ Edit tags          mountains, light
+│  ○ Edit license       site default
+│  ○ Next photo
+│  ○ Previous photo
+│  ○ Jump to photo…
+│  ○ Undo last change
+│  ○ Quit
+└
+```
+
+It starts by asking which gallery (unless there's only one or you named it with `--gallery`) and which photos to edit, with counts (`Missing caption (9)`); `--filter` with anything but `all` skips that question. Each change is saved right away. The location prompt suggests existing locations and offers what you typed as the first choice; the tag prompt lets you pick existing tags and then add new ones, comma-separated.
+
+## Options
+
+```
+npm run sidecar -- [options]
+
+  --build              build the site first, rebuild after editing if anything changed
+  --clean              with --build: start with a clean build
+  --plain              step-by-step editor instead of the full-screen one
+  --gallery <slug>     edit this gallery (repeatable); default: ask
+  --filter <filter>    incomplete, title, location, caption, tags or all (default)
+  --sort <order>       name (default), newest, oldest or title
+  --preview=<kind>     kitty, iterm, truecolor, 256 or none (default: detected)
+  --no-preview         same as --preview=none
+```
+
+**`--build`** builds the site first (with progress, as `npm run build`), so new photos have their sidecars and images. When you quit, it builds again if any sidecar changed; that build only re-renders pages, because the images are cached. If nothing changed, it says `Nothing changed, site is up to date.` If the first build fails, the editor doesn't open.
+
+**Without `--build`**, the editor creates sidecars for new photos in the galleries you open; run `npm run build` afterwards to see your changes on the site.
+
+## Key reference
+
+**Photo list**
+
+| Key | Action |
+|---|---|
+| ↑ ↓ | previous / next photo |
+| PgUp PgDn | ten photos up / down |
+| Home End | first / last photo |
+| Tab, Enter | into the fields |
+| u | undo the last change |
+| p | copy location and tags from the photo above |
+| f | next filter |
+| s | next sort order |
+| g | choose galleries |
+| q, Esc | save and quit |
+| Ctrl+C | save and quit, from anywhere |
+
+**Fields:** see [Editing fields](#editing-fields). **Tags** add: ← select tag, Backspace/Delete remove it, comma add as typed. **License** adds: ←/→ switch, Enter type custom text.
+
+**Gallery question:** ↑↓ choose, Enter start, q or Esc quit.
+
+## Troubleshooting
+
+- **`npm run sidecar needs an interactive terminal`**: the editor doesn't run with its input or output redirected (pipes, CI). Run it in a terminal window.
+- **“The terminal is too small”**: make the window at least 80×24, or use `--plain`.
+- **The preview is garbled, stretched or missing**: choose it with `--preview=…` (see [Photo previews](#photo-previews)), or turn it off with `--no-preview`.
+- **`Could not save …`**: the sidecar file is broken or not writable. Open it, fix the YAML, and edit the photo again.
+- **The editor closes with an error after choosing galleries**: their photos couldn't be read, or a missing sidecar couldn't be written (often a folder without write permission). The message names the cause.
+- **A location keeps its old spelling**: other photos use that spelling for the same place, and the editor keeps one spelling per place. To change it everywhere, edit the sidecars of those photos by hand.
+
+The command exits with code 1 when it can't start (unknown option, no interactive terminal, broken config), when a build fails, when the chosen galleries can't be loaded, or when a sidecar couldn't be saved.

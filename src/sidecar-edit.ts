@@ -3,7 +3,7 @@ import { resolve, basename } from 'node:path';
 import { parseDocument } from 'yaml';
 import { writeFile } from 'node:fs/promises';
 import { isPhotoFile, sidecarPathForPhoto } from './sidecar.js';
-import { parseContentDate } from './dates.js';
+import { formatIsoDay, parseContentDate } from './dates.js';
 
 export type EditableField = 'title' | 'location' | 'caption' | 'tags';
 
@@ -40,7 +40,8 @@ export interface SidecarEdits {
   readonly location?: string;
   readonly caption?: string;
   readonly tags?: readonly string[];
-  readonly license?: string;
+  /** `null` removes the key, so the photo falls back to the site license. */
+  readonly license?: string | null;
 }
 
 function asString(value: unknown): string {
@@ -170,7 +171,9 @@ export async function writeSidecarEdits(
   if (edits.tags !== undefined) {
     doc.set('tags', [...edits.tags]);
   }
-  if (edits.license !== undefined) {
+  if (edits.license === null) {
+    doc.delete('license');
+  } else if (edits.license !== undefined) {
     doc.set('license', edits.license);
   }
 
@@ -211,4 +214,20 @@ export function countByFilter(
     caption: targets.filter((t) => t.currentValues.caption === '').length,
     tags: targets.filter((t) => t.currentValues.tags.length === 0).length,
   };
+}
+
+/** The EXIF line shown above a photo's fields in both sidecar editors. */
+export function buildContextLine(target: SidecarEditTarget): string {
+  const v = target.currentValues;
+  const parts: string[] = [];
+  if (v.camera) parts.push(v.camera);
+  if (v.date) parts.push(formatIsoDay(v.date));
+  if (v.lens) parts.push(v.lens);
+  if (v.focal_length !== undefined) {
+    parts.push(`${String(v.focal_length)}mm`);
+  }
+  if (v.iso !== undefined) parts.push(`ISO ${String(v.iso)}`);
+  if (v.aperture !== undefined) parts.push(`f/${String(v.aperture)}`);
+  if (v.shutter_speed) parts.push(`${v.shutter_speed}s`);
+  return parts.length > 0 ? parts.join(' · ') : 'No EXIF data';
 }

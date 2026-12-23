@@ -1,0 +1,422 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Instance } from 'ink';
+import { SidecarApp, type SidecarAppProps } from '../src/tui/sidecar-app.js';
+import type {
+  SidecarEditTarget,
+  SidecarEdits,
+  SidecarSnapshot,
+} from '../src/sidecar-edit.js';
+import type { GalleryEntry } from '../src/types.js';
+import { renderSized, type SizedRender } from './helpers/ink-render.js';
+import { KEYS, press, settle, type } from './helpers/tui-keys.js';
+
+function target(
+  name: string,
+  values: Partial<SidecarSnapshot> = {},
+  gallery = 'land',
+): SidecarEditTarget {
+  return {
+    photoPath: `/p/${name}.jpg`,
+    sidecarPath: `/p/${name}.yaml`,
+    gallerySlug: gallery,
+    filename: `${name}.jpg`,
+    currentValues: {
+      title: '',
+      location: '',
+      caption: '',
+      tags: [],
+      ...values,
+    },
+  };
+}
+
+const COMPLETE = {
+  title: 'Done',
+  location: 'Hamburg, Germany',
+  caption: 'c',
+  tags: ['street'],
+};
+
+const GALLERY = (slug: string): GalleryEntry =>
+  ({ slug, title: slug.toUpperCase() }) as GalleryEntry;
+
+let mounted: Instance | undefined;
+afterEach(() => {
+  mounted?.unmount();
+  mounted = undefined;
+});
+
+interface Harness extends SizedRender {
+  readonly writes: [string, SidecarEdits][];
+  readonly onExit: ReturnType<typeof vi.fn>;
+  readonly frame: () => string;
+}
+
+async function start(
+  targets: readonly SidecarEditTarget[],
+  props: Partial<SidecarAppProps> = {},
+  size: readonly [number, number] = [120, 40],
+): Promise<Harness> {
+  const writes: [string, SidecarEdits][] = [];
+  const onExit = vi.fn();
+  const r = renderSized(
+    <SidecarApp
+      galleries={[GALLERY('land')]}
+      preselected={['land']}
+      initialFilter="all"
+      loadTargets={() => Promise.resolve(targets)}
+      allTargets={targets}
+      defaultLicense="all-rights-reserved"
+      preview="none"
+      cellRatio={2}
+      write={(path, edits) => {
+        writes.push([path, edits]);
+        return Promise.resolve();
+      }}
+      writeRaw={() => undefined}
+      onExit={onExit}
+      {...props}
+    />,
+    size[0],
+    size[1],
+  );
+  mounted = r.instance;
+  await settle(60);
+  return { ...r, writes, onExit, frame: r.lastFrame };
+}
+
+const PHOTOS = [
+  target('alpha', { location: 'Hamburg, Germany', tags: ['street', 'people'] }),
+  target('beta'),
+  target('gamma', COMPLETE),
+];
+
+describe('SidecarApp', () => {
+  it('↓ moves to the next photo and saves the edits of the one left', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, KEYS.tab); // into Title
+    await type(h.stdin, 'Alpha');
+    await press(h.stdin, KEYS.escape, KEYS.down);
+    expect(h.writes).toEqual([['/p/alpha.yaml', { title: 'Alpha' }]]);
+    expect(h.frame()).toMatch(/Photo 2 of 3|2 of 3/u);
+  });
+
+  it('↑ goes back and shows the saved values', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, KEYS.tab);
+    await type(h.stdin, 'Alpha');
+    await press(h.stdin, KEYS.escape, KEYS.down, KEYS.up);
+    expect(h.frame()).toContain('Alpha');
+    expect(h.frame()).toMatch(/1 of 3/u);
+  });
+
+  it('u undoes the last save and selects that photo', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, KEYS.tab);
+    await type(h.stdin, 'Alpha');
+    await press(h.stdin, KEYS.escape, KEYS.down, 'u');
+    expect(h.writes.at(-1)).toEqual(['/p/alpha.yaml', { title: '' }]);
+    expect(h.frame()).toMatch(/1 of 3/u);
+  });
+
+  it('p copies location and tags from the previous photo', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, KEYS.down, 'p', KEYS.down);
+    expect(h.writes).toEqual([
+      [
+        '/p/beta.yaml',
+        { location: 'Hamburg, Germany', tags: ['street', 'people'] },
+      ],
+    ]);
+  });
+
+  it('f goes to incomplete photos first, then to each missing field', async () => {
+    const h = await start(PHOTOS);
+    expect(h.frame()).toMatch(/all photos +3/u);
+    await press(h.stdin, 'f');
+    expect(h.frame()).toMatch(/incomplete +2 of 3/u);
+    await press(h.stdin, 'f');
+    expect(h.frame()).toMatch(/missing title +2 of 3/u);
+    await press(h.stdin, KEYS.tab);
+    await type(h.stdin, 'Alpha');
+    await press(h.stdin, KEYS.escape, KEYS.down);
+    expect(h.frame()).toMatch(/2 of 2/u); // alpha still listed
+    await press(h.stdin, 'f', 'f', 'f', 'f');
+    expect(h.frame()).toMatch(/all photos +3/u);
+  });
+
+  it('starts with incomplete photos when asked to', async () => {
+    const h = await start(PHOTOS, { initialFilter: 'incomplete' });
+    expect(h.frame()).toMatch(/incomplete +2 of 3/u);
+  });
+
+  it('shows incomplete photos per gallery in the picker, with saved changes', async () => {
+    const h = await start(PHOTOS, {
+      galleries: [GALLERY('land'), GALLERY('street')],
+      preselected: [],
+    });
+    expect(h.frame()).toMatch(/LAND +3 photos .*2 incomplete/u);
+    await press(h.stdin, KEYS.enter, KEYS.down, KEYS.tab);
+    await type(h.stdin, 'Beta');
+    await press(h.stdin, KEYS.tab);
+    await type(h.stdin, 'Kiel');
+    await press(h.stdin, KEYS.tab);
+    await type(h.stdin, 'c');
+    await press(h.stdin, KEYS.tab);
+    await type(h.stdin, 'sea,');
+    await press(h.stdin, KEYS.escape, 'g');
+    expect(h.frame()).toMatch(/LAND +3 photos .*1 incomplete/u);
+  });
+
+  it('letters typed in a field go into the field', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, KEYS.tab, KEYS.tab, KEYS.tab); // Caption
+    await type(h.stdin, 'qupfg');
+    expect(h.frame()).toContain('qupfg');
+    expect(h.onExit).not.toHaveBeenCalled();
+    expect(h.writes).toEqual([]);
+  });
+
+  it('q saves pending edits and exits with changed: true', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, KEYS.tab);
+    await type(h.stdin, 'Alpha');
+    await press(h.stdin, KEYS.escape, 'q');
+    await settle(60);
+    expect(h.writes).toEqual([['/p/alpha.yaml', { title: 'Alpha' }]]);
+    expect(h.onExit).toHaveBeenCalledWith({ changed: true, failed: [] });
+  });
+
+  it('q without edits exits with changed: false', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, 'q');
+    await settle(60);
+    expect(h.onExit).toHaveBeenCalledWith({ changed: false, failed: [] });
+  });
+
+  it('Ctrl+C saves pending edits before exiting, even inside a field', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, KEYS.tab);
+    await type(h.stdin, 'Alpha');
+    await press(h.stdin, KEYS.ctrlC);
+    await settle(60);
+    expect(h.writes).toEqual([['/p/alpha.yaml', { title: 'Alpha' }]]);
+    expect(h.onExit).toHaveBeenCalledWith({ changed: true, failed: [] });
+  });
+
+  it('shows a size message below 80×24 and recovers when enlarged', async () => {
+    const h = await start(PHOTOS);
+    h.resize(70, 20);
+    await settle(60);
+    expect(h.frame()).toContain('80×24');
+    h.resize(120, 40);
+    await settle(60);
+    expect(h.frame()).toMatch(/1 of 3/u);
+  });
+
+  it('asks for galleries when there are several and none preselected', async () => {
+    const loadTargets = vi.fn(() => Promise.resolve(PHOTOS));
+    const h = await start(PHOTOS, {
+      galleries: [GALLERY('land'), GALLERY('street')],
+      preselected: [],
+      loadTargets,
+    });
+    expect(h.frame()).toContain('Which galleries?');
+    expect(h.frame()).toContain('All galleries');
+    await press(h.stdin, KEYS.enter);
+    await settle(60);
+    expect(loadTargets).toHaveBeenCalledWith(['land']);
+    expect(h.frame()).toMatch(/1 of 3/u);
+    await press(h.stdin, 'g');
+    expect(h.frame()).toContain('Which galleries?');
+  });
+
+  it('centres the gallery question on the screen', async () => {
+    const h = await start(PHOTOS, {
+      galleries: [GALLERY('land'), GALLERY('street')],
+      preselected: [],
+    });
+    const lines = h.frame().split('\n');
+    const top = lines.findIndex((l) => l.includes('╭'));
+    expect(top).toBeGreaterThan(5);
+    expect(lines[top]?.indexOf('╭')).toBeGreaterThan(20);
+  });
+
+  it('skips the gallery question with preselected galleries', async () => {
+    const h = await start(PHOTOS, {
+      galleries: [GALLERY('land'), GALLERY('street')],
+    });
+    expect(h.frame()).not.toContain('Which galleries?');
+  });
+
+  it('suggests a location added on one photo on the next, and forgets it after undo', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, KEYS.tab, KEYS.tab); // Location of alpha
+    await press(h.stdin, ...Array.from({ length: 16 }, () => KEYS.backspace));
+    await type(h.stdin, 'Lübeck');
+    await press(h.stdin, KEYS.escape, KEYS.down, KEYS.tab, KEYS.tab);
+    await type(h.stdin, 'lü');
+    expect(h.frame()).toContain('Lübeck (1)');
+    await press(h.stdin, KEYS.escape);
+    // First u drops beta's unsaved "lü", the second undoes alpha's Lübeck.
+    await press(h.stdin, 'u', 'u', KEYS.down, KEYS.tab, KEYS.tab);
+    await type(h.stdin, 'lü');
+    expect(h.frame()).not.toContain('Lübeck');
+  });
+
+  it('shows "Saved <name>" after a save', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, KEYS.tab);
+    await type(h.stdin, 'Alpha');
+    await press(h.stdin, KEYS.escape, KEYS.down);
+    expect(h.frame()).toContain('Saved alpha.jpg');
+  });
+
+  it('writes an existing location in its existing spelling and says so', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, KEYS.down, KEYS.tab, KEYS.tab);
+    await type(h.stdin, 'hamburg, germany');
+    await press(h.stdin, KEYS.escape, KEYS.escape, KEYS.down);
+    expect(h.writes).toEqual([
+      ['/p/beta.yaml', { location: 'Hamburg, Germany' }],
+    ]);
+    expect(h.frame()).toContain('existing spelling');
+  });
+  it('still reports changes made before switching galleries with g', async () => {
+    const h = await start(PHOTOS, {
+      galleries: [GALLERY('land'), GALLERY('street')],
+      preselected: [],
+    });
+    await press(h.stdin, KEYS.enter, KEYS.tab);
+    await type(h.stdin, 'Alpha');
+    await press(h.stdin, KEYS.escape, 'g', KEYS.enter, 'q');
+    await settle(60);
+    expect(h.writes).toEqual([['/p/alpha.yaml', { title: 'Alpha' }]]);
+    expect(h.onExit).toHaveBeenCalledWith({ changed: true, failed: [] });
+  });
+
+  it('reports a sidecar that could not be saved when quitting', async () => {
+    const h = await start(PHOTOS, {
+      write: () => Promise.reject(new Error('bad yaml')),
+    });
+    await press(h.stdin, KEYS.tab);
+    await type(h.stdin, 'Alpha');
+    await press(h.stdin, KEYS.ctrlC);
+    await settle(60);
+    expect(h.onExit).toHaveBeenCalledWith({
+      changed: false,
+      failed: [{ filename: 'alpha.jpg', message: 'bad yaml' }],
+    });
+  });
+
+  it('retries the unsaved edits of other photos when quitting', async () => {
+    let calls = 0;
+    const written: string[] = [];
+    const h = await start(PHOTOS, {
+      write: (path) => {
+        calls++;
+        if (calls === 1) return Promise.reject(new Error('busy'));
+        written.push(path);
+        return Promise.resolve();
+      },
+    });
+    await press(h.stdin, KEYS.tab);
+    await type(h.stdin, 'Alpha');
+    await press(h.stdin, KEYS.escape, KEYS.down, 'q');
+    await settle(60);
+    expect(written).toEqual(['/p/alpha.yaml']);
+    expect(h.onExit).toHaveBeenCalledWith({ changed: true, failed: [] });
+  });
+
+  it('keeps a typed tag when leaving the tag field with Tab', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, KEYS.down, KEYS.tab, KEYS.tab, KEYS.tab, KEYS.tab);
+    await type(h.stdin, 'Harbour');
+    await press(h.stdin, KEYS.tab, KEYS.escape, KEYS.down);
+    expect(h.writes).toEqual([['/p/beta.yaml', { tags: ['harbour'] }]]);
+  });
+
+  it('keeps a typed tag on Ctrl+C', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, KEYS.down, KEYS.tab, KEYS.tab, KEYS.tab, KEYS.tab);
+    await type(h.stdin, 'harbour');
+    await press(h.stdin, KEYS.ctrlC);
+    await settle(60);
+    expect(h.writes).toEqual([['/p/beta.yaml', { tags: ['harbour'] }]]);
+  });
+
+  it('removes a tag from the middle, saves it, and u brings it back', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, KEYS.tab, KEYS.tab, KEYS.tab, KEYS.tab); // Tags
+    await press(h.stdin, KEYS.left);
+    expect(h.frame()).toContain('← select tag');
+    await press(h.stdin, KEYS.right);
+    await press(h.stdin, KEYS.left, KEYS.left, KEYS.backspace);
+    await press(h.stdin, KEYS.escape, KEYS.escape, KEYS.down);
+    expect(h.writes).toEqual([['/p/alpha.yaml', { tags: ['people'] }]]);
+    await press(h.stdin, 'u');
+    expect(h.writes.at(-1)).toEqual([
+      '/p/alpha.yaml',
+      { tags: ['street', 'people'] },
+    ]);
+  });
+
+  it('s sorts the list and stays on the same photo', async () => {
+    const photos = [
+      target('alpha', { date: new Date('2026-01-01') }),
+      target('beta', { date: new Date('2026-03-01') }),
+      target('gamma', { date: new Date('2026-02-01') }),
+    ];
+    const h = await start(photos);
+    expect(h.frame()).toMatch(/1 of 3 · by file name/u);
+    await press(h.stdin, 's'); // newest first: beta, gamma, alpha
+    expect(h.frame()).toMatch(/3 of 3 · newest first/u);
+    await press(h.stdin, KEYS.up, 's'); // oldest first, still on gamma
+    expect(h.frame()).toMatch(/2 of 3 · oldest first/u);
+  });
+
+  it('starts with the sort it is given', async () => {
+    const h = await start(
+      [target('alpha', { title: 'Zebra' }), target('beta', { title: 'Apple' })],
+      { initialSort: 'title' },
+    );
+    expect(h.frame()).toMatch(/1 of 2 · by title/u);
+    expect(h.frame()).toMatch(/▸?.*Apple[\s\S]*Zebra/u);
+  });
+
+  it('exits with the error when the galleries cannot be loaded', async () => {
+    const r = renderSized(
+      <SidecarApp
+        galleries={[GALLERY('land')]}
+        preselected={['land']}
+        initialFilter="all"
+        loadTargets={() => Promise.reject(new Error('EACCES: land'))}
+        allTargets={[]}
+        defaultLicense="all-rights-reserved"
+        preview="none"
+        cellRatio={2}
+        write={() => Promise.resolve()}
+        writeRaw={() => undefined}
+        onExit={() => undefined}
+      />,
+      120,
+      40,
+    );
+    await expect(r.instance.waitUntilExit()).rejects.toThrow('EACCES: land');
+  });
+
+  it('forgets a failed save once its edits are dropped', async () => {
+    const h = await start(PHOTOS, {
+      write: () => Promise.reject(new Error('read-only')),
+    });
+    await press(h.stdin, KEYS.tab);
+    await type(h.stdin, 'Alpha');
+    await press(h.stdin, KEYS.escape, KEYS.down); // save fails on leaving
+    expect(h.frame()).toContain('Could not save alpha.jpg');
+    await settle(60);
+    await press(h.stdin, KEYS.up, 'u'); // drop the edits
+    await press(h.stdin, 'q');
+    await settle(60);
+    expect(h.onExit).toHaveBeenCalledWith({ changed: false, failed: [] });
+  });
+});

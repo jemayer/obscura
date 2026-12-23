@@ -17,6 +17,8 @@ Runs the build pipeline with incremental image caching:
 9. Renders all templates
 10. Generates RSS feed and sitemap
 
+In a terminal, the build shows its progress live: each step with its duration, and a progress bar while photos are processed. When the output goes to a file or another program (CI, `| tee`), or the terminal can't move the cursor (`TERM=dumb`, e.g. Emacs' shell), it prints the plain lines shown below.
+
 Output goes to `dist/`. The image cache manifest is stored in `.cache/image-cache.json` and persists across builds. Previously processed images in `dist/assets/images/` are preserved, so only new or modified photos are re-processed. Images that no current photo produces are deleted, so `dist/` only ever contains what the site uses:
 
 ```
@@ -83,78 +85,26 @@ You can also pass the flag directly: `npm run dev -- --clean`.
 
 ### `npm run sidecar`
 
-Interactive editor for filling in sidecar YAML metadata photo-by-photo, with terminal image previews.
+Terminal editor for the metadata in your sidecar YAML files (title, location, caption, tags, license), with a preview of each photo, suggestions from your other photos, automatic saving and undo. A full-screen editor on terminals of at least 80×24, a step-by-step one elsewhere or with `--plain`.
 
-After importing a batch of photos, their auto-generated sidecars have EXIF data (date, camera, lens) but leave `title`, `location`, `caption`, and `tags` empty. This tool walks you through each photo so you can fill in the missing fields without hand-editing YAML files.
-
-**Workflow:**
-
-1. **Gallery selection** — pick a gallery or edit across all galleries
-2. **Filter** — edit all photos, or narrow to those missing a specific field (title, location, caption, or tags)
-3. **Per-photo editing** — for each photo:
-   - Displays an image preview in the terminal (requires iTerm2 or Kitty for best results; falls back gracefully in other terminals)
-   - Shows read-only EXIF context (camera, date, lens)
-   - Prompts for title, location, caption, and tags
-   - Press Enter on any field to keep its current value
-4. **Navigation** — after each photo, continue to the next or quit early
-
-Changes are saved to disk immediately after each photo. Already-saved edits are preserved if you quit partway through.
-
-**Example session:**
+**The [Sidecar Editor guide](sidecar-editor.md) explains the screen, every key, previews and troubleshooting.**
 
 ```
-$ npm run sidecar
+npm run sidecar -- [options]
 
-  Obscura — sidecar editor
-
-◆  Which gallery?
-│  ● Sample Gallery (10 photos)
-│  ○ All galleries (10 photos)
-└
-
-◆  Which photos?
-│  ● All photos (10)
-│  ○ Missing title (6)
-│  ○ Missing location (8)
-│  ○ Missing caption (9)
-│  ○ Missing tags (7)
-└
-
-◇  Photo 1 of 6 — coma-photography-poly-00063.jpg
-│
-│  [image preview]
-│
-│  LEICA CAMERA AG LEICA Q2 · 2022-07-14
-
-◆  Title (current: "")
-│  Red Umbrella
-└
-
-◆  Location (current: "")
-│  Baltic Sea, Germany
-└
-
-◆  Caption (current: "")
-│  A lone figure with a red umbrella stands against the fog.
-└
-
-◆  Tags (comma-separated, current: none)
-│  baltic sea, minimalistic, moody
-└
-
-✓  Saved coma-photography-poly-00063.yaml
-
-◆  Next action?
-│  ● Continue to next photo
-│  ○ Quit
-└
+  --build              build the site first, rebuild after editing if anything changed
+  --clean              with --build: start with a clean build
+  --plain              step-by-step editor instead of the full-screen one
+  --gallery <slug>     edit this gallery (repeatable); default: ask
+  --filter <filter>    incomplete, title, location, caption, tags or all (default)
+  --sort <order>       name (default), newest, oldest or title
+  --preview=<kind>     kitty, iterm, truecolor, 256 or none (default: detected)
+  --no-preview         same as --preview=none
 ```
 
-**Tips:**
+For a new batch of photos: `npm run sidecar -- --build --filter incomplete` builds the site, opens the editor on the photos that still miss something, and rebuilds when you quit if anything changed.
 
-- Run `npm run sidecar` right after importing new photos — the tool auto-generates any missing sidecar files before starting the edit loop
-- Use the "Missing \<field\>" filters to focus on incomplete metadata
-- Press `Ctrl+C` at any prompt to quit; already-saved photos are not affected
+Needs an interactive terminal. Exits with code 1 on an unknown option, a failed build, or a sidecar that couldn't be saved.
 
 ### `npm run recover -- <url> [target-dir] [--force]`
 

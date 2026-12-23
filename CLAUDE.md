@@ -17,7 +17,7 @@ Obscura is a static site generator for photography portfolio websites, written i
 - `npm run build:clean` — full clean build (wipes dist/ and .cache/)
 - `npm run dev` — watch mode with incremental rebuild
 - `npm run dev:clean` — watch mode with clean initial build
-- `npm run sidecar` — interactive sidecar YAML editor (fill in titles, locations, captions, tags)
+- `npm run sidecar` — full-screen sidecar YAML editor (titles, locations, captions, tags); `-- --build` builds before and after, `-- --plain` for the step-by-step fallback
 - `npm run init` — scaffold site/ from examples/default-site/
 - `npm run migrate` — move config/ and content/ into site/ (for upgrading from old layout)
 - `npm test` — run Vitest test suite
@@ -33,6 +33,8 @@ The build pipeline flows in stages:
 5. **Output** — everything writes to `dist/`
 
 Core types live in `src/types.ts` — these are the contract between pipeline stages.
+
+The pipeline never prints: `build()` reports progress as events (`src/build-events.ts`), shown by a plain reporter (`src/reporters/plain.ts`, CI/pipes/dev) or a live Ink view. Terminal UI (live build progress, the full-screen sidecar editor) lives in `src/tui/` as `.tsx` (Ink, ADR-021); everything it uses that isn't drawing (session/undo, suggestions, terminal detection, image encoding in `src/terminal/`) is plain `.ts`. Every Ink screen has a non-Ink fallback.
 
 ## Key Conventions
 

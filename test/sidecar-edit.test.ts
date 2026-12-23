@@ -10,6 +10,7 @@ import {
   countByFilter,
   collectAllTags,
   collectAllLocations,
+  buildContextLine,
   type SidecarEditTarget,
   type SidecarFilter,
 } from '../src/sidecar-edit.js';
@@ -453,5 +454,78 @@ describe('collectAllLocations', () => {
   it('returns empty array when no targets have locations', () => {
     const targets = [makeTarget(), makeTarget()];
     expect(collectAllLocations(targets)).toEqual([]);
+  });
+});
+
+describe('writeSidecarEdits: clearing and preserving', () => {
+  let dir: string;
+  let path: string;
+  const HAND_WRITTEN = `# My notes on this one
+title: Red Umbrella
+# shot from the bridge
+location: Hamburg, Germany
+caption: Rain all day.
+license: CC-BY-4.0
+tags:
+  - street
+`;
+
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'obscura-sidecar-clear-'));
+    path = resolve(dir, 'photo.yaml');
+    await writeFile(path, HAND_WRITTEN, 'utf-8');
+  });
+
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  it('clears a field to an empty value', async () => {
+    await writeSidecarEdits(path, { caption: '' });
+    const snapshot = loadSidecarSnapshot(await readFile(path, 'utf-8'));
+    expect(snapshot.caption).toBe('');
+    expect(snapshot.title).toBe('Red Umbrella');
+  });
+
+  it('removes the license key on null', async () => {
+    await writeSidecarEdits(path, { license: null });
+    const content = await readFile(path, 'utf-8');
+    expect(content).not.toContain('license');
+    expect(loadSidecarSnapshot(content).license).toBeUndefined();
+  });
+
+  it('keeps comments and key order when changing one value', async () => {
+    await writeSidecarEdits(path, { title: 'Blue Umbrella' });
+    const before = HAND_WRITTEN.split('\n');
+    const after = (await readFile(path, 'utf-8')).split('\n');
+    expect(after).toHaveLength(before.length);
+    const changed = after.filter((line, i) => line !== before[i]);
+    expect(changed).toEqual(['title: Blue Umbrella']);
+  });
+});
+
+describe('buildContextLine', () => {
+  it('joins the EXIF values in a fixed order', () => {
+    const target = makeTarget({
+      currentValues: {
+        title: '',
+        location: '',
+        caption: '',
+        tags: [],
+        camera: 'LEICA Q2',
+        date: new Date('2022-07-14T00:00:00Z'),
+        focal_length: 28,
+        iso: 200,
+        aperture: 8,
+        shutter_speed: '1/250',
+      },
+    });
+    expect(buildContextLine(target)).toBe(
+      'LEICA Q2 · 2022-07-14 · 28mm · ISO 200 · f/8 · 1/250s',
+    );
+  });
+
+  it('says so when there is no EXIF data', () => {
+    expect(buildContextLine(makeTarget())).toBe('No EXIF data');
   });
 });

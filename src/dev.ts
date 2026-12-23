@@ -6,6 +6,7 @@ import chokidar from 'chokidar';
 import { build } from './build.js';
 import { loadSiteConfig } from './config.js';
 import { resolveDevRequest } from './dev-server.js';
+import { createPlainReporter } from './reporters/plain.js';
 
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html',
@@ -26,6 +27,7 @@ async function main(): Promise<void> {
   const distDir = resolve(projectDir, 'dist');
   const port = 3000;
   const clean = process.argv.includes('--clean');
+  const { onEvent } = createPlainReporter();
 
   // Load config to get base_path for URL stripping. A config error ends dev
   // with the same one-line message as a failed build, not a stack trace.
@@ -46,7 +48,7 @@ async function main(): Promise<void> {
       : 'Obscura dev — initial build…\n',
   );
   try {
-    const result = await build(projectDir, { clean });
+    const result = await build(projectDir, { clean, onEvent });
     for (const notice of result.notices) console.log(`ℹ ${notice}`);
     console.log(
       `✓ Built ${String(result.pageCount)} pages in ${String(result.durationMs)}ms\n`,
@@ -78,7 +80,7 @@ async function main(): Promise<void> {
     rebuilding = true;
     console.log(`\n↻ Change detected: ${changedPath}`);
     try {
-      const result = await build(projectDir);
+      const result = await build(projectDir, { onEvent });
       for (const notice of result.notices) console.log(`ℹ ${notice}`);
       console.log(
         `✓ Rebuilt ${String(result.pageCount)} pages in ${String(result.durationMs)}ms`,

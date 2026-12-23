@@ -257,21 +257,27 @@ export function parseImageConfig(raw: RawImageConfig | undefined): ImageConfig {
     );
   }
 
-  const smallestBreakpoint =
-    breakpoints.length > 0 ? Math.min(...breakpoints) : 0;
-  if (maxDimension < smallestBreakpoint) {
-    console.warn(
-      `Warning: images.max_dimension (${String(maxDimension)}) is smaller than the ` +
-        `smallest breakpoint (${String(smallestBreakpoint)}). Every breakpoint will be ` +
-        `skipped and photos will get a single variant no larger than ${String(maxDimension)}px.`,
-    );
-  }
-
   return {
     breakpoints,
     webp_quality: webpQuality,
     max_dimension: maxDimension,
   };
+}
+
+/**
+ * Warnings about an image config that is valid but probably not what was
+ * meant. The build reports them; parsing stays silent.
+ */
+export function imageConfigWarnings(config: ImageConfig): readonly string[] {
+  const { breakpoints, max_dimension: maxDimension } = config;
+  const smallestBreakpoint =
+    breakpoints.length > 0 ? Math.min(...breakpoints) : 0;
+  if (maxDimension >= smallestBreakpoint) return [];
+  return [
+    `Warning: images.max_dimension (${String(maxDimension)}) is smaller than the ` +
+      `smallest breakpoint (${String(smallestBreakpoint)}). Every breakpoint will be ` +
+      `skipped and photos will get a single variant no larger than ${String(maxDimension)}px.`,
+  ];
 }
 
 async function loadYamlFile(filePath: string): Promise<unknown> {
