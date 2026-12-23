@@ -1,0 +1,422 @@
+import * as p from '@clack/prompts';
+import { buildContextLine } from './sidecar-edit.js';
+import {
+  FILTER_LABELS,
+  SIDECAR_FILTERS,
+  matchesFilter,
+  type SidecarFilter,
+} from './sidecar-filters.js';
+import {
+  createSession,
+  discardPending,
+  fieldValues,
+  hasNetChanges,
+  saveEdits,
+  setPending,
+  undoLast,
+  type SessionState,
+} from './sidecar-session.js';
+import { slugifyLocation, slugifyTag } from './slugs.js';
+import {
+  canonicalSpelling,
+  parseTagInput,
+  poolsFromTargets,
+  rankSuggestions,
+  type Suggestion,
+} from './suggestions.js';
+import {
+  fitImage,
+  halfBlockLines,
+  loadPreviewImage,
+} from './terminal/image.js';
+import type {
+  EditorResult,
+  SaveFailure,
+  SidecarAppProps,
+} from './tui/sidecar-app.js';
+import { KNOWN_LICENSE_TYPES, LICENSE_LABELS } from './types.js';
+
+/**
+ * Step-by-step sidecar editor for small or basic terminals and `--plain`:
+ * one prompt at a time, but free to go back and forth between photos.
+ */
+
+export type PlainAction =
+  | 'title'
+  | 'location'
+  | 'caption'
+  | 'tags'
+  | 'license'
+  | 'next'
+  | 'previous'
+  | 'jump'
+  | 'undo'
+  | 'quit';
+
+export interface PlainMenuOption {
+  readonly value: PlainAction;
+  readonly label: string;
+  readonly hint?: string;
+}
+
+const show = (text: string): string => (text === '' ? '—' : text);
+
+/** The per-photo menu; `order` lists the photos in view, `cursor` the current one. */
+export function plainMenuOptions(
+  state: SessionState,
+  order: readonly number[],
+  cursor: number,
+): readonly PlainMenuOption[] {
+  const index = order[cursor];
+  const values = index !== undefined ? fieldValues(state, index) : undefined;
+  const options: PlainMenuOption[] = [];
+  if (values) {
+    options.push(
+      { value: 'title', label: 'Edit title', hint: show(values.title) },
+      {
+        value: 'location',
+        label: 'Edit location',
+        hint: show(values.location),
+      },
+      { value: 'caption', label: 'Edit caption', hint: show(values.caption) },
+      { value: 'tags', label: 'Edit tags', hint: show(values.tags.join(', ')) },
+      {
+        value: 'license',
+        label: 'Edit license',
+        hint: values.license ?? 'site default',
+      },
+    );
+  }
+  if (cursor < order.length - 1) {
+    options.push({ value: 'next', label: 'Next photo' });
+  }
+  if (cursor > 0) options.push({ value: 'previous', label: 'Previous photo' });
+  options.push({ value: 'jump', label: 'Jump to photo…' });
+  if (state.undo.length > 0) {
+    options.push({ value: 'undo', label: 'Undo last change' });
+  }
+  options.push({ value: 'quit', label: 'Quit' });
+  return options;
+}
+
+/** Options for the location prompt: what was typed, then matches. */
+export function locationOptions(
+  pool: readonly Suggestion[],
+  input: string,
+): readonly { readonly value: string; readonly label: string }[] {
+  const typed = input.trim();
+  const matches = rankSuggestions(pool, typed, slugifyLocation, { limit: 8 });
+  const listed = matches.map((s) => ({
+    value: s.value,
+    label: `${s.value} (${String(s.count)})`,
+  }));
+  if (typed === '') return [{ value: '', label: '(no location)' }, ...listed];
+  if (matches.some((s) => s.value === typed)) {
+    return matches
+      .filter((s) => s.value === typed)
+      .map((s) => ({
+        value: s.value,
+        label: `${s.value} (${String(s.count)})`,
+      }))
+      .concat(listed.filter((o) => o.value !== typed));
+  }
+  return [{ value: typed, label: `Use “${typed}”` }, ...listed];
+}
+
+/** Saves one photo's edits; a write error is returned, not thrown. */
+export async function savePhoto(
+  state: SessionState,
+  index: number,
+  edits: Parameters<typeof setPending>[2],
+  write: SidecarAppProps['write'],
+): Promise<{ readonly state: SessionState; readonly failure?: SaveFailure }> {
+  try {
+    return {
+      state: await saveEdits(setPending(state, index, edits), index, write),
+    };
+  } catch (error: unknown) {
+    return {
+      state: discardPending(state, index),
+      failure: {
+        filename: state.targets[index]?.filename ?? '',
+        message: error instanceof Error ? error.message : String(error),
+      },
+    };
+  }
+}
+
+/** The "Which photos?" choices, each with how many photos it leaves. */
+export function filterOptions(
+  state: SessionState,
+): readonly { readonly value: SidecarFilter; readonly label: string }[] {
+  return SIDECAR_FILTERS.map((filter) => {
+    const count = state.targets.filter((_, i) =>
+      matchesFilter(fieldValues(state, i), filter),
+    ).length;
+    const label = FILTER_LABELS[filter];
+    return {
+      value: filter,
+      label: `${label.charAt(0).toUpperCase()}${label.slice(1)} (${String(count)})`,
+    };
+  });
+}
+
+async function showPreview(
+  photoPath: string,
+  preview: SidecarAppProps['preview'],
+): Promise<void> {
+  if (preview === 'none') return;
+  try {
+    const size = await loadPreviewImage(photoPath, 64);
+    const cols = Math.min(process.stdout.columns || 80, 80);
+    const box = fitImage(size.width, size.height, { cols, rows: 20 }, 2);
+    const depth = preview === '256' ? '256' : 'truecolor';
+    console.log((await halfBlockLines(photoPath, box, depth)).join('\n'));
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : String(error);
+    p.log.warn(`No preview: ${msg}`);
+  }
+}
+
+/** Runs the step-by-step editor; resolves with whether any sidecar changed. */
+export async function runPlainEditor(
+  props: Omit<SidecarAppProps, 'onExit' | 'cellRatio' | 'writeRaw'>,
+): Promise<EditorResult> {
+  const { galleries, preselected = [], loadTargets, allTargets, write } = props;
+  p.intro('Obscura — sidecar editor (step by step)');
+
+  let slugs: readonly string[] = preselected;
+  if (slugs.length === 0) {
+    if (galleries.length === 1) slugs = galleries.map((g) => g.slug);
+    else {
+      const counts = new Map<string, number>();
+      for (const t of allTargets) {
+        counts.set(t.gallerySlug, (counts.get(t.gallerySlug) ?? 0) + 1);
+      }
+      const picked = await p.select({
+        message: 'Which gallery?',
+        options: [
+          ...galleries.map((g) => ({
+            value: g.slug,
+            label: g.title,
+            hint: `${String(counts.get(g.slug) ?? 0)} photos`,
+          })),
+          {
+            value: '*',
+            label: 'All galleries',
+            hint: `${String(allTargets.length)} photos`,
+          },
+        ],
+      });
+      if (p.isCancel(picked)) {
+        p.cancel('Cancelled.');
+        return { changed: false, failed: [] };
+      }
+      slugs = picked === '*' ? galleries.map((g) => g.slug) : [picked];
+    }
+  }
+
+  let state = createSession(await loadTargets(slugs));
+  if (state.targets.length === 0) {
+    p.outro('No photos found.');
+    return { changed: false, failed: [] };
+  }
+
+  let filter = props.initialFilter;
+  if (filter === 'all') {
+    const picked = await p.select({
+      message: 'Which photos?',
+      options: [...filterOptions(state)],
+    });
+    if (p.isCancel(picked)) {
+      p.cancel('Cancelled.');
+      return { changed: false, failed: [] };
+    }
+    filter = picked;
+  }
+  const order = state.targets.flatMap((_, i) =>
+    matchesFilter(fieldValues(state, i), filter) ? [i] : [],
+  );
+  if (order.length === 0) {
+    p.outro('No photos match that filter.');
+    return { changed: false, failed: [] };
+  }
+
+  const pools = (): ReturnType<typeof poolsFromTargets> => {
+    const saved = new Set(state.targets.map((t) => t.sidecarPath));
+    return poolsFromTargets([
+      ...allTargets.filter((t) => !saved.has(t.sidecarPath)),
+      ...state.targets,
+    ]);
+  };
+
+  const failures = new Map<string, SaveFailure>();
+  let cursor = 0;
+  let shown = -1;
+  for (;;) {
+    const index = order[cursor];
+    const target = index !== undefined ? state.targets[index] : undefined;
+    if (index === undefined || !target) break;
+    if (shown !== index) {
+      p.log.step(
+        `Photo ${String(cursor + 1)} of ${String(order.length)} — ${target.filename}`,
+      );
+      await showPreview(target.photoPath, props.preview);
+      p.log.info(buildContextLine(target));
+      shown = index;
+    }
+
+    const action = await p.select({
+      message: 'What now?',
+      options: [...plainMenuOptions(state, order, cursor)],
+    });
+    if (p.isCancel(action) || action === 'quit') break;
+
+    const values = fieldValues(state, index);
+    const save = async (
+      edits: Parameters<typeof setPending>[2],
+    ): Promise<void> => {
+      const before = state.undo.length;
+      const result = await savePhoto(state, index, edits, write);
+      state = result.state;
+      if (result.failure) {
+        failures.set(target.sidecarPath, result.failure);
+        p.log.error(
+          `Could not save ${target.filename}: ${result.failure.message}`,
+        );
+      } else {
+        failures.delete(target.sidecarPath);
+        if (state.undo.length > before) {
+          p.log.success(`Saved ${target.filename}`);
+        }
+      }
+    };
+
+    switch (action) {
+      case 'next':
+        cursor++;
+        break;
+      case 'previous':
+        cursor--;
+        break;
+      case 'jump': {
+        const to = await p.select({
+          message: 'Which photo?',
+          options: order.map((i, at) => {
+            const t = state.targets[i];
+            return {
+              value: at,
+              label: t?.currentValues.title || t?.filename || '',
+              hint: t?.filename ?? '',
+            };
+          }),
+          initialValue: cursor,
+        });
+        if (!p.isCancel(to)) cursor = to;
+        break;
+      }
+      case 'undo': {
+        const result = await undoLast(state, write);
+        if (result) {
+          state = result.state;
+          const at = order.indexOf(result.index);
+          if (at >= 0) cursor = at;
+          p.log.warn(
+            `Undid the change to ${state.targets[result.index]?.filename ?? ''}`,
+          );
+          shown = -1;
+        }
+        break;
+      }
+      case 'title':
+      case 'caption': {
+        const text = await p.text({
+          message: action === 'title' ? 'Title' : 'Caption',
+          initialValue: values[action],
+          placeholder: 'Empty clears it',
+        });
+        if (!p.isCancel(text)) await save({ [action]: text.trim() });
+        break;
+      }
+      case 'location': {
+        const { locations } = pools();
+        const previous =
+          cursor > 0 && order[cursor - 1] !== undefined
+            ? fieldValues(state, order[cursor - 1] ?? 0).location
+            : '';
+        const picked = await p.autocomplete({
+          message: 'Location (type to search; first entry uses what you typed)',
+          options(): { value: string; label: string }[] {
+            return [...locationOptions(locations, this.userInput)];
+          },
+          filter: () => true,
+          initialUserInput: values.location || previous,
+        });
+        if (!p.isCancel(picked)) {
+          await save({
+            location: canonicalSpelling(locations, picked, slugifyLocation),
+          });
+        }
+        break;
+      }
+      case 'tags': {
+        const { tags } = pools();
+        const chosen = await p.autocompleteMultiselect({
+          message: 'Tags (type to search, space to select)',
+          options: tags.map((s) => ({
+            value: s.value,
+            label: `${s.value} (${String(s.count)})`,
+          })),
+          initialValues: values.tags.map((tag) =>
+            canonicalSpelling(tags, tag, slugifyTag),
+          ),
+          required: false,
+        });
+        if (p.isCancel(chosen)) break;
+        const added = await p.text({
+          message: 'New tags (comma-separated, or leave empty)',
+          defaultValue: '',
+        });
+        if (p.isCancel(added)) break;
+        const next = parseTagInput([...chosen, added].join(',')).map((tag) =>
+          canonicalSpelling(tags, tag, slugifyTag).toLowerCase(),
+        );
+        await save({ tags: next });
+        break;
+      }
+      case 'license': {
+        const picked = await p.select({
+          message: 'License',
+          options: [
+            {
+              value: '__default__',
+              label: `Site default (${LICENSE_LABELS[props.defaultLicense] ?? props.defaultLicense})`,
+            },
+            ...KNOWN_LICENSE_TYPES.map((l) => ({
+              value: l,
+              label: LICENSE_LABELS[l] ?? l,
+            })),
+            { value: '__custom__', label: 'Custom text…' },
+          ],
+          initialValue: values.license ?? '__default__',
+        });
+        if (p.isCancel(picked)) break;
+        if (picked === '__default__') await save({ license: null });
+        else if (picked === '__custom__') {
+          const text = await p.text({
+            message: 'License text',
+            initialValue: values.license ?? '',
+          });
+          if (!p.isCancel(text) && text.trim() !== '') {
+            await save({ license: text.trim() });
+          }
+        } else await save({ license: picked });
+        break;
+      }
+    }
+  }
+
+  const changed = hasNetChanges(state);
+  p.outro(changed ? 'Done. Your changes are saved.' : 'Done. Nothing changed.');
+  return { changed, failed: [...failures.values()] };
+}
