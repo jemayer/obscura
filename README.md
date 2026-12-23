@@ -26,7 +26,7 @@ Your camera knows the shutter speed. It doesn't know where you were, what happen
 - **Finds the work**: which galleries and photos are still incomplete, sorted by name, date or title.
 - **One command for a new batch**: `npm run sidecar -- --build` builds, lets you edit, and rebuilds.
 
-![Screenshot of the full-screen sidecar editor: photo list, preview, EXIF line and fields](/docs/assets/sidecar.jpg)
+![Screenshot of the full-screen sidecar editor: photo list, preview, EXIF line and fields](/docs/assets/sidecar.webp)
 
 See the **[Sidecar Editor guide](docs/sidecar-editor.md)** for every key.
 
