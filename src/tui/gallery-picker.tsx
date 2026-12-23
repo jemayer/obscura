@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Box, Text, useInput } from 'ink';
 import type { GalleryCount } from '../sidecar-filters.js';
+import { KeyBar } from './key-bar.js';
 import type { GalleryEntry } from '../types.js';
 
 export interface GalleryPickerProps {
@@ -173,7 +174,7 @@ export function GalleryPicker({
         />
       ) : null}
       <Text> </Text>
-      <Text dimColor>↑↓ choose · Enter start · q quit</Text>
+      <KeyBar context="picker" />
     </Box>
   );
 }

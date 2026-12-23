@@ -11,7 +11,7 @@ import { Preview } from '../src/tui/preview.js';
 import { TextField } from '../src/tui/text-field.js';
 import { TagField } from '../src/tui/tag-field.js';
 import { LicenseField } from '../src/tui/license-field.js';
-import { KeyBar } from '../src/tui/key-bar.js';
+import { KeyBar, keyBarLines } from '../src/tui/key-bar.js';
 import { buildPool } from '../src/suggestions.js';
 import { slugifyLocation, slugifyTag } from '../src/slugs.js';
 import type { SidecarEditTarget } from '../src/sidecar-edit.js';
@@ -552,6 +552,34 @@ describe('LicenseField', () => {
 });
 
 describe('KeyBar', () => {
+  const text = (line: readonly { key: string; action: string }[]): string =>
+    ` ${line.map((h) => `${h.key} ${h.action}`).join(' · ')}`;
+
+  it('fits the list keys on one line when there is room', () => {
+    expect(keyBarLines('list', 140)).toHaveLength(1);
+  });
+
+  it('wraps onto a second line at 80 columns instead of cutting off', () => {
+    const lines = keyBarLines('list', 80);
+    expect(lines).toHaveLength(2);
+    for (const line of lines) expect(text(line).length).toBeLessThanOrEqual(80);
+    expect(lines.flat().map((h) => h.key)).toEqual([
+      '↑↓',
+      'Tab',
+      'u',
+      'p',
+      'f',
+      'g',
+      'q',
+    ]);
+  });
+
+  it('shows every hint in full at 80 columns', () => {
+    const { lastFrame } = render(<KeyBar context="list" width={80} />);
+    expect(lastFrame()).toContain('p copy previous');
+    expect(lastFrame()).toContain('q quit');
+  });
+
   it('says Enter takes a suggestion and Tab moves on', () => {
     const field = render(<KeyBar context="field" />).lastFrame() ?? '';
     expect(field).toContain('Enter take suggestion');

@@ -32,7 +32,7 @@ import {
   type SidecarFilter,
 } from '../sidecar-filters.js';
 import { GalleryPicker } from './gallery-picker.js';
-import { KeyBar } from './key-bar.js';
+import { KeyBar, keyBarLines } from './key-bar.js';
 import { LicenseField } from './license-field.js';
 import { PhotoList, type PhotoMark } from './photo-list.js';
 import { Preview } from './preview.js';
@@ -408,7 +408,14 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
   }
 
   const rightWidth = columns - LIST_WIDTH;
-  const bodyRows = rows - 2;
+  // The same room for the key bar in every context, so the preview keeps
+  // its size when you move into a field.
+  const keyRows = Math.max(
+    ...(['list', 'field', 'tags'] as const).map(
+      (c) => keyBarLines(c, columns).length,
+    ),
+  );
+  const bodyRows = rows - 1 - keyRows;
   const previewBox = {
     cols: Math.max(10, rightWidth - 2),
     rows: Math.max(3, bodyRows - 2 - FIELDS_RESERVE),
@@ -558,11 +565,14 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
           </Text>
         </Box>
       </Box>
-      <KeyBar
-        context={
-          focus === 'list' ? 'list' : focus === 'tags' ? 'tags' : 'field'
-        }
-      />
+      <Box height={keyRows} flexDirection="column">
+        <KeyBar
+          context={
+            focus === 'list' ? 'list' : focus === 'tags' ? 'tags' : 'field'
+          }
+          width={columns}
+        />
+      </Box>
     </Box>
   );
 }

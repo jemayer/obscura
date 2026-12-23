@@ -52,7 +52,7 @@ In the editor: **↑↓** move between photos, **Tab** goes into the fields, **E
 - **EXIF line:** camera, date, lens, focal length, aperture, shutter speed; read-only.
 - **Fields:** title, location, caption, tags, license. The field you're in is highlighted.
 - **Status line:** what just happened: `Saved …`, `Using the existing spelling “Hamburg, Germany”`, `Could not save …`, `Undid the change to …`.
-- **Key bar:** the keys that work right now. It changes when you're in a field or in the tags.
+- **Key bar:** the keys that work right now, keys in colour. It changes when you're in a field or in the tags, and wraps onto a second line when the window is narrow.
 
 The editor needs at least 80×24 characters. If you make the window smaller, it says so and continues when it's big enough again. On a smaller terminal from the start, it uses the [step-by-step editor](#step-by-step-editor).
 
