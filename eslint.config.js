@@ -30,7 +30,7 @@ export default tseslint.config(
   {
     // In tests, a wrong `!` crashes the test, which fails it — the outcome we
     // want anyway. See ADR-012.
-    files: ['test/**/*.ts', 'themes/*/tests/**/*.ts'],
+    files: ['test/**/*.ts', 'test/**/*.tsx', 'themes/*/tests/**/*.ts'],
     rules: {
       '@typescript-eslint/no-non-null-assertion': 'off',
     },
