@@ -3,6 +3,7 @@ import { resolve, basename } from 'node:path';
 import { parseDocument } from 'yaml';
 import { writeFile } from 'node:fs/promises';
 import { isPhotoFile, sidecarPathForPhoto } from './sidecar.js';
+import { tidyCamera, tidyLens } from './camera-names.js';
 import { formatIsoDay, parseContentDate } from './dates.js';
 
 export type EditableField = 'title' | 'location' | 'caption' | 'tags';
@@ -220,9 +221,9 @@ export function countByFilter(
 export function buildContextLine(target: SidecarEditTarget): string {
   const v = target.currentValues;
   const parts: string[] = [];
-  if (v.camera) parts.push(v.camera);
+  if (v.camera) parts.push(tidyCamera(v.camera));
   if (v.date) parts.push(formatIsoDay(v.date));
-  if (v.lens) parts.push(v.lens);
+  if (v.lens) parts.push(tidyLens(v.lens));
   if (v.focal_length !== undefined) {
     parts.push(`${String(v.focal_length)}mm`);
   }

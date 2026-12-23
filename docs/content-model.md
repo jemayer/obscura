@@ -26,6 +26,10 @@ Each photo in a gallery can have a companion YAML sidecar file with the same nam
 
 Sidecar values always win over EXIF data when both are present. Empty sidecar fields do not override EXIF values.
 
+#### Camera and lens names
+
+Some cameras write their maker's company name into EXIF, so the camera reads "LEICA CAMERA AG LEICA Q2" or "RICOH IMAGING COMPANY, LTD. RICOH GR III". Obscura shows the brand once: "LEICA Q2", "RICOH GR III". Lens focal lengths written as "58.0 mm" show as "58 mm". This happens only when names are shown, on the site and in the sidecar editor: sidecars keep the camera's own text, whichever version of Obscura generated them. Any other name is shown exactly as written, so to rename a camera or lens, write it in the sidecar.
+
 A title, caption, place, photographer or tag that YAML reads as a number is used as text: `title: 1984` and `tags: [2024]` work without quotes.
 
 #### Dates

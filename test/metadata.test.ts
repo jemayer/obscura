@@ -11,6 +11,27 @@ import {
 } from './helpers/themes.js';
 
 describe('mergeMetadata', () => {
+  it('tidies camera and lens names from EXIF', () => {
+    const result = mergeMetadata(
+      { camera: 'LEICA CAMERA AG LEICA Q2', lens: '28.0 mm' },
+      undefined,
+    );
+    expect(result.camera).toBe('LEICA Q2');
+    expect(result.lens).toBe('28 mm');
+  });
+
+  it('tidies camera and lens names stored by older builds', () => {
+    const result = mergeMetadata(
+      {},
+      {
+        camera: 'RICOH IMAGING COMPANY, LTD. RICOH GR III',
+        lens: '58.0 mm',
+      },
+    );
+    expect(result.camera).toBe('RICOH GR III');
+    expect(result.lens).toBe('58 mm');
+  });
+
   const baseExif: ExifData = {
     date: new Date('2024-06-15'),
     camera: 'Canon EOS R5',

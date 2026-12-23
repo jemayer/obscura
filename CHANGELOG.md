@@ -23,6 +23,10 @@
 
 In a terminal, `npm run build` now shows each step with its duration and a progress bar while photos are processed, so a long clean build no longer looks stuck. In CI, when piped and with `TERM=dumb`, the output is the same as before.
 
+### Shorter camera names
+
+Some cameras write their maker's company name into EXIF, which gave camera names like "LEICA CAMERA AG LEICA Q2" or "RICOH IMAGING COMPANY, LTD. RICOH GR III". They now read "LEICA Q2" and "RICOH GR III", also for Nikon, Olympus, Pentax and OM System cameras. Only what is shown changes: sidecars, old and new, keep the camera's own text. Lens focal lengths written as "58.0 mm" now read "58 mm". See [Camera and lens names](docs/content-model.md#camera-and-lens-names).
+
 ## 0.3.2 — 2026-12-21
 
 A third built-in theme, Newspaper, and a site language for `<html lang>` and the feed. Plus a round of fixes: a security fix on photo pages, two things that stopped the build, long words on phones, and a clean `npm audit`.
