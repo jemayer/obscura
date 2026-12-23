@@ -175,8 +175,10 @@ When Obscura releases new features or bug fixes, pull them into your fork:
 git fetch upstream
 git merge upstream/main
 npm install
-npm run build:clean
+npm run build
 ```
+
+A normal build is enough: images stay cached, so it's much faster than `npm run build:clean` on big galleries. The [changelog](../CHANGELOG.md) says when an update needs a clean build.
 
 Conflicts are rare because your content (`site/`) isn't tracked in the upstream repo at all — only engine code changes come through. Custom themes in `site/themes/` are also yours, so they won't conflict with upstream updates to built-in themes in `themes/`.
 

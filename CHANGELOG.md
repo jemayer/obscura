@@ -1,10 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.4.0 — 2026-12-23
 
-### Upgrading
+A new sidecar editor: full-screen, with a preview of each photo, autosave and undo, and ways to find what's still missing. Plus live progress for `npm run build` and shorter camera names.
 
-- Run `npm install` after pulling: the new editor brings new dependencies (Ink and React, for the terminal only; nothing changes in your site).
+### Upgrading from 0.3.2
+
+- Run `npm ci` (or `npm install`) after pulling: the new editor brings new dependencies (Ink and React, for the terminal only; nothing changes in your site).
+- No clean build needed. A normal `npm run build` is enough: images are taken from the cache, and your sidecar files are not changed.
 - Prefer the old prompt-by-prompt style? `npm run sidecar -- --plain` gives you a step-by-step editor in the same style, now with back and forth, jump and undo.
 
 ### New sidecar editor
@@ -26,6 +29,10 @@ In a terminal, `npm run build` now shows each step with its duration and a progr
 ### Shorter camera names
 
 Some cameras write their maker's company name into EXIF, which gave camera names like "LEICA CAMERA AG LEICA Q2" or "RICOH IMAGING COMPANY, LTD. RICOH GR III". They now read "LEICA Q2" and "RICOH GR III", also for Nikon, Olympus, Pentax and OM System cameras. Only what is shown changes: sidecars, old and new, keep the camera's own text. Lens focal lengths written as "58.0 mm" now read "58 mm". See [Camera and lens names](docs/content-model.md#camera-and-lens-names).
+
+### Known issue: `npm audit`
+
+`npm audit` reports 5 high-severity findings in `domutils`, a dependency of `cheerio`. Only `npm run recover` uses it, to read the HTML of a site you recover (and the test suite, on pages it built itself); building, the dev server and the sidecar editor don't. A crafted page could make `recover` use a lot of CPU or stop with an error. The fix needs new releases of `cheerio-select` and `cheerio`, which are in progress upstream; Obscura will update as soon as they are out.
 
 ## 0.3.2 — 2026-12-21
 

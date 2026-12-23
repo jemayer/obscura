@@ -16,11 +16,25 @@ Keep your photos in folders, organised by gallery. Obscura reads EXIF data from 
 
 Your content lives in Markdown and YAML. Your site belongs to you.
 
+## The sidecar editor
+
+Your camera knows the shutter speed. It doesn't know where you were, what happened, or what the photo means. `npm run sidecar` is where you add that: a full-screen terminal editor that shows each photo with a preview, next to its title, location, caption and tags.
+
+- **See the photo while you write**: real previews in Ghostty, Kitty, iTerm2 and WezTerm, coloured blocks elsewhere.
+- **Saves as you go**, with undo.
+- **Suggests** the locations and tags you already use.
+- **Finds the work**: which galleries and photos are still incomplete, sorted by name, date or title.
+- **One command for a new batch**: `npm run sidecar -- --build` builds, lets you edit, and rebuilds.
+
+![Screenshot of the full-screen sidecar editor: photo list, preview, EXIF line and fields](/docs/assets/sidecar.jpg)
+
+See the **[Sidecar Editor guide](docs/sidecar-editor.md)** for every key.
+
 ## Features
 
 - **Automatic image processing** — resizes at configurable breakpoints, converts to WebP, generates thumbnails and `srcset` for responsive loading. Output is capped at a configurable longest side (`images.max_dimension`, default 2400px) so huge originals don't ship as huge WebPs. Powered by [sharp](https://sharp.pixelplumbing.com/).
 - **EXIF extraction** — camera, lens, date, GPS coordinates pulled straight from your files. No manual data entry required.
-- **Sidecar metadata** — auto-generated YAML sidecars let you add titles, locations, captions, and tags. A full-screen terminal editor (`npm run sidecar`) shows each photo with a preview, suggests locations and tags you already use, saves as you go, and can build the site before and after (`--build`).
+- **Sidecar metadata** — auto-generated YAML sidecars hold titles, locations, captions and tags, edited in [the sidecar editor](#the-sidecar-editor).
 - **Photo shortcodes in blog posts** — embed any photo in a blog post with `{{< photo "gallery/shot" >}}`. Renders as a styled card with metadata. Cross-references link back from photos to the posts that feature them.
 - **Gallery browsing with lightbox** — [PhotoSwipe](https://photoswipe.com/)-powered full-screen viewer with keyboard and swipe navigation.
 - **Theming** — ships with three themes: `editorial`, a polished magazine look with automatic dark mode; `kiezkicker`, a 90s fanzine with tape, label-maker strips and a typewriter; and `newspaper`, a classical broadsheet with picture spreads. CSS custom properties make it easy to customise or build your own.
@@ -37,13 +51,12 @@ cd my-portfolio
 npm install
 npm run init    # scaffold example site
 npm run dev     # build and preview at localhost:3000
+npm run sidecar # add titles, places, captions and tags
 ```
 
 Add your photos to `site/content/photos/<gallery>/`, declare galleries in `site/config/galleries.yaml`, and build. That's it!
 
 See the **[Getting Started guide](docs/getting-started.md)** for the full walkthrough.
-
-![Screenshot of the full-screen sidecar editor: photo list, preview, EXIF line and fields](/docs/assets/sidecar.jpg)
 
 ## Project Structure
 
