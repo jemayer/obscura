@@ -528,4 +528,18 @@ describe('buildContextLine', () => {
   it('says so when there is no EXIF data', () => {
     expect(buildContextLine(makeTarget())).toBe('No EXIF data');
   });
+
+  it('shows tidy camera and lens names', () => {
+    const target = makeTarget({
+      currentValues: {
+        title: '',
+        location: '',
+        caption: '',
+        tags: [],
+        camera: 'LEICA CAMERA AG LEICA Q2',
+        lens: '50.0 mm',
+      },
+    });
+    expect(buildContextLine(target)).toBe('LEICA Q2 · 50 mm');
+  });
 });

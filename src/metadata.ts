@@ -1,3 +1,4 @@
+import { tidyCamera, tidyLens } from './camera-names.js';
 import { readFile } from 'node:fs/promises';
 import { parse as parseYaml } from 'yaml';
 import type { ExifData, PhotoMetadata } from './types.js';
@@ -107,8 +108,9 @@ export function mergeMetadata(
 
   // Sidecar wins on conflict; filter out epoch dates from EXIF too
   const date = sidecarDate ?? parsePhotoDate(exif.date);
-  const camera = sidecarCamera ?? exif.camera;
-  const lens = sidecarLens ?? exif.lens;
+  // Sidecars from older builds may hold "LEICA CAMERA AG LEICA Q2".
+  const camera = sidecarCamera ? tidyCamera(sidecarCamera) : exif.camera;
+  const lens = sidecarLens ? tidyLens(sidecarLens) : exif.lens;
   const focal_length = sidecar?.focal_length ?? exif.focal_length;
   const iso = sidecar?.iso ?? exif.iso;
   const aperture = sidecar?.aperture ?? exif.aperture;
