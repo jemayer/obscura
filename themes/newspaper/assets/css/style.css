@@ -1419,6 +1419,12 @@ main {
   .np-simple .page-body .photo-card {
     margin-inline: -4rem;
   }
+
+  /* in a post the facts column sits 3rem to the right: break out less,
+     evenly, and stay clear of its rule */
+  .np-post .post-body .photo-card {
+    margin-inline: -1.5rem;
+  }
 }
 
 /* ==========================================================================
