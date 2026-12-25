@@ -618,6 +618,12 @@ export async function renderAll(
     pages,
   );
   engine.env.addGlobal('nav_items', navItems);
+  // Tag pages exist for photo tags only: a theme links a post tag just when
+  // its slug is here
+  engine.env.addGlobal(
+    'tag_page_slugs',
+    tagPages.map((t) => t.slug),
+  );
 
   // Homepage
   await renderHomepage(engine, galleries, posts, homepageContent, distDir);

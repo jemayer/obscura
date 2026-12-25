@@ -135,6 +135,7 @@ All templates have access to:
 - `site` — the full site configuration object. Key fields: `title`, `subtitle`, `description`, `base_url`, `base_path`, `theme`, `language`, `license`, `default_photographer`, `hero_image`, `recent_shots_count`, `gallery_default_layout`, `photo_display_fields`, `lightbox_display_fields`, `social_links`, `navigation`, `images`
 - `current_year` — the current year (for copyright notices)
 - `build_month` — the month of the build as `MM/YYYY`, in local time (Kiezkicker and Newspaper print it as the issue number)
+- `tag_page_slugs` — the slugs of all tags that have a tag page. Tag pages are built from photo tags only, so a tag used only by blog posts has none: link a post tag just when `(tag | slugifytag) in tag_page_slugs`, as Newspaper does
 
 The homepage also gets:
 
@@ -158,6 +159,7 @@ The blog index (`blog-index.html`) also gets:
 | `responsiveimg` | Full `<img>` tag | `{{ photo \| responsiveimg("class") }}` |
 | `graphemes` | Split text into characters, keeping emoji and accents whole | `{% for ch in title \| graphemes %}` |
 | `bareslug` | Extract photo slug from namespaced slug | `{{ photo.slug \| bareslug }}` |
+| `slugifytag` | The URL slug of a tag, as its tag page uses it | `{{ ('/tags/' + (tag \| slugifytag) + '/') \| url }}` |
 | `url` | Build URL with base_path; non-ASCII characters are percent-encoded | `{{ "/blog/" \| url }}` |
 | `absurl` | Build absolute URL with base_url; non-ASCII characters are percent-encoded | `{{ "/blog/" \| absurl }}` |
 | `truncatewords` | Truncate to N words | `{{ text \| truncatewords(50) }}` |

@@ -134,10 +134,12 @@ async function addPost(
   slug: string,
   date: string,
   body: string,
+  tags: readonly string[] = [],
 ): Promise<void> {
+  const tagLines = tags.length > 0 ? `tags: [${tags.join(', ')}]\n` : '';
   await writeFile(
     resolve(workDir, 'site', 'content', 'posts', `${slug}.md`),
-    `---\ntitle: Post ${slug}\ndate: ${date}\nsummary: About ${slug}\n---\n\n${body}\n`,
+    `---\ntitle: Post ${slug}\ndate: ${date}\nsummary: About ${slug}\n${tagLines}---\n\n${body}\n`,
   );
 }
 
@@ -170,7 +172,8 @@ beforeAll(async () => {
         { ...W, tags: ['apple', 'Öl'] },
       ]);
       await addPost(workDir, 'long', '2023-01-01', 'word '.repeat(450));
-      await addPost(workDir, 'empty', '2023-01-02', '');
+      // "test" is also a photo tag (it has a page), "only posts" is not
+      await addPost(workDir, 'empty', '2023-01-02', '', ['test', 'only posts']);
       await addPost(
         workDir,
         'epigraph',
@@ -483,6 +486,18 @@ describe('newspaper theme', () => {
       expect($('.np-teaser').length).toBe(3);
       expect($('.np-teaser .np-teaser__photo').length).toBe(3);
       expect($('.np-teaser .np-teaser__photo img').length).toBe(0);
+    });
+
+    it('links a post tag only when it has a tag page', async () => {
+      const $ = await page(site, 'blog/empty/index.html');
+      const tags = $('.np-post__side .tag');
+      expect(tags.length).toBe(2);
+      const test = tags.filter((_, el) => $(el).text() === 'test');
+      expect(test.is('a')).toBe(true);
+      expect(test.attr('href')).toBe('/tags/test/');
+      const only = tags.filter((_, el) => $(el).text() === 'only posts');
+      expect(only.is('a')).toBe(false);
+      expect(only.attr('href')).toBeUndefined();
     });
 
     it('marks a post that opens with a quote, for the epigraph style', async () => {
