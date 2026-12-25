@@ -3,12 +3,16 @@ import { render } from 'ink-testing-library';
 import { BuildProgress } from '../src/tui/build-progress.js';
 import type { BuildEvent } from '../src/build-events.js';
 import type { BuildResult } from '../src/build.js';
+import { exifSummaryLine } from '../src/exif.js';
 
 const PROJECT = '/home/me/site-project';
 
 const RESULT: BuildResult = {
   success: true,
-  warnings: [`⚠ Missing EXIF:\n  - ${PROJECT}/site/content/photos/a.jpg`],
+  warnings: ['⚠ Tags "a" and "A" have the same URL'],
+  exifWarnings: [
+    { filePath: `${PROJECT}/site/content/photos/a.jpg`, issues: ['no date'] },
+  ],
   notices: ['No language set'],
   pageCount: 29,
   photoCount: 10,
@@ -16,12 +20,17 @@ const RESULT: BuildResult = {
   prunedImages: [],
 };
 
-function frame(events: readonly BuildEvent[], result?: BuildResult): string {
+function frame(
+  events: readonly BuildEvent[],
+  result?: BuildResult,
+  withWarnings = false,
+): string {
   const { lastFrame } = render(
     <BuildProgress
       events={events}
       clean={false}
       projectDir={PROJECT}
+      withWarnings={withWarnings}
       {...(result ? { result } : {})}
     />,
   );
@@ -67,13 +76,25 @@ describe('BuildProgress', () => {
     );
     expect(out).toContain('Image cache: 10/10 photos skipped (unchanged)');
     expect(out).toContain('ℹ No language set');
-    expect(out).toContain('⚠ Missing EXIF');
+    expect(out).toContain('⚠ Tags "a" and "A" have the same URL');
+    expect(out).toContain(exifSummaryLine(1));
     expect(out).toContain('✓ Built 29 pages, 10 photos in 171ms');
   });
 
-  it('shows warning paths relative to the project', () => {
-    const out = frame([], RESULT);
-    expect(out).toContain('  - site/content/photos/a.jpg');
+  it('sets notices, warnings and the summary line apart with empty lines', () => {
+    const out = frame(
+      [{ type: 'notice', message: 'Image cache: 10/10 photos skipped' }],
+      RESULT,
+    );
+    expect(out).toMatch(
+      /skipped\n *\nℹ No language set\n *\n⚠ Tags[^\n]*\n⚠ 1 photo[^\n]*\n {2}List them[^\n]*\n *\n✓ Built/u,
+    );
+  });
+
+  it('lists the EXIF warnings, relative to the project, with --with-warnings', () => {
+    const out = frame([], RESULT, true);
+    expect(out).not.toContain('incomplete EXIF data');
+    expect(out).toContain('  - site/content/photos/a.jpg (no date)');
     expect(out).not.toContain(PROJECT);
   });
 });

@@ -20,7 +20,7 @@ import { buildCrossReferenceGraph } from './crossref.js';
 import { buildTagPages } from './tags.js';
 import { buildLocationPages } from './locations.js';
 import { processAllPhotosWithCache } from './image-cache.js';
-import { formatExifWarnings } from './exif.js';
+import { mergeExifWarnings, type ExifWarning } from './exif.js';
 import { loadTheme, copyThemeAssets } from './theme.js';
 import { copyPhotoSwipeAssets } from './photoswipe.js';
 import { createRenderingEngine, renderAll } from './rendering.js';
@@ -35,6 +35,8 @@ import { pruneOrphanedImages } from './image-prune.js';
 export interface BuildResult {
   readonly success: boolean;
   readonly warnings: readonly string[];
+  /** Photos with incomplete EXIF data, one entry per photo. */
+  readonly exifWarnings: readonly ExifWarning[];
   /** Informational lines, e.g. that the site language fell back to `en`. */
   readonly notices: readonly string[];
   readonly pageCount: number;
@@ -60,6 +62,7 @@ export async function build(
 ): Promise<BuildResult> {
   const startTime = performance.now();
   const warnings: string[] = [];
+  const exifWarnings: ExifWarning[] = [];
   const emit: BuildEventSink = options.onEvent ?? (() => undefined);
 
   // -- 1–2. Load configuration, resolve directories --
@@ -123,9 +126,7 @@ export async function build(
   // -- 5. Generate sidecars for photos without them --
   await stage(emit, 'sidecars', async () => {
     const sidecarResult = await generateAllSidecars(photosDir, gallerySlugs);
-    if (sidecarResult.warnings.length > 0) {
-      warnings.push(formatExifWarnings(sidecarResult.warnings));
-    }
+    exifWarnings.push(...sidecarResult.warnings);
   });
 
   const { slugIndex, galleriesWithContent, galleryIndexContent } = await stage(
@@ -139,9 +140,7 @@ export async function build(
         siteConfig.license,
         siteConfig.default_photographer ?? '',
       );
-      if (loaded.warnings.length > 0) {
-        warnings.push(formatExifWarnings(loaded.warnings));
-      }
+      exifWarnings.push(...loaded.warnings);
 
       // -- 6b. Load optional gallery markdown content --
       const withContent: Gallery[] = [];
@@ -357,6 +356,7 @@ export async function build(
   return {
     success: true,
     warnings,
+    exifWarnings: mergeExifWarnings(exifWarnings),
     notices,
     pageCount,
     photoCount,

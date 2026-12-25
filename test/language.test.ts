@@ -86,6 +86,13 @@ describe('the notice when no language is set', () => {
     ]);
   });
 
+  it('puts the advice on its own indented line', async () => {
+    const { notices } = await loadSiteConfigWithNotices(await siteWith(''));
+    expect(notices[0]).toMatch(
+      /as a default\.\n {2}Add language: \(en, de, de-CH, …\) to declare/u,
+    );
+  });
+
   it('stays quiet when a language is set, English included', async () => {
     for (const extra of ['language: de\n', 'language: en\n']) {
       const { notices } = await loadSiteConfigWithNotices(

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { createPlainReporter } from '../src/reporters/plain.js';
 import { formatPrunedImages } from '../src/image-prune.js';
+import { exifSummaryLine } from '../src/exif.js';
 import type { BuildResult } from '../src/build.js';
 
 function sink(): {
@@ -24,7 +25,8 @@ function sink(): {
 
 const RESULT: BuildResult = {
   success: true,
-  warnings: ['⚠ Missing EXIF'],
+  warnings: ['⚠ Tags "a" and "A" have the same URL'],
+  exifWarnings: [],
   notices: ['No language set'],
   pageCount: 29,
   photoCount: 6,
@@ -59,11 +61,81 @@ describe('plain build reporter', () => {
       { stream: 'log', text: 'Obscura — building site…\n' },
       { stream: 'log', text: 'Image cache: 6/6 photos skipped (unchanged)' },
       ...formatPrunedImages(files).map((text) => ({ stream: 'log', text })),
+      { stream: 'log', text: '' },
       { stream: 'log', text: 'ℹ No language set' },
-      { stream: 'warn', text: '\n⚠ Warnings:\n' },
-      { stream: 'warn', text: '⚠ Missing EXIF' },
       { stream: 'warn', text: '' },
+      { stream: 'warn', text: '⚠ Warnings:' },
+      { stream: 'warn', text: '' },
+      { stream: 'warn', text: '⚠ Tags "a" and "A" have the same URL' },
+      { stream: 'log', text: '' },
       { stream: 'log', text: '✓ Built 29 pages, 6 photos in 171ms' },
+    ]);
+  });
+
+  describe('EXIF warnings', () => {
+    const EXIF = {
+      ...RESULT,
+      warnings: [],
+      notices: [],
+      exifWarnings: [
+        { filePath: '/home/me/site/content/photos/a.jpg', issues: ['no date'] },
+        {
+          filePath: '/home/me/site/content/photos/b.jpg',
+          issues: ['no lens info'],
+        },
+      ],
+    };
+
+    it('sums them up in one line, without the Warnings header', async () => {
+      const { lines, out } = sink();
+      await createPlainReporter(out).finish(EXIF);
+      expect(lines).toEqual([
+        { stream: 'warn', text: '' },
+        { stream: 'warn', text: exifSummaryLine(2) },
+        { stream: 'log', text: '' },
+        { stream: 'log', text: '✓ Built 29 pages, 6 photos in 171ms' },
+      ]);
+    });
+
+    it('adds the summary line under the other warnings', async () => {
+      const { lines, out } = sink();
+      await createPlainReporter(out).finish({ ...EXIF, warnings: ['⚠ x'] });
+      expect(lines.map((l) => l.text)).toEqual([
+        '',
+        '⚠ Warnings:',
+        '',
+        '⚠ x',
+        exifSummaryLine(2),
+        '',
+        '✓ Built 29 pages, 6 photos in 171ms',
+      ]);
+    });
+
+    it('lists every photo, relative to the project, with --with-warnings', async () => {
+      const { lines, out } = sink();
+      await createPlainReporter(out, {
+        withWarnings: true,
+        projectDir: '/home/me',
+      }).finish(EXIF);
+      const text = lines.map((l) => l.text).join('\n');
+      expect(text).toContain('⚠ Warnings:');
+      expect(text).toContain('  - site/content/photos/a.jpg (no date)');
+      expect(text).toContain('  - site/content/photos/b.jpg (no lens info)');
+      expect(text).not.toContain('/home/me');
+      expect(text).not.toContain(exifSummaryLine(2));
+    });
+  });
+
+  it('never prints two empty lines in a row', async () => {
+    const { lines, out } = sink();
+    const reporter = createPlainReporter(out);
+    reporter.start(true);
+    await reporter.finish({ ...RESULT, warnings: [] });
+    expect(lines.map((l) => l.text)).toEqual([
+      'Obscura — clean build…\n',
+      'ℹ No language set',
+      '',
+      '✓ Built 29 pages, 6 photos in 171ms',
     ]);
   });
 

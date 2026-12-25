@@ -1,5 +1,6 @@
 import exifr from 'exifr';
 import { readFile } from 'node:fs/promises';
+import { relative } from 'node:path';
 import type { ExifData } from './types.js';
 import { parsePhotoDate } from './dates.js';
 
@@ -174,7 +175,37 @@ export async function readExif(filePath: string): Promise<ExifResult> {
   return { data };
 }
 
-export function formatExifWarnings(warnings: readonly ExifWarning[]): string {
+/**
+ * One warning per photo: sidecar generation and gallery loading both read
+ * the EXIF of a photo that just got its sidecar, and both report it.
+ */
+export function mergeExifWarnings(
+  warnings: readonly ExifWarning[],
+): readonly ExifWarning[] {
+  const byFile = new Map<string, string[]>();
+  for (const { filePath, issues } of warnings) {
+    const merged = byFile.get(filePath) ?? [];
+    for (const issue of issues) {
+      if (!merged.includes(issue)) merged.push(issue);
+    }
+    byFile.set(filePath, merged);
+  }
+  return [...byFile].map(([filePath, issues]) => ({ filePath, issues }));
+}
+
+/** What a normal build shows instead of the list: two lines. */
+export function exifSummaryLine(count: number): string {
+  return (
+    `\u26A0 ${String(count)} photo${count === 1 ? '' : 's'} with incomplete EXIF data (missing camera, lens or date).\n` +
+    '  List them with: `npm run build -- --with-warnings`.'
+  );
+}
+
+/** The full list; paths relative to `projectDir` when given. */
+export function formatExifWarnings(
+  warnings: readonly ExifWarning[],
+  projectDir?: string,
+): string {
   if (warnings.length === 0) return '';
 
   const lines = [
@@ -182,7 +213,9 @@ export function formatExifWarnings(warnings: readonly ExifWarning[]): string {
   ];
 
   for (const w of warnings) {
-    lines.push(`  - ${w.filePath} (${w.issues.join(', ')})`);
+    const path =
+      projectDir === undefined ? w.filePath : relative(projectDir, w.filePath);
+    lines.push(`  - ${path} (${w.issues.join(', ')})`);
   }
 
   lines.push(

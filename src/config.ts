@@ -62,8 +62,8 @@ function parseLanguage(value: unknown): string | undefined {
 }
 
 const LANGUAGE_NOTICE =
-  `No language set in site.yaml, falling back to "${DEFAULT_LANGUAGE}" as a default. ` +
-  'Add language: (en, de, de-CH, …) to declare the language of your texts.';
+  `No language set in site.yaml, falling back to "${DEFAULT_LANGUAGE}" as a default.\n` +
+  '  Add language: (en, de, de-CH, …) to declare the language of your texts.';
 
 const DEFAULT_SITE_CONFIG: SiteConfig = {
   base_url: 'http://localhost:3000',
