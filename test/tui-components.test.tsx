@@ -81,6 +81,50 @@ describe('PhotoList', () => {
     expect(lines[2]).toMatch(/●│$/u);
   });
 
+  it('shows file names instead of titles when asked', () => {
+    const { lastFrame } = render(
+      <PhotoList
+        targets={[
+          target('dune', 'land', 'Dune Morning'),
+          target('salt', 'land', 'Untitled'),
+        ]}
+        selected={0}
+        marks={['complete', 'missing']}
+        height={10}
+        filterLabel="all photos"
+        focused
+        showFilenames
+      />,
+    );
+    const out = lastFrame() ?? '';
+    expect(out).toMatch(/✓ dune\.jpg/u);
+    expect(out).toMatch(/· salt\.jpg/u);
+    expect(out).not.toContain('Dune Morning');
+    expect(out).not.toContain('Untitled');
+  });
+
+  it('shortens long file names in the middle, keeping the number', () => {
+    const { lastFrame } = render(
+      <PhotoList
+        targets={[
+          target('coma-photography-poly-00006', 'g'),
+          target('coma-photography-poly-00007', 'g'),
+        ]}
+        selected={0}
+        marks={['missing', 'pending']}
+        height={5}
+        filterLabel="all photos"
+        focused
+        width={30}
+        showFilenames
+      />,
+    );
+    const lines = (lastFrame() ?? '').split('\n');
+    for (const line of lines) expect(Array.from(line)).toHaveLength(30);
+    expect(lines[1]).toMatch(/· coma-photog…poly-00006\.jpg│$/u);
+    expect(lines[2]).toMatch(/…[^│]*-00007\.jpg ●│$/u);
+  });
+
   it('shows gallery headings when photos come from several galleries', () => {
     const { lastFrame } = render(
       <PhotoList
@@ -570,6 +614,7 @@ describe('KeyBar', () => {
       'p',
       'f',
       's',
+      'n',
       'g',
       'q',
     ]);
@@ -603,6 +648,7 @@ describe('KeyBar', () => {
       'u undo',
       'p copy previous',
       's sort',
+      'n names',
       'f filter',
       'q quit',
     ]) {

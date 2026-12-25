@@ -1,5 +1,6 @@
 import { Box, Text } from 'ink';
 import type { SidecarEditTarget } from '../sidecar-edit.js';
+import { shortenMiddle } from './shorten.js';
 
 export type PhotoMark = 'complete' | 'missing' | 'pending';
 
@@ -14,6 +15,8 @@ export interface PhotoListProps {
   readonly total?: number;
   readonly focused: boolean;
   readonly width?: number;
+  /** File names instead of titles (the `n` key). */
+  readonly showFilenames?: boolean;
 }
 
 type Row =
@@ -50,6 +53,7 @@ export function PhotoList({
   total,
   focused,
   width = 30,
+  showFilenames = false,
 }: PhotoListProps): React.JSX.Element {
   const rows = rowsFor(targets);
   const visible = Math.max(1, height);
@@ -79,7 +83,13 @@ export function PhotoList({
           }
           const t = targets[row.index];
           const mark = marks[row.index] ?? 'missing';
-          const label = t?.currentValues.title || t?.filename || '';
+          const labelWidth = Math.max(
+            1,
+            width - 4 - (mark === 'pending' ? 2 : 0),
+          );
+          const label = showFilenames
+            ? shortenMiddle(t?.filename ?? '', labelWidth)
+            : t?.currentValues.title || t?.filename || '';
           const isSelected = row.index === selected;
           return (
             <Box key={t?.sidecarPath ?? String(row.index)}>
@@ -91,10 +101,7 @@ export function PhotoList({
                 {MARK[mark]}{' '}
               </Text>
               {/* Exact width: inside the border, minus mark and ●. */}
-              <Box
-                width={Math.max(1, width - 4 - (mark === 'pending' ? 2 : 0))}
-                flexShrink={0}
-              >
+              <Box width={labelWidth} flexShrink={0}>
                 <Text inverse={isSelected} wrap="truncate">
                   {label}
                 </Text>

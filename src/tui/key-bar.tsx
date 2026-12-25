@@ -13,6 +13,7 @@ const HINTS = {
     { key: 'p', action: 'copy previous' },
     { key: 'f', action: 'filter' },
     { key: 's', action: 'sort' },
+    { key: 'n', action: 'names' },
     { key: 'g', action: 'galleries' },
     { key: 'q', action: 'quit' },
   ],

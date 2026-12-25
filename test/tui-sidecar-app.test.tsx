@@ -375,6 +375,29 @@ describe('SidecarApp', () => {
     expect(h.frame()).toMatch(/2 of 3 · oldest first/u);
   });
 
+  it('n switches the list between titles and file names', async () => {
+    const h = await start([
+      target('alpha', { title: 'Untitled' }),
+      target('beta', { title: 'Untitled' }),
+      target('gamma', COMPLETE),
+    ]);
+    expect(h.frame()).toContain('Done');
+    expect(h.frame()).not.toMatch(/│. beta\.jpg/u);
+    await press(h.stdin, 'n');
+    expect(h.frame()).toMatch(/│. alpha\.jpg/u);
+    expect(h.frame()).toMatch(/│. beta\.jpg/u);
+    expect(h.frame()).toMatch(/│. gamma\.jpg/u);
+    expect(h.frame()).not.toMatch(/│. Untitled/u);
+    await press(h.stdin, 'n');
+    expect(h.frame()).toMatch(/│. Untitled/u);
+    expect(h.frame()).not.toMatch(/│. beta\.jpg/u);
+  });
+
+  it('starts the info line under the preview with the file name', async () => {
+    const h = await start([target('alpha', { title: 'Untitled' })]);
+    expect(h.frame()).toContain('alpha.jpg · No EXIF data');
+  });
+
   it('starts with the sort it is given', async () => {
     const h = await start(
       [target('alpha', { title: 'Zebra' }), target('beta', { title: 'Apple' })],

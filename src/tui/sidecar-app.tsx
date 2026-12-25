@@ -155,6 +155,8 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
 
   const [filter, setFilter] = useState<Filter>(initialFilter);
   const [sort, setSort] = useState<SidecarSort>(initialSort);
+  // File names instead of titles in the list, for this session
+  const [showFilenames, setShowFilenames] = useState(false);
   const [order, setOrder] = useState<readonly number[]>([]);
   const [cursor, setCursor] = useState(0);
   const [focus, setFocus] = useState<Focus>('list');
@@ -407,6 +409,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
       else if (input === 'p') copyPrevious();
       else if (input === 'f') cycleFilter();
       else if (input === 's') cycleSort();
+      else if (input === 'n') setShowFilenames((shown) => !shown);
       else if (input === 'g') {
         void saveIndex(current).then(() => {
           setPhase('pick');
@@ -518,6 +521,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
           total={session.targets.length}
           focused={focus === 'list'}
           width={LIST_WIDTH}
+          showFilenames={showFilenames}
         />
         <Box flexDirection="column" width={rightWidth}>
           {target && values ? (
@@ -535,7 +539,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
               </Box>
               <Text dimColor wrap="truncate">
                 {' '}
-                {buildContextLine(target)}
+                {target.filename} · {buildContextLine(target)}
               </Text>
               <Box flexDirection="column" paddingLeft={1}>
                 <TextField
