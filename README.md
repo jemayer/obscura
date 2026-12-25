@@ -6,7 +6,7 @@
 
 [Project Homepage](https://obscura.md)
 
-![Screenshot of an example Obscura site](/docs/assets/demo-site-01.jpg)
+![Screenshot of the Obscura project homepage](/docs/assets/homepage-01.jpg)
 
 ## Why Obscura?
 
