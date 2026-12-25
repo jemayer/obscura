@@ -508,6 +508,16 @@ describe('newspaper theme', () => {
       );
     });
 
+    it('lets post photos break out evenly, clear of the facts column', async () => {
+      // The facts column sits 3rem to the right of the text; a 4rem
+      // breakout on both sides ran under its rule from 80em on
+      const css = await themeCss(site);
+      const wide = css.slice(css.indexOf('@media (min-width: 80em)'));
+      expect(wide).toMatch(
+        /\.np-post \.post-body \.photo-card\s*\{[^}]*margin-inline:\s*-1\.5rem;/u,
+      );
+    });
+
     it('shows tag and place pages as picture spreads', async () => {
       const $ = await page(site, 'tags/test/index.html');
       expect($('.np-kicker').first().text().trim()).toBe('Tag');
