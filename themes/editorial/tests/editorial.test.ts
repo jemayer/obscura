@@ -6,6 +6,7 @@
  */
 import { describe, it, expect, afterAll } from 'vitest';
 import { resolve } from 'node:path';
+import { runInNewContext } from 'node:vm';
 import { createRenderingEngine } from '../../../src/rendering.js';
 import type { SiteConfig } from '../../../src/types.js';
 import {
@@ -134,5 +135,33 @@ describe('editorial is untouched by the kiezkicker blog contents page', () => {
     const $ = await page(site, 'blog/index.html');
     expect($('.post-list__item')).toHaveLength(1);
     expect($('.post-list img')).toHaveLength(0);
+  });
+});
+
+describe('the layout script', () => {
+  it('runs without an error on a page without a photo grid', async () => {
+    const site = await buildFixtureWithTheme('editorial');
+    workDirs.push(site.workDir);
+    const $ = await page(site, 'blog/hello-world/index.html');
+    expect($('.gallery-grid')).toHaveLength(0);
+    const script = $('script')
+      .toArray()
+      .map((el) => $(el).text())
+      .find((text) => text.includes('gallery-layout'));
+    expect(script).toBeDefined();
+    // A page as the browser sees it, without a grid and no layout saved yet
+    const noop = (): void => undefined;
+    const browser = {
+      document: {
+        querySelector: () => null,
+        querySelectorAll: () => [],
+        addEventListener: noop,
+      },
+      window: { addEventListener: noop },
+      localStorage: { getItem: () => null, setItem: noop },
+    };
+    expect(() => {
+      runInNewContext(script ?? '', browser);
+    }).not.toThrow();
   });
 });

@@ -43,7 +43,7 @@
       <p><span class="np-post__label">Published</span> <time datetime="{{ post.frontmatter.date | isodate }}">{{ post.frontmatter.date | datereadable }}</time></p>
       <p><span class="np-post__label">Reading time</span> <span class="np-reading-time">{{ rt.reading_time(post) }}</span></p>
       {% if post.frontmatter.tags.length %}
-      <div class="post-list__tags"><span class="np-post__label">Tags</span> {% for tag in post.frontmatter.tags %}<a class="tag" href="{{ ('/tags/' + (tag | slugifytag) + '/') | url }}">{{ tag }}</a> {% endfor %}</div>
+      <div class="post-list__tags"><span class="np-post__label">Tags</span> {% for tag in post.frontmatter.tags %}{% if (tag | slugifytag) in tag_page_slugs %}<a class="tag" href="{{ ('/tags/' + (tag | slugifytag) + '/') | url }}">{{ tag }}</a>{% else %}<span class="tag">{{ tag }}</span>{% endif %} {% endfor %}</div>
       {% endif %}
     </aside>
     <div class="post-body np-prose np-post__text">

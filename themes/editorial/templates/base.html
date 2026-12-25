@@ -139,7 +139,9 @@
       }
 
       // Initialize all grids
-      var initial = saved || (document.querySelector('.gallery-grid[data-default-layout]') || {}).getAttribute('data-default-layout') || 'grid';
+      // Pages without a grid have no default layout (and nothing to lay out)
+      var defaultGrid = document.querySelector('.gallery-grid[data-default-layout]');
+      var initial = saved || (defaultGrid && defaultGrid.getAttribute('data-default-layout')) || 'grid';
 
       // Update toggle button active states
       function updateButtons(layout) {
