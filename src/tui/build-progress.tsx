@@ -3,13 +3,19 @@ import { ProgressBar, Spinner } from '@inkjs/ui';
 import type { BuildEvent, BuildReporter, BuildStage } from '../build-events.js';
 import type { BuildResult } from '../build.js';
 import { formatPrunedImages } from '../image-prune.js';
-import { createPlainReporter, summaryLine } from '../reporters/plain.js';
+import {
+  createPlainReporter,
+  summaryLine,
+  warningLines,
+} from '../reporters/plain.js';
 
 export interface BuildProgressProps {
   readonly events: readonly BuildEvent[];
   readonly result?: BuildResult;
   readonly clean: boolean;
   readonly projectDir: string;
+  /** List every photo with incomplete EXIF data (`--with-warnings`). */
+  readonly withWarnings?: boolean;
 }
 
 interface LogLine {
@@ -35,6 +41,7 @@ function logLines(
   events: readonly BuildEvent[],
   result: BuildResult | undefined,
   projectDir: string,
+  withWarnings: boolean,
 ): readonly LogLine[] {
   const relative = (text: string): string =>
     text.split(`${projectDir}/`).join('');
@@ -53,8 +60,16 @@ function logLines(
     }
   }
   if (result) {
+    // One empty line before the notices, the warnings and the summary
+    const gap = (): void => {
+      add(' ', 'info');
+    };
+    if (result.notices.length > 0) gap();
     for (const notice of result.notices) add(`ℹ ${notice}`, 'info');
-    for (const warning of result.warnings) add(warning, 'warn');
+    const warnings = warningLines(result, { withWarnings, projectDir });
+    if (warnings.length > 0) gap();
+    for (const warning of warnings) add(warning, 'warn');
+    gap();
     add(summaryLine(result), 'done');
   }
   return lines;
@@ -66,13 +81,14 @@ export function BuildProgress({
   result,
   clean,
   projectDir,
+  withWarnings = false,
 }: BuildProgressProps): React.JSX.Element {
   const running = runningStages(events);
   const lastPhoto = events
     .flatMap((e) => (e.type === 'photo' ? [e] : []))
     .at(-1);
   const imagesRunning = running.includes('images');
-  const lines = logLines(events, result, projectDir);
+  const lines = logLines(events, result, projectDir, withWarnings);
 
   return (
     <Box flexDirection="column">
@@ -124,7 +140,10 @@ export function BuildProgress({
  * log and summary stay in the scrollback. `finish`/`fail` resolve once Ink
  * has unmounted, so another Ink app can take the terminal next.
  */
-export function createLiveReporter(projectDir: string): BuildReporter {
+export function createLiveReporter(
+  projectDir: string,
+  options: { readonly withWarnings?: boolean } = {},
+): BuildReporter {
   const events: BuildEvent[] = [];
   let clean = false;
   let instance: ReturnType<typeof render> | undefined;
@@ -135,6 +154,7 @@ export function createLiveReporter(projectDir: string): BuildReporter {
         events={[...events]}
         clean={clean}
         projectDir={projectDir}
+        withWarnings={options.withWarnings === true}
         {...(result ? { result } : {})}
       />
     );

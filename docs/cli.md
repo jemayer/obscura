@@ -34,20 +34,38 @@ Removed 5 image files no longer used by any photo:
 Obscura — building site…
 
 Image cache: 28/28 photos skipped (unchanged)
+
 ✓ Built 42 pages, 28 photos in 210ms
 ```
 
-**With warnings** (e.g., missing EXIF data):
+**With warnings:** photos with incomplete EXIF data (no camera, lens or date in the file) are summed up in two short lines, so the output stays short even when many photos lack a lens entry:
+```
+Obscura — building site…
+
+Image cache: 28/28 photos skipped (unchanged)
+
+⚠ 3 photos with incomplete EXIF data (missing camera, lens or date).
+  List them with: `npm run build -- --with-warnings`.
+
+✓ Built 42 pages, 28 photos in 210ms
+```
+
+Other warnings (two tag spellings that share a URL, outdated photo addresses, image settings) are rare and each needs fixing, so they are always shown in full, under a `⚠ Warnings:` header.
+
+**`--with-warnings`** lists every photo with incomplete EXIF data and what it lacks:
 ```
 ⚠ Warnings:
 
 ⚠ Missing or corrupt EXIF data in 3 photos:
   - site/content/photos/mono/old-scan.jpg (no date, no camera info)
   - site/content/photos/street/phone-snap.jpg (no lens info)
+  - site/content/photos/street/screenshot.png (no EXIF data)
   Tip: fill in the missing fields in the corresponding sidecar YAML files.
 
 ✓ Built 42 pages, 28 photos in 1234ms
 ```
+
+`npm run validate` always shows the full list.
 
 **On error** (hard errors abort the build):
 ```

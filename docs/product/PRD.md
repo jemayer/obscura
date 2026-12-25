@@ -180,9 +180,9 @@ The active theme is set in `site/config/site.yaml`.
 | `{{< photo >}}` shortcode references a non-existent photo | **Hard error** — build fails |
 | Ambiguous shortcode slug (matches photos in multiple galleries) | **Hard error** — build fails |
 | Unsupported image file format in a gallery directory | **Hard error** — build fails with a message to export to a supported format |
-| Missing or corrupt EXIF data | **Warning** — build succeeds. Warning lists each affected file and the specific missing fields |
+| Missing or corrupt EXIF data | **Warning** — build succeeds. The build sums the affected photos up in one line; `--with-warnings` (and `npm run validate`) list each affected file and the specific missing fields |
 
-EXIF warning format:
+EXIF warning format (the list):
 
 ```
 ⚠ Missing or corrupt EXIF data in 3 photos:

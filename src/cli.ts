@@ -7,14 +7,15 @@ import { createLiveReporter } from './tui/build-progress.js';
 async function main(): Promise<void> {
   const projectDir = resolve(process.cwd());
   const clean = process.argv.includes('--clean');
+  const withWarnings = process.argv.includes('--with-warnings');
   const reporter = showsLiveProgress({
     isTTY: process.stdout.isTTY,
     columns: process.stdout.columns,
     rows: process.stdout.rows,
     env: process.env,
   })
-    ? createLiveReporter(projectDir)
-    : createPlainReporter();
+    ? createLiveReporter(projectDir, { withWarnings })
+    : createPlainReporter(console, { withWarnings, projectDir });
 
   reporter.start(clean);
   try {

@@ -73,6 +73,7 @@ describe('parseSidecarArgs', () => {
 const RESULT: BuildResult = {
   success: true,
   warnings: [],
+  exifWarnings: [],
   notices: [],
   pageCount: 1,
   photoCount: 1,

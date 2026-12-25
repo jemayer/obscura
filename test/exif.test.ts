@@ -4,8 +4,10 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import sharp from 'sharp';
 import {
+  exifSummaryLine,
   formatExifWarnings,
   formatShutterSpeed,
+  mergeExifWarnings,
   readExif,
 } from '../src/exif.js';
 import type { ExifWarning } from '../src/exif.js';
@@ -36,6 +38,43 @@ describe('formatExifWarnings', () => {
     ];
     const result = formatExifWarnings(warnings);
     expect(result).toContain('2 photos');
+  });
+
+  it('shows paths relative to the project when given', () => {
+    const result = formatExifWarnings(
+      [{ filePath: '/home/me/site/content/photos/a.jpg', issues: ['no date'] }],
+      '/home/me',
+    );
+    expect(result).toContain('  - site/content/photos/a.jpg (no date)');
+    expect(result).not.toContain('/home/me');
+  });
+});
+
+describe('exifSummaryLine', () => {
+  it('sums up the photos, with the command for the list on a second line', () => {
+    expect(exifSummaryLine(91)).toBe(
+      '⚠ 91 photos with incomplete EXIF data (missing camera, lens or date).\n' +
+        '  List them with: `npm run build -- --with-warnings`.',
+    );
+  });
+
+  it('says "photo" for one', () => {
+    expect(exifSummaryLine(1)).toMatch(/^⚠ 1 photo with incomplete/u);
+  });
+});
+
+describe('mergeExifWarnings', () => {
+  it('keeps one warning per photo, with the issues of both reports', () => {
+    expect(
+      mergeExifWarnings([
+        { filePath: '/p/a.jpg', issues: ['no lens info'] },
+        { filePath: '/p/b.jpg', issues: ['no date'] },
+        { filePath: '/p/a.jpg', issues: ['no lens info', 'no date'] },
+      ]),
+    ).toEqual([
+      { filePath: '/p/a.jpg', issues: ['no lens info', 'no date'] },
+      { filePath: '/p/b.jpg', issues: ['no date'] },
+    ]);
   });
 });
 
