@@ -31,7 +31,7 @@ In the editor: **↑↓** move between photos, **Tab** goes into the fields, **E
 │✓ Salt Flats                ││               [ photo preview ]              │
 │· ridge-at-dusk.jpg        ●││                                              │
 │· tidepool.jpg              │╰──────────────────────────────────────────────╯
-│· coastal-fog.jpg           │ FUJIFILM X-T5 · 2026-09-14 · 23mm · f/8 · 1/250s
+│· coastal-fog.jpg           │ ridge-at-dusk.jpg · FUJIFILM X-T5 · 2026-09-14 · 2…
 │                            │ Title     Ridge at dusk
 │                            │ Location  Dolomites
 │                            │ Caption   ▏
@@ -39,18 +39,18 @@ In the editor: **↑↓** move between photos, **Tab** goes into the fields, **E
 │all photos                24│ License   site default (© All Rights Reserved)
 ╰────────────────────────────╯
  Saved salt-flats.jpg
- ↑↓ photo · Tab fields · u undo · p copy previous · f filter · s sort · g galleries
- q quit
+ ↑↓ photo · Tab fields · u undo · p copy previous · f filter · s sort · n names
+ g galleries · q quit
 ```
 
 - **Header:** the gallery of the current photo, its position in the list (`3 of 24`), the [sort order](#sorting), and how many changes you can undo.
-- **Photo list** (left): one line per photo, its title or, until it has one, its file name. With several galleries open, the photos are grouped under gallery headings.
+- **Photo list** (left): one line per photo, its title or, until it has one, its file name; **n** shows [file names](#file-names) for all photos. With several galleries open, the photos are grouped under gallery headings.
   - `✓` title, location, caption and tags are all filled in
   - `·` at least one of them is missing
   - `●` changes on this photo that aren't saved yet
   - The bottom line names the filter and how many photos it shows (`missing caption   9 of 24`).
 - **Preview** (right): the photo, in the right proportions (see [Photo previews](#photo-previews)).
-- **EXIF line:** camera, date, lens, focal length, aperture, shutter speed; read-only.
+- **Info line:** the file name, then camera, date, lens, focal length, aperture, shutter speed; read-only. When the window is narrow, the end is cut off, never the file name.
 - **Fields:** title, location, caption, tags, license. The field you're in is highlighted.
 - **Status line:** what just happened: `Saved …`, `Using the existing spelling “Hamburg, Germany”`, `Could not save …`, `Undid the change to …`.
 - **Key bar:** the keys that work right now, keys in colour. It changes when you're in a field or in the tags, and wraps onto a second line when the window is narrow.
@@ -104,6 +104,12 @@ A photo you just completed stays in the list until you switch the filter, so it 
 Photos without a date (or title) come last, by file name. With several galleries open, each gallery is sorted on its own, under its heading. The cursor stays on the photo you're on. Filter and sort combine: **f** decides which photos are listed, **s** in what order. To start with an order: `--sort newest` (or `oldest`, `title`, `name`).
 
 The photo date is the `date` in the sidecar, which the build fills in from EXIF.
+
+## File names
+
+**n** in the photo list switches it between titles and file names, for all photos, until you press **n** again or quit. Handy when many photos share a title such as "Untitled", to find a particular file, or to see the order **by file name** sorts by. Names too long for the list are shortened in the middle (`coma-photog…poly-00006.jpg`), so the number at the end stays visible. The title itself doesn't change.
+
+The info line under the preview always starts with the file name of the photo you're on.
 
 ## Editing fields
 
@@ -251,6 +257,7 @@ npm run sidecar -- [options]
 | p | copy location and tags from the photo above |
 | f | next filter |
 | s | next sort order |
+| n | file names / titles in the list |
 | g | choose galleries |
 | q, Esc | save and quit |
 | Ctrl+C | save and quit, from anywhere |
