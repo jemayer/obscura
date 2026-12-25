@@ -15,4 +15,4 @@ Replace the README's top screenshot with the new project homepage and refresh th
 
 ## Summary of Changes
 
-The README now opens with a screenshot of the new project homepage (1800px JPEG, 172 KB) instead of the old demo site, whose image was removed. The sidecar editor screenshot shows the King's Cross tunnel photo, matching the homepage. It predates the n names key; a screenshot showing that key can follow.
+The README now opens with a screenshot of the new project homepage (1800px JPEG, 172 KB) instead of the old demo site, whose image was removed. The sidecar editor screenshot shows the King's Cross tunnel photo, matching the homepage. It also shows the n names key and the file name in the info line.
