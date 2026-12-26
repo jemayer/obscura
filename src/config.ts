@@ -35,6 +35,7 @@ const VALID_SOCIAL_PLATFORMS: readonly string[] = [
   'mastodon',
   'pixelfed',
   'glass',
+  'obscura',
 ];
 
 /**

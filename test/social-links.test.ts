@@ -32,8 +32,9 @@ describe('parseSocialLinks', () => {
       { platform: 'mastodon', url: 'https://example.com/6' },
       { platform: 'pixelfed', url: 'https://example.com/7' },
       { platform: 'glass', url: 'https://example.com/8' },
+      { platform: 'obscura', url: 'https://example.com/9' },
     ]);
-    expect(links).toHaveLength(8);
+    expect(links).toHaveLength(9);
   });
 
   it('drops entries with unrecognised platform', () => {
