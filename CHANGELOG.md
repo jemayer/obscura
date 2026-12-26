@@ -1,5 +1,52 @@
 # Changelog
 
+## 0.4.1 — 2026-12-26
+
+**Obscura has a homepage: [obscura.md](https://obscura.md).** What Obscura is, how to get started, its features and a blog, all in one place.
+
+This release is small: a quieter build, a clear message when dependencies are missing, file names in the sidecar editor, and fixes for the Newspaper and Editorial themes.
+
+### Upgrading from 0.4.0
+
+- No new dependencies and no clean build needed: pull, then `npm run build`. Images are taken from the cache, and your sidecar files are not changed.
+
+### Quieter build output
+
+`npm run build` no longer lists every photo with incomplete EXIF data. One line says how many there are:
+
+```
+⚠ 91 photos with incomplete EXIF data (missing camera, lens or date).
+  List them with: `npm run build -- --with-warnings`.
+```
+
+`npm run build -- --with-warnings` lists them, with what each one lacks. See [CLI](docs/cli.md).
+
+### Missing dependencies
+
+Every npm script now checks first that all dependencies are installed. Forgot `npm install` after an update? Instead of dozens of TypeScript errors, you get one line that names the missing packages and tells you what to do:
+
+```
+✗ Some dependencies are missing (ink, react) — run `npm install` first.
+```
+
+### File names in the sidecar editor
+
+Photos without a title show their file name in the list, and **n** switches the whole list between titles and file names. Handy when many photos share a title such as "Untitled", or to find a particular file. See [File names](docs/sidecar-editor.md#file-names).
+
+### Fixes
+
+- **Newspaper:** on blog posts, wide photos no longer run into the facts column at some window widths.
+- **Newspaper:** tags used only by blog posts no longer link to a tag page that doesn't exist (tag pages are built from photo tags).
+- **Editorial:** pages without a photo grid no longer cause a script error in the browser console.
+
+### For theme authors
+
+- New template global `tag_page_slugs`: the slugs of all tags that have a tag page. Link a post tag only when `(tag | slugifytag) in tag_page_slugs`. See [Theming](docs/theming.md).
+
+### Known issue: `npm audit`
+
+Unchanged since 0.4.0: `npm audit` reports 5 high-severity findings in `domutils`, a dependency of `cheerio`, used only by `npm run recover`. Obscura will update as soon as the upstream fix is released.
+
 ## 0.4.0 — 2026-12-23
 
 A new sidecar editor: full-screen, with a preview of each photo, autosave and undo, and ways to find what's still missing. Plus live progress for `npm run build` and shorter camera names.
