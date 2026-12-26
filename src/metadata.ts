@@ -7,25 +7,26 @@ import { parsePhotoDate } from './dates.js';
 
 /**
  * A sidecar as YAML parsed it. The text fields are `unknown`: YAML reads
- * `title: 1984` or `tags: [2024]` as numbers, so they are turned into
- * strings here, once, before anything else sees them (obscura-c51x).
+ * `title: 1984`, `lens: 50` or `tags: [2024]` as numbers, so they are turned
+ * into strings here, once, before anything else sees them (obscura-c51x,
+ * obscura-m1r2).
  */
 interface RawSidecar {
   title?: unknown;
   date?: string | Date;
-  camera?: string;
-  lens?: string;
+  camera?: unknown;
+  lens?: unknown;
   focal_length?: number;
   iso?: number;
   aperture?: number;
-  shutter_speed?: string;
+  shutter_speed?: unknown;
   gps_lat?: number;
   gps_lon?: number;
   location?: unknown;
   caption?: unknown;
   photographer?: unknown;
   tags?: unknown;
-  license?: string;
+  license?: unknown;
 }
 
 function isSidecar(value: unknown): value is RawSidecar {
@@ -63,8 +64,9 @@ function textList(value: unknown): readonly string[] {
   });
 }
 
+/** Blank text (empty or only spaces) counts as not given. */
 function nonEmpty(value: string | undefined): string | undefined {
-  if (value === undefined || value === '') return undefined;
+  if (value === undefined || value.trim() === '') return undefined;
   return value;
 }
 
@@ -75,8 +77,8 @@ export function mergeMetadata(
   defaultPhotographer: string = '',
 ): PhotoMetadata {
   const sidecarDate = parsePhotoDate(sidecar?.date);
-  const sidecarCamera = sidecar ? nonEmpty(sidecar.camera) : undefined;
-  const sidecarLens = sidecar ? nonEmpty(sidecar.lens) : undefined;
+  const sidecarCamera = sidecar ? nonEmpty(text(sidecar.camera)) : undefined;
+  const sidecarLens = sidecar ? nonEmpty(text(sidecar.lens)) : undefined;
 
   const result: {
     title: string;
@@ -99,7 +101,7 @@ export function mergeMetadata(
     location: text(sidecar?.location) ?? '',
     caption: text(sidecar?.caption) ?? '',
     tags: textList(sidecar?.tags),
-    license: nonEmpty(sidecar?.license) ?? defaultLicense,
+    license: nonEmpty(text(sidecar?.license)) ?? defaultLicense,
     photographer:
       nonEmpty(text(sidecar?.photographer)) ??
       exif.photographer ??
@@ -117,7 +119,8 @@ export function mergeMetadata(
   const focal_length = sidecar?.focal_length ?? exif.focal_length;
   const iso = sidecar?.iso ?? exif.iso;
   const aperture = sidecar?.aperture ?? exif.aperture;
-  const shutter_speed = nonEmpty(sidecar?.shutter_speed) ?? exif.shutter_speed;
+  const shutter_speed =
+    nonEmpty(text(sidecar?.shutter_speed)) ?? exif.shutter_speed;
   const gps_lat = sidecar?.gps_lat ?? exif.gps_lat;
   const gps_lon = sidecar?.gps_lon ?? exif.gps_lon;
 
