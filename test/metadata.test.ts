@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { mergeMetadata } from '../src/metadata.js';
@@ -335,6 +335,43 @@ describe('sidecar values YAML reads as numbers (obscura-c51x)', () => {
     expect(result.tags).toEqual(['2024', 'berlin', '3.5']);
   });
 
+  it('arrive as text for camera, lens, shutter speed and license (obscura-m1r2)', () => {
+    const result = mergeMetadata(
+      {},
+      { camera: 5, lens: 50, shutter_speed: 2, license: 4 },
+    );
+    expect(result.camera).toBe('5');
+    expect(result.lens).toBe('50');
+    expect(result.shutter_speed).toBe('2');
+    expect(result.license).toBe('4');
+  });
+
+  it('count blank values as missing', () => {
+    const result = mergeMetadata(
+      { camera: 'EXIF Cam', lens: 'EXIF Lens' },
+      {
+        camera: '  ',
+        lens: '   ',
+        license: ' ',
+        photographer: ' ',
+        shutter_speed: ' ',
+      },
+      'CC-BY-4.0',
+      'Site Owner',
+    );
+    expect(result.camera).toBe('EXIF Cam');
+    expect(result.lens).toBe('EXIF Lens');
+    expect(result.license).toBe('CC-BY-4.0');
+    expect(result.photographer).toBe('Site Owner');
+    expect(result.shutter_speed).toBeUndefined();
+  });
+
+  it('ignores lists and maps', () => {
+    const result = mergeMetadata({}, { lens: ['a', 'b'], camera: { x: 1 } });
+    expect(result.camera).toBeUndefined();
+    expect(result.lens).toBeUndefined();
+  });
+
   describe('in a build', () => {
     let site: FixtureBuild;
 
@@ -350,6 +387,7 @@ describe('sidecar values YAML reads as numbers (obscura-c51x)', () => {
             sidecar,
             yaml
               .replace(/^title: .*$/mu, 'title: 1984')
+              .replace(/^camera: .*$/mu, 'camera: 5\nlens: 50')
               .replace(/^ {2}- test$/mu, '  - 2024'),
           );
         },
@@ -360,11 +398,21 @@ describe('sidecar values YAML reads as numbers (obscura-c51x)', () => {
       await removeWorkDir(site.workDir);
     });
 
-    it('builds, with a page for the numeric tag', () => {
+    it('builds, with a page for the numeric tag and a numeric lens', () => {
       expect(site.result.success).toBe(true);
       expect(existsSync(resolve(site.distDir, 'tags/2024/index.html'))).toBe(
         true,
       );
+    });
+
+    it('shows the numeric camera and lens on the photo page', async () => {
+      const page = readdirSync(site.distDir, { recursive: true })
+        .map(String)
+        .find((f) => /test-photo[\\/]index\.html$/u.test(f));
+      expect(page).toBeDefined();
+      const html = await readFile(resolve(site.distDir, page ?? ''), 'utf8');
+      expect(html).toContain('<span class="photo-meta__value">5</span>');
+      expect(html).toContain('<span class="photo-meta__value">50</span>');
     });
   });
 });
