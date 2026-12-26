@@ -38,7 +38,7 @@ Image cache: 28/28 photos skipped (unchanged)
 ✓ Built 42 pages, 28 photos in 210ms
 ```
 
-**With warnings:** photos with incomplete EXIF data (no camera, lens or date in the file) are summed up in two short lines, so the output stays short even when many photos lack a lens entry:
+**With warnings:** photos with incomplete EXIF data (no camera, lens or date, neither in the file nor in its sidecar) are summed up in two short lines, so the output stays short even when many photos lack a lens entry:
 ```
 Obscura — building site…
 
@@ -64,6 +64,8 @@ Other warnings (two tag spellings that share a URL, outdated photo addresses, im
 
 ✓ Built 42 pages, 28 photos in 1234ms
 ```
+
+A photo drops off the list once its sidecar fills the missing fields, for example `lens:` for a camera that writes no lens into its files.
 
 `npm run validate` always shows the full list.
 

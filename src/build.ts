@@ -125,8 +125,7 @@ export async function build(
 
   // -- 5. Generate sidecars for photos without them --
   await stage(emit, 'sidecars', async () => {
-    const sidecarResult = await generateAllSidecars(photosDir, gallerySlugs);
-    exifWarnings.push(...sidecarResult.warnings);
+    await generateAllSidecars(photosDir, gallerySlugs);
   });
 
   const { slugIndex, galleriesWithContent, galleryIndexContent } = await stage(

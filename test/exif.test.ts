@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import sharp from 'sharp';
 import {
   exifSummaryLine,
+  exifWarningAfterMerge,
   formatExifWarnings,
   formatShutterSpeed,
   mergeExifWarnings,
@@ -186,5 +187,57 @@ describe('readExif', () => {
     const result = await readExif(resolve(dir, 'nope.jpg'));
     expect(result.data).toEqual({});
     expect(result.warning?.issues).toContain('corrupt EXIF');
+  });
+});
+
+describe('exifWarningAfterMerge', () => {
+  const date = new Date('2024-05-01T00:00:00Z');
+  const full = { date, camera: 'Test Cam', lens: 'Test Lens' };
+
+  it('drops the warning when the sidecar fills the lens', () => {
+    expect(
+      exifWarningAfterMerge(
+        'a.jpg',
+        { filePath: 'a.jpg', issues: ['no lens info'] },
+        full,
+      ),
+    ).toBeUndefined();
+  });
+
+  it('lists what is still missing after the merge', () => {
+    expect(
+      exifWarningAfterMerge(
+        'a.jpg',
+        {
+          filePath: 'a.jpg',
+          issues: ['no date', 'no camera info', 'no lens info'],
+        },
+        { camera: 'X' },
+      ),
+    ).toEqual({ filePath: 'a.jpg', issues: ['no date', 'no lens info'] });
+  });
+
+  it('keeps the no EXIF data label while anything is missing', () => {
+    expect(
+      exifWarningAfterMerge(
+        'a.jpg',
+        { filePath: 'a.jpg', issues: ['no EXIF data'] },
+        { date },
+      ),
+    ).toEqual({ filePath: 'a.jpg', issues: ['no EXIF data'] });
+  });
+
+  it('drops a corrupt EXIF warning once the sidecar fills everything', () => {
+    expect(
+      exifWarningAfterMerge(
+        'a.jpg',
+        { filePath: 'a.jpg', issues: ['corrupt EXIF'] },
+        full,
+      ),
+    ).toBeUndefined();
+  });
+
+  it('gives no warning for a complete file', () => {
+    expect(exifWarningAfterMerge('a.jpg', undefined, full)).toBeUndefined();
   });
 });

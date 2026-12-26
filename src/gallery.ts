@@ -1,7 +1,7 @@
 import { readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import type { Gallery, GalleryEntry, Photo } from './types.js';
-import { readExif } from './exif.js';
+import { exifWarningAfterMerge, readExif } from './exif.js';
 import type { ExifWarning } from './exif.js';
 import { loadAndMergeMetadata } from './metadata.js';
 import { isPhotoFile } from './sidecar.js';
@@ -36,16 +36,22 @@ async function loadPhotosForGallery(
     const slug = slugIndex.register(gallerySlug, entry, sourcePath);
 
     const exifResult = await readExif(sourcePath);
-    if (exifResult.warning) {
-      warnings.push(exifResult.warning);
-    }
-
     const metadata = await loadAndMergeMetadata(
       sourcePath,
       exifResult.data,
       defaultLicense,
       defaultPhotographer,
     );
+
+    // Warn only about what the site still lacks once the sidecar is merged
+    const warning = exifWarningAfterMerge(
+      sourcePath,
+      exifResult.warning,
+      metadata,
+    );
+    if (warning) {
+      warnings.push(warning);
+    }
 
     photos.push({
       slug,

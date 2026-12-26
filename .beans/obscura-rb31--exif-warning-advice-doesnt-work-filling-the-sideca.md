@@ -1,10 +1,11 @@
 ---
 # obscura-rb31
 title: 'EXIF warning advice doesn''t work: filling the sidecar keeps the warning'
-status: todo
+status: completed
 type: bug
+priority: normal
 created_at: 2026-12-26T14:54:46Z
-updated_at: 2026-12-26T14:54:46Z
+updated_at: 2026-12-26T15:38:36Z
 ---
 
 ## Problem
@@ -20,6 +21,14 @@ Reproduced 2026-12-26 on the example site: `sample-02` (RICOH GR III, which writ
 
 ## Todo
 
-- [ ] Decide which side changes
-- [ ] Test: a photo without LensModel but with `lens` in its sidecar
-- [ ] Update docs/cli.md (warnings section) if behaviour changes
+- [x] Decide which side changes
+- [x] Test: a photo without LensModel but with `lens` in its sidecar
+- [x] Update docs/cli.md (warnings section) if behaviour changes
+
+## Summary of Changes
+
+- A photo is warned about for incomplete EXIF only when date, camera or lens is missing from both the file and its sidecar, so the tip "fill in the missing fields in the corresponding sidecar YAML files" works. Wording unchanged; files without usable EXIF keep their `no EXIF data` / `corrupt EXIF` label while anything is missing.
+- The check runs in gallery loading on the merged metadata (`exifWarningAfterMerge` in src/exif.ts): no extra reads. Sidecar generation no longer reports EXIF warnings (one EXIF read fewer for new photos). `npm run validate` follows automatically.
+- Side effect: a placeholder EXIF date (0000:00:00, 1970-01-01) now counts as missing, as it already did on the site.
+- Example site: `sample-02` had a blank `lens:`; filled with the GR III's fixed lens, so a fresh init builds without an EXIF warning.
+- Tests: unit tests for the decision, gallery tests (no EXIF + full/partial sidecar, real EXIF without lens + sidecar lens), build test. Docs: docs/cli.md, PRD.
