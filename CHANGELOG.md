@@ -1,8 +1,65 @@
 # Changelog
 
+## 0.4.2 — 2026-12-26
+
+A richer example site, a "made with Obscura" social link, and fixes that make the first build and your posts less fussy: EXIF warnings respect your sidecars, shortcodes take file names, and odd sidecar values no longer break the build.
+
+### Upgrading from 0.4.1
+
+- No new dependencies and no clean build needed: pull, `npm install`, then `npm run build`. Images are taken from the cache, and your sidecar files are not changed.
+- The number of photos with incomplete EXIF data may change. Photos whose sidecar fills in the missing camera, lens or date are no longer counted; a placeholder date in the file (`0000:00:00`, 1970-01-01) now counts as missing.
+- `photographer: " "` (only spaces) in a sidecar no longer hides the default photographer. To hide the photographer, leave it out of `photo_display_fields` and `lightbox_display_fields`.
+
+### EXIF warnings respect your sidecars
+
+The build tip "fill in the missing fields in the corresponding sidecar YAML files" now works: a photo is listed only when camera, lens or date is missing from both the file and its sidecar. Typical case: fixed-lens cameras that write no lens into their files, with `lens:` filled in the sidecar. `npm run validate` follows the same rule. See [CLI](docs/cli.md).
+
+### Shortcodes take file names
+
+A photo shortcode no longer needs the photo's slug. The file name as it is in your folder works too, in any case and with or without the extension:
+
+```
+{{< photo "usa/LIMG_8634.jpg" >}}   same photo as   {{< photo "usa/limg-8634" >}}
+```
+
+The same goes for `hero_image` in `site.yaml`. A photo that doesn't exist, or a bare name found in two galleries, still fails the build. See [Photo shortcode](docs/content-model.md#photo-shortcode).
+
+### "Made with Obscura" social link
+
+New social link platform `obscura`, shown with the Obscura mark in all three themes. It is a credit, not your profile: it has no `rel="me"`, and screen readers announce it as "Made with Obscura".
+
+```yaml
+social_links:
+  - platform: obscura
+    url: https://obscura.md
+```
+
+`npm run recover` recognises links to obscura.md and restores them as this platform. See [Social links](docs/content-model.md#site-configuration--social-links).
+
+### A richer example site
+
+`npm run init` now starts you off with more to look at: a second gallery (`usa`, eight photos), captions for every photo, three short posts, and links to Obscura on GitHub and [obscura.md](https://obscura.md) in the footer. A fresh `npm run init && npm run build` shows no warnings. The example photos are all rights reserved: see [PHOTOS-LICENSE.md](examples/default-site/PHOTOS-LICENSE.md).
+
+### Fixes
+
+- A number for `camera` or `lens` in a sidecar (`lens: 50`) no longer crashes the build; it is shown as written, like titles and tags. The same goes for `shutter_speed` and `license`. Values of only spaces count as empty.
+- Shortcodes with names that Markdown escapes (`Black & White.jpg`) render their photo card.
+
+### For theme authors
+
+- Social links can now have the platform `obscura`. A theme that overrides `partials/social-icons.html` needs an icon for it, or shows an empty link. The built-in themes leave `rel="me"` off this link.
+
+### Dependencies
+
+- Minor updates within the existing version ranges, among them `yaml` 2.9, `prettier` 3.10 and `@clack/prompts` 1.9.
+
+### Known issue: `npm audit`
+
+Unchanged since 0.4.0: `npm audit` reports 5 high-severity findings in `domutils`, a dependency of `cheerio`, used only by `npm run recover`. Building your site is not affected. Obscura will update as soon as the upstream fix is released.
+
 ## 0.4.1 — 2026-12-26
 
-**Obscura has a homepage: [obscura.md](https://obscura.md).** What Obscura is, how to get started, its features and a blog, all in one place.
+**Obscura has a homepage: [obscura.md](https://obscura.md).** What Obscura is, how to get started and what it can do, all in one place.
 
 This release is small: a quieter build, a clear message when dependencies are missing, file names in the sidecar editor, and fixes for the Newspaper and Editorial themes.
 
