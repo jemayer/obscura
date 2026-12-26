@@ -110,3 +110,5 @@ Contributions are welcome! See **[CONTRIBUTING.md](CONTRIBUTING.md)** for setup,
 ## License
 
 [MIT](LICENSE)
+
+The example photos in `examples/` are not part of the MIT License: they are © Jens Comiotto-Mayer, all rights reserved. Replace them with your own before you publish. See [PHOTOS-LICENSE.md](examples/default-site/PHOTOS-LICENSE.md).

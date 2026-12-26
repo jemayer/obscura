@@ -1,7 +1,12 @@
 galleries:
   - slug: sample
     title: Sample Gallery
-    description: A sample gallery to demonstrate the structure of the galleries configuration. Adjiust the content as needed!
+    description: A sample gallery to demonstrate the structure of the galleries configuration. Adjust the content as needed!
+    listed: true
+
+  - slug: usa
+    title: United States of America
+    description: One trip, two extremes. The mountains and meadows of Wyoming, then the canyons of Manhattan.
     listed: true
 
   - slug: post-assets

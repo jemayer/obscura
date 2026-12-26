@@ -61,13 +61,13 @@ const ALL = [
 ];
 
 const photo: CaptionData = {
-  title: 'Antifa Area',
+  title: 'Spiral',
   location: 'Hamburg, Germany',
   camera: 'Canon AE-1',
   date: '2021-06-06',
   photographer: 'Jens Mayer',
   license: 'CC-BY-4.0',
-  permalink: '/photography/sample/antifa-area/',
+  permalink: '/photography/sample/spiral/',
 };
 
 describe('kiezkicker lightbox caption', () => {
@@ -75,7 +75,7 @@ describe('kiezkicker lightbox caption', () => {
 
   it('shows every chosen field on wider screens', () => {
     const html = caption(photo, ALL, false);
-    expect(html).toContain('Antifa Area');
+    expect(html).toContain('Spiral');
     expect(html).toContain('Hamburg, Germany');
     expect(html).toContain('Canon AE-1');
     expect(html).toContain('2021-06-06');
@@ -86,11 +86,11 @@ describe('kiezkicker lightbox caption', () => {
 
   it('shows only the title and the details link on phones', () => {
     expect(caption(photo, ALL, true)).toBe(
-      '<span class="pswp-caption__title">Antifa Area</span>' +
-        '<a class="pswp-caption__link" href="/photography/sample/antifa-area/">View details &rarr;</a>',
+      '<span class="pswp-caption__title">Spiral</span>' +
+        '<a class="pswp-caption__link" href="/photography/sample/spiral/">View details &rarr;</a>',
     );
-    expect(caption({ title: 'Antifa Area' }, ALL, true)).toBe(
-      '<span class="pswp-caption__title">Antifa Area</span>',
+    expect(caption({ title: 'Spiral' }, ALL, true)).toBe(
+      '<span class="pswp-caption__title">Spiral</span>',
     );
     expect(caption({ location: 'Hamburg' }, ALL, true)).toBe('');
   });

@@ -19,10 +19,17 @@ The shortcode pulls in the photo as a styled card with its metadata. You can use
 
 ## What's Next
 
-1. Replace these sample photos with your own
-2. Edit `site/config/site.yaml` to set your site title and URL
-3. Create your galleries in `site/config/galleries.yaml`
-4. Write blog posts in `site/content/posts/`
-5. Run `npm run build` and deploy
+1. Replace the sample photos in both galleries, `sample` and `usa`, with your own.
+2. Edit `site/config/site.yaml` to set your site title and URL.
+3. Create your galleries in `site/config/galleries.yaml`.
+4. Write blog posts in `site/content/posts/`.
+5. Run `npm run build`.
+6. Deploy.
+
+While you work, `npm run dev` serves your site at [localhost:3000](http://localhost:3000/) and rebuilds it every time you change a file. Reload the page to see the result.
+
+You may also try out other themes by setting `theme:` in `site/config/site.yaml` to `editorial` (the default), `kiezkicker` or `newspaper`. Then rebuild and see which one suits your photos best.
 
 Check out the [Getting Started guide](https://github.com/jemayer/obscura/blob/main/docs/getting-started.md) for more details. Happy shooting.
+
+_Please remember: All images are © Jens Comiotto-Mayer (all rights reserved) and only here to show how things work. Give your own shots a home they deserve!_
