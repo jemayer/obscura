@@ -23,6 +23,7 @@ import {
 import {
   encodeUrlPath,
   legacySlugify,
+  normalizeReference,
   slugifyLocation,
   slugifyTag,
 } from './slugs.js';
@@ -291,7 +292,8 @@ export function selectHeroImage(
   // Configured hero image: look up by "gallery-slug/photo-slug"
   if (heroImageConfig) {
     const photoIndex = buildPhotoIndex(galleries);
-    const entry = photoIndex.get(heroImageConfig);
+    // Same rules as SlugIndex.resolve: the file name works too (obscura-zvsy)
+    const entry = photoIndex.get(normalizeReference(heroImageConfig));
     if (entry) return entry;
   }
 
@@ -733,6 +735,25 @@ function buildPhotoIndex(
 /**
  * Replace {{< photo "slug" >}} shortcodes in rendered HTML with photo cards.
  */
+/** Undo the escaping Markdown applies to text: `&`, `<`, `>`, quotes. */
+function unescapeHtml(text: string): string {
+  return text.replace(
+    /&(?:#x([0-9a-f]+)|#(\d+)|(amp|lt|gt|quot|apos));/giu,
+    (entity, hex?: string, dec?: string, name?: string) => {
+      if (hex !== undefined) return String.fromCodePoint(parseInt(hex, 16));
+      if (dec !== undefined) return String.fromCodePoint(Number(dec));
+      const named: Record<string, string> = {
+        amp: '&',
+        lt: '<',
+        gt: '>',
+        quot: '"',
+        apos: "'",
+      };
+      return named[(name ?? '').toLowerCase()] ?? entity;
+    },
+  );
+}
+
 function replaceShortcodes(
   html: string,
   photoIndex: Map<string, { photo: Photo; gallery: Gallery }>,
@@ -742,15 +763,18 @@ function replaceShortcodes(
   const parts = html.split(
     /(<pre[\s>][\s\S]*?<\/pre>|<code[\s>][\s\S]*?<\/code>)/g,
   );
+  // The name may contain characters Markdown escapes ("Black & White.jpg"
+  // arrives as "Black &#x26; White.jpg"), so match up to the closing quote
   const shortcodeRe =
-    /(?:<p>)?\{\{(?:&lt;|&#x3C;)\s*photo\s+(?:&quot;|&#x22;|")([^"&]+)(?:&quot;|&#x22;|")\s*(?:&gt;|&#x3E;|>)\}\}(?:<\/p>)?/g;
+    /(?:<p>)?\{\{(?:&lt;|&#x3C;)\s*photo\s+(?:&quot;|&#x22;|")((?:(?!&quot;|&#x22;|").)+?)(?:&quot;|&#x22;|")\s*(?:&gt;|&#x3E;|>)\}\}(?:<\/p>)?/g;
 
   const result = parts.map((part, i) => {
     // Odd-indexed parts are <pre>/<code> blocks — leave them alone
     if (i % 2 === 1) return part;
-    return part.replace(shortcodeRe, (_match, slug: string) => {
-      const entry = photoIndex.get(slug);
-      if (!entry) return `<!-- photo not found: ${slug} -->`;
+    return part.replace(shortcodeRe, (_match, escaped: string) => {
+      const slug = unescapeHtml(escaped);
+      const entry = photoIndex.get(normalizeReference(slug));
+      if (!entry) return `<!-- photo not found: ${escaped} -->`;
       return renderPhotoCard(entry.photo, entry.gallery, basePath);
     });
   });

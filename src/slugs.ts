@@ -1,5 +1,6 @@
 import { extname, basename } from 'node:path';
 import { createHash } from 'node:crypto';
+import { isPhotoFile } from './sidecar.js';
 
 // German transliteration first (Obscura's main audience): Köln → koeln,
 // Straße → strasse. Applied after lowercasing, so Ä/Ö/Ü/ẞ are covered too.
@@ -120,6 +121,19 @@ export function namespacedSlug(gallerySlug: string, filename: string): string {
   return `${gallerySlug}/${slugifyFilename(filename)}`;
 }
 
+/**
+ * A photo reference as a slug: the photo part may be a file name, so it goes
+ * through the slug rules, without a photo extension; the gallery part is a
+ * folder name from galleries.yaml and stays as written.
+ */
+export function normalizeReference(reference: string): string {
+  const cut = reference.lastIndexOf('/');
+  const gallery = cut === -1 ? '' : reference.slice(0, cut + 1);
+  const photo = reference.slice(cut + 1);
+  const name = isPhotoFile(photo) ? basename(photo, extname(photo)) : photo;
+  return gallery + slugify(name);
+}
+
 export class SlugIndex {
   /** Full namespaced slug → source file path */
   private readonly fullSlugs = new Map<string, string>();
@@ -168,18 +182,21 @@ export class SlugIndex {
   }
 
   /**
-   * Resolve a slug reference (from a shortcode).
+   * Resolve a slug reference (from a shortcode or `hero_image`).
    * Accepts either a full namespaced slug or a bare photo slug, current or
    * pre-ADR-019 (outdated slugs are recorded, see `outdatedSlugWarnings`).
+   * The photo part may also be its file name (`usa/LIMG_8634.jpg`): it goes
+   * through the same slug rules (obscura-zvsy).
    * Throws on non-existent or ambiguous bare slugs.
    */
-  resolve(slug: string): string {
+  resolve(reference: string): string {
+    const slug = normalizeReference(reference);
     // Full namespaced slug
     if (slug.includes('/')) {
       if (this.fullSlugs.has(slug)) return slug;
       const current = this.legacyFullSlugs.get(slug);
       if (current === undefined) {
-        throw new Error(`Photo not found: "${slug}"`);
+        throw new Error(`Photo not found: "${reference}"`);
       }
       this.usedLegacySlugs.set(slug, current);
       return current;
@@ -188,31 +205,31 @@ export class SlugIndex {
     // Bare slug — check for ambiguity
     const galleries = this.bareSlugs.get(slug);
     if (!galleries || galleries.length === 0) {
-      return this.resolveLegacyBare(slug);
+      return this.resolveLegacyBare(slug, reference);
     }
     if (galleries.length > 1) {
       const locations = galleries.map((g) => `${g}/${slug}`).join(', ');
       throw new Error(
-        `Ambiguous photo slug "${slug}" — exists in multiple galleries: ${locations}. Use the full namespaced slug instead.`,
+        `Ambiguous photo slug "${reference}" — exists in multiple galleries: ${locations}. Use the full namespaced slug instead.`,
       );
     }
     const gallery = galleries[0];
     if (!gallery) {
-      throw new Error(`Photo not found: "${slug}"`);
+      throw new Error(`Photo not found: "${reference}"`);
     }
     return `${gallery}/${slug}`;
   }
 
-  private resolveLegacyBare(slug: string): string {
+  private resolveLegacyBare(slug: string, reference: string): string {
     const targets = this.legacyBareSlugs.get(slug) ?? [];
     if (targets.length > 1) {
       throw new Error(
-        `Ambiguous photo slug "${slug}" — exists in multiple galleries: ${targets.join(', ')}. Use the full namespaced slug instead.`,
+        `Ambiguous photo slug "${reference}" — exists in multiple galleries: ${targets.join(', ')}. Use the full namespaced slug instead.`,
       );
     }
     const current = targets[0];
     if (current === undefined) {
-      throw new Error(`Photo not found: "${slug}"`);
+      throw new Error(`Photo not found: "${reference}"`);
     }
     this.usedLegacySlugs.set(slug, current);
     return current;

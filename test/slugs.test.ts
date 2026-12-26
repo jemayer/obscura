@@ -231,3 +231,55 @@ describe('URL path encoding', () => {
     expect(decodeUrlSegment('100%')).toBe('100%');
   });
 });
+
+describe('SlugIndex — file names in references (obscura-zvsy)', () => {
+  function makeIndex(): SlugIndex {
+    const index = new SlugIndex();
+    index.register('usa', 'L1005554.jpg', '/p/usa/L1005554.jpg');
+    index.register('usa', 'LIMG_8634.jpg', '/p/usa/LIMG_8634.jpg');
+    index.register('city', 'Köln Dom.jpg', '/p/city/Köln Dom.jpg');
+    index.register('a', 'IMG_0001.jpg', '/p/a/IMG_0001.jpg');
+    index.register('b', 'IMG_0001.jpg', '/p/b/IMG_0001.jpg');
+    index.register('g', 'v1.2 draft.jpg', '/p/g/v1.2 draft.jpg');
+    return index;
+  }
+
+  it('accepts upper case', () => {
+    expect(makeIndex().resolve('usa/L1005554')).toBe('usa/l1005554');
+  });
+
+  it('accepts underscores and a photo extension in any case', () => {
+    const index = makeIndex();
+    expect(index.resolve('usa/LIMG_8634')).toBe('usa/limg-8634');
+    expect(index.resolve('usa/LIMG_8634.jpg')).toBe('usa/limg-8634');
+    expect(index.resolve('usa/LIMG_8634.JPG')).toBe('usa/limg-8634');
+  });
+
+  it('accepts a bare file name', () => {
+    expect(makeIndex().resolve('LIMG_8634')).toBe('usa/limg-8634');
+  });
+
+  it('applies the slug rules to umlauts and other dots', () => {
+    const index = makeIndex();
+    expect(index.resolve('Köln Dom.jpg')).toBe('city/koeln-dom');
+    expect(index.resolve('g/v1.2 draft')).toBe('g/v12-draft');
+  });
+
+  it('still fails for a missing photo, quoting what was written', () => {
+    expect(() => makeIndex().resolve('IMG_9999')).toThrow(
+      'Photo not found: "IMG_9999"',
+    );
+  });
+
+  it('still fails for a file name in two galleries', () => {
+    expect(() => makeIndex().resolve('IMG_0001')).toThrow(
+      /Ambiguous photo slug "IMG_0001".*a\/img-0001, b\/img-0001/u,
+    );
+  });
+
+  it('keeps resolving outdated slugs with their warning', () => {
+    const index = makeIndex();
+    expect(index.resolve('city/kln-dom')).toBe('city/koeln-dom');
+    expect(index.outdatedSlugWarnings()[0]).toContain('"city/kln-dom"');
+  });
+});
