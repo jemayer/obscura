@@ -7,6 +7,21 @@ const fixture = (name: string): string =>
   readFileSync(resolve(import.meta.dirname, 'fixtures', name), 'utf-8');
 
 describe('parseHomepage', () => {
+  it('recognises a link to obscura.md', () => {
+    const html =
+      '<html><head><title>T</title>' +
+      '<meta property="og:url" content="https://example.com/"></head>' +
+      '<body><footer>' +
+      '<ul class="social-links"><li>' +
+      '<a class="social-links__link" href="https://obscura.md/imprint/">obscura</a>' +
+      '<a class="social-links__link" href="https://www.obscura.md/">obscura</a>' +
+      '</li></ul></footer></body></html>';
+    expect(parseHomepage(html, 'editorial').value.social_links).toEqual([
+      { platform: 'obscura', url: 'https://obscura.md/imprint/' },
+      { platform: 'obscura', url: 'https://www.obscura.md/' },
+    ]);
+  });
+
   it('extracts full site config from a rich homepage', () => {
     const html = fixture('homepage-full.html');
     const result = parseHomepage(html, 'editorial');

@@ -283,9 +283,13 @@ social_links:
     url: https://github.com/yourhandle
   - platform: glass
     url: https://glass.photo/yourhandle
+  - platform: obscura
+    url: https://obscura.md
 ```
 
-Supported platforms: `500px`, `bluesky`, `flickr`, `github`, `instagram`, `mastodon`, `pixelfed`. Entries with unrecognised platforms or missing URLs are silently ignored.
+Supported platforms: `500px`, `bluesky`, `flickr`, `github`, `glass`, `instagram`, `mastodon`, `obscura`, `pixelfed`. Entries with unrecognised platforms or missing URLs are silently ignored.
+
+Links to your own profiles are marked `rel="me"`, so Mastodon and others can verify them. `obscura` is different: it links to Obscura itself, as a "made with Obscura" credit with the Obscura mark: screen readers announce it as "Made with Obscura", and it is not marked `rel="me"`.
 
 ## Gallery Configuration
 

@@ -66,7 +66,8 @@ export type SocialPlatform =
   | 'instagram'
   | 'mastodon'
   | 'pixelfed'
-  | 'glass';
+  | 'glass'
+  | 'obscura';
 
 export interface SocialLink {
   readonly platform: SocialPlatform;
