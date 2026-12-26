@@ -3,7 +3,6 @@ import { resolve, extname } from 'node:path';
 import { stringify as stringifyYaml } from 'yaml';
 import type { ExifData } from './types.js';
 import { readExif } from './exif.js';
-import type { ExifWarning } from './exif.js';
 import { formatIsoDay } from './dates.js';
 
 const SUPPORTED_EXTENSIONS = new Set([
@@ -81,7 +80,6 @@ export function sidecarPathForPhoto(photoPath: string): string {
 
 export interface GenerateSidecarsResult {
   readonly generated: readonly string[];
-  readonly warnings: readonly ExifWarning[];
 }
 
 export async function generateSidecars(
@@ -92,11 +90,10 @@ export async function generateSidecars(
     const dirEntries = await readdir(galleryDir);
     entries = dirEntries.filter(isPhotoFile);
   } catch {
-    return { generated: [], warnings: [] };
+    return { generated: [] };
   }
 
   const generated: string[] = [];
-  const warnings: ExifWarning[] = [];
 
   for (const entry of entries) {
     const photoPath = resolve(galleryDir, entry);
@@ -106,10 +103,8 @@ export async function generateSidecars(
       continue;
     }
 
+    // EXIF warnings come from gallery loading, which sees the sidecar too
     const exifResult = await readExif(photoPath);
-    if (exifResult.warning) {
-      warnings.push(exifResult.warning);
-    }
 
     const template = buildSidecarTemplate(exifResult.data);
     const yamlContent = sidecarToYaml(template);
@@ -117,7 +112,7 @@ export async function generateSidecars(
     generated.push(sidecarPath);
   }
 
-  return { generated, warnings };
+  return { generated };
 }
 
 export async function generateAllSidecars(
@@ -125,14 +120,12 @@ export async function generateAllSidecars(
   gallerySlugs: readonly string[],
 ): Promise<GenerateSidecarsResult> {
   const allGenerated: string[] = [];
-  const allWarnings: ExifWarning[] = [];
 
   for (const slug of gallerySlugs) {
     const galleryDir = resolve(photosDir, slug);
     const result = await generateSidecars(galleryDir);
     allGenerated.push(...result.generated);
-    allWarnings.push(...result.warnings);
   }
 
-  return { generated: allGenerated, warnings: allWarnings };
+  return { generated: allGenerated };
 }

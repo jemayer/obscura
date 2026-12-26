@@ -1,7 +1,7 @@
 import exifr from 'exifr';
 import { readFile } from 'node:fs/promises';
 import { relative } from 'node:path';
-import type { ExifData } from './types.js';
+import type { ExifData, PhotoMetadata } from './types.js';
 import { parsePhotoDate } from './dates.js';
 
 export interface ExifWarning {
@@ -176,8 +176,8 @@ export async function readExif(filePath: string): Promise<ExifResult> {
 }
 
 /**
- * One warning per photo: sidecar generation and gallery loading both read
- * the EXIF of a photo that just got its sidecar, and both report it.
+ * One warning per photo. Only gallery loading reports EXIF warnings now
+ * (obscura-rb31); this stays as a guard against a photo reported twice.
  */
 export function mergeExifWarnings(
   warnings: readonly ExifWarning[],
@@ -191,6 +191,30 @@ export function mergeExifWarnings(
     byFile.set(filePath, merged);
   }
   return [...byFile].map(([filePath, issues]) => ({ filePath, issues }));
+}
+
+/**
+ * The warning for a photo once its sidecar is merged in: only date, camera
+ * or lens missing from both the file and the sidecar count (obscura-rb31).
+ * A file without usable EXIF keeps its label while anything is missing.
+ */
+export function exifWarningAfterMerge(
+  filePath: string,
+  fileWarning: ExifWarning | undefined,
+  metadata: Pick<PhotoMetadata, 'date' | 'camera' | 'lens'>,
+): ExifWarning | undefined {
+  const missing: string[] = [];
+  if (metadata.date === undefined) missing.push('no date');
+  if (metadata.camera === undefined) missing.push('no camera info');
+  if (metadata.lens === undefined) missing.push('no lens info');
+  if (missing.length === 0) return undefined;
+
+  const unreadable = fileWarning?.issues.some(
+    (issue) => issue === 'no EXIF data' || issue === 'corrupt EXIF',
+  );
+  return unreadable === true && fileWarning !== undefined
+    ? fileWarning
+    : { filePath, issues: missing };
 }
 
 /** What a normal build shows instead of the list: two lines. */

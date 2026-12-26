@@ -39,6 +39,17 @@ beforeAll(async () => {
   await writeFile(resolve(photosDir, 'street', 'notes.md'), '# notes');
   await addPhoto('travel', 'beach.png', 'title: Beach\n');
   await addPhoto('not-configured', 'secret.jpg', 'title: Secret\n');
+  // No EXIF in either file; one sidecar fills date, camera and lens
+  await addPhoto(
+    'gear',
+    'filled.jpg',
+    'title: Filled\ndate: 2024-05-01\ncamera: Test Cam\nlens: Test Lens\n',
+  );
+  await addPhoto(
+    'gear',
+    'no-lens.jpg',
+    'title: No Lens\ndate: 2024-05-01\ncamera: Test Cam\nlens: ""\n',
+  );
 });
 
 afterAll(async () => {
@@ -133,5 +144,66 @@ describe('loadGalleries', () => {
     const { warnings } = await loadGalleries(photosDir, ENTRIES);
     expect(warnings).toHaveLength(4);
     expect(warnings.every((w) => w.issues.includes('no EXIF data'))).toBe(true);
+  });
+});
+
+// Camera and date in the file's EXIF, but no lens, like a fixed-lens
+// camera that writes no LensModel (the example site's sample-02)
+async function addNoLensPhoto(file: string, sidecar: string): Promise<void> {
+  const dir = resolve(photosDir, 'fixed-lens');
+  await mkdir(dir, { recursive: true });
+  await sharp({
+    create: { width: 8, height: 8, channels: 3, background: '#888888' },
+  })
+    .withExif({
+      IFD0: { Make: 'RICOH', Model: 'GR III' },
+      IFD2: { DateTimeOriginal: '2021:04:17 12:00:00' },
+    })
+    .jpeg()
+    .toFile(resolve(dir, file));
+  const base = file.slice(0, file.lastIndexOf('.'));
+  await writeFile(resolve(dir, `${base}.yaml`), sidecar);
+}
+
+describe('EXIF warnings after the sidecar merge', () => {
+  const GEAR: readonly GalleryEntry[] = [
+    { slug: 'gear', title: 'Gear', listed: true },
+  ];
+
+  it('leaves out a photo whose sidecar fills date, camera and lens', async () => {
+    const { warnings } = await loadGalleries(photosDir, GEAR);
+    const paths = warnings.map((w) => w.filePath);
+    expect(paths).not.toContain(resolve(photosDir, 'gear', 'filled.jpg'));
+  });
+
+  it('still warns when a field is missing in file and sidecar', async () => {
+    const { warnings } = await loadGalleries(photosDir, GEAR);
+    expect(warnings).toEqual([
+      {
+        filePath: resolve(photosDir, 'gear', 'no-lens.jpg'),
+        issues: ['no EXIF data'],
+      },
+    ]);
+  });
+});
+
+describe('EXIF warnings for a file without a lens entry', () => {
+  const FIXED: readonly GalleryEntry[] = [
+    { slug: 'fixed-lens', title: 'Fixed lens', listed: true },
+  ];
+
+  beforeAll(async () => {
+    await addNoLensPhoto('with-lens.jpg', 'title: With\nlens: GR LENS\n');
+    await addNoLensPhoto('without-lens.jpg', 'title: Without\n');
+  });
+
+  it('drops the warning once the sidecar has the lens', async () => {
+    const { warnings } = await loadGalleries(photosDir, FIXED);
+    expect(warnings).toEqual([
+      {
+        filePath: resolve(photosDir, 'fixed-lens', 'without-lens.jpg'),
+        issues: ['no lens info'],
+      },
+    ]);
   });
 });
