@@ -14,4 +14,4 @@ Replace this page with your own content by editing `site/content/pages/about.md`
 - **Blog posts** are Markdown files in `site/content/posts/`
 - **Pages** like this one are in `site/content/pages/`
 - Run `npm run build` to generate the site
-- Run `npm run dev` to preview with live reload
+- Run `npm run dev` to preview with automatic rebuilds

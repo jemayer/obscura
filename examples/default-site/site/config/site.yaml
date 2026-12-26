@@ -25,7 +25,11 @@ license: all-rights-reserved
 
 # Social media links — shown in the site footer with monochromatic icons.
 # Supported platforms: 500px, bluesky, flickr, github, instagram, mastodon, pixelfed, glass
-# social_links:
+# The GitHub link points to Obscura itself: replace it with your own profiles.
+social_links:
+  - platform: github
+    url: https://github.com/jemayer/obscura
+# More examples (remove the "# " to use one):
 #   - platform: bluesky
 #     url: https://bsky.app/profile/yourhandle
 #   - platform: mastodon
@@ -38,8 +42,6 @@ license: all-rights-reserved
 #     url: https://500px.com/p/yourhandle
 #   - platform: pixelfed
 #     url: https://pixelfed.social/yourhandle
-#   - platform: github
-#     url: https://github.com/yourhandle
 #   - platform: glass
 #     url: https://glass.photo/yourhandle
 # Navigation menu — customise which links appear in the site header.
