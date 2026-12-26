@@ -82,7 +82,7 @@ All site-wide settings live in `site/config/site.yaml`. Here is a complete refer
 | `recent_shots_count` | number | yes | `12` | Number of photos shown in the "Recent Shots" section on the homepage |
 | `license` | string | yes | `all-rights-reserved` | Default license for all photos. Options: `all-rights-reserved`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `CC-BY-NC-4.0`, `CC-BY-NC-SA-4.0`, `CC-BY-ND-4.0`, `CC-BY-NC-ND-4.0`, `CC0-1.0`, or any custom text |
 | `default_photographer` | string | no | — | Default photographer name for all photos (can be overridden per-photo in sidecar YAML) |
-| `hero_image` | string | no | auto-detected | Homepage hero image as `gallery-slug/photo-slug`. If omitted, the first landscape photo from recent shots is used |
+| `hero_image` | string | no | auto-detected | Homepage hero image as `gallery-slug/photo-slug` or `gallery-slug/file-name.jpg`. If omitted, the first landscape photo from recent shots is used |
 | `gallery_default_layout` | string | yes | `masonry` | Default gallery layout: `masonry` (variable-height tiles) or `grid` (uniform cells). Individual galleries can override this in `galleries.yaml` |
 | `photo_display_fields` | string[] | no | all fields | Which metadata fields to show on photo detail pages |
 | `lightbox_display_fields` | string[] | no | all fields | Which metadata fields to show in the lightbox overlay |
@@ -351,6 +351,8 @@ Or use a bare slug (if the photo name is unique across all galleries):
 ```
 
 The shortcode renders as a styled photo card with the image and metadata.
+
+**File names work too.** Instead of the slug you can write the photo's file name as it is in the folder, in any case and with or without its extension: `{{< photo "street/IMG_1234.jpg" >}}` and `{{< photo "street/img-1234" >}}` show the same photo. The same goes for `hero_image` in `site.yaml`.
 
 **Bare slugs** work only when the photo name is unique across all galleries. If the same filename exists in multiple galleries, you must use the full `gallery/photo` form. An ambiguous or non-existent slug causes a build error.
 

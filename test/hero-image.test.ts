@@ -68,6 +68,15 @@ describe('selectHeroImage', () => {
     expect(result!.photo.slug).toBe('travel/tower');
   });
 
+  it('accepts the configured photo as its file name (obscura-zvsy)', () => {
+    const result = selectHeroImage(
+      recentPhotos,
+      [gallery, natureGallery],
+      'travel/Tower.JPG',
+    );
+    expect(result!.photo.slug).toBe('travel/tower');
+  });
+
   it('falls back to first landscape photo when no config', () => {
     const result = selectHeroImage(
       recentPhotos,
