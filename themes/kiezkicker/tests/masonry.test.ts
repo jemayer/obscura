@@ -77,3 +77,81 @@ describe('kiezkicker masonry placement', () => {
     ]);
   });
 });
+
+/**
+ * The script on a simulated page. As in a browser, the computed
+ * grid-template-columns lists the CSS columns plus an implicit column for
+ * every card placed beyond them (grid-column: 3 in a 2-column grid).
+ */
+function simulatedGallery(cards: number, columns: number) {
+  const items = Array.from({ length: cards }, () => ({
+    style: { gridColumn: '', gridRowStart: '', gridRowEnd: '' },
+    offsetHeight: 300,
+  }));
+  const state = { columns };
+  const grid = {
+    classList: { toggle: (): void => undefined },
+    getAttribute: (name: string): string | null =>
+      name === 'data-default-layout' ? 'masonry' : null,
+    querySelectorAll: (sel: string): readonly unknown[] =>
+      sel === '.gallery-item' ? items : [],
+  };
+  const listeners: Record<string, (() => void)[]> = {};
+  const frames: (() => void)[] = [];
+  const window = {
+    addEventListener: (type: string, fn: () => void): void => {
+      (listeners[type] ??= []).push(fn);
+    },
+  };
+  const sandbox = {
+    window,
+    document: {
+      querySelectorAll: (sel: string): readonly unknown[] =>
+        sel === '.gallery-grid' ? [grid] : [],
+      querySelector: (): unknown => grid,
+      addEventListener: (): void => undefined,
+    },
+    localStorage: { getItem: (): null => null, setItem: (): void => undefined },
+    requestAnimationFrame: (fn: () => void): number => frames.push(fn),
+    getComputedStyle: (el: unknown) => {
+      if (el !== grid) return { marginBottom: '0' };
+      const used = Math.max(
+        state.columns,
+        ...items.map((i) => Number(i.style.gridColumn) || 0),
+      );
+      return { gridTemplateColumns: Array(used).fill('100px').join(' ') };
+    },
+  };
+  const file = resolve(
+    import.meta.dirname,
+    '..',
+    'assets',
+    'js',
+    'gallery-layout.js',
+  );
+  runInNewContext(readFileSync(file, 'utf-8'), sandbox);
+  return {
+    columnsOfCards: (): string[] => items.map((i) => i.style.gridColumn),
+    resizeTo: (next: number): void => {
+      state.columns = next;
+      for (const fn of listeners['resize'] ?? []) fn();
+      while (frames.length > 0) frames.shift()?.();
+    },
+  };
+}
+
+describe('kiezkicker masonry on the page', () => {
+  it('uses the new column count after the screen narrows', () => {
+    // An iPad turned from landscape (3 columns) to portrait (2 columns)
+    const gallery = simulatedGallery(6, 3);
+    expect(gallery.columnsOfCards()).toEqual(['1', '2', '3', '1', '2', '3']);
+    gallery.resizeTo(2);
+    expect(gallery.columnsOfCards()).toEqual(['1', '2', '1', '2', '1', '2']);
+  });
+
+  it('uses the new column count after the screen widens', () => {
+    const gallery = simulatedGallery(6, 2);
+    gallery.resizeTo(3);
+    expect(gallery.columnsOfCards()).toEqual(['1', '2', '3', '1', '2', '3']);
+  });
+});
