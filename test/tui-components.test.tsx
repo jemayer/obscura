@@ -620,6 +620,16 @@ describe('KeyBar', () => {
     ]);
   });
 
+  it('shows PgUp/PgDn for the photos inside the fields', () => {
+    for (const context of ['field', 'tags'] as const) {
+      expect(
+        keyBarLines(context, 140)
+          .flat()
+          .some((h) => h.key === 'PgUp/PgDn' && h.action === 'photo'),
+      ).toBe(true);
+    }
+  });
+
   it('shows every hint in full at 80 columns', () => {
     const { lastFrame } = render(<KeyBar context="list" width={80} />);
     expect(lastFrame()).toContain('p copy previous');

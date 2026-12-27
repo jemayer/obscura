@@ -336,6 +336,61 @@ describe('SidecarApp', () => {
     expect(h.writes).toEqual([['/p/beta.yaml', { tags: ['harbour'] }]]);
   });
 
+  it('PgDn in a field saves, moves to the next photo and stays in that field', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, KEYS.tab); // into Title
+    await type(h.stdin, 'Alpha');
+    await press(h.stdin, KEYS.pageDown);
+    expect(h.writes).toEqual([['/p/alpha.yaml', { title: 'Alpha' }]]);
+    expect(h.frame()).toMatch(/2 of 3/u);
+    await type(h.stdin, 'Beta'); // still in Title, now of beta
+    await press(h.stdin, KEYS.escape, KEYS.down);
+    expect(h.writes.at(-1)).toEqual(['/p/beta.yaml', { title: 'Beta' }]);
+  });
+
+  it('PgUp in the tag field keeps a typed tag and stays in the tags', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, KEYS.down, KEYS.tab, KEYS.tab, KEYS.tab, KEYS.tab);
+    await type(h.stdin, 'harbour');
+    await press(h.stdin, KEYS.pageUp);
+    expect(h.writes).toEqual([['/p/beta.yaml', { tags: ['harbour'] }]]);
+    expect(h.frame()).toMatch(/1 of 3/u);
+    await type(h.stdin, 'dock');
+    await press(h.stdin, KEYS.ctrlC);
+    await settle(60);
+    expect(h.writes.at(-1)).toEqual([
+      '/p/alpha.yaml',
+      { tags: ['street', 'people', 'dock'] },
+    ]);
+  });
+
+  it('PgDn in the license field moves on and stays in the license', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, KEYS.tab, KEYS.tab, KEYS.tab, KEYS.tab, KEYS.tab);
+    await press(h.stdin, KEYS.pageDown);
+    expect(h.frame()).toMatch(/2 of 3/u);
+    await press(h.stdin, KEYS.right, KEYS.escape, KEYS.down);
+    expect(h.writes.at(-1)?.[0]).toBe('/p/beta.yaml');
+    expect(h.writes.at(-1)?.[1]).toHaveProperty('license');
+  });
+
+  it('PgDn on the last photo stays there, in the field', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, KEYS.down, KEYS.down, KEYS.tab, KEYS.pageDown);
+    await type(h.stdin, '!');
+    expect(h.frame()).toMatch(/3 of 3/u);
+    expect(h.frame()).toContain('Done!');
+  });
+
+  it('PgDn in the photo list still jumps ten photos', async () => {
+    const many = Array.from({ length: 12 }, (_, i) =>
+      target(`photo-${String(i).padStart(2, '0')}`),
+    );
+    const h = await start(many);
+    await press(h.stdin, KEYS.pageDown);
+    expect(h.frame()).toMatch(/11 of 12/u);
+  });
+
   it('keeps a typed tag on Ctrl+C', async () => {
     const h = await start(PHOTOS);
     await press(h.stdin, KEYS.down, KEYS.tab, KEYS.tab, KEYS.tab, KEYS.tab);

@@ -98,6 +98,10 @@ export function LicenseField({
         setEditing(true);
         return;
       }
+      if (key.pageUp || key.pageDown) {
+        onNavigate(key.pageUp ? 'previous-photo' : 'next-photo');
+        return;
+      }
       if ((key.tab && !key.shift) || key.downArrow || key.return) {
         onNavigate('next');
         return;

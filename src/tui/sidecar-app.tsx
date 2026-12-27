@@ -382,6 +382,11 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
       setFocus('list');
       return;
     }
+    // The focus stays on the same field of the other photo.
+    if (to === 'previous-photo' || to === 'next-photo') {
+      move(cursor + (to === 'next-photo' ? 1 : -1));
+      return;
+    }
     const i = FIELD_ORDER.indexOf(focus);
     if (to === 'previous') {
       setFocus(i <= 0 ? 'list' : (FIELD_ORDER[i - 1] ?? 'list'));

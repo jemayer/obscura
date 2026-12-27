@@ -113,6 +113,11 @@ export function TextField({
         onNavigate(key.shift ? 'previous' : 'next');
         return;
       }
+      // PgUp/PgDn: the same field on the previous/next photo.
+      if (key.pageUp || key.pageDown) {
+        onNavigate(key.pageUp ? 'previous-photo' : 'next-photo');
+        return;
+      }
       // ↑↓: through the suggestions while the list is open, else fields.
       if (key.downArrow) {
         if (items.length > 0 && selected < items.length - 1) {

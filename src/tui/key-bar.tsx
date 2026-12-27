@@ -20,6 +20,7 @@ const HINTS = {
   field: [
     { key: 'Tab/↓', action: 'next field' },
     { key: 'Shift-Tab/↑', action: 'previous' },
+    { key: 'PgUp/PgDn', action: 'photo' },
     { key: 'Enter', action: 'take suggestion' },
     { key: 'Esc', action: 'close list / back' },
   ],
@@ -29,6 +30,7 @@ const HINTS = {
     { key: ',', action: 'add as typed' },
     { key: 'Enter', action: 'take suggestion' },
     { key: 'Tab', action: 'next field' },
+    { key: 'PgUp/PgDn', action: 'photo' },
     { key: 'Esc', action: 'back' },
   ],
   picker: [
