@@ -27,7 +27,7 @@ import { loadTheme, copyThemeAssets } from './theme.js';
 import { copyPhotoSwipeAssets } from './photoswipe.js';
 import { createRenderingEngine, renderAll } from './rendering.js';
 import type { BuildContext, Gallery, Photo } from './types.js';
-import { findSlugCollisions } from './slugs.js';
+import { findSlugCollisions, slugCollisionWarning } from './slugs.js';
 import { pruneOrphanedImages } from './image-prune.js';
 
 // ---------------------------------------------------------------------------
@@ -318,10 +318,7 @@ export async function build(
       ],
     ] as const) {
       for (const spellings of findSlugCollisions(values)) {
-        warnings.push(
-          `${kind} ${spellings.map((s) => `"${s}"`).join(' and ')} have the same URL and are shown on one page. ` +
-            'Use one spelling if they are meant to be the same; otherwise rename one.',
-        );
+        warnings.push(slugCollisionWarning(kind, spellings));
       }
     }
 

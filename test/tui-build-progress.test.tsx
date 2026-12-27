@@ -87,7 +87,7 @@ describe('BuildProgress', () => {
       RESULT,
     );
     expect(out).toMatch(
-      /skipped\n *\nℹ No language set\n *\n⚠ Tags[^\n]*\n⚠ 1 photo[^\n]*\n {2}List them[^\n]*\n *\n✓ Built/u,
+      /skipped\n *\nℹ No language set\n *\n⚠ Tags[^\n]*\n *\n⚠ 1 photo[^\n]*\n {2}List them[^\n]*\n *\n✓ Built/u,
     );
   });
 

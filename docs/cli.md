@@ -52,13 +52,16 @@ Image cache: 28/28 photos skipped (unchanged)
 ✓ Built 42 pages, 28 photos in 210ms
 ```
 
-Other warnings (two tag spellings that share a URL, outdated photo addresses, image settings) are rare and each needs fixing, so they are always shown in full, under a `⚠ Warnings:` header.
+Other warnings (two tag spellings that share a URL, outdated photo addresses, image settings, photo folders that don't match `galleries.yaml`) are rare and each needs fixing, so they are always shown in full. Every warning starts with `⚠`, says what to do on its second line, and is set apart by an empty line:
+
+```
+⚠ Tags "black & white" and "black-white" have the same URL and are shown on one page.
+  Use one spelling if they are meant to be the same; otherwise rename one.
+```
 
 **`--with-warnings`** lists every photo with incomplete EXIF data and what it lacks:
 
 ```
-⚠ Warnings:
-
 ⚠ Missing or corrupt EXIF data in 3 photos:
   - site/content/photos/mono/old-scan.jpg (no date, no camera info)
   - site/content/photos/street/phone-snap.jpg (no lens info)

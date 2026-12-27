@@ -239,8 +239,8 @@ export class SlugIndex {
   outdatedSlugWarnings(): string[] {
     return [...this.usedLegacySlugs].map(
       ([old, current]) =>
-        `Photo slug "${old}" is outdated — use "${current}" instead. ` +
-        'Slugs now keep umlauts and accents (Köln → koeln); the old slug ' +
+        `\u26A0 Photo slug "${old}" is outdated — use "${current}" instead.\n` +
+        '  Slugs now keep umlauts and accents (Köln → koeln); the old slug ' +
         'still works for now but will be removed in a future version.',
     );
   }
@@ -256,4 +256,18 @@ export class SlugIndex {
   get size(): number {
     return this.fullSlugs.size;
   }
+}
+
+/**
+ * The warning for tags or locations whose spellings share one URL (see
+ * findSlugCollisions).
+ */
+export function slugCollisionWarning(
+  kind: 'Tags' | 'Locations',
+  spellings: readonly string[],
+): string {
+  return (
+    `\u26A0 ${kind} ${spellings.map((s) => `"${s}"`).join(' and ')} have the same URL and are shown on one page.\n` +
+    '  Use one spelling if they are meant to be the same; otherwise rename one.'
+  );
 }

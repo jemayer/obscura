@@ -85,15 +85,11 @@ export function createPlainReporter(
         if (!afterBlank) log('');
         for (const notice of result.notices) log(`ℹ ${notice}`);
       }
-      const warnings = warningLines(result, options);
-      if (warnings.length > 0) {
+      // Each warning starts with ⚠ and stands as a block of its own, one
+      // empty line apart, as during the build
+      for (const warning of warningLines(result, options)) {
         if (!afterBlank) warn('');
-        // The summary alone needs no header
-        if (result.warnings.length > 0 || options.withWarnings === true) {
-          warn('⚠ Warnings:');
-          warn('');
-        }
-        for (const warning of warnings) warn(warning);
+        warn(warning);
       }
       if (!afterBlank) log('');
       log(summaryLine(result));
