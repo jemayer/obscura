@@ -298,16 +298,17 @@ Defined in `site/config/galleries.yaml`:
 ```yaml
 galleries:
   - slug: street
-    title: Street Photography
-    description: Moments from the city   # optional
+    title: "Street Photography"
+    description: "Moments from the city"  # optional
     listed: true                          # show on gallery index
     layout: masonry                       # overrides gallery_default_layout from site.yaml
 
   - slug: post-assets
-    title: Post Assets
+    title: "Post Assets"
     listed: false                         # hidden from gallery index
 ```
 
+- **title**, **description**: put them in double quotes. Without them, a colon stops the build and a `#` cuts off the rest of the line.
 - **slug**: URL-safe identifier, must match the folder name under `site/content/photos/`
 - **listed**: Set to `false` for galleries that should not appear on the gallery index (useful for photos used only in blog posts)
 - **layout**: Display layout — `grid` (uniform cells) or `masonry` (variable-height tiles). Optional; overrides the site-wide `gallery_default_layout` setting.

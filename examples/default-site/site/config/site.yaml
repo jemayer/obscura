@@ -1,27 +1,87 @@
+# Your site's settings.
+#
+# Lines starting with "# " are comments. To turn on a commented-out setting,
+# remove the "# " in front of it, and keep the indentation of the lines below.
+#
+# Put text in double quotes, as with title below. Without them, a colon
+# stops the build ("Streets: Berlin at night") and a # cuts off the rest of
+# the line ("Roll #3").
+#
+# Full reference: docs/content-model.md ("Site Configuration")
+
+# --- Basics ---------------------------------------------------------------
+
+# The address your site will live at. Used where links must be complete:
+# the RSS feed, the sitemap and social media previews. If the site lives in a
+# sub-folder, include it, e.g. https://example.com/photos/, and all links
+# start with /photos/ (npm run dev serves them there too).
 base_url: https://example.com
+
+# Your site's name: shown in the header, the homepage hero, the browser tab
+# and the copyright line in the footer.
 title: "Obscura"
+
 # Optional subtitle — displayed below the title on the homepage hero and
 # after the title in the navigation bar (separated by a dash).
 subtitle: "A Static Site Generator for Photographers only"
+
 # Short site description — used in OpenGraph previews when sharing your homepage.
 # description: "Photography portfolio by Your Name"
+
 # Language of your texts, as a language tag: en, de, de-CH, fr, …
 # Pages and the feed declare it, so browsers hyphenate and screen readers
 # pronounce your text correctly. Default: en (each build says so).
 # language: de
+
+# --- Look -----------------------------------------------------------------
+
+# Theme: editorial, kiezkicker or newspaper. A custom theme goes in
+# site/themes/<name>/ and is chosen by its folder name.
 theme: editorial
+
+# Default gallery layout: "masonry" (variable-height tiles) or "grid" (uniform cells).
+# Individual galleries can override this in galleries.yaml.
+# gallery_default_layout: masonry
+
+# --- Homepage -------------------------------------------------------------
+
+# How many of your latest photos the homepage shows under "Recent Shots",
+# newest first, from all listed galleries. Default: 12.
 recent_shots_count: 10
+
+# Hero image for the homepage. Set to "gallery-slug/photo-slug" to pin a
+# specific photo; the photo's file name works too (usa/L1004811.jpg).
+# If omitted, the first landscape photo from recent shots is used
+# automatically.
+# hero_image: usa/l1004811
+
+# --- Photos: license and credits ------------------------------------------
+
 # Default license for all photos (can be overridden per-photo in sidecar YAML).
 # Options: all-rights-reserved, CC-BY-4.0, CC-BY-SA-4.0, CC-BY-NC-4.0,
 #          CC-BY-NC-SA-4.0, CC-BY-ND-4.0, CC-BY-NC-ND-4.0, CC0-1.0,
 #          or any custom text.
 license: all-rights-reserved
+
 # Default photographer name for all photos (can be overridden per-photo in sidecar YAML).
 # If omitted and no EXIF Artist or per-photo value is set, the field is hidden.
 # default_photographer: Your Name
-# Default gallery layout: "masonry" (variable-height tiles) or "grid" (uniform cells).
-# Individual galleries can override this in galleries.yaml.
-# gallery_default_layout: masonry
+
+# --- Photos: which details to show ----------------------------------------
+
+# Which metadata fields to show on photo detail pages.
+# Options: date, camera, lens, settings, location, tags, photographer, license
+# Use "exif" as shorthand for date + camera + lens + settings.
+# Default: all fields shown.
+# photo_display_fields: [date, camera, lens, settings, location, tags, photographer, license]
+
+# Which metadata fields to show in the lightbox overlay.
+# Options: date, camera, lens, settings, location, tags, photographer, license
+# Use "exif" as shorthand for date + camera + lens + settings.
+# Default: all fields shown. The example below shows a shorter selection.
+# lightbox_display_fields: [date, camera, location, photographer, license]
+
+# --- Footer: social links -------------------------------------------------
 
 # Social media links — shown in the site footer with monochromatic icons.
 # Supported platforms: 500px, bluesky, flickr, github, glass, instagram, mastodon, obscura, pixelfed
@@ -47,6 +107,9 @@ social_links:
 #     url: https://pixelfed.social/yourhandle
 #   - platform: glass
 #     url: https://glass.photo/yourhandle
+
+# --- Header: navigation menu ----------------------------------------------
+
 # Navigation menu — customise which links appear in the site header.
 # When omitted, the default menu is: Photography, Tags, Locations, Blog, About, Contact.
 # URL values can be: built-in keywords (photography, tags, locations, blog),
@@ -65,26 +128,18 @@ social_links:
 #   - label: Contact
 #     url: page:contact
 
-# Hero image for the homepage. Set to "gallery-slug/photo-slug" to pin a
-# specific photo. If omitted, the first landscape photo from recent shots
-# is used automatically.
-# hero_image: street/golden-hour-alley
+# --- Image processing -----------------------------------------------------
 
-# Which metadata fields to show on photo detail pages.
-# Options: date, camera, lens, settings, location, tags, photographer, license
-# Use "exif" as shorthand for date + camera + lens + settings.
-# Default: all fields shown.
-# photo_display_fields: [date, camera, lens, settings, location, tags, photographer, license]
-
-# Which metadata fields to show in the lightbox overlay.
-# Options: date, camera, lens, settings, location, tags, photographer, license
-# Use "exif" as shorthand for date + camera + lens + settings.
-# Default: all fields shown.
-# lightbox_display_fields: [date, camera, location, photographer, license]
-
+# Changing any of these makes the next build re-render every image, which
+# takes a while for a large site.
 images:
+  # Widths (in pixels) to generate for each photo. Browsers pick the
+  # smallest one that is sharp enough for the screen.
   breakpoints: [400, 800, 1200, 2400]
+
+  # WebP quality from 1 to 100. Higher looks better and makes larger files.
   webp_quality: 85
+
   # Cap on the longest side of any generated variant, in pixels. A 6000x4000
   # original is scaled to 2400x1600; a 4000x6000 portrait to 1600x2400.
   # Sources smaller than this are never enlarged.
