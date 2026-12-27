@@ -9,7 +9,12 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { resolveDevRequest } from '../src/dev-server.js';
+import { createServer, type Server } from 'node:http';
+import {
+  claimPort,
+  portInUseMessage,
+  resolveDevRequest,
+} from '../src/dev-server.js';
 
 let root: string;
 let distDir: string;
@@ -108,5 +113,44 @@ describe('resolveDevRequest', () => {
     expect(await resolveDevRequest('/escape.txt', '', distDir)).toEqual({
       status: 404,
     });
+  });
+});
+
+describe('claimPort', () => {
+  const close = (server: Server): Promise<void> =>
+    new Promise((done) => {
+      server.close(() => {
+        done();
+      });
+    });
+
+  it('listens when the port is free', async () => {
+    const server = createServer();
+    expect(await claimPort(server, 0)).toBe('listening');
+    expect(server.listening).toBe(true);
+    await close(server);
+  });
+
+  it('reports a port another server already holds, without throwing', async () => {
+    const first = createServer();
+    await claimPort(first, 0);
+    const address = first.address();
+    if (address === null || typeof address === 'string') throw new Error();
+
+    const second = createServer();
+    expect(await claimPort(second, address.port)).toBe('in-use');
+    expect(second.listening).toBe(false);
+    await close(first);
+  });
+});
+
+describe('portInUseMessage', () => {
+  it('names the port and says what to do', () => {
+    expect(portInUseMessage(3000)).toBe(
+      [
+        '✗ Port 3000 is already in use. Is another `npm run dev` running?',
+        '  Use that one (http://localhost:3000/), or stop it with Ctrl+C in its terminal.',
+      ].join('\n'),
+    );
   });
 });
