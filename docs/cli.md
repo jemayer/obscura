@@ -30,6 +30,7 @@ Removed 5 image files no longer used by any photo:
 `dist/assets/images/` belongs entirely to the build: don't put files there by hand.
 
 **On success (cached):**
+
 ```
 Obscura — building site…
 
@@ -39,6 +40,7 @@ Image cache: 28/28 photos skipped (unchanged)
 ```
 
 **With warnings:** photos with incomplete EXIF data (no camera, lens or date, neither in the file nor in its sidecar) are summed up in two short lines, so the output stays short even when many photos lack a lens entry:
+
 ```
 Obscura — building site…
 
@@ -53,6 +55,7 @@ Image cache: 28/28 photos skipped (unchanged)
 Other warnings (two tag spellings that share a URL, outdated photo addresses, image settings) are rare and each needs fixing, so they are always shown in full, under a `⚠ Warnings:` header.
 
 **`--with-warnings`** lists every photo with incomplete EXIF data and what it lacks:
+
 ```
 ⚠ Warnings:
 
@@ -70,6 +73,7 @@ A photo drops off the list once its sidecar fills the missing fields, for exampl
 `npm run validate` always shows the full list.
 
 **On error** (hard errors abort the build):
+
 ```
 ✗ Build failed: Unsupported image format: site/content/photos/mono/sketch.psd
 ```
@@ -96,6 +100,8 @@ Starts a local development server with file watching:
 - Rebuilds automatically on file changes
 
 Press `Ctrl+C` to stop.
+
+If port 3000 is already taken, usually by a `npm run dev` still running in another terminal, it stops right away, before building, and says so. Use the server that is already running, or stop it first.
 
 ### `npm run dev:clean`
 
@@ -178,10 +184,10 @@ Formats source files with Prettier.
 
 ## Common Errors
 
-| Error | Cause | Fix |
-|-------|-------|-----|
-| `Unsupported image format` | An image Obscura can't read in a gallery folder (HEIC, RAW, GIF, …) | Export it as JPEG, PNG, TIFF or WebP, or move it elsewhere |
-| `Photo not found: "slug"` | Shortcode references a photo that doesn't exist | Check the slug spelling and gallery name |
-| `Ambiguous photo slug "slug"` | Same filename in multiple galleries | Use the full `gallery/photo` form |
-| `Duplicate photo slug` | Two files with the same name in one gallery | Rename one of the files |
-| `Theme "X" not found` | Theme name in `site.yaml` doesn't match a folder in `site/themes/` or `themes/` | Check the `theme` setting |
+| Error                         | Cause                                                                           | Fix                                                        |
+| ----------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `Unsupported image format`    | An image Obscura can't read in a gallery folder (HEIC, RAW, GIF, …)             | Export it as JPEG, PNG, TIFF or WebP, or move it elsewhere |
+| `Photo not found: "slug"`     | Shortcode references a photo that doesn't exist                                 | Check the slug spelling and gallery name                   |
+| `Ambiguous photo slug "slug"` | Same filename in multiple galleries                                             | Use the full `gallery/photo` form                          |
+| `Duplicate photo slug`        | Two files with the same name in one gallery                                     | Rename one of the files                                    |
+| `Theme "X" not found`         | Theme name in `site.yaml` doesn't match a folder in `site/themes/` or `themes/` | Check the `theme` setting                                  |

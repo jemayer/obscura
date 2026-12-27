@@ -1,5 +1,6 @@
 import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { realpath, stat } from 'node:fs/promises';
+import type { Server } from 'node:net';
 
 /** What the dev server should answer for a request path. */
 export type DevRequestResult =
@@ -56,4 +57,38 @@ export async function resolveDevRequest(
   } catch {
     return { status: 404 };
   }
+}
+
+/**
+ * Start listening on `port`. A port another program already holds (usually a
+ * second `npm run dev` started by accident) is answered with 'in-use' instead
+ * of an unhandled error event; any other listen error is rejected.
+ */
+export function claimPort(
+  server: Server,
+  port: number,
+): Promise<'listening' | 'in-use'> {
+  return new Promise((done, fail) => {
+    const onError = (error: NodeJS.ErrnoException): void => {
+      server.off('listening', onListening);
+      if (error.code === 'EADDRINUSE') done('in-use');
+      else fail(error);
+    };
+    const onListening = (): void => {
+      server.off('error', onError);
+      done('listening');
+    };
+    server.once('error', onError);
+    server.once('listening', onListening);
+    server.listen(port);
+  });
+}
+
+/** What `npm run dev` says when its port is taken. */
+export function portInUseMessage(port: number): string {
+  const p = String(port);
+  return [
+    `✗ Port ${p} is already in use. Is another \`npm run dev\` running?`,
+    `  Use that one (http://localhost:${p}/), or stop it with Ctrl+C in its terminal.`,
+  ].join('\n');
 }
