@@ -4,6 +4,7 @@ import { cp, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import sharp from 'sharp';
 import { build } from '../src/build.js';
+import { renderMessage } from '../src/messages.js';
 import type { BuildResult } from '../src/build.js';
 
 // EXIF findings come back as data, one per photo, so the command line can
@@ -69,6 +70,6 @@ describe('EXIF warnings in the build result', () => {
   });
 
   it('keeps them out of the other warnings', () => {
-    expect(result.warnings.join('\n')).not.toMatch(/EXIF/u);
+    expect(result.messages.map(renderMessage).join('\n')).not.toMatch(/EXIF/u);
   });
 });

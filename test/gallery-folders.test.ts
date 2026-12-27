@@ -9,7 +9,13 @@ import {
   writeFile,
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { galleryFolderWarnings } from '../src/gallery-folders.js';
+import { galleryFolderWarnings as messagesFor } from '../src/gallery-folders.js';
+import { renderMessage } from '../src/messages.js';
+
+/** The warnings as they are shown. */
+const galleryFolderWarnings = async (
+  ...args: Parameters<typeof messagesFor>
+): Promise<string[]> => (await messagesFor(...args)).map(renderMessage);
 
 const noEntry = (name: string, count: string): string =>
   `⚠ Folder site/content/photos/${name}/ has ${count} but no gallery configuration.\n` +

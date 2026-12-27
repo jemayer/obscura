@@ -1,7 +1,13 @@
 import type { BuildReporter } from '../build-events.js';
 import type { BuildResult } from '../build.js';
-import { formatPrunedImages } from '../image-prune.js';
-import { exifSummaryLine, formatExifWarnings } from '../exif.js';
+import { prunedImagesMessage } from '../image-prune.js';
+import { exifListMessage, exifSummaryMessage } from '../exif.js';
+import {
+  MessageLayout,
+  type LayoutLine,
+  type Message,
+  type MessageKind,
+} from '../messages.js';
 
 /** The last line of every successful build. */
 export function summaryLine(result: BuildResult): string {
@@ -16,20 +22,20 @@ export interface WarningOptions {
 }
 
 /**
- * The warnings shown once a build is done: the other warnings in full, then
- * the EXIF findings as one summary line, or as the whole list.
+ * The messages shown once a build is done: notices, the other warnings, then
+ * the EXIF findings as a two-line summary, or as the whole list.
  */
-export function warningLines(
+export function resultMessages(
   result: BuildResult,
   options: WarningOptions = {},
-): readonly string[] {
+): readonly Message[] {
   const exif = result.exifWarnings;
-  if (exif.length === 0) return result.warnings;
+  if (exif.length === 0) return result.messages;
   return [
-    ...result.warnings,
+    ...result.messages,
     options.withWarnings === true
-      ? formatExifWarnings(exif, options.projectDir)
-      : exifSummaryLine(exif.length),
+      ? exifListMessage(exif, options.projectDir)
+      : exifSummaryMessage(exif.length),
   ];
 }
 
@@ -39,24 +45,57 @@ export interface TextOutput {
   error(line: string): void;
 }
 
+/** Warnings and errors go to their own streams, everything else to log. */
+export function printLines(
+  out: TextOutput,
+  lines: readonly LayoutLine[],
+): void {
+  const stream: Record<MessageKind, (line: string) => void> = {
+    warning: (line) => {
+      out.warn(line);
+    },
+    error: (line) => {
+      out.error(line);
+    },
+    notice: (line) => {
+      out.log(line);
+    },
+    status: (line) => {
+      out.log(line);
+    },
+  };
+  for (const line of lines) stream[line.kind](line.text);
+}
+
+/** The error message for a failed build: the reason, and what caused it. */
+export function failureMessage(error: unknown, text = 'Build failed'): Message {
+  if (!(error instanceof Error)) {
+    return { kind: 'error', text: `${text} with an unknown error` };
+  }
+  return {
+    kind: 'error',
+    text: `${text}: ${error.message}`,
+    ...(error.cause instanceof Error
+      ? { details: [`Caused by: ${error.cause.message}`] }
+      : {}),
+  };
+}
+
 /**
  * Plain text reporter: the build output Obscura has always printed, line for
- * line. Used when stdout is not a terminal (CI, pipes) and by `dev`.
+ * line. Used when stdout is not a terminal (CI, pipes) and by `sidecar`.
  */
 export function createPlainReporter(
   out: TextOutput = console,
   options: WarningOptions = {},
 ): BuildReporter {
-  // Blocks are set apart by one empty line, never two: the header already
-  // ends with one
-  let afterBlank = false;
+  const layout = new MessageLayout();
   const log = (line: string): void => {
     out.log(line);
-    afterBlank = line === '' || line.endsWith('\n');
+    layout.other(line);
   };
-  const warn = (line: string): void => {
-    out.warn(line);
-    afterBlank = line === '' || line.endsWith('\n');
+  const show = (message: Message): void => {
+    printLines(out, layout.lines(message));
   };
   return {
     start: (clean) => {
@@ -64,45 +103,25 @@ export function createPlainReporter(
     },
     onEvent: (event) => {
       switch (event.type) {
-        case 'notice':
-          log(event.message);
+        case 'message':
+          show(event.message);
           break;
-        case 'warning':
-          // Set apart by one empty line before and after, as a block
-          if (!afterBlank) warn('');
-          warn(event.message);
-          warn('');
+        case 'pruned': {
+          const pruned = prunedImagesMessage(event.files);
+          if (pruned) show(pruned);
           break;
-        case 'pruned':
-          for (const line of formatPrunedImages(event.files)) log(line);
-          break;
+        }
         default:
           break;
       }
     },
     finish: (result) => {
-      if (result.notices.length > 0) {
-        if (!afterBlank) log('');
-        for (const notice of result.notices) log(`ℹ ${notice}`);
-      }
-      // Each warning starts with ⚠ and stands as a block of its own, one
-      // empty line apart, as during the build
-      for (const warning of warningLines(result, options)) {
-        if (!afterBlank) warn('');
-        warn(warning);
-      }
-      if (!afterBlank) log('');
+      for (const message of resultMessages(result, options)) show(message);
+      printLines(out, layout.gap());
       log(summaryLine(result));
     },
     fail: (error) => {
-      if (error instanceof Error) {
-        out.error(`\n✗ Build failed: ${error.message}`);
-        if (error.cause instanceof Error) {
-          out.error(`  Caused by: ${error.cause.message}`);
-        }
-      } else {
-        out.error('\n✗ Build failed with an unknown error');
-      }
+      show(failureMessage(error));
     },
   };
 }

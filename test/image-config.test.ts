@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { imageConfigWarnings, parseImageConfig } from '../src/config.js';
+import { renderMessage } from '../src/messages.js';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -48,7 +49,7 @@ describe('parseImageConfig', () => {
     });
     expect(config.max_dimension).toBe(300);
     expect(warn).not.toHaveBeenCalled();
-    expect(imageConfigWarnings(config)).toEqual([
+    expect(imageConfigWarnings(config).map(renderMessage)).toEqual([
       '⚠ images.max_dimension (300) is smaller than the smallest breakpoint (400).\n' +
         '  Every breakpoint will be skipped and photos will get a single variant no larger than 300px.',
     ]);

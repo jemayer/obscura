@@ -1,6 +1,7 @@
 import { extname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { realpath, stat } from 'node:fs/promises';
 import type { Server } from 'node:net';
+import type { Message } from './messages.js';
 
 /** What the dev server should answer for a request path. */
 export type DevRequestResult =
@@ -85,10 +86,13 @@ export function claimPort(
 }
 
 /** What `npm run dev` says when its port is taken. */
-export function portInUseMessage(port: number): string {
+export function portInUseMessage(port: number): Message {
   const p = String(port);
-  return [
-    `✗ Port ${p} is already in use. Is another \`npm run dev\` running?`,
-    `  Use that one (http://localhost:${p}/), or stop it with Ctrl+C in its terminal.`,
-  ].join('\n');
+  return {
+    kind: 'error',
+    text: `Port ${p} is already in use. Is another \`npm run dev\` running?`,
+    details: [
+      `Use that one (http://localhost:${p}/), or stop it with Ctrl+C in its terminal.`,
+    ],
+  };
 }

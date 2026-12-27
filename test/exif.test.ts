@@ -4,20 +4,17 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import sharp from 'sharp';
 import {
-  exifSummaryLine,
+  exifSummaryMessage,
   exifWarningAfterMerge,
-  formatExifWarnings,
+  exifListMessage,
   formatShutterSpeed,
   mergeExifWarnings,
   readExif,
 } from '../src/exif.js';
+import { renderMessage } from '../src/messages.js';
 import type { ExifWarning } from '../src/exif.js';
 
-describe('formatExifWarnings', () => {
-  it('returns empty string for no warnings', () => {
-    expect(formatExifWarnings([])).toBe('');
-  });
-
+describe('exifListMessage', () => {
   it('formats a single warning', () => {
     const warnings: ExifWarning[] = [
       {
@@ -25,7 +22,7 @@ describe('formatExifWarnings', () => {
         issues: ['no date', 'no lens info'],
       },
     ];
-    const result = formatExifWarnings(warnings);
+    const result = renderMessage(exifListMessage(warnings));
     expect(result).toContain('1 photo');
     expect(result).toContain('/photos/mono/rain.jpg');
     expect(result).toContain('no date, no lens info');
@@ -37,30 +34,39 @@ describe('formatExifWarnings', () => {
       { filePath: '/photos/a.jpg', issues: ['no date'] },
       { filePath: '/photos/b.jpg', issues: ['corrupt EXIF'] },
     ];
-    const result = formatExifWarnings(warnings);
+    const result = renderMessage(exifListMessage(warnings));
     expect(result).toContain('2 photos');
   });
 
   it('shows paths relative to the project when given', () => {
-    const result = formatExifWarnings(
-      [{ filePath: '/home/me/site/content/photos/a.jpg', issues: ['no date'] }],
-      '/home/me',
+    const result = renderMessage(
+      exifListMessage(
+        [
+          {
+            filePath: '/home/me/site/content/photos/a.jpg',
+            issues: ['no date'],
+          },
+        ],
+        '/home/me',
+      ),
     );
     expect(result).toContain('  - site/content/photos/a.jpg (no date)');
     expect(result).not.toContain('/home/me');
   });
 });
 
-describe('exifSummaryLine', () => {
+describe('exifSummaryMessage', () => {
   it('sums up the photos, with the command for the list on a second line', () => {
-    expect(exifSummaryLine(91)).toBe(
+    expect(renderMessage(exifSummaryMessage(91))).toBe(
       '⚠ 91 photos with incomplete EXIF data (missing camera, lens or date).\n' +
         '  List them with: `npm run build -- --with-warnings`.',
     );
   });
 
   it('says "photo" for one', () => {
-    expect(exifSummaryLine(1)).toMatch(/^⚠ 1 photo with incomplete/u);
+    expect(renderMessage(exifSummaryMessage(1))).toMatch(
+      /^⚠ 1 photo with incomplete/u,
+    );
   });
 });
 

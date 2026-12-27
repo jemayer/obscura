@@ -20,6 +20,7 @@ import {
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { build } from '../src/build.js';
+import { renderMessage } from '../src/messages.js';
 import type { BuildEvent } from '../src/build-events.js';
 
 const FIXTURE_DIR = resolve(import.meta.dirname, 'fixtures', 'site');
@@ -107,8 +108,11 @@ describe('build events', () => {
   it('emits the cache summary as a notice', async () => {
     const { events, photoCount } = await collect();
     expect(events).toContainEqual({
-      type: 'notice',
-      message: `Image cache: ${String(photoCount)}/${String(photoCount)} photos skipped (unchanged)`,
+      type: 'message',
+      message: {
+        kind: 'status',
+        text: `Image cache: ${String(photoCount)}/${String(photoCount)} photos skipped (unchanged)`,
+      },
     });
   }, 60_000);
 
@@ -143,8 +147,10 @@ describe('build events', () => {
 
   describe('gallery folder warnings', () => {
     const isFolderWarning = (e: BuildEvent): boolean =>
-      e.type === 'warning' &&
-      /gallery configuration|differ in case|has no folder/.test(e.message);
+      e.type === 'message' &&
+      /gallery configuration|differ in case|has no folder/.test(
+        renderMessage(e.message),
+      );
 
     it('emits none when folders and galleries.yaml match', async () => {
       const { events } = await collect();
@@ -160,10 +166,14 @@ describe('build events', () => {
       try {
         const { events } = await collect();
         expect(events).toContainEqual({
-          type: 'warning',
-          message:
-            '⚠ Folder site/content/photos/stray/ has 1 photo but no gallery configuration.\n' +
-            '  Add an entry to site/config/galleries.yaml (slug: stray) for the gallery to build.',
+          type: 'message',
+          message: {
+            kind: 'warning',
+            text: 'Folder site/content/photos/stray/ has 1 photo but no gallery configuration.',
+            details: [
+              'Add an entry to site/config/galleries.yaml (slug: stray) for the gallery to build.',
+            ],
+          },
         });
       } finally {
         await rm(photos('stray'), { recursive: true, force: true });
@@ -190,7 +200,9 @@ describe('build events', () => {
         const { events } = await collect();
         expect(
           events.filter(
-            (e) => e.type === 'warning' && e.message.includes('has no folder'),
+            (e) =>
+              e.type === 'message' &&
+              renderMessage(e.message).includes('has no folder'),
           ),
         ).toEqual([]);
       } finally {

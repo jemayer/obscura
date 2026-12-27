@@ -15,6 +15,7 @@ import {
   portInUseMessage,
   resolveDevRequest,
 } from '../src/dev-server.js';
+import { renderMessage } from '../src/messages.js';
 
 let root: string;
 let distDir: string;
@@ -146,7 +147,8 @@ describe('claimPort', () => {
 
 describe('portInUseMessage', () => {
   it('names the port and says what to do', () => {
-    expect(portInUseMessage(3000)).toBe(
+    expect(portInUseMessage(3000).kind).toBe('error');
+    expect(renderMessage(portInUseMessage(3000))).toBe(
       [
         '✗ Port 3000 is already in use. Is another `npm run dev` running?',
         '  Use that one (http://localhost:3000/), or stop it with Ctrl+C in its terminal.',

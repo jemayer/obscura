@@ -2,12 +2,13 @@ import { Box, Static, Text, render } from 'ink';
 import { ProgressBar, Spinner } from '@inkjs/ui';
 import type { BuildEvent, BuildReporter, BuildStage } from '../build-events.js';
 import type { BuildResult } from '../build.js';
-import { formatPrunedImages } from '../image-prune.js';
+import { prunedImagesMessage } from '../image-prune.js';
 import {
   createPlainReporter,
+  resultMessages,
   summaryLine,
-  warningLines,
 } from '../reporters/plain.js';
+import { MessageLayout, type LayoutLine } from '../messages.js';
 
 export interface BuildProgressProps {
   readonly events: readonly BuildEvent[];
@@ -49,36 +50,38 @@ function logLines(
   const add = (text: string, tone: LogLine['tone']): void => {
     lines.push({ key: String(lines.length), text: relative(text), tone });
   };
-  // One empty line, never two in a row
-  const gap = (): void => {
-    if (lines.at(-1)?.text !== ' ') add(' ', 'info');
+  // The shared layout decides the empty lines; shown as ' ' so Ink keeps them
+  const layout = new MessageLayout();
+  const place = (laidOut: readonly LayoutLine[]): void => {
+    for (const line of laidOut) {
+      const tone =
+        line.kind === 'warning' || line.kind === 'error' ? 'warn' : 'info';
+      add(line.text === '' ? ' ' : line.text, tone);
+    }
+  };
+  const other = (text: string, tone: LogLine['tone']): void => {
+    add(text, tone);
+    layout.other(text);
   };
   for (const event of events) {
     if (event.type === 'stage-end') {
-      add(`${event.stage.padEnd(10)} ${String(event.durationMs)}ms`, 'stage');
+      other(`${event.stage.padEnd(10)} ${String(event.durationMs)}ms`, 'stage');
     }
-    if (event.type === 'notice') add(event.message, 'info');
-    if (event.type === 'warning') {
-      // Set apart by one empty line before and after, as a block
-      gap();
-      add(event.message, 'warn');
-      gap();
-    }
+    if (event.type === 'message') place(layout.lines(event.message));
     if (event.type === 'pruned') {
-      for (const line of formatPrunedImages(event.files)) add(line, 'info');
+      const pruned = prunedImagesMessage(event.files);
+      if (pruned) place(layout.lines(pruned));
     }
   }
   if (result) {
-    // One empty line before the notices, the warnings and the summary
-    if (result.notices.length > 0) gap();
-    for (const notice of result.notices) add(`ℹ ${notice}`, 'info');
-    // Each warning a block of its own, one empty line apart
-    for (const warning of warningLines(result, { withWarnings, projectDir })) {
-      gap();
-      add(warning, 'warn');
+    for (const message of resultMessages(result, {
+      withWarnings,
+      projectDir,
+    })) {
+      place(layout.lines(message));
     }
-    gap();
-    add(summaryLine(result), 'done');
+    place(layout.gap());
+    other(summaryLine(result), 'done');
   }
   return lines;
 }

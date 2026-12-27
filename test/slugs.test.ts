@@ -9,6 +9,7 @@ import {
   slugifyFilename,
   SlugIndex,
 } from '../src/slugs.js';
+import { renderMessage } from '../src/messages.js';
 
 describe('slugifyFilename', () => {
   it('lowercases and strips extension', () => {
@@ -164,7 +165,7 @@ describe('SlugIndex — outdated slugs (ADR-019)', () => {
     expect(index.resolve('city/kln-dom')).toBe('city/koeln-dom');
     expect(index.resolve('strae')).toBe('city/strasse');
 
-    const warnings = index.outdatedSlugWarnings();
+    const warnings = index.outdatedSlugWarnings().map(renderMessage);
     expect(warnings).toHaveLength(2);
     expect(warnings[0]).toContain('"city/kln-dom" is outdated');
     expect(warnings[0]).toContain('use "city/koeln-dom"');
@@ -174,7 +175,7 @@ describe('SlugIndex — outdated slugs (ADR-019)', () => {
   it('writes the outdated-slug warning as ⚠ plus an indented second line', () => {
     const index = makeIndex();
     index.resolve('strae');
-    expect(index.outdatedSlugWarnings()).toEqual([
+    expect(index.outdatedSlugWarnings().map(renderMessage)).toEqual([
       '⚠ Photo slug "strae" is outdated — use "city/strasse" instead.\n' +
         '  Slugs now keep umlauts and accents (Köln → koeln); the old slug still works for now but will be removed in a future version.',
     ]);
@@ -211,7 +212,11 @@ describe('SlugIndex — outdated slugs (ADR-019)', () => {
 
 describe('slugCollisionWarning', () => {
   it('names the spellings, then says what to do on an indented line', () => {
-    expect(slugCollisionWarning('Tags', ['Black & White', 'black-white'])).toBe(
+    expect(
+      renderMessage(
+        slugCollisionWarning('Tags', ['Black & White', 'black-white']),
+      ),
+    ).toBe(
       '⚠ Tags "Black & White" and "black-white" have the same URL and are shown on one page.\n' +
         '  Use one spelling if they are meant to be the same; otherwise rename one.',
     );
@@ -299,6 +304,8 @@ describe('SlugIndex — file names in references (obscura-zvsy)', () => {
   it('keeps resolving outdated slugs with their warning', () => {
     const index = makeIndex();
     expect(index.resolve('city/kln-dom')).toBe('city/koeln-dom');
-    expect(index.outdatedSlugWarnings()[0]).toContain('"city/kln-dom"');
+    expect(renderMessage(index.outdatedSlugWarnings()[0]!)).toContain(
+      '"city/kln-dom"',
+    );
   });
 });

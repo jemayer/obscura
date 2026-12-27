@@ -1,5 +1,6 @@
 import { lstat, readdir, rm, rmdir, stat } from 'node:fs/promises';
 import { relative, resolve, sep } from 'node:path';
+import type { Message } from './messages.js';
 
 /**
  * Delete every file under `dist/assets/images/` that the current build did
@@ -80,10 +81,12 @@ export async function pruneOrphanedImages(
  *   Removed 5 image files no longer used by any photo:
  *     - assets/images/sample/sample-06-{400w,800w,thumb}.webp
  *
- * Returns an empty array when nothing was removed.
+ * A status message; undefined when nothing was removed.
  */
-export function formatPrunedImages(removed: readonly string[]): string[] {
-  if (removed.length === 0) return [];
+export function prunedImagesMessage(
+  removed: readonly string[],
+): Message | undefined {
+  if (removed.length === 0) return undefined;
 
   const groups = new Map<string, string[]>();
   const singles: string[] = [];
@@ -101,16 +104,17 @@ export function formatPrunedImages(removed: readonly string[]): string[] {
   const lines = [...groups].map(([base, suffixes]) => {
     const sorted = suffixes.sort(bySuffix);
     return sorted.length === 1
-      ? `  - ${base}-${sorted[0] ?? ''}.webp`
-      : `  - ${base}-{${sorted.join(',')}}.webp`;
+      ? `- ${base}-${sorted[0] ?? ''}.webp`
+      : `- ${base}-{${sorted.join(',')}}.webp`;
   });
-  for (const file of singles) lines.push(`  - ${file}`);
+  for (const file of singles) lines.push(`- ${file}`);
 
   const count = removed.length;
-  return [
-    `Removed ${String(count)} image file${count === 1 ? '' : 's'} no longer used by any photo:`,
-    ...lines.sort(),
-  ];
+  return {
+    kind: 'status',
+    text: `Removed ${String(count)} image file${count === 1 ? '' : 's'} no longer used by any photo:`,
+    details: lines.sort(),
+  };
 }
 
 /** Widths ascending, thumbnail last: 400w, 800w, 1200w, thumb. */

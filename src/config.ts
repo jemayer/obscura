@@ -15,6 +15,7 @@ import type {
 } from './types.js';
 import { ALL_DISPLAY_FIELDS, EXIF_SUB_FIELDS } from './types.js';
 import { DEFAULT_LANGUAGE, checkLanguage } from './language.js';
+import type { Message } from './messages.js';
 
 const DEFAULT_IMAGE_CONFIG: ImageConfig = {
   breakpoints: [400, 800, 1200, 2400],
@@ -62,9 +63,13 @@ function parseLanguage(value: unknown): string | undefined {
   throw new Error(`Invalid language in site.yaml: ${shown}. ${advice}${hint}`);
 }
 
-const LANGUAGE_NOTICE =
-  `No language set in site.yaml, falling back to "${DEFAULT_LANGUAGE}" as a default.\n` +
-  '  Add language: (en, de, de-CH, …) to declare the language of your texts.';
+const LANGUAGE_NOTICE: Message = {
+  kind: 'notice',
+  text: `No language set in site.yaml, falling back to "${DEFAULT_LANGUAGE}" as a default.`,
+  details: [
+    'Add language: (en, de, de-CH, …) to declare the language of your texts.',
+  ],
+};
 
 const DEFAULT_SITE_CONFIG: SiteConfig = {
   base_url: 'http://localhost:3000',
@@ -277,15 +282,21 @@ export function parseImageConfig(raw: RawImageConfig | undefined): ImageConfig {
  * Warnings about an image config that is valid but probably not what was
  * meant. The build reports them; parsing stays silent.
  */
-export function imageConfigWarnings(config: ImageConfig): readonly string[] {
+export function imageConfigWarnings(config: ImageConfig): readonly Message[] {
   const { breakpoints, max_dimension: maxDimension } = config;
   const smallestBreakpoint =
     breakpoints.length > 0 ? Math.min(...breakpoints) : 0;
   if (maxDimension >= smallestBreakpoint) return [];
   return [
-    `\u26A0 images.max_dimension (${String(maxDimension)}) is smaller than the ` +
-      `smallest breakpoint (${String(smallestBreakpoint)}).\n` +
-      `  Every breakpoint will be skipped and photos will get a single variant no larger than ${String(maxDimension)}px.`,
+    {
+      kind: 'warning',
+      text:
+        `images.max_dimension (${String(maxDimension)}) is smaller than the ` +
+        `smallest breakpoint (${String(smallestBreakpoint)}).`,
+      details: [
+        `Every breakpoint will be skipped and photos will get a single variant no larger than ${String(maxDimension)}px.`,
+      ],
+    },
   ];
 }
 
@@ -306,7 +317,7 @@ function isGalleryConfig(value: unknown): value is RawGalleryConfig {
 export interface LoadedSiteConfig {
   readonly config: SiteConfig;
   /** Informational lines for the build output, e.g. a defaulted language. */
-  readonly notices: readonly string[];
+  readonly notices: readonly Message[];
 }
 
 export async function loadSiteConfig(projectRoot: string): Promise<SiteConfig> {

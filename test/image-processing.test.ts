@@ -3,6 +3,7 @@ import { basename, resolve } from 'node:path';
 import { mkdir, rm, readdir, access } from 'node:fs/promises';
 import sharp from 'sharp';
 import { processPhoto } from '../src/image-processing.js';
+import { renderMessage } from '../src/messages.js';
 import { srcset } from '../src/responsive.js';
 import type { ImageConfig } from '../src/types.js';
 
@@ -161,7 +162,7 @@ describe('processPhoto — variant generation', () => {
     const source = await makeSource('tiny', 300, 200);
     const warnings: string[] = [];
     await processPhoto(source, 'tiny', DIST_DIR, CONFIG, (m) => {
-      warnings.push(m);
+      warnings.push(renderMessage(m));
     });
     expect(warnings).toEqual([
       `⚠ ${basename(source)} is only 300x200, smaller than the smallest breakpoint (400px).\n` +

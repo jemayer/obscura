@@ -1,6 +1,7 @@
 import { readdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { isPhotoFile } from './sidecar.js';
+import type { Message } from './messages.js';
 
 export interface GalleryFolderOptions {
   /**
@@ -10,26 +11,35 @@ export interface GalleryFolderOptions {
   readonly checkMissingFolders?: boolean;
 }
 
-function noEntryMessage(folder: string, photos: number): string {
+function noEntryMessage(folder: string, photos: number): Message {
   const count = photos === 1 ? '1 photo' : `${String(photos)} photos`;
-  return (
-    `\u26A0 Folder site/content/photos/${folder}/ has ${count} but no gallery configuration.\n` +
-    `  Add an entry to site/config/galleries.yaml (slug: ${folder}) for the gallery to build.`
-  );
+  return {
+    kind: 'warning',
+    text: `Folder site/content/photos/${folder}/ has ${count} but no gallery configuration.`,
+    details: [
+      `Add an entry to site/config/galleries.yaml (slug: ${folder}) for the gallery to build.`,
+    ],
+  };
 }
 
-function caseMismatchMessage(folder: string, slug: string): string {
-  return (
-    `\u26A0 Folder ${folder}/ and slug "${slug}" in galleries.yaml differ in case.\n` +
-    '  This works on macOS and Windows, on Linux the gallery will stay empty. Rename one so they match.'
-  );
+function caseMismatchMessage(folder: string, slug: string): Message {
+  return {
+    kind: 'warning',
+    text: `Folder ${folder}/ and slug "${slug}" in galleries.yaml differ in case.`,
+    details: [
+      'This works on macOS and Windows, on Linux the gallery will stay empty. Rename one so they match.',
+    ],
+  };
 }
 
-function noFolderMessage(slug: string): string {
-  return (
-    `\u26A0 Gallery "${slug}" in site/config/galleries.yaml has no folder.\n` +
-    `  Create site/content/photos/${slug}/ for its photos, or remove the entry.`
-  );
+function noFolderMessage(slug: string): Message {
+  return {
+    kind: 'warning',
+    text: `Gallery "${slug}" in site/config/galleries.yaml has no folder.`,
+    details: [
+      `Create site/content/photos/${slug}/ for its photos, or remove the entry.`,
+    ],
+  };
 }
 
 /** The folders in photosDir (symlinks followed, hidden ones skipped), by name. */
@@ -78,7 +88,7 @@ export async function galleryFolderWarnings(
   photosDir: string,
   slugs: readonly string[],
   options: GalleryFolderOptions = {},
-): Promise<readonly string[]> {
+): Promise<readonly Message[]> {
   const nfc = (name: string): string => name.normalize('NFC');
   const folders = await listFolders(photosDir);
 
@@ -88,7 +98,7 @@ export async function galleryFolderWarnings(
   const leftFolders = folders.filter((f) => !slugSet.has(nfc(f)));
   const leftSlugs = slugs.filter((s) => !folderSet.has(nfc(s)));
 
-  const warnings: string[] = [];
+  const warnings: Message[] = [];
   const pairedSlugs = new Set<string>();
   for (const folder of leftFolders) {
     const key = nfc(folder).toLowerCase();

@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { relative } from 'node:path';
 import type { ExifData, PhotoMetadata } from './types.js';
 import { parsePhotoDate } from './dates.js';
+import type { Message } from './messages.js';
 
 export interface ExifWarning {
   readonly filePath: string;
@@ -218,33 +219,30 @@ export function exifWarningAfterMerge(
 }
 
 /** What a normal build shows instead of the list: two lines. */
-export function exifSummaryLine(count: number): string {
-  return (
-    `\u26A0 ${String(count)} photo${count === 1 ? '' : 's'} with incomplete EXIF data (missing camera, lens or date).\n` +
-    '  List them with: `npm run build -- --with-warnings`.'
-  );
+export function exifSummaryMessage(count: number): Message {
+  return {
+    kind: 'warning',
+    text: `${String(count)} photo${count === 1 ? '' : 's'} with incomplete EXIF data (missing camera, lens or date).`,
+    details: ['List them with: `npm run build -- --with-warnings`.'],
+  };
 }
 
 /** The full list; paths relative to `projectDir` when given. */
-export function formatExifWarnings(
+export function exifListMessage(
   warnings: readonly ExifWarning[],
   projectDir?: string,
-): string {
-  if (warnings.length === 0) return '';
-
-  const lines = [
-    `\u26A0 Missing or corrupt EXIF data in ${String(warnings.length)} photo${warnings.length === 1 ? '' : 's'}:`,
-  ];
-
-  for (const w of warnings) {
+): Message {
+  const photos = warnings.map((w) => {
     const path =
       projectDir === undefined ? w.filePath : relative(projectDir, w.filePath);
-    lines.push(`  - ${path} (${w.issues.join(', ')})`);
-  }
-
-  lines.push(
-    '  Tip: fill in the missing fields in the corresponding sidecar YAML files.',
-  );
-
-  return lines.join('\n');
+    return `- ${path} (${w.issues.join(', ')})`;
+  });
+  return {
+    kind: 'warning',
+    text: `Missing or corrupt EXIF data in ${String(warnings.length)} photo${warnings.length === 1 ? '' : 's'}:`,
+    details: [
+      ...photos,
+      'Tip: fill in the missing fields in the corresponding sidecar YAML files.',
+    ],
+  };
 }

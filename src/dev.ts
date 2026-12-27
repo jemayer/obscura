@@ -10,7 +10,8 @@ import {
   portInUseMessage,
   resolveDevRequest,
 } from './dev-server.js';
-import { createPlainReporter } from './reporters/plain.js';
+import { failureMessage } from './reporters/plain.js';
+import { createDevReporter } from './reporters/dev.js';
 
 const MIME_TYPES: Record<string, string> = {
   '.html': 'text/html',
@@ -31,7 +32,8 @@ async function main(): Promise<void> {
   const distDir = resolve(projectDir, 'dist');
   const port = 3000;
   const clean = process.argv.includes('--clean');
-  const { onEvent } = createPlainReporter();
+  const reporter = createDevReporter();
+  const { onEvent } = reporter;
 
   // Load config to get base_path for URL stripping. A config error ends dev
   // with the same one-line message as a failed build, not a stack trace.
@@ -39,8 +41,7 @@ async function main(): Promise<void> {
   try {
     basePath = (await loadSiteConfig(projectDir)).base_path;
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : 'unknown error';
-    console.error(`✗ Build failed: ${msg}`);
+    reporter.error(failureMessage(error));
     process.exitCode = 1;
     return;
   }
@@ -79,26 +80,17 @@ async function main(): Promise<void> {
   });
 
   if ((await claimPort(server, port)) === 'in-use') {
-    console.error(portInUseMessage(port));
+    reporter.error(portInUseMessage(port));
     process.exitCode = 1;
     return;
   }
 
   // Initial build
-  console.log(
-    clean
-      ? 'Obscura dev — clean initial build…\n'
-      : 'Obscura dev — initial build…\n',
-  );
+  reporter.start(clean);
   try {
-    const result = await build(projectDir, { clean, onEvent });
-    for (const notice of result.notices) console.log(`ℹ ${notice}`);
-    console.log(
-      `✓ Built ${String(result.pageCount)} pages in ${String(result.durationMs)}ms\n`,
-    );
+    reporter.finish(await build(projectDir, { clean, onEvent }), false);
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : 'unknown error';
-    console.error(`✗ Initial build failed: ${msg}\n`);
+    reporter.fail(error, false);
   }
 
   // Watch for changes
@@ -121,16 +113,11 @@ async function main(): Promise<void> {
   const rebuild = async (changedPath: string): Promise<void> => {
     if (rebuilding) return;
     rebuilding = true;
-    console.log(`\n↻ Change detected: ${changedPath}`);
+    reporter.changed(changedPath);
     try {
-      const result = await build(projectDir, { onEvent });
-      for (const notice of result.notices) console.log(`ℹ ${notice}`);
-      console.log(
-        `✓ Rebuilt ${String(result.pageCount)} pages in ${String(result.durationMs)}ms`,
-      );
+      reporter.finish(await build(projectDir, { onEvent }), true);
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : 'unknown error';
-      console.error(`✗ Rebuild failed: ${msg}`);
+      reporter.fail(error, true);
     }
     rebuilding = false;
   };
@@ -139,8 +126,8 @@ async function main(): Promise<void> {
   watcher.on('add', (path) => void rebuild(path));
   watcher.on('unlink', (path) => void rebuild(path));
 
-  console.log(`⦿ Serving at http://localhost:${String(port)}/`);
-  console.log('  Watching for changes… (Ctrl+C to stop)\n');
+  reporter.log(`⦿ Serving at http://localhost:${String(port)}/`);
+  reporter.log('  Watching for changes… (Ctrl+C to stop)\n');
 }
 
 void main();

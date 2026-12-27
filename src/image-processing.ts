@@ -3,6 +3,7 @@ import { resolve, basename } from 'node:path';
 import sharp from 'sharp';
 import type { ImageConfig, ImageVariant, Photo } from './types.js';
 import { slugifyFilename } from './slugs.js';
+import type { Message } from './messages.js';
 
 const THUMBNAIL_WIDTH = 400;
 
@@ -98,7 +99,7 @@ export async function processPhoto(
   gallerySlug: string,
   distDir: string,
   config: ImageConfig,
-  onWarning: (message: string) => void = () => undefined,
+  onWarning: (message: Message) => void = () => undefined,
 ): Promise<ProcessPhotoResult> {
   const outDir = outputDir(distDir, gallerySlug);
   await ensureDir(outDir);
@@ -144,11 +145,13 @@ export async function processPhoto(
     variants.length > 0 ? Math.max(...variants.map((v) => v.width)) : 0;
 
   if (maxGeneratedWidth === 0 && effectiveWidth > 0) {
-    onWarning(
-      `\u26A0 ${basename(sourcePath)} is only ${String(sourceWidth)}x${String(sourceHeight)}, ` +
-        `smaller than the smallest breakpoint (${String(Math.min(...config.breakpoints))}px).\n` +
-        '  It will be served at its native size.',
-    );
+    onWarning({
+      kind: 'warning',
+      text:
+        `${basename(sourcePath)} is only ${String(sourceWidth)}x${String(sourceHeight)}, ` +
+        `smaller than the smallest breakpoint (${String(Math.min(...config.breakpoints))}px).`,
+      details: ['It will be served at its native size.'],
+    });
   }
 
   if (effectiveWidth > maxGeneratedWidth) {

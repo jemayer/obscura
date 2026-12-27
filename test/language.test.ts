@@ -8,6 +8,7 @@ import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { loadSiteConfig, loadSiteConfigWithNotices } from '../src/config.js';
+import { renderMessage } from '../src/messages.js';
 import { buildFixtureWithTheme, removeWorkDir } from './helpers/themes.js';
 import { parseHomepage } from '../src/recover/parse-site.js';
 import type { SiteConfig } from '../src/types.js';
@@ -81,14 +82,14 @@ describe('site language in site.yaml', () => {
 describe('the notice when no language is set', () => {
   it('says the site falls back to English', async () => {
     const { notices } = await loadSiteConfigWithNotices(await siteWith(''));
-    expect(notices).toEqual([
+    expect(notices.map(renderMessage)).toEqual([
       expect.stringMatching(/No language set.*falling back to "en"/su),
     ]);
   });
 
   it('puts the advice on its own indented line', async () => {
     const { notices } = await loadSiteConfigWithNotices(await siteWith(''));
-    expect(notices[0]).toMatch(
+    expect(renderMessage(notices[0]!)).toMatch(
       /as a default\.\n {2}Add language: \(en, de, de-CH, …\) to declare/u,
     );
   });
@@ -108,10 +109,10 @@ describe('the notice when no language is set', () => {
       siteYaml: { language: 'de' },
     });
     try {
-      expect(unset.result.notices).toEqual([
+      expect(unset.result.messages.map(renderMessage)).toEqual([
         expect.stringMatching(/No language set/u),
       ]);
-      expect(set.result.notices).toEqual([]);
+      expect(set.result.messages).toEqual([]);
     } finally {
       await removeWorkDir(unset.workDir);
       await removeWorkDir(set.workDir);

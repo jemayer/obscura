@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { createPlainReporter } from '../src/reporters/plain.js';
-import { formatPrunedImages } from '../src/image-prune.js';
-import { exifSummaryLine } from '../src/exif.js';
+import { prunedImagesMessage } from '../src/image-prune.js';
+import { exifSummaryMessage } from '../src/exif.js';
+import { renderMessage } from '../src/messages.js';
 import type { BuildResult } from '../src/build.js';
+import type { BuildEvent } from '../src/build-events.js';
 
 function sink(): {
   lines: { stream: 'log' | 'warn' | 'error'; text: string }[];
@@ -25,9 +27,11 @@ function sink(): {
 
 const RESULT: BuildResult = {
   success: true,
-  warnings: ['⚠ Tags "a" and "A" have the same URL'],
+  messages: [
+    { kind: 'notice', text: 'No language set' },
+    { kind: 'warning', text: 'Tags "a" and "A" have the same URL' },
+  ],
   exifWarnings: [],
-  notices: ['No language set'],
   pageCount: 29,
   photoCount: 6,
   durationMs: 171,
@@ -52,20 +56,23 @@ describe('plain build reporter', () => {
       fromCache: true,
     });
     reporter.onEvent({
-      type: 'notice',
-      message: 'Image cache: 6/6 photos skipped (unchanged)',
+      type: 'message',
+      message: {
+        kind: 'status',
+        text: 'Image cache: 6/6 photos skipped (unchanged)',
+      },
     });
     reporter.onEvent({ type: 'pruned', files });
     await reporter.finish(RESULT);
     expect(lines).toEqual([
       { stream: 'log', text: 'Obscura — building site…\n' },
-      { stream: 'log', text: 'Image cache: 6/6 photos skipped (unchanged)' },
-      ...formatPrunedImages(files).map((text) => ({ stream: 'log', text })),
+      { stream: 'log', text: '→ Image cache: 6/6 photos skipped (unchanged)' },
+      { stream: 'log', text: renderMessage(prunedImagesMessage(files)!) },
       { stream: 'log', text: '' },
       { stream: 'log', text: 'ℹ No language set' },
       { stream: 'warn', text: '' },
       { stream: 'warn', text: '⚠ Tags "a" and "A" have the same URL' },
-      { stream: 'log', text: '' },
+      { stream: 'warn', text: '' },
       { stream: 'log', text: '✓ Built 29 pages, 6 photos in 171ms' },
     ]);
   });
@@ -73,8 +80,7 @@ describe('plain build reporter', () => {
   describe('EXIF warnings', () => {
     const EXIF = {
       ...RESULT,
-      warnings: [],
-      notices: [],
+      messages: [],
       exifWarnings: [
         { filePath: '/home/me/site/content/photos/a.jpg', issues: ['no date'] },
         {
@@ -89,8 +95,8 @@ describe('plain build reporter', () => {
       await createPlainReporter(out).finish(EXIF);
       expect(lines).toEqual([
         { stream: 'warn', text: '' },
-        { stream: 'warn', text: exifSummaryLine(2) },
-        { stream: 'log', text: '' },
+        { stream: 'warn', text: renderMessage(exifSummaryMessage(2)) },
+        { stream: 'warn', text: '' },
         { stream: 'log', text: '✓ Built 29 pages, 6 photos in 171ms' },
       ]);
     });
@@ -99,7 +105,10 @@ describe('plain build reporter', () => {
       const { lines, out } = sink();
       await createPlainReporter(out).finish({
         ...EXIF,
-        warnings: ['⚠ x', '⚠ y'],
+        messages: [
+          { kind: 'warning', text: 'x' },
+          { kind: 'warning', text: 'y' },
+        ],
       });
       expect(lines.map((l) => l.text)).toEqual([
         '',
@@ -107,7 +116,7 @@ describe('plain build reporter', () => {
         '',
         '⚠ y',
         '',
-        exifSummaryLine(2),
+        renderMessage(exifSummaryMessage(2)),
         '',
         '✓ Built 29 pages, 6 photos in 171ms',
       ]);
@@ -124,7 +133,7 @@ describe('plain build reporter', () => {
       expect(text).toContain('  - site/content/photos/a.jpg (no date)');
       expect(text).toContain('  - site/content/photos/b.jpg (no lens info)');
       expect(text).not.toContain('/home/me');
-      expect(text).not.toContain(exifSummaryLine(2));
+      expect(text).not.toContain(renderMessage(exifSummaryMessage(2)));
     });
   });
 
@@ -132,7 +141,10 @@ describe('plain build reporter', () => {
     const { lines, out } = sink();
     const reporter = createPlainReporter(out);
     reporter.start(true);
-    await reporter.finish({ ...RESULT, warnings: [] });
+    await reporter.finish({
+      ...RESULT,
+      messages: [{ kind: 'notice', text: 'No language set' }],
+    });
     expect(lines.map((l) => l.text)).toEqual([
       'Obscura — clean build…\n',
       'ℹ No language set',
@@ -144,28 +156,35 @@ describe('plain build reporter', () => {
   it('prints immediate warnings on the warn stream', () => {
     const { lines, out } = sink();
     createPlainReporter(out).onEvent({
-      type: 'warning',
-      message: 'Warning: x',
+      type: 'message',
+      message: { kind: 'warning', text: 'x' },
     });
     expect(lines.map((l) => l.stream)).toEqual(['warn', 'warn', 'warn']);
-    expect(lines.map((l) => l.text)).toEqual(['', 'Warning: x', '']);
+    expect(lines.map((l) => l.text)).toEqual(['', '⚠ x', '']);
   });
 
   it('sets immediate warnings apart with one empty line before and after', async () => {
     const { lines, out } = sink();
     const reporter = createPlainReporter(out);
     reporter.start(false);
-    reporter.onEvent({ type: 'warning', message: '⚠ A\n  a' });
-    reporter.onEvent({ type: 'warning', message: '⚠ B\n  b' });
-    reporter.onEvent({ type: 'notice', message: 'Image cache: 6/6' });
-    await reporter.finish({ ...RESULT, warnings: [], notices: [] });
+    const warn = (text: string, detail: string): BuildEvent => ({
+      type: 'message',
+      message: { kind: 'warning', text, details: [detail] },
+    });
+    reporter.onEvent(warn('A', 'a'));
+    reporter.onEvent(warn('B', 'b'));
+    reporter.onEvent({
+      type: 'message',
+      message: { kind: 'status', text: 'Image cache: 6/6' },
+    });
+    await reporter.finish({ ...RESULT, messages: [] });
     expect(lines.map((l) => l.text)).toEqual([
       'Obscura — building site…\n',
       '⚠ A\n  a',
       '',
       '⚠ B\n  b',
       '',
-      'Image cache: 6/6',
+      '→ Image cache: 6/6',
       '',
       '✓ Built 29 pages, 6 photos in 171ms',
     ]);
@@ -185,8 +204,17 @@ describe('plain build reporter', () => {
       new Error('a', { cause: new Error('b') }),
     );
     expect(lines).toEqual([
-      { stream: 'error', text: '\n✗ Build failed: a' },
-      { stream: 'error', text: '  Caused by: b' },
+      { stream: 'error', text: '' },
+      { stream: 'error', text: '✗ Build failed: a\n  Caused by: b' },
+    ]);
+  });
+
+  it('says so when something other than an Error was thrown', async () => {
+    const { lines, out } = sink();
+    await createPlainReporter(out).fail('boom');
+    expect(lines).toEqual([
+      { stream: 'error', text: '' },
+      { stream: 'error', text: '✗ Build failed with an unknown error' },
     ]);
   });
 });

@@ -1,4 +1,5 @@
 import type { BuildResult } from './build.js';
+import type { Message } from './messages.js';
 
 /** The pipeline sections `build()` reports, in the order they run. */
 export type BuildStage =
@@ -17,9 +18,9 @@ export type BuildStage =
  * What `build()` reports while it runs. The pipeline never prints: the
  * command line decides how events are shown (ADR-021).
  *
- * `notice` and `warning` carry only lines that appear *during* a build
- * (cache summary, config and image warnings). The notices and warnings in
- * `BuildResult` are reported once the build is done.
+ * `message` carries only messages that appear *during* a build (cache
+ * status, config and image warnings, gallery folder warnings). The messages
+ * in `BuildResult` are reported once the build is done.
  */
 export type BuildEvent =
   | { readonly type: 'stage-start'; readonly stage: BuildStage }
@@ -35,8 +36,7 @@ export type BuildEvent =
       readonly slug: string;
       readonly fromCache: boolean;
     }
-  | { readonly type: 'notice'; readonly message: string }
-  | { readonly type: 'warning'; readonly message: string }
+  | { readonly type: 'message'; readonly message: Message }
   | { readonly type: 'pruned'; readonly files: readonly string[] };
 
 export type BuildEventSink = (event: BuildEvent) => void;

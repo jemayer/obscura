@@ -162,13 +162,18 @@ describe('cache entries with outdated file names', () => {
       ],
     );
     expect(events).toContainEqual({
-      type: 'notice',
-      message: 'Image cache: 3/3 photos skipped (unchanged)',
+      type: 'message',
+      message: {
+        kind: 'status',
+        text: 'Image cache: 3/3 photos skipped (unchanged)',
+      },
     });
     expect(events).toContainEqual({
-      type: 'notice',
-      message:
-        'Image cache: renamed the images of 2 photos to the current naming scheme (no re-encoding)',
+      type: 'message',
+      message: {
+        kind: 'status',
+        text: 'Image cache: renamed the images of 2 photos to the current naming scheme (no re-encoding)',
+      },
     });
   });
 
@@ -211,7 +216,9 @@ describe('cache entries with outdated file names', () => {
       events.push(e),
     );
     expect(
-      events.some((e) => e.type === 'notice' && e.message.includes('renamed')),
+      events.some(
+        (e) => e.type === 'message' && e.message.text.includes('renamed'),
+      ),
     ).toBe(false);
   });
 });

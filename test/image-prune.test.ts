@@ -24,7 +24,11 @@ import {
 } from 'node:fs/promises';
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { formatPrunedImages, pruneOrphanedImages } from '../src/image-prune.js';
+import {
+  prunedImagesMessage,
+  pruneOrphanedImages,
+} from '../src/image-prune.js';
+import { renderMessage } from '../src/messages.js';
 import { build } from '../src/build.js';
 import type { BuildEvent } from '../src/build-events.js';
 
@@ -104,23 +108,23 @@ describe('pruneOrphanedImages', () => {
   });
 });
 
-describe('formatPrunedImages', () => {
+describe('prunedImagesMessage', () => {
   it('is silent when nothing was removed', () => {
-    expect(formatPrunedImages([])).toEqual([]);
+    expect(prunedImagesMessage([])).toBeUndefined();
   });
 
   it('groups files by photo, widths ascending and thumbnail last', () => {
-    expect(
-      formatPrunedImages([
-        'assets/images/sample/sample-06-1200w.webp',
-        'assets/images/sample/sample-06-400w.webp',
-        'assets/images/sample/sample-06-thumb.webp',
-        'assets/images/sample/sample-06-800w.webp',
-        'assets/images/street/x-thumb.webp',
-        'assets/images/logo-dark.svg',
-      ]),
-    ).toEqual([
-      'Removed 6 image files no longer used by any photo:',
+    const message = prunedImagesMessage([
+      'assets/images/sample/sample-06-1200w.webp',
+      'assets/images/sample/sample-06-400w.webp',
+      'assets/images/sample/sample-06-thumb.webp',
+      'assets/images/sample/sample-06-800w.webp',
+      'assets/images/street/x-thumb.webp',
+      'assets/images/logo-dark.svg',
+    ]);
+    expect(message?.kind).toBe('status');
+    expect(renderMessage(message!).split('\n')).toEqual([
+      '→ Removed 6 image files no longer used by any photo:',
       '  - assets/images/logo-dark.svg',
       '  - assets/images/sample/sample-06-{400w,800w,1200w,thumb}.webp',
       '  - assets/images/street/x-thumb.webp',
@@ -128,7 +132,7 @@ describe('formatPrunedImages', () => {
   });
 
   it('uses the singular for one file', () => {
-    expect(formatPrunedImages(['assets/images/a/b-thumb.webp'])[0]).toBe(
+    expect(prunedImagesMessage(['assets/images/a/b-thumb.webp'])?.text).toBe(
       'Removed 1 image file no longer used by any photo:',
     );
   });

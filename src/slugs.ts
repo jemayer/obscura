@@ -1,6 +1,7 @@
 import { extname, basename } from 'node:path';
 import { createHash } from 'node:crypto';
 import { isPhotoFile } from './sidecar.js';
+import type { Message } from './messages.js';
 
 // German transliteration first (Obscura's main audience): Köln → koeln,
 // Straße → strasse. Applied after lowercasing, so Ä/Ö/Ü/ẞ are covered too.
@@ -236,13 +237,15 @@ export class SlugIndex {
   }
 
   /** One warning per outdated slug that was resolved through an alias. */
-  outdatedSlugWarnings(): string[] {
-    return [...this.usedLegacySlugs].map(
-      ([old, current]) =>
-        `\u26A0 Photo slug "${old}" is outdated — use "${current}" instead.\n` +
-        '  Slugs now keep umlauts and accents (Köln → koeln); the old slug ' +
-        'still works for now but will be removed in a future version.',
-    );
+  outdatedSlugWarnings(): Message[] {
+    return [...this.usedLegacySlugs].map(([old, current]) => ({
+      kind: 'warning',
+      text: `Photo slug "${old}" is outdated — use "${current}" instead.`,
+      details: [
+        'Slugs now keep umlauts and accents (Köln → koeln); the old slug ' +
+          'still works for now but will be removed in a future version.',
+      ],
+    }));
   }
 
   has(slug: string): boolean {
@@ -265,9 +268,12 @@ export class SlugIndex {
 export function slugCollisionWarning(
   kind: 'Tags' | 'Locations',
   spellings: readonly string[],
-): string {
-  return (
-    `\u26A0 ${kind} ${spellings.map((s) => `"${s}"`).join(' and ')} have the same URL and are shown on one page.\n` +
-    '  Use one spelling if they are meant to be the same; otherwise rename one.'
-  );
+): Message {
+  return {
+    kind: 'warning',
+    text: `${kind} ${spellings.map((s) => `"${s}"`).join(' and ')} have the same URL and are shown on one page.`,
+    details: [
+      'Use one spelling if they are meant to be the same; otherwise rename one.',
+    ],
+  };
 }
