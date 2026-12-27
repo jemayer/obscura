@@ -16,6 +16,7 @@ import {
 } from './image-processing.js';
 import type { ProcessPhotoResult } from './image-processing.js';
 import type { BuildEventSink } from './build-events.js';
+import type { Message } from './messages.js';
 
 const CACHE_DIR = '.cache';
 const CACHE_FILENAME = 'image-cache.json';
@@ -179,7 +180,7 @@ export async function processPhotoWithCache(
   config: ImageConfig,
   manifest: CacheManifest,
   listings: DirListings = new Map(),
-  onWarning?: (message: string) => void,
+  onWarning?: (message: Message) => void,
 ): Promise<CachedProcessResult> {
   const fileHash = await computeFileHash(sourcePath);
   const paramsHash = computeParamsHash(config);
@@ -240,8 +241,8 @@ export async function processAllPhotosWithCache(
   // up again, so a listing can't go stale for the entries that use it.
   const listings: DirListings = new Map();
 
-  const warn = (message: string): void => {
-    emit({ type: 'warning', message });
+  const warn = (message: Message): void => {
+    emit({ type: 'message', message });
   };
   for (const [i, photo] of photos.entries()) {
     const { result, fromCache, renamed } = await processPhotoWithCache(
@@ -290,14 +291,20 @@ export async function processAllPhotosWithCache(
   if (cacheHits > 0) {
     const total = photos.length;
     emit({
-      type: 'notice',
-      message: `Image cache: ${String(cacheHits)}/${String(total)} photos skipped (unchanged)`,
+      type: 'message',
+      message: {
+        kind: 'status',
+        text: `Image cache: ${String(cacheHits)}/${String(total)} photos skipped (unchanged)`,
+      },
     });
   }
   if (renamedPhotos > 0) {
     emit({
-      type: 'notice',
-      message: `Image cache: renamed the images of ${String(renamedPhotos)} photo${renamedPhotos === 1 ? '' : 's'} to the current naming scheme (no re-encoding)`,
+      type: 'message',
+      message: {
+        kind: 'status',
+        text: `Image cache: renamed the images of ${String(renamedPhotos)} photo${renamedPhotos === 1 ? '' : 's'} to the current naming scheme (no re-encoding)`,
+      },
     });
   }
 

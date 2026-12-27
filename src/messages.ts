@@ -1,0 +1,86 @@
+/**
+ * Build messages as data. A message says what kind it is and what it says;
+ * `renderMessage` decides how it looks and `MessageLayout` where the empty
+ * lines go, so every command shows messages the same way (CONTRIBUTING.md,
+ * "Build Output").
+ */
+
+export type MessageKind = 'warning' | 'notice' | 'status' | 'error';
+
+export interface Message {
+  readonly kind: MessageKind;
+  /** The first line, without a symbol. */
+  readonly text: string;
+  /** The following lines, without their indent. */
+  readonly details?: readonly string[];
+}
+
+const SYMBOLS: Readonly<Record<MessageKind, string>> = {
+  warning: '\u26A0 ',
+  notice: 'ℹ ',
+  status: '→ ',
+  error: '✗ ',
+};
+
+/** The symbol of its kind before the text, each detail indented two spaces. */
+export function renderMessage(message: Message): string {
+  return [
+    `${SYMBOLS[message.kind]}${message.text}`,
+    ...(message.details ?? []).map((line) => `  ${line}`),
+  ].join('\n');
+}
+
+/** One line to print; an empty line has the text ''. */
+export interface LayoutLine {
+  readonly text: string;
+  readonly kind: MessageKind;
+}
+
+/**
+ * Where the empty lines go: a warning stands as a block, with one empty line
+ * before and after; an error gets one before (it is the last thing shown);
+ * consecutive notices get one empty line before the first; status lines get
+ * none; never two empty lines in a row.
+ */
+export class MessageLayout {
+  private afterBlank: boolean;
+  private previous: MessageKind | undefined;
+
+  constructor(afterBlank = false) {
+    this.afterBlank = afterBlank;
+  }
+
+  /** The lines for `message`, with the empty lines it needs around it. */
+  lines(message: Message): readonly LayoutLine[] {
+    const { kind } = message;
+    const out: LayoutLine[] = [];
+    const spaced =
+      kind === 'warning' ||
+      kind === 'error' ||
+      (kind === 'notice' && this.previous !== 'notice');
+    if (spaced) {
+      out.push(...this.gap(kind));
+    }
+    out.push({ text: renderMessage(message), kind });
+    this.afterBlank = false;
+    if (kind === 'warning') {
+      out.push({ text: '', kind });
+      this.afterBlank = true;
+    }
+    this.previous = kind;
+    return out;
+  }
+
+  /** One empty line before what follows, unless the last line was empty. */
+  gap(kind: MessageKind = 'status'): readonly LayoutLine[] {
+    if (this.afterBlank) return [];
+    this.afterBlank = true;
+    return [{ text: '', kind }];
+  }
+
+  /** Record a line printed outside the layout (a header, a summary). */
+  other(text: string): void {
+    this.afterBlank = text === '' || text.endsWith('\n');
+    this.previous = undefined;
+  }
+}

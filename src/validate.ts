@@ -3,7 +3,9 @@ import { loadSiteConfig, loadGalleryConfig } from './config.js';
 import { validateAllGalleryFormats } from './image-validation.js';
 import { loadGalleries } from './gallery.js';
 import { loadAllBlogPosts, loadAllPages } from './markdown.js';
-import { formatExifWarnings } from './exif.js';
+import { exifListMessage } from './exif.js';
+import { MessageLayout, type Message } from './messages.js';
+import { printLines } from './reporters/plain.js';
 import { loadTheme } from './theme.js';
 
 /**
@@ -13,7 +15,7 @@ import { loadTheme } from './theme.js';
  */
 async function main(): Promise<void> {
   const projectDir = resolve(process.cwd());
-  const warnings: string[] = [];
+  const warnings: Message[] = [];
   let hasErrors = false;
 
   console.log('Obscura — validating content…\n');
@@ -81,7 +83,7 @@ async function main(): Promise<void> {
       `  ✓ galleries (${String(gallerySlugs.length)} configured, ${String(slugIndex.size)} photos indexed)`,
     );
     if (galleryWarnings.length > 0) {
-      warnings.push(formatExifWarnings(galleryWarnings));
+      warnings.push(exifListMessage(galleryWarnings));
     }
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : 'unknown error';
@@ -117,16 +119,19 @@ async function main(): Promise<void> {
   }
 
   // -- Summary --
-  // Each warning starts with ⚠ and stands as a block of its own
-  for (const w of warnings) {
-    console.warn(`\n${w}`);
-  }
+  // Warnings and the verdict through the same layout as a build
+  const layout = new MessageLayout();
+  for (const w of warnings) printLines(console, layout.lines(w));
 
   if (hasErrors) {
-    console.error('\n✗ Validation failed.');
+    printLines(
+      console,
+      layout.lines({ kind: 'error', text: 'Validation failed.' }),
+    );
     process.exitCode = 1;
   } else {
-    console.log('\n✓ All content valid.');
+    printLines(console, layout.gap());
+    console.log('✓ All content valid.');
   }
 }
 

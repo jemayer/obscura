@@ -3,17 +3,20 @@ import { render } from 'ink-testing-library';
 import { BuildProgress } from '../src/tui/build-progress.js';
 import type { BuildEvent } from '../src/build-events.js';
 import type { BuildResult } from '../src/build.js';
-import { exifSummaryLine } from '../src/exif.js';
+import { exifSummaryMessage } from '../src/exif.js';
+import { renderMessage } from '../src/messages.js';
 
 const PROJECT = '/home/me/site-project';
 
 const RESULT: BuildResult = {
   success: true,
-  warnings: ['⚠ Tags "a" and "A" have the same URL'],
+  messages: [
+    { kind: 'notice', text: 'No language set' },
+    { kind: 'warning', text: 'Tags "a" and "A" have the same URL' },
+  ],
   exifWarnings: [
     { filePath: `${PROJECT}/site/content/photos/a.jpg`, issues: ['no date'] },
   ],
-  notices: ['No language set'],
   pageCount: 29,
   photoCount: 10,
   durationMs: 171,
@@ -68,22 +71,33 @@ describe('BuildProgress', () => {
     const out = frame(
       [
         {
-          type: 'notice',
-          message: 'Image cache: 10/10 photos skipped (unchanged)',
+          type: 'message',
+          message: {
+            kind: 'status',
+            text: 'Image cache: 10/10 photos skipped (unchanged)',
+          },
         },
       ],
       RESULT,
     );
-    expect(out).toContain('Image cache: 10/10 photos skipped (unchanged)');
+    expect(out).toContain('→ Image cache: 10/10 photos skipped (unchanged)');
     expect(out).toContain('ℹ No language set');
     expect(out).toContain('⚠ Tags "a" and "A" have the same URL');
-    expect(out).toContain(exifSummaryLine(1));
+    expect(out).toContain(renderMessage(exifSummaryMessage(1)));
     expect(out).toContain('✓ Built 29 pages, 10 photos in 171ms');
   });
 
   it('sets notices, warnings and the summary line apart with empty lines', () => {
     const out = frame(
-      [{ type: 'notice', message: 'Image cache: 10/10 photos skipped' }],
+      [
+        {
+          type: 'message',
+          message: {
+            kind: 'status',
+            text: 'Image cache: 10/10 photos skipped',
+          },
+        },
+      ],
       RESULT,
     );
     expect(out).toMatch(
@@ -94,12 +108,21 @@ describe('BuildProgress', () => {
   it('sets immediate warnings apart with one empty line before and after', () => {
     const out = frame([
       { type: 'stage-end', stage: 'validate', durationMs: 3 },
-      { type: 'warning', message: '⚠ A\n  a' },
-      { type: 'warning', message: '⚠ B\n  b' },
-      { type: 'notice', message: 'Image cache: 10/10' },
+      {
+        type: 'message',
+        message: { kind: 'warning', text: 'A', details: ['a'] },
+      },
+      {
+        type: 'message',
+        message: { kind: 'warning', text: 'B', details: ['b'] },
+      },
+      {
+        type: 'message',
+        message: { kind: 'status', text: 'Image cache: 10/10' },
+      },
     ]);
     expect(out).toMatch(
-      /validate[^\n]*\n *\n⚠ A\n {2}a\n *\n⚠ B\n {2}b\n *\nImage cache/u,
+      /validate[^\n]*\n *\n⚠ A\n {2}a\n *\n⚠ B\n {2}b\n *\n→ Image cache/u,
     );
   });
 

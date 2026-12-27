@@ -63,7 +63,7 @@ Messages in the build output come in four kinds, and each one looks the same whe
 |---|---|---|---|
 | Warning | `⚠ ` and a one-line statement; what to do on the next line, indented two spaces to align. One empty line before and after. | Something is probably wrong, and the build carries on. | `⚠ Folder site/content/photos/berlin/ has 12 photos but no gallery configuration.` |
 | Notice | `ℹ ` and a statement, details indented the same way; shown at the end of the build. | Nothing is wrong, but there's advice worth acting on. | `ℹ No language set in site.yaml, falling back to "en" as a default.` |
-| Status | A plain line. | A report of what happened, with nothing to do. | `Image cache: 28/28 photos skipped (unchanged)` |
+| Status | `→ ` and the statement. | A report of what happened, with nothing to do. | `→ Image cache: 28/28 photos skipped (unchanged)` |
 | Error | `✗ Build failed: ` and the reason. | The build stops (see the error policy above). | `✗ Build failed: Unsupported image format: site/content/photos/mono/sketch.psd` |
 
 The full examples, as they appear in the terminal:
@@ -85,7 +85,7 @@ Notice:
 Status:
 
 ```
-Image cache: 28/28 photos skipped (unchanged)
+→ Image cache: 28/28 photos skipped (unchanged)
 ✓ Built 42 pages, 28 photos in 210ms
 ```
 
@@ -95,7 +95,7 @@ Error:
 ✗ Build failed: Unsupported image format: site/content/photos/mono/sketch.psd
 ```
 
-Write the warning text with the `⚠ ` and the indent in it; the reporters add the empty lines. Warnings found while building go out as `warning` events as soon as they're found; those that need the whole build first (slug collisions, outdated slugs) go into the result and are shown at the end.
+In code, a message is a `Message` (`src/messages.ts`) of the right kind: the first line as `text`, the rest as `details`. Never write symbols, indents or empty lines into the text: `renderMessage` adds the symbol and the indent, and `MessageLayout` the empty lines, the same way in every command. Warnings found while building go out as `message` events as soon as they're found; those that need the whole build first (slug collisions, outdated slugs) go into the result and are shown at the end.
 
 ## Tests
 

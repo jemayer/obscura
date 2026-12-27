@@ -14,6 +14,7 @@ import {
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { build } from '../src/build.js';
+import { renderMessage } from '../src/messages.js';
 
 // End-to-end check of ADR-019 slugs: transliteration, non-Latin URLs,
 // slug-named image files (issue #4), and old slugs kept as aliases.
@@ -72,7 +73,7 @@ beforeAll(async () => {
 
   const result = await build(siteDir);
   expect(result.success).toBe(true);
-  warnings = result.warnings;
+  warnings = result.messages.map(renderMessage);
   dist = resolve(siteDir, 'dist');
 }, 60_000);
 

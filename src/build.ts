@@ -29,6 +29,7 @@ import { createRenderingEngine, renderAll } from './rendering.js';
 import type { BuildContext, Gallery, Photo } from './types.js';
 import { findSlugCollisions, slugCollisionWarning } from './slugs.js';
 import { pruneOrphanedImages } from './image-prune.js';
+import type { Message } from './messages.js';
 
 // ---------------------------------------------------------------------------
 // Build result
@@ -36,11 +37,14 @@ import { pruneOrphanedImages } from './image-prune.js';
 
 export interface BuildResult {
   readonly success: boolean;
-  readonly warnings: readonly string[];
+  /**
+   * Shown once the build is done: notices (e.g. that the site language fell
+   * back to `en`), then warnings that need the whole build (slug collisions,
+   * outdated slugs).
+   */
+  readonly messages: readonly Message[];
   /** Photos with incomplete EXIF data, one entry per photo. */
   readonly exifWarnings: readonly ExifWarning[];
-  /** Informational lines, e.g. that the site language fell back to `en`. */
-  readonly notices: readonly string[];
   readonly pageCount: number;
   readonly photoCount: number;
   readonly durationMs: number;
@@ -63,7 +67,7 @@ export async function build(
   options: BuildOptions = {},
 ): Promise<BuildResult> {
   const startTime = performance.now();
-  const warnings: string[] = [];
+  const warnings: Message[] = [];
   const exifWarnings: ExifWarning[] = [];
   const emit: BuildEventSink = options.onEvent ?? (() => undefined);
 
@@ -74,7 +78,7 @@ export async function build(
     async () => {
       const loaded = await loadSiteConfigWithNotices(projectDir);
       for (const message of imageConfigWarnings(loaded.config.images)) {
-        emit({ type: 'warning', message });
+        emit({ type: 'message', message });
       }
       return {
         siteConfig: loaded.config,
@@ -132,7 +136,7 @@ export async function build(
         checkMissingFolders: !isDefaultGalleryConfig(galleryConfig),
       },
     );
-    for (const message of folderWarnings) emit({ type: 'warning', message });
+    for (const message of folderWarnings) emit({ type: 'message', message });
   });
 
   // -- 5. Generate sidecars for photos without them --
@@ -363,9 +367,8 @@ export async function build(
 
   return {
     success: true,
-    warnings,
+    messages: [...notices, ...warnings],
     exifWarnings: mergeExifWarnings(exifWarnings),
-    notices,
     pageCount,
     photoCount,
     durationMs,
