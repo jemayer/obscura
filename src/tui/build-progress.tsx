@@ -72,9 +72,11 @@ function logLines(
     // One empty line before the notices, the warnings and the summary
     if (result.notices.length > 0) gap();
     for (const notice of result.notices) add(`ℹ ${notice}`, 'info');
-    const warnings = warningLines(result, { withWarnings, projectDir });
-    if (warnings.length > 0) gap();
-    for (const warning of warnings) add(warning, 'warn');
+    // Each warning a block of its own, one empty line apart
+    for (const warning of warningLines(result, { withWarnings, projectDir })) {
+      gap();
+      add(warning, 'warn');
+    }
     gap();
     add(summaryLine(result), 'done');
   }

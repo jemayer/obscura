@@ -3,6 +3,7 @@ import {
   decodeUrlSegment,
   encodeUrlPath,
   findSlugCollisions,
+  slugCollisionWarning,
   namespacedSlug,
   slugify,
   slugifyFilename,
@@ -170,6 +171,15 @@ describe('SlugIndex — outdated slugs (ADR-019)', () => {
     expect(warnings[1]).toContain('"strae" is outdated');
   });
 
+  it('writes the outdated-slug warning as ⚠ plus an indented second line', () => {
+    const index = makeIndex();
+    index.resolve('strae');
+    expect(index.outdatedSlugWarnings()).toEqual([
+      '⚠ Photo slug "strae" is outdated — use "city/strasse" instead.\n' +
+        '  Slugs now keep umlauts and accents (Köln → koeln); the old slug still works for now but will be removed in a future version.',
+    ]);
+  });
+
   it('prefers a real photo over an alias with the same slug', () => {
     const index = new SlugIndex();
     index.register('g', 'Müller.jpg', '/p/g/Müller.jpg'); // old slug "mller"
@@ -195,6 +205,15 @@ describe('SlugIndex — outdated slugs (ADR-019)', () => {
     index.register('g', 'Köln.jpg', '/p/g/Köln.jpg');
     expect(() => index.register('g', 'Koeln.jpg', '/p/g/Koeln.jpg')).toThrow(
       'Duplicate photo slug "g/koeln"',
+    );
+  });
+});
+
+describe('slugCollisionWarning', () => {
+  it('names the spellings, then says what to do on an indented line', () => {
+    expect(slugCollisionWarning('Tags', ['Black & White', 'black-white'])).toBe(
+      '⚠ Tags "Black & White" and "black-white" have the same URL and are shown on one page.\n' +
+        '  Use one spelling if they are meant to be the same; otherwise rename one.',
     );
   });
 });

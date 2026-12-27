@@ -64,8 +64,6 @@ describe('plain build reporter', () => {
       { stream: 'log', text: '' },
       { stream: 'log', text: 'ℹ No language set' },
       { stream: 'warn', text: '' },
-      { stream: 'warn', text: '⚠ Warnings:' },
-      { stream: 'warn', text: '' },
       { stream: 'warn', text: '⚠ Tags "a" and "A" have the same URL' },
       { stream: 'log', text: '' },
       { stream: 'log', text: '✓ Built 29 pages, 6 photos in 171ms' },
@@ -86,7 +84,7 @@ describe('plain build reporter', () => {
       ],
     };
 
-    it('sums them up in one line, without the Warnings header', async () => {
+    it('sums them up in one line', async () => {
       const { lines, out } = sink();
       await createPlainReporter(out).finish(EXIF);
       expect(lines).toEqual([
@@ -97,14 +95,18 @@ describe('plain build reporter', () => {
       ]);
     });
 
-    it('adds the summary line under the other warnings', async () => {
+    it('adds the summary line under the other warnings, one empty line apart', async () => {
       const { lines, out } = sink();
-      await createPlainReporter(out).finish({ ...EXIF, warnings: ['⚠ x'] });
+      await createPlainReporter(out).finish({
+        ...EXIF,
+        warnings: ['⚠ x', '⚠ y'],
+      });
       expect(lines.map((l) => l.text)).toEqual([
         '',
-        '⚠ Warnings:',
-        '',
         '⚠ x',
+        '',
+        '⚠ y',
+        '',
         exifSummaryLine(2),
         '',
         '✓ Built 29 pages, 6 photos in 171ms',
@@ -118,7 +120,7 @@ describe('plain build reporter', () => {
         projectDir: '/home/me',
       }).finish(EXIF);
       const text = lines.map((l) => l.text).join('\n');
-      expect(text).toContain('⚠ Warnings:');
+      expect(text).not.toContain('Warnings:');
       expect(text).toContain('  - site/content/photos/a.jpg (no date)');
       expect(text).toContain('  - site/content/photos/b.jpg (no lens info)');
       expect(text).not.toContain('/home/me');

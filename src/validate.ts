@@ -117,11 +117,9 @@ async function main(): Promise<void> {
   }
 
   // -- Summary --
-  if (warnings.length > 0) {
-    console.warn('\n⚠ Warnings:\n');
-    for (const w of warnings) {
-      console.warn(w);
-    }
+  // Each warning starts with ⚠ and stands as a block of its own
+  for (const w of warnings) {
+    console.warn(`\n${w}`);
   }
 
   if (hasErrors) {
