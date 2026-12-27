@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { mkdir, rm, readdir, access } from 'node:fs/promises';
 import sharp from 'sharp';
 import { processPhoto } from '../src/image-processing.js';
@@ -155,6 +155,18 @@ describe('processPhoto — variant generation', () => {
     await access(
       resolve(DIST_DIR, result.variants[0]!.path.replace(/^\//, '')),
     );
+  });
+
+  it('warns that a source smaller than every breakpoint is served at native size', async () => {
+    const source = await makeSource('tiny', 300, 200);
+    const warnings: string[] = [];
+    await processPhoto(source, 'tiny', DIST_DIR, CONFIG, (m) => {
+      warnings.push(m);
+    });
+    expect(warnings).toEqual([
+      `⚠ ${basename(source)} is only 300x200, smaller than the smallest breakpoint (400px).\n` +
+        '  It will be served at its native size.',
+    ]);
   });
 
   it('honours a custom max_dimension', async () => {

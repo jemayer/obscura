@@ -49,21 +49,27 @@ function logLines(
   const add = (text: string, tone: LogLine['tone']): void => {
     lines.push({ key: String(lines.length), text: relative(text), tone });
   };
+  // One empty line, never two in a row
+  const gap = (): void => {
+    if (lines.at(-1)?.text !== ' ') add(' ', 'info');
+  };
   for (const event of events) {
     if (event.type === 'stage-end') {
       add(`${event.stage.padEnd(10)} ${String(event.durationMs)}ms`, 'stage');
     }
     if (event.type === 'notice') add(event.message, 'info');
-    if (event.type === 'warning') add(event.message, 'warn');
+    if (event.type === 'warning') {
+      // Set apart by one empty line before and after, as a block
+      gap();
+      add(event.message, 'warn');
+      gap();
+    }
     if (event.type === 'pruned') {
       for (const line of formatPrunedImages(event.files)) add(line, 'info');
     }
   }
   if (result) {
     // One empty line before the notices, the warnings and the summary
-    const gap = (): void => {
-      add(' ', 'info');
-    };
     if (result.notices.length > 0) gap();
     for (const notice of result.notices) add(`ℹ ${notice}`, 'info');
     const warnings = warningLines(result, { withWarnings, projectDir });

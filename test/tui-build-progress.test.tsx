@@ -91,6 +91,18 @@ describe('BuildProgress', () => {
     );
   });
 
+  it('sets immediate warnings apart with one empty line before and after', () => {
+    const out = frame([
+      { type: 'stage-end', stage: 'validate', durationMs: 3 },
+      { type: 'warning', message: '⚠ A\n  a' },
+      { type: 'warning', message: '⚠ B\n  b' },
+      { type: 'notice', message: 'Image cache: 10/10' },
+    ]);
+    expect(out).toMatch(
+      /validate[^\n]*\n *\n⚠ A\n {2}a\n *\n⚠ B\n {2}b\n *\nImage cache/u,
+    );
+  });
+
   it('lists the EXIF warnings, relative to the project, with --with-warnings', () => {
     const out = frame([], RESULT, true);
     expect(out).not.toContain('incomplete EXIF data');

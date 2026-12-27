@@ -8,7 +8,16 @@ import {
   vi,
 } from 'vitest';
 import { resolve, join } from 'node:path';
-import { cp, mkdir, mkdtemp, rm, symlink } from 'node:fs/promises';
+import {
+  cp,
+  mkdir,
+  mkdtemp,
+  readFile,
+  rename,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { build } from '../src/build.js';
 import type { BuildEvent } from '../src/build-events.js';
@@ -131,4 +140,64 @@ describe('build events', () => {
     expect(warn).not.toHaveBeenCalled();
     expect(error).not.toHaveBeenCalled();
   }, 60_000);
+
+  describe('gallery folder warnings', () => {
+    const isFolderWarning = (e: BuildEvent): boolean =>
+      e.type === 'warning' &&
+      /gallery configuration|differ in case|has no folder/.test(e.message);
+
+    it('emits none when folders and galleries.yaml match', async () => {
+      const { events } = await collect();
+      expect(events.filter(isFolderWarning)).toEqual([]);
+    }, 60_000);
+
+    it('emits a warning for a photo folder without a gallery entry', async () => {
+      await mkdir(photos('stray'));
+      await cp(
+        photos('test-gallery', 'test-photo.jpg'),
+        photos('stray', 'test-photo.jpg'),
+      );
+      try {
+        const { events } = await collect();
+        expect(events).toContainEqual({
+          type: 'warning',
+          message:
+            '⚠ Folder site/content/photos/stray/ has 1 photo but no gallery configuration.\n' +
+            '  Add an entry to site/config/galleries.yaml (slug: stray) for the gallery to build.',
+        });
+      } finally {
+        await rm(photos('stray'), { recursive: true, force: true });
+      }
+    }, 60_000);
+
+    it('emits no folder warning for post-assets when galleries.yaml has no galleries', async () => {
+      // A galleries.yaml without a galleries list falls back to the built-in
+      // post-assets entry. Moved aside, then back: post-assets' folder, and
+      // the post, whose shortcode points to the now unconfigured test-gallery.
+      const config = resolve(siteDir, 'site', 'config', 'galleries.yaml');
+      const original = await readFile(config, 'utf8');
+      const aside = await mkdtemp(join(tmpdir(), 'obscura-aside-'));
+      const moves: [string, string][] = [
+        [photos('post-assets'), join(aside, 'p')],
+        [
+          resolve(siteDir, 'site', 'content', 'posts', 'hello-world.md'),
+          join(aside, 'h'),
+        ],
+      ];
+      await writeFile(config, '# no galleries yet\n');
+      for (const [from, to] of moves) await rename(from, to);
+      try {
+        const { events } = await collect();
+        expect(
+          events.filter(
+            (e) => e.type === 'warning' && e.message.includes('has no folder'),
+          ),
+        ).toEqual([]);
+      } finally {
+        for (const [from, to] of moves) await rename(to, from);
+        await writeFile(config, original);
+        await rm(aside, { recursive: true, force: true });
+      }
+    }, 60_000);
+  });
 });

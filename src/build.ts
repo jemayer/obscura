@@ -3,9 +3,11 @@ import { basename, resolve } from 'node:path';
 import { cp, mkdir, readdir, rm } from 'node:fs/promises';
 import {
   imageConfigWarnings,
+  isDefaultGalleryConfig,
   loadSiteConfigWithNotices,
   loadGalleryConfig,
 } from './config.js';
+import { galleryFolderWarnings } from './gallery-folders.js';
 import { stage, type BuildEventSink } from './build-events.js';
 import { generateAllSidecars } from './sidecar.js';
 import { validateAllGalleryFormats } from './image-validation.js';
@@ -121,6 +123,16 @@ export async function build(
 
     // -- 4. Validate image formats (hard error on unsupported) --
     await validateAllGalleryFormats(photosDir, gallerySlugs);
+
+    // -- 4b. Folders and galleries.yaml entries that don't line up (warn) --
+    const folderWarnings = await galleryFolderWarnings(
+      photosDir,
+      gallerySlugs,
+      {
+        checkMissingFolders: !isDefaultGalleryConfig(galleryConfig),
+      },
+    );
+    for (const message of folderWarnings) emit({ type: 'warning', message });
   });
 
   // -- 5. Generate sidecars for photos without them --

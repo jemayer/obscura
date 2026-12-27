@@ -49,8 +49,8 @@ describe('parseImageConfig', () => {
     expect(config.max_dimension).toBe(300);
     expect(warn).not.toHaveBeenCalled();
     expect(imageConfigWarnings(config)).toEqual([
-      'Warning: images.max_dimension (300) is smaller than the smallest breakpoint (400). ' +
-        'Every breakpoint will be skipped and photos will get a single variant no larger than 300px.',
+      '⚠ images.max_dimension (300) is smaller than the smallest breakpoint (400).\n' +
+        '  Every breakpoint will be skipped and photos will get a single variant no larger than 300px.',
     ]);
   });
 
