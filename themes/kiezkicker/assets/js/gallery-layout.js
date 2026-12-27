@@ -61,6 +61,11 @@
     var items = Array.prototype.slice.call(
       grid.querySelectorAll('.gallery-item'),
     );
+    // Drop the last placement first: a card left in column 3 of a grid that
+    // now has 2 columns (an iPad turned to portrait) adds an implicit third
+    // column, which would be counted and kept. Cleared, the cards also take
+    // their new width before they are measured.
+    clearMasonry(grid);
     var heights = items.map(function (item) {
       var margin = parseFloat(getComputedStyle(item).marginBottom) || 0;
       return item.offsetHeight + margin;
