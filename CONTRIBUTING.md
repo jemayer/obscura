@@ -59,12 +59,41 @@ New code should fit into one of these categories. Never fail silently: if data i
 
 Messages in the build output come in four kinds, and each one looks the same wherever it appears (`npm run build`, the live view, `npm run dev`, `npm run validate`):
 
-| Kind | Looks like | Use it when | Example |
+| Kind | Looks like | Use it when | Example (first line) |
 |---|---|---|---|
-| Warning | `⚠ ` and a one-line statement; what to do on the next line, indented two spaces to align. One empty line before and after. | Something is probably wrong, and the build carries on. | <code>⚠ Folder site/content/photos/berlin/ has 12 photos but no gallery configuration.<br>&nbsp;&nbsp;Add an entry to site/config/galleries.yaml (slug: berlin) for the gallery to build.</code> |
-| Notice | `ℹ ` and a statement, details indented the same way; shown at the end of the build. | Nothing is wrong, but there's advice worth acting on. | <code>ℹ No language set in site.yaml, falling back to "en" as a default.<br>&nbsp;&nbsp;Add language: (en, de, de-CH, …) to declare the language of your texts.</code> |
-| Status | A plain line. | A report of what happened, with nothing to do. | <code>Image cache: 28/28 photos skipped (unchanged)</code><br><code>✓ Built 42 pages, 28 photos in 210ms</code> |
-| Error | `✗ Build failed: ` and the reason. | The build stops (see the error policy above). | <code>✗ Build failed: Unsupported image format: site/content/photos/mono/sketch.psd</code> |
+| Warning | `⚠ ` and a one-line statement; what to do on the next line, indented two spaces to align. One empty line before and after. | Something is probably wrong, and the build carries on. | `⚠ Folder site/content/photos/berlin/ has 12 photos but no gallery configuration.` |
+| Notice | `ℹ ` and a statement, details indented the same way; shown at the end of the build. | Nothing is wrong, but there's advice worth acting on. | `ℹ No language set in site.yaml, falling back to "en" as a default.` |
+| Status | A plain line. | A report of what happened, with nothing to do. | `Image cache: 28/28 photos skipped (unchanged)` |
+| Error | `✗ Build failed: ` and the reason. | The build stops (see the error policy above). | `✗ Build failed: Unsupported image format: site/content/photos/mono/sketch.psd` |
+
+The full examples, as they appear in the terminal:
+
+Warning:
+
+```
+⚠ Folder site/content/photos/berlin/ has 12 photos but no gallery configuration.
+  Add an entry to site/config/galleries.yaml (slug: berlin) for the gallery to build.
+```
+
+Notice:
+
+```
+ℹ No language set in site.yaml, falling back to "en" as a default.
+  Add language: (en, de, de-CH, …) to declare the language of your texts.
+```
+
+Status:
+
+```
+Image cache: 28/28 photos skipped (unchanged)
+✓ Built 42 pages, 28 photos in 210ms
+```
+
+Error:
+
+```
+✗ Build failed: Unsupported image format: site/content/photos/mono/sketch.psd
+```
 
 Write the warning text with the `⚠ ` and the indent in it; the reporters add the empty lines. Warnings found while building go out as `warning` events as soon as they're found; those that need the whole build first (slug collisions, outdated slugs) go into the result and are shown at the end.
 
