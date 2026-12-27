@@ -529,7 +529,9 @@ a:hover {
   max-width: var(--content-narrow);
 }
 
-@media (min-width: 48em) {
+/* Metadata beside the text only from 64em: on a tablet in portrait a side
+   column would be about 280px and long values would wrap. */
+@media (min-width: 64em) {
   .photo-detail__body {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     grid-template-rows: auto 1fr;

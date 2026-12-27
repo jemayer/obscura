@@ -554,7 +554,10 @@ a:hover {
   max-width: var(--content-narrow);
 }
 
-@media (min-width: 48em) {
+/* The index card beside the text only from 70em: narrower, the card is
+   under ~380px, so its values wrap and the date stamp leaves the header
+   (the 21rem container query below). Below 70em it sits under the text. */
+@media (min-width: 70em) {
   .photo-detail__body {
     grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
     grid-template-rows: auto 1fr;
@@ -3009,7 +3012,8 @@ a.kk-sticker:focus-visible {
   }
 }
 
-@media (min-width: 48em) {
+/* Same breakpoint as the photo page's two columns above */
+@media (min-width: 70em) {
   .photo-detail__body > .kk-card {
     grid-column: 2;
     grid-row: 1 / -1;
