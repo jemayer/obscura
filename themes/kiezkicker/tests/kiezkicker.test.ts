@@ -419,6 +419,25 @@ describe('kiezkicker theme', () => {
       );
     }, 60_000);
 
+    it('keeps the card under the text until the screen is 70em wide', async () => {
+      // Beside the text the card needs about 380px, or its values wrap and
+      // the stamp leaves the header: on a tablet in portrait (820px) it got
+      // 280px, at 1024px still 355px.
+      const css = await kkCss(await buildKk());
+      const wide = mediaBlocks(css, '@media (min-width: 70em) {');
+      expect(wide).toMatch(
+        /\.photo-detail__body\s*\{[^}]*grid-template-columns:\s*minmax\(0, 3fr\) minmax\(0, 2fr\)/u,
+      );
+      expect(wide).toMatch(
+        /\.photo-detail__body > \.kk-card\s*\{[^}]*grid-column:\s*2/u,
+      );
+      for (const narrower of ['48em', '64em']) {
+        expect(
+          mediaBlocks(css, `@media (min-width: ${narrower}) {`),
+        ).not.toMatch(/\.photo-detail|\.kk-card/u);
+      }
+    }, 60_000);
+
     it('follows photo_display_fields', async () => {
       const site = await buildKk({
         siteYaml: { photo_display_fields: ['-camera'] },

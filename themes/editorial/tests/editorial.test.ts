@@ -11,8 +11,10 @@ import { createRenderingEngine } from '../../../src/rendering.js';
 import type { SiteConfig } from '../../../src/types.js';
 import {
   buildFixtureWithTheme,
+  mediaBlocks,
   page,
   removeWorkDir,
+  themeCss,
 } from '../../../test/helpers/themes.js';
 
 const workDirs: string[] = [];
@@ -135,6 +137,22 @@ describe('editorial is untouched by the kiezkicker blog contents page', () => {
     const $ = await page(site, 'blog/index.html');
     expect($('.post-list__item')).toHaveLength(1);
     expect($('.post-list img')).toHaveLength(0);
+  });
+});
+
+describe('the photo page', () => {
+  it('keeps the metadata under the text until the screen is 64em wide', async () => {
+    // On a tablet in portrait (about 820px) a side column leaves the
+    // metadata about 280px, and long values wrap.
+    const site = await buildFixtureWithTheme('editorial');
+    workDirs.push(site.workDir);
+    const css = await themeCss(site);
+    expect(mediaBlocks(css, '@media (min-width: 64em) {')).toMatch(
+      /\.photo-detail__body\s*\{[^}]*grid-template-columns:\s*minmax\(0, 3fr\) minmax\(0, 2fr\)/u,
+    );
+    expect(mediaBlocks(css, '@media (min-width: 48em) {')).not.toMatch(
+      /\.photo-detail/u,
+    );
   });
 });
 
