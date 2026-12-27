@@ -138,6 +138,11 @@ export function TagField({
         leave(key.shift ? 'previous' : 'next');
         return;
       }
+      // PgUp/PgDn: the tags of the previous/next photo, keeping the text.
+      if (key.pageUp || key.pageDown) {
+        leave(key.pageUp ? 'previous-photo' : 'next-photo');
+        return;
+      }
       if (key.return) {
         const pick = selected >= 0 ? items[selected] : undefined;
         if (pick) add([pick.value]);

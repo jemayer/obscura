@@ -119,6 +119,7 @@ The info line under the preview always starts with the file name of the photo yo
 |---|---|
 | **Tab** / **Shift-Tab** | next / previous field, keeping exactly what you typed |
 | **↓** / **↑** | next / previous field; while a suggestion list is open, through the list |
+| **PgDn** / **PgUp** | the same field on the next / previous photo; the photo you leave is saved, a tag you started typing is kept |
 | **←** / **→** | inside the field: the text cursor, on into the tags, or the license options |
 | **Enter** | take the highlighted suggestion and go on; with none highlighted, keep what you typed |
 | **Esc** | close the suggestion list, or back to the photo list |
@@ -262,7 +263,7 @@ npm run sidecar -- [options]
 | q, Esc | save and quit |
 | Ctrl+C | save and quit, from anywhere |
 
-**Fields:** see [Editing fields](#editing-fields). **Tags** add: ← select tag, Backspace/Delete remove it, comma add as typed. **License** adds: ←/→ switch, Enter type custom text.
+**Fields:** see [Editing fields](#editing-fields); PgUp PgDn go to the same field on the previous / next photo. **Tags** add: ← select tag, Backspace/Delete remove it, comma add as typed. **License** adds: ←/→ switch, Enter type custom text.
 
 **Gallery question:** ↑↓ choose, Enter start, q or Esc quit.
 
