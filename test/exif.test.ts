@@ -15,6 +15,10 @@ import { renderMessage } from '../src/messages.js';
 import type { ExifWarning } from '../src/exif.js';
 
 describe('exifListMessage', () => {
+  it('gives no message when no photo is missing EXIF data', () => {
+    expect(exifListMessage([])).toBeUndefined();
+  });
+
   it('formats a single warning', () => {
     const warnings: ExifWarning[] = [
       {
@@ -22,7 +26,7 @@ describe('exifListMessage', () => {
         issues: ['no date', 'no lens info'],
       },
     ];
-    const result = renderMessage(exifListMessage(warnings));
+    const result = renderMessage(exifListMessage(warnings)!);
     expect(result).toContain('1 photo');
     expect(result).toContain('/photos/mono/rain.jpg');
     expect(result).toContain('no date, no lens info');
@@ -34,7 +38,7 @@ describe('exifListMessage', () => {
       { filePath: '/photos/a.jpg', issues: ['no date'] },
       { filePath: '/photos/b.jpg', issues: ['corrupt EXIF'] },
     ];
-    const result = renderMessage(exifListMessage(warnings));
+    const result = renderMessage(exifListMessage(warnings)!);
     expect(result).toContain('2 photos');
   });
 
@@ -48,7 +52,7 @@ describe('exifListMessage', () => {
           },
         ],
         '/home/me',
-      ),
+      )!,
     );
     expect(result).toContain('  - site/content/photos/a.jpg (no date)');
     expect(result).not.toContain('/home/me');

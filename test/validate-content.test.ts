@@ -1,0 +1,122 @@
+import { afterEach, describe, expect, it } from 'vitest';
+import { resolve, join } from 'node:path';
+import {
+  cp,
+  mkdir,
+  mkdtemp,
+  realpath,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import sharp from 'sharp';
+import { validateContent } from '../src/validate-content.js';
+
+// npm run validate: the content checks, without image processing.
+
+const FIXTURE_DIR = resolve(import.meta.dirname, 'fixtures', 'site');
+const THEME_SRC = resolve(import.meta.dirname, '..', 'themes', 'editorial');
+
+const dirs: string[] = [];
+
+/** A copy of the test site, with the editorial theme. */
+async function site(): Promise<string> {
+  // realpath: on macOS, tmpdir() is a symlink (/var → /private/var)
+  const dir = await realpath(
+    await mkdtemp(join(tmpdir(), 'obscura-validate-')),
+  );
+  dirs.push(dir);
+  await cp(FIXTURE_DIR, dir, { recursive: true });
+  await mkdir(resolve(dir, 'themes'), { recursive: true });
+  await symlink(THEME_SRC, resolve(dir, 'themes', 'editorial'));
+  return dir;
+}
+
+async function run(dir: string): Promise<{
+  valid: boolean;
+  lines: { stream: 'log' | 'warn' | 'error'; text: string }[];
+  screen: string[];
+}> {
+  const lines: { stream: 'log' | 'warn' | 'error'; text: string }[] = [];
+  const valid = await validateContent(dir, {
+    log: (text) => lines.push({ stream: 'log', text }),
+    warn: (text) => lines.push({ stream: 'warn', text }),
+    error: (text) => lines.push({ stream: 'error', text }),
+  });
+  return { valid, lines, screen: lines.flatMap((l) => l.text.split('\n')) };
+}
+
+afterEach(async () => {
+  await Promise.all(
+    dirs.splice(0).map((d) => rm(d, { recursive: true, force: true })),
+  );
+});
+
+describe('validateContent', () => {
+  it('passes the test site', async () => {
+    const { valid, screen } = await run(await site());
+    expect(valid).toBe(true);
+    expect(screen.at(-1)).toBe('✓ All content valid.');
+  });
+
+  it('lists photos without EXIF data relative to the project', async () => {
+    const dir = await site();
+    await sharp({
+      create: { width: 40, height: 30, channels: 3, background: '#888' },
+    })
+      .jpeg()
+      .toFile(resolve(dir, 'site/content/photos/test-gallery/no-exif.jpg'));
+    const { valid, screen } = await run(dir);
+    expect(valid).toBe(true);
+    expect(screen).toContain(
+      '  - site/content/photos/test-gallery/no-exif.jpg (no EXIF data)',
+    );
+    expect(screen.join('\n')).not.toContain(dir);
+  });
+
+  it('warns about a photo folder without a gallery entry, like the build', async () => {
+    const dir = await site();
+    await mkdir(resolve(dir, 'site/content/photos/stray'));
+    await sharp({
+      create: { width: 40, height: 30, channels: 3, background: '#888' },
+    })
+      .jpeg()
+      .toFile(resolve(dir, 'site/content/photos/stray/a.jpg'));
+    const { valid, lines } = await run(dir);
+    expect(valid).toBe(true);
+    expect(lines).toContainEqual({
+      stream: 'warn',
+      text: [
+        '⚠ Folder site/content/photos/stray/ has 1 photo but no gallery configuration.',
+        '  Add an entry to site/config/galleries.yaml (slug: stray) for the gallery to build.',
+      ].join('\n'),
+    });
+  });
+
+  it('warns about a gallery entry without a folder', async () => {
+    const dir = await site();
+    await writeFile(
+      resolve(dir, 'site/config/galleries.yaml'),
+      'galleries:\n  - slug: test-gallery\n  - slug: post-assets\n  - slug: missing\n',
+    );
+    const { screen } = await run(dir);
+    expect(screen).toContain(
+      '⚠ Gallery "missing" in site/config/galleries.yaml has no folder.',
+    );
+  });
+
+  it('stops with one error block when the config is broken', async () => {
+    const dir = await site();
+    await writeFile(resolve(dir, 'site/config/galleries.yaml'), 'galleries: [');
+    const { valid, lines } = await run(dir);
+    expect(valid).toBe(false);
+    expect(lines.slice(-2)).toEqual([
+      { stream: 'error', text: '' },
+      {
+        stream: 'error',
+        text: '✗ Validation failed — config errors must be fixed first.',
+      },
+    ]);
+  });
+});
