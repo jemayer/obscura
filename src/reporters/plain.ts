@@ -68,7 +68,10 @@ export function createPlainReporter(
           log(event.message);
           break;
         case 'warning':
+          // Set apart by one empty line before and after, as a block
+          if (!afterBlank) warn('');
           warn(event.message);
+          warn('');
           break;
         case 'pruned':
           for (const line of formatPrunedImages(event.files)) log(line);

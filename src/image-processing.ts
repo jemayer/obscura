@@ -145,9 +145,9 @@ export async function processPhoto(
 
   if (maxGeneratedWidth === 0 && effectiveWidth > 0) {
     onWarning(
-      `Warning: ${basename(sourcePath)} is only ${String(sourceWidth)}x${String(sourceHeight)}, ` +
-        `smaller than the smallest breakpoint (${String(Math.min(...config.breakpoints))}px). ` +
-        `It will be served at its native size.`,
+      `\u26A0 ${basename(sourcePath)} is only ${String(sourceWidth)}x${String(sourceHeight)}, ` +
+        `smaller than the smallest breakpoint (${String(Math.min(...config.breakpoints))}px).\n` +
+        '  It will be served at its native size.',
     );
   }
 

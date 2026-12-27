@@ -313,6 +313,8 @@ galleries:
 - **listed**: Set to `false` for galleries that should not appear on the gallery index (useful for photos used only in blog posts)
 - **layout**: Display layout — `grid` (uniform cells) or `masonry` (variable-height tiles). Optional; overrides the site-wide `gallery_default_layout` setting.
 
+A gallery needs both: a folder under `site/content/photos/` and an entry here. When they don't line up, the build warns and carries on: for a folder with photos but no entry (it isn't built), for a folder and a slug that differ only in case (fine on macOS and Windows, an empty gallery on Linux), and for an entry without a folder.
+
 ## Blog Posts
 
 Markdown files in `site/content/posts/`. The filename (without `.md`) becomes the URL slug.

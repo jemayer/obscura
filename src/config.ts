@@ -85,6 +85,14 @@ const DEFAULT_GALLERY_CONFIG: GalleryConfig = {
   galleries: [{ slug: 'post-assets', title: 'Post Assets', listed: false }],
 };
 
+/**
+ * Whether loadGalleryConfig fell back to the built-in default, because
+ * galleries.yaml has no galleries list.
+ */
+export function isDefaultGalleryConfig(config: GalleryConfig): boolean {
+  return config === DEFAULT_GALLERY_CONFIG;
+}
+
 interface RawSocialLink {
   platform?: string;
   url?: string;
@@ -275,9 +283,9 @@ export function imageConfigWarnings(config: ImageConfig): readonly string[] {
     breakpoints.length > 0 ? Math.min(...breakpoints) : 0;
   if (maxDimension >= smallestBreakpoint) return [];
   return [
-    `Warning: images.max_dimension (${String(maxDimension)}) is smaller than the ` +
-      `smallest breakpoint (${String(smallestBreakpoint)}). Every breakpoint will be ` +
-      `skipped and photos will get a single variant no larger than ${String(maxDimension)}px.`,
+    `\u26A0 images.max_dimension (${String(maxDimension)}) is smaller than the ` +
+      `smallest breakpoint (${String(smallestBreakpoint)}).\n` +
+      `  Every breakpoint will be skipped and photos will get a single variant no larger than ${String(maxDimension)}px.`,
   ];
 }
 

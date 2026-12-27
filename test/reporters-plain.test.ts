@@ -145,7 +145,28 @@ describe('plain build reporter', () => {
       type: 'warning',
       message: 'Warning: x',
     });
-    expect(lines).toEqual([{ stream: 'warn', text: 'Warning: x' }]);
+    expect(lines.map((l) => l.stream)).toEqual(['warn', 'warn', 'warn']);
+    expect(lines.map((l) => l.text)).toEqual(['', 'Warning: x', '']);
+  });
+
+  it('sets immediate warnings apart with one empty line before and after', async () => {
+    const { lines, out } = sink();
+    const reporter = createPlainReporter(out);
+    reporter.start(false);
+    reporter.onEvent({ type: 'warning', message: '⚠ A\n  a' });
+    reporter.onEvent({ type: 'warning', message: '⚠ B\n  b' });
+    reporter.onEvent({ type: 'notice', message: 'Image cache: 6/6' });
+    await reporter.finish({ ...RESULT, warnings: [], notices: [] });
+    expect(lines.map((l) => l.text)).toEqual([
+      'Obscura — building site…\n',
+      '⚠ A\n  a',
+      '',
+      '⚠ B\n  b',
+      '',
+      'Image cache: 6/6',
+      '',
+      '✓ Built 29 pages, 6 photos in 171ms',
+    ]);
   });
 
   it('uses the clean header for a clean build', () => {
