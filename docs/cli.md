@@ -162,12 +162,13 @@ Fast content validation without image processing. Checks:
 - Config files parse correctly
 - Theme exists and has a valid manifest
 - All image formats are supported
-- Gallery directories exist and photos are loadable
+- Photo folders and `galleries.yaml` line up (warns, like the build, about a folder without an entry, an entry without a folder, or names that differ only in case)
+- Photos are loadable; photos with missing EXIF data are listed, relative to the project
 - Slug uniqueness holds
 - Blog post shortcodes reference valid photos
 - Pages parse correctly
 
-Useful for quick feedback while writing content.
+Warnings don't fail the validation; errors do (exit code 1). Useful for quick feedback while writing content.
 
 ### `npm test`
 

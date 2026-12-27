@@ -227,11 +227,15 @@ export function exifSummaryMessage(count: number): Message {
   };
 }
 
-/** The full list; paths relative to `projectDir` when given. */
+/**
+ * The full list; paths relative to `projectDir` when given. No message
+ * when no photo is missing anything.
+ */
 export function exifListMessage(
   warnings: readonly ExifWarning[],
   projectDir?: string,
-): Message {
+): Message | undefined {
+  if (warnings.length === 0) return undefined;
   const photos = warnings.map((w) => {
     const path =
       projectDir === undefined ? w.filePath : relative(projectDir, w.filePath);

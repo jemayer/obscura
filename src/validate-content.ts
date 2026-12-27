@@ -1,0 +1,155 @@
+import { resolve } from 'node:path';
+import {
+  isDefaultGalleryConfig,
+  loadGalleryConfig,
+  loadSiteConfig,
+} from './config.js';
+import { galleryFolderWarnings } from './gallery-folders.js';
+import { validateAllGalleryFormats } from './image-validation.js';
+import { loadGalleries } from './gallery.js';
+import { loadAllBlogPosts, loadAllPages } from './markdown.js';
+import { exifListMessage } from './exif.js';
+import { MessageLayout, type Message } from './messages.js';
+import { printLines, type TextOutput } from './reporters/plain.js';
+import { loadTheme } from './theme.js';
+
+/**
+ * Content validation — fast check without image processing.
+ * Validates: config, theme existence, image formats, photo folders against
+ * galleries.yaml, EXIF/sidecars, slug uniqueness, shortcode references.
+ * Returns whether the content is valid; warnings don't make it invalid.
+ */
+export async function validateContent(
+  projectDir: string,
+  out: TextOutput = console,
+): Promise<boolean> {
+  const warnings: Message[] = [];
+  let hasErrors = false;
+
+  out.log('Obscura — validating content…\n');
+
+  // -- 1. Config --
+  let siteConfig;
+  let galleryConfig;
+
+  try {
+    siteConfig = await loadSiteConfig(projectDir);
+    out.log('  ✓ site.yaml');
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'unknown error';
+    out.error(`  ✗ site.yaml: ${msg}`);
+    hasErrors = true;
+  }
+
+  try {
+    galleryConfig = await loadGalleryConfig(projectDir);
+    out.log('  ✓ galleries.yaml');
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'unknown error';
+    out.error(`  ✗ galleries.yaml: ${msg}`);
+    hasErrors = true;
+  }
+
+  if (!siteConfig || !galleryConfig) {
+    printLines(
+      out,
+      new MessageLayout().lines({
+        kind: 'error',
+        text: 'Validation failed — config errors must be fixed first.',
+      }),
+    );
+    return false;
+  }
+
+  // -- 2. Theme --
+  const userThemesDir = resolve(projectDir, 'site', 'themes');
+  const builtinThemesDir = resolve(projectDir, 'themes');
+  try {
+    await loadTheme([userThemesDir, builtinThemesDir], siteConfig.theme);
+    out.log(`  ✓ theme "${siteConfig.theme}"`);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'unknown error';
+    out.error(`  ✗ theme: ${msg}`);
+    hasErrors = true;
+  }
+
+  // -- 3. Image format validation --
+  const photosDir = resolve(projectDir, 'site', 'content', 'photos');
+  const gallerySlugs = galleryConfig.galleries.map((g) => g.slug);
+
+  try {
+    await validateAllGalleryFormats(photosDir, gallerySlugs);
+    out.log('  ✓ image formats');
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'unknown error';
+    out.error(`  ✗ image formats: ${msg}`);
+    hasErrors = true;
+  }
+
+  // -- 3b. Folders and galleries.yaml entries that don't line up (warn) --
+  warnings.push(
+    ...(await galleryFolderWarnings(photosDir, gallerySlugs, {
+      checkMissingFolders: !isDefaultGalleryConfig(galleryConfig),
+    })),
+  );
+
+  // -- 4. Galleries (EXIF + sidecars + slug uniqueness) --
+  try {
+    const { slugIndex, warnings: galleryWarnings } = await loadGalleries(
+      photosDir,
+      galleryConfig.galleries,
+    );
+    out.log(
+      `  ✓ galleries (${String(gallerySlugs.length)} configured, ${String(slugIndex.size)} photos indexed)`,
+    );
+    const exif = exifListMessage(galleryWarnings, projectDir);
+    if (exif) warnings.push(exif);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'unknown error';
+    out.error(`  ✗ galleries: ${msg}`);
+    hasErrors = true;
+  }
+
+  // -- 5. Blog posts (shortcode resolution) --
+  const postsDir = resolve(projectDir, 'site', 'content', 'posts');
+  try {
+    // We need slugIndex for shortcode validation — re-load if galleries succeeded
+    const { slugIndex } = await loadGalleries(
+      photosDir,
+      galleryConfig.galleries,
+    );
+    const posts = await loadAllBlogPosts(postsDir, slugIndex, '');
+    out.log(`  ✓ blog posts (${String(posts.length)})`);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'unknown error';
+    out.error(`  ✗ blog posts: ${msg}`);
+    hasErrors = true;
+  }
+
+  // -- 6. Pages --
+  const pagesDir = resolve(projectDir, 'site', 'content', 'pages');
+  try {
+    const pages = await loadAllPages(pagesDir, '');
+    out.log(`  ✓ pages (${String(pages.length)})`);
+  } catch (error: unknown) {
+    const msg = error instanceof Error ? error.message : 'unknown error';
+    out.error(`  ✗ pages: ${msg}`);
+    hasErrors = true;
+  }
+
+  // -- Summary --
+  // Warnings and the verdict through the same layout as a build
+  const layout = new MessageLayout();
+  for (const w of warnings) printLines(out, layout.lines(w));
+
+  if (hasErrors) {
+    printLines(
+      out,
+      layout.lines({ kind: 'error', text: 'Validation failed.' }),
+    );
+    return false;
+  }
+  printLines(out, layout.gap());
+  out.log('✓ All content valid.');
+  return true;
+}

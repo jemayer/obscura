@@ -31,12 +31,11 @@ export function resultMessages(
 ): readonly Message[] {
   const exif = result.exifWarnings;
   if (exif.length === 0) return result.messages;
-  return [
-    ...result.messages,
+  const list =
     options.withWarnings === true
       ? exifListMessage(exif, options.projectDir)
-      : exifSummaryMessage(exif.length),
-  ];
+      : undefined;
+  return [...result.messages, list ?? exifSummaryMessage(exif.length)];
 }
 
 export interface TextOutput {
