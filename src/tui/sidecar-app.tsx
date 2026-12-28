@@ -182,7 +182,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
     (galleryToggle?.startupWarning === undefined
       ? []
       : [galleryToggle.startupWarning]);
-  const startupWarning = warnings.length > 0 ? warnings.join(' ') : undefined;
+  const startupWarning = warnings.length > 0 ? warnings.join('\n') : undefined;
   const [pickerStatus, setPickerStatus] = useState(startupWarning ?? '');
 
   const toggleGallery = (slugs: readonly string[]): void => {
@@ -212,11 +212,13 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
           ? `Listed ${entry.title} again.`
           : `Unlisted ${entry.title}: no longer on the gallery overview.`;
         setPickerStatus(
-          backup ? `${done}\nBackup in site/config/.backups/` : done,
+          backup
+            ? `${done}\nOriginal galleries.yaml backed up to site/config/.backups/`
+            : done,
         );
       } catch (error: unknown) {
         setPickerStatus(
-          `Could not change galleries.yaml: ${error instanceof Error ? error.message : String(error)}`,
+          `Could not change galleries.yaml:\n${error instanceof Error ? error.message : String(error)}`,
         );
       }
     });
@@ -767,7 +769,8 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
           <Box flexGrow={1} />
           <Text color="green" wrap="truncate">
             {' '}
-            {status}
+            {/* One line here: line breaks of picker messages become spaces. */}
+            {status.replaceAll('\n', ' ')}
           </Text>
         </Box>
       </Box>

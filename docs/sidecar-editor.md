@@ -89,7 +89,7 @@ An [unlisted gallery](content-model.md#unlisted-galleries-and-hidden-photos) (`l
 
 ```
 Unlisted Post Assets: no longer on the gallery overview.
-Backup in site/config/.backups/
+Original galleries.yaml backed up to site/config/.backups/
 ```
 
 - The change is written to `site/config/galleries.yaml` at once: `listed: false` to unlist, the key removed to list again. Comments, order and the other settings in the file stay as they are. Press **h** again to undo.

@@ -268,7 +268,7 @@ describe('createGalleryToggle', () => {
   const OFF_TEXT =
     'Changing galleries.yaml is turned off (allow_config_edits in site.yaml).';
   const UNREADABLE_TEXT =
-    'allow_config_edits in site.yaml must be true or false; until then, configuration changes are off.';
+    'allow_config_edits in site.yaml must be true or false.\nUntil then, configuration changes are off.';
 
   it('backs up once per session, then writes', async () => {
     const { dir, path } = await galleriesProject();
@@ -458,7 +458,7 @@ describe('editorWarnings', () => {
       editorWarnings([galleryListedValueWarning('street')], toggle),
     ).toEqual([
       'site/config/galleries.yaml: listed must be true or false for gallery "street", so it stays listed.',
-      'allow_config_edits in site.yaml must be true or false; until then, configuration changes are off.',
+      'allow_config_edits in site.yaml must be true or false.\nUntil then, configuration changes are off.',
     ]);
   });
 

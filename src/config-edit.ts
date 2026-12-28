@@ -246,7 +246,7 @@ export interface GalleryToggle {
 const OFF_TEXT =
   'Changing galleries.yaml is turned off (allow_config_edits in site.yaml).';
 const UNREADABLE_TEXT =
-  'allow_config_edits in site.yaml must be true or false; until then, configuration changes are off.';
+  'allow_config_edits in site.yaml must be true or false.\nUntil then, configuration changes are off.';
 const NO_LIST_TEXT = 'galleries.yaml has no galleries list to change.';
 
 export function createGalleryToggle(options: {

@@ -313,11 +313,13 @@ export async function runPlainEditor(
               ? `Listed ${entry.title} again.`
               : `Unlisted ${entry.title}: no longer on the gallery overview.`;
             p.log.success(
-              backup ? `${done}\nBackup in site/config/.backups/` : done,
+              backup
+                ? `${done}\nOriginal galleries.yaml backed up to site/config/.backups/`
+                : done,
             );
           } catch (error: unknown) {
             p.log.error(
-              `Could not change galleries.yaml: ${error instanceof Error ? error.message : String(error)}`,
+              `Could not change galleries.yaml:\n${error instanceof Error ? error.message : String(error)}`,
             );
           }
           continue;

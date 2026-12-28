@@ -642,7 +642,7 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
     const lines = h.frame().split('\n');
     const at = lines.findIndex((l) => l.includes('Unlisted Street'));
     expect(lines[at + 1]).toMatch(
-      /│\s+Backup in site\/config\/\.backups\/\s+│/u,
+      /│\s+Original galleries\.yaml backed up to site\/config\/\.backups\/\s+│/u,
     );
     expect(row(h.frame(), 'Street')).toContain('⊘');
     await press(h.stdin, 'h');
@@ -652,7 +652,7 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
       ['street', true],
     ]);
     expect(h.frame()).toContain('Listed Street again.');
-    expect(h.frame()).not.toContain('Backup in');
+    expect(h.frame()).not.toContain('backed up to');
     expect(row(h.frame(), 'Street')).not.toContain('⊘');
   });
 
@@ -672,7 +672,11 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
     const h = await picker(toggle);
     await press(h.stdin, KEYS.down, 'h');
     await settle(60);
-    expect(h.frame()).toContain('Could not change galleries.yaml: disk full');
+    const lines = h.frame().split('\n');
+    const at = lines.findIndex((l) =>
+      l.includes('Could not change galleries.yaml:'),
+    );
+    expect(lines[at + 1]).toContain('disk full');
     expect(row(h.frame(), 'Street')).not.toContain('⊘');
   });
 
@@ -750,6 +754,26 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
     expect(words).toContain('for gallery "street", so it stays listed.');
     await press(h.stdin, KEYS.down);
     expect(h.frame()).not.toContain('stays listed');
+  });
+
+  it('puts each startup warning on its own line in the picker', async () => {
+    const h = await start(PHOTOS, {
+      galleries: ENTRIES,
+      preselected: [],
+      galleryToggle: fakeToggle(),
+      startupWarnings: ['First warning.', 'Second warning.'],
+    });
+    const lines = h.frame().split('\n');
+    const at = lines.findIndex((l) => l.includes('First warning.'));
+    expect(lines[at]).not.toContain('Second warning.');
+    expect(lines[at + 1]).toContain('Second warning.');
+  });
+
+  it('keeps the edit screen status on one line', async () => {
+    const h = await start(PHOTOS, {
+      startupWarnings: ['First warning.', 'Second warning.'],
+    });
+    expect(h.frame()).toContain('First warning. Second warning.');
   });
 
   it('shows warnings about galleries.yaml on the edit screen without a gallery question', async () => {
