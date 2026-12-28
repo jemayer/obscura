@@ -9,7 +9,7 @@ Put your photos into folders, run one command, and get a fast portfolio site wit
 | [![The Kiezkicker theme: a zine cover with a ransom-note title, a big masthead and the hero photo with a NEU! sticker](docs/assets/kiezkicker-01.jpg)](https://obscura.md/demo/kiezkicker/) | [![The Newspaper theme: a front page with a masthead, the hero photo as the lead story with headline and standfirst, and the galleries in a side column](docs/assets/newspaper-01.jpg)](https://obscura.md/demo/newspaper/) |
 |---|---|
 
-One site, three built-in themes, each with a light and a dark mode. **Click a screenshot to open its live demo,** or pick one here: [Editorial](https://obscura.md/demo/editorial/), quiet and magazine-like · [Kiezkicker](https://obscura.md/demo/kiezkicker/), a 90s fanzine · [Newspaper](https://obscura.md/demo/newspaper/), a classical broadsheet. Switching is one line in your config.
+One site, three built-in themes, each with a light and a dark mode. **Click a screenshot to open its live demo on obscura.md,** or pick one here: [Editorial](https://obscura.md/demo/editorial/), quiet and magazine-like · [Kiezkicker](https://obscura.md/demo/kiezkicker/), a 90s fanzine · [Newspaper](https://obscura.md/demo/newspaper/), a classical broadsheet. Switching is one line in your config.
 
 More about the project: [obscura.md](https://obscura.md). A real site built with it: [coma.photography](https://coma.photography).
 
