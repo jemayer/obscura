@@ -136,31 +136,34 @@ galleries:
 
   - slug: post-assets
     title: "Post Assets"
-    listed: false                         # page built, but in no list
+    listed: false                         # not on the gallery index; page still built
 ```
 
 - **title**, **description**: put them in double quotes. Without them, a colon stops the build and a `#` cuts off the rest of the line.
 - **slug**: URL-safe identifier, must match the folder name under `site/content/photos/`
-- **listed**: `false` makes a gallery reachable only by its link. See [Unlisted galleries and hidden photos](#unlisted-galleries-and-hidden-photos), also for hiding single photos.
+- **listed**: `false` takes the gallery off the gallery overview; its page is still built, and its photos still appear on tag and location pages. See [Unlisted galleries and hidden photos](#unlisted-galleries-and-hidden-photos), also for hiding single photos.
 - **layout**: `grid` or `masonry`; overrides the site-wide [`gallery_default_layout`](configuration.md#gallery-layout). Optional.
 
 A gallery needs both: a folder under `site/content/photos/` and an entry here. When they don't line up, the build warns and carries on: for a folder with photos but no entry (it isn't built), for a folder and a slug that differ only in case (fine on macOS and Windows, an empty gallery on Linux), and for an entry without a folder.
 
 ## Unlisted Galleries and Hidden Photos
 
-`listed: false` works the same way for a gallery (in `galleries.yaml`) and for a single photo (in its sidecar): **the page is built and reachable by its link, but it is in no list.** What counts as a list differs:
+`listed: false` takes a gallery or a photo out of the site's lists. Its page is still built, and anyone with the link can open it. What disappears depends on where you write it:
 
-| Where | Gallery `listed: false` (`galleries.yaml`) | Photo `listed: false` (sidecar) |
-|---|---|---|
-| Gallery overview (`/photography/`) | Not shown | Gallery shown; the photo isn't its cover and isn't counted |
-| Gallery page | Built | Built, without the photo |
-| Photo page | Built | Built |
-| Homepage: recent shots | Photos left out | Left out |
-| Homepage: `hero_image` | Works | Works |
-| Tag and location pages | Photos shown | Left out |
-| Photo shortcodes in posts, pages and gallery texts | Work | Work |
-| `sitemap.xml` | Page left out, photos listed | Left out |
-| `npm run recover` | Recovered | Recovered if something links to it |
+- **In `galleries.yaml`, it unlists the gallery.** The gallery is gone from the gallery overview and the homepage, and its photos from the homepage's recent shots. Otherwise its photos stay ordinary photos: they still appear on tag and location pages.
+- **In a photo's sidecar, it hides that one photo**, from its own gallery and from every other list. The gallery itself stays as it is.
+
+| Where | Unlisted gallery | Photos in an unlisted gallery | Hidden photo |
+|---|---|---|---|
+| Its own page | Built | Built | Built |
+| Gallery overview (`/photography/`) | **Not shown** | – | **Not the cover, not counted** |
+| Gallery page | – | Shown | **Not shown** |
+| Homepage: recent shots | – | **Not shown** | **Not shown** |
+| Tag and location pages | – | Shown | **Not shown** |
+| `sitemap.xml` | **Not included** | Included | **Not included** |
+| Photo shortcodes and `hero_image` | – | Work | Work |
+
+To keep a photo of an unlisted gallery off the tag and location pages too, hide the photo as well.
 
 Hiding a photo:
 
@@ -183,7 +186,7 @@ Things to know:
 - **A hidden photo isn't counted** in a position such as Newspaper's "Picture 3 of 12".
 - **A tag or location that only hidden photos have** gets no page. The photo page shows it without a link.
 - **A gallery whose photos are all hidden** shows an empty gallery page and "0 photos" on the overview.
-- **Recovery** brings an unlisted gallery back with its title and description, read from its page, and a hidden photo with its `listed: false`, if a post, a page, the homepage or `hero_image` links to it. Details: [`npm run recover`](cli.md#npm-run-recover----url-target-dir---force).
+- **Recovery** brings an unlisted gallery back with all its photos, except hidden ones, whether or not anything links to it (it is found through its photos in the sitemap, so at least one must not be hidden). A hidden photo comes back only if a photo shortcode shows it or it is the `hero_image`; an ordinary link to it isn't enough. Both keep their `listed: false`. Details: [`npm run recover`](cli.md#npm-run-recover----url-target-dir---force).
 - New sidecars don't get the field. Add it by hand, or use the [sidecar editor](sidecar-editor.md#hidden-photos): **h** in its photo list hides or shows a photo.
 - Galleries can be unlisted by hand in `galleries.yaml`, or with **h** in the sidecar editor's [gallery question](sidecar-editor.md#choosing-galleries).
 

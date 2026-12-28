@@ -143,7 +143,7 @@ Reconstruct an editable Obscura project from a deployed site's URL. Use this whe
 - Per-photo image: the largest variant offered by the upstream `<img srcset>` (typically the 2400 px WebP)
 - Blog posts and pages: frontmatter + HTML-to-Markdown body, with photo references restored to `{{< photo "gallery/slug" >}}` shortcodes
 
-**What it does not extract** (not recoverable from published HTML): GPS coordinates, EXIF data not displayed by the theme, the original full-resolution photos, and hidden photos (`listed: false` in the sidecar) that no post, page, gallery text or the homepage links to.
+**What it does not extract** (not recoverable from published HTML): GPS coordinates, EXIF data not displayed by the theme, the original full-resolution photos, and hidden photos (`listed: false` in the sidecar) that no photo shortcode shows and that aren't the `hero_image`.
 
 **Check these settings yourself:** recovery doesn't restore them, and `recovery-report.md` doesn't mention them. Until you set them again, the defaults apply.
 
