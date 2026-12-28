@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-28T18:19:57Z
-updated_at: 2026-12-28T18:20:51Z
+updated_at: 2026-12-28T18:24:15Z
 ---
 
 Follow-up to the documentation reviews (obscura-4n29, obscura-6ozl).
@@ -26,4 +26,4 @@ Follow-up to the documentation reviews (obscura-4n29, obscura-6ozl).
 - CLAUDE.md, verify skill and CONTRIBUTING ask with every change what must be added, corrected or removed, for users and agents.
 - CLAUDE.md marks docs/superpowers/ as a record and names more places to look.
 - Corrected: PRD error table, 0.5.0 changelog (recovery), example site.yaml (lightbox tags), configuration, getting-started, theming, cli. Recovery is now explained in cli.md only.
-- The published 0.5.0 release notes still have the two wrong sentences; editing them needs the maintainer's yes.
+- The two wrong sentences are corrected in the published 0.5.0 release notes too.
