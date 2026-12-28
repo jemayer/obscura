@@ -38,7 +38,7 @@ import {
   sortTargets,
   type SidecarSort,
 } from '../sidecar-sort.js';
-import { GalleryPicker } from './gallery-picker.js';
+import { GalleryPicker, statusLines } from './gallery-picker.js';
 import { KeyBar, keyBarLines } from './key-bar.js';
 import { LicenseField } from './license-field.js';
 import { ListedField } from './listed-field.js';
@@ -137,7 +137,10 @@ const FIELD_ORDER: readonly Focus[] = [
 type Filter = SidecarFilter;
 
 /** Rows under the preview: EXIF line, fields, suggestions, hint, status. */
-const FIELDS_RESERVE = 16;
+const FIELDS_RESERVE = 17;
+
+/** The status takes up to two lines (obscura-qtes), always both rows. */
+const STATUS_LINES = 2;
 
 function visibleOrder(
   state: SessionState,
@@ -767,11 +770,12 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
             </Box>
           )}
           <Box flexGrow={1} />
-          <Text color="green" wrap="truncate">
-            {' '}
-            {/* One line here: line breaks of picker messages become spaces. */}
-            {status.replaceAll('\n', ' ')}
-          </Text>
+          {Array.from({ length: STATUS_LINES }, (_, i) => (
+            <Text key={i} color="green" wrap="truncate">
+              {' '}
+              {statusLines(status, rightWidth - 2, STATUS_LINES)[i] ?? ''}
+            </Text>
+          ))}
         </Box>
       </Box>
       <Box height={keyRows} flexDirection="column">

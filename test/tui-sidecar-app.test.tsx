@@ -769,11 +769,60 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
     expect(lines[at + 1]).toContain('Second warning.');
   });
 
-  it('keeps the edit screen status on one line', async () => {
+  it('wraps a long warning on the edit screen onto two lines at 80×24', async () => {
+    const h = await start(
+      PHOTOS,
+      {
+        startupWarnings: [
+          'site/config/galleries.yaml: listed must be true or false for gallery "street", so it stays listed.',
+        ],
+      },
+      [80, 24],
+    );
+    const lines = h.frame().split('\n');
+    expect(lines.length).toBeLessThanOrEqual(24);
+    const at = lines.findIndex((l) => l.includes('site/config/galleries.yaml'));
+    expect(at).toBeGreaterThan(0);
+    // The right-hand column only: the photo list takes the first 30.
+    const right = (l: string | undefined): string => (l ?? '').slice(30);
+    const text = `${right(lines[at])} ${right(lines[at + 1])}`.replace(
+      /\s+/gu,
+      ' ',
+    );
+    // About 48 columns: the gallery and the rule fit, the rest is cut.
+    expect(text).toContain('must be true or false for gallery "street"');
+    expect(text).toMatch(/…$/u);
+    expect(h.frame()).toContain('1 of 3');
+  });
+
+  it('shows the whole warning on two lines in a wider window', async () => {
+    const h = await start(
+      PHOTOS,
+      {
+        startupWarnings: [
+          'site/config/galleries.yaml: listed must be true or false for gallery "street", so it stays listed.',
+        ],
+      },
+      [120, 40],
+    );
+    const lines = h.frame().split('\n');
+    const at = lines.findIndex((l) => l.includes('site/config/galleries.yaml'));
+    const text = `${lines[at] ?? ''} ${lines[at + 1] ?? ''}`.replace(
+      /\s+/gu,
+      ' ',
+    );
+    expect(text).toContain('so it stays listed.');
+    expect(text).not.toContain('…');
+  });
+
+  it('puts each startup warning on its own line on the edit screen', async () => {
     const h = await start(PHOTOS, {
       startupWarnings: ['First warning.', 'Second warning.'],
     });
-    expect(h.frame()).toContain('First warning. Second warning.');
+    const lines = h.frame().split('\n');
+    const at = lines.findIndex((l) => l.includes('First warning.'));
+    expect(lines[at]).not.toContain('Second warning.');
+    expect(lines[at + 1]).toContain('Second warning.');
   });
 
   it('shows warnings about galleries.yaml on the edit screen without a gallery question', async () => {

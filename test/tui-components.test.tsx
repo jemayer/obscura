@@ -7,7 +7,11 @@ import { Box } from 'ink';
 import { render } from 'ink-testing-library';
 import { PhotoList, listWidth } from '../src/tui/photo-list.js';
 import { ListedField } from '../src/tui/listed-field.js';
-import { GalleryPicker, wrapWords } from '../src/tui/gallery-picker.js';
+import {
+  GalleryPicker,
+  statusLines,
+  wrapWords,
+} from '../src/tui/gallery-picker.js';
 import { KNOWN_LICENSE_TYPES, type GalleryEntry } from '../src/types.js';
 import { Preview } from '../src/tui/preview.js';
 import { TextField } from '../src/tui/text-field.js';
@@ -869,6 +873,17 @@ describe('wrapWords', () => {
       'site/config/.backups/',
       'b',
     ]);
+  });
+});
+
+describe('statusLines', () => {
+  it('keeps line breaks and wraps within the width', () => {
+    expect(statusLines('aa bb cc\ndd', 5, 3)).toEqual(['aa bb', 'cc', 'dd']);
+  });
+
+  it('cuts after the last allowed line, marking it with …', () => {
+    expect(statusLines('aa bb cc dd ee', 5, 2)).toEqual(['aa bb', 'cc d…']);
+    expect(statusLines('aaaaa bbbbb ccccc', 5, 2)).toEqual(['aaaaa', 'bbbb…']);
   });
 });
 

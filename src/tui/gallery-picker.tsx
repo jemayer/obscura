@@ -66,6 +66,24 @@ export function wrapWords(text: string, width: number): readonly string[] {
   return lines;
 }
 
+/**
+ * At most `max` lines of `width` columns: line breaks kept, long lines
+ * wrapped between words, and the last line cut with … if more would follow.
+ */
+export function statusLines(
+  text: string,
+  width: number,
+  max: number,
+): readonly string[] {
+  const lines = text.split('\n').flatMap((part) => wrapWords(part, width));
+  if (lines.length <= max) return lines;
+  const kept = lines.slice(0, max);
+  const last = kept[max - 1] ?? '';
+  kept[max - 1] =
+    last.length < width ? `${last}…` : `${last.slice(0, width - 1)}…`;
+  return kept;
+}
+
 /** How many columns a row takes, as Row draws it. */
 function rowWidth(
   option: Option,

@@ -55,7 +55,7 @@ In the editor: **↑↓** move between photos, **Tab** goes into the fields, **E
 - **Preview** (right): the photo, in the right proportions (see [Photo previews](#photo-previews)).
 - **Info line:** the file name, then camera, date, lens, focal length, aperture, shutter speed; read-only. When the window is narrow, the end is cut off, never the file name.
 - **Fields:** title, location, caption, tags, license, listed. The field you're in is highlighted.
-- **Status line:** what just happened: `Saved …`, `Using the existing spelling “Hamburg, Germany”`, `Could not save …`, `Undid the change to …`.
+- **Status line:** what just happened: `Saved …`, `Using the existing spelling “Hamburg, Germany”`, `Could not save …`, `Undid the change to …`. It has two lines; a longer message is cut with `…`. When the editor starts, it shows warnings about your configuration there.
 - **Key bar:** the keys that work right now, keys in colour. It changes when you're in a field or in the tags, and wraps onto a second line when the window is narrow.
 
 The editor needs at least 80×24 characters. If you make the window smaller, it says so and continues when it's big enough again. On a smaller terminal from the start, it uses the [step-by-step editor](#step-by-step-editor).
