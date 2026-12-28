@@ -84,17 +84,37 @@ describe('kiezkicker masonry placement', () => {
  * every card placed beyond them (grid-column: 3 in a 2-column grid).
  */
 function simulatedGallery(cards: number, columns: number) {
-  const items = Array.from({ length: cards }, () => ({
-    style: { gridColumn: '', gridRowStart: '', gridRowEnd: '' },
-    offsetHeight: 300,
-  }));
-  const state = { columns };
+  const state = { columns, cleared: 0 };
+  const items = Array.from({ length: cards }, () => {
+    let column = '';
+    return {
+      style: {
+        get gridColumn(): string {
+          return column;
+        },
+        set gridColumn(value: string) {
+          if (value === '' && column !== '') state.cleared++;
+          column = value;
+        },
+        gridRowStart: '',
+        gridRowEnd: '',
+      },
+      offsetHeight: 300,
+    };
+  });
+  const photoLoaded: (() => void)[] = [];
+  const photo = {
+    complete: false,
+    addEventListener: (_type: string, fn: () => void): void => {
+      photoLoaded.push(fn);
+    },
+  };
   const grid = {
     classList: { toggle: (): void => undefined },
     getAttribute: (name: string): string | null =>
       name === 'data-default-layout' ? 'masonry' : null,
     querySelectorAll: (sel: string): readonly unknown[] =>
-      sel === '.gallery-item' ? items : [],
+      sel === '.gallery-item' ? items : sel === 'img' ? [photo] : [],
   };
   const listeners: Record<string, (() => void)[]> = {};
   const frames: (() => void)[] = [];
@@ -106,6 +126,11 @@ function simulatedGallery(cards: number, columns: number) {
   const sandbox = {
     window,
     document: {
+      documentElement: {
+        get clientWidth(): number {
+          return state.columns * 400;
+        },
+      },
       querySelectorAll: (sel: string): readonly unknown[] =>
         sel === '.gallery-grid' ? [grid] : [],
       querySelector: (): unknown => grid,
@@ -130,12 +155,20 @@ function simulatedGallery(cards: number, columns: number) {
     'gallery-layout.js',
   );
   runInNewContext(readFileSync(file, 'utf-8'), sandbox);
+  const nextFrame = (): void => {
+    while (frames.length > 0) frames.shift()?.();
+  };
   return {
+    clearedCards: (): number => state.cleared,
+    loadPhoto: (): void => {
+      for (const fn of photoLoaded) fn();
+      nextFrame();
+    },
     columnsOfCards: (): string[] => items.map((i) => i.style.gridColumn),
     resizeTo: (next: number): void => {
       state.columns = next;
       for (const fn of listeners['resize'] ?? []) fn();
-      while (frames.length > 0) frames.shift()?.();
+      nextFrame();
     },
   };
 }
@@ -147,6 +180,15 @@ describe('kiezkicker masonry on the page', () => {
     expect(gallery.columnsOfCards()).toEqual(['1', '2', '3', '1', '2', '3']);
     gallery.resizeTo(2);
     expect(gallery.columnsOfCards()).toEqual(['1', '2', '1', '2', '1', '2']);
+  });
+
+  it('leaves the cards in place when a photo loads (obscura-9smn)', () => {
+    // Without their places the page is shorter for a moment, and Firefox and
+    // Safari move the scroll position
+    const gallery = simulatedGallery(6, 3);
+    gallery.loadPhoto();
+    expect(gallery.clearedCards()).toBe(0);
+    expect(gallery.columnsOfCards()).toEqual(['1', '2', '3', '1', '2', '3']);
   });
 
   it('uses the new column count after the screen widens', () => {
