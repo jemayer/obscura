@@ -56,7 +56,7 @@ Obscura — building site…
 ✓ Built 42 pages, 28 photos in 210ms
 ```
 
-Other warnings (two tag spellings that share a URL, outdated photo addresses, image settings, photo folders that don't match `galleries.yaml`, sidecars without a photo, a `listed` in a sidecar or `galleries.yaml` that isn't `true` or `false`) are rare and each needs fixing, so they are always shown in full. Every warning starts with `⚠`, says what to do on its second line, and is set apart by an empty line:
+Other warnings (two tag spellings that share a URL, outdated photo addresses, image settings, photo folders that don't match `galleries.yaml`, sidecars without a photo, [file names of posts and pages](content-model.md#file-names-of-posts-and-pages) that make awkward addresses, a `listed` in a sidecar or `galleries.yaml` that isn't `true` or `false`) are rare and each needs fixing, so they are always shown in full. Every warning starts with `⚠`, says what to do on its second line, and is set apart by an empty line:
 
 ```
 ⚠ Tags "black & white" and "black-white" have the same URL and are shown on one page.
@@ -171,6 +171,7 @@ Fast content validation without image processing. Checks:
 - `listed` in sidecars and `galleries.yaml` is `true` or `false` (warns, like the build, about any other value: the photo or gallery stays listed)
 - Slug uniqueness holds
 - Photo shortcodes in posts, pages, the homepage text and gallery texts reference valid photos
+- File names of posts and pages make good addresses (warns, like the build, about spaces, umlauts and the like)
 - Pages parse correctly (`page:` links in the navigation aren't checked; the build does that)
 
 Warnings don't fail the validation; errors do (exit code 1). Useful for quick feedback while writing content.

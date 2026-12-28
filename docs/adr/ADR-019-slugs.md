@@ -104,3 +104,12 @@ branch for issue #4, moved into `src/dev-server.ts` so it can be tested.
   after users have had time to act on the warnings.
 - `recover` decodes slugs from percent-encoded URLs, so non-Latin sites
   round-trip.
+
+## Addendum (2026-12-28): File names of posts and pages
+
+They are not turned into slugs: the file name goes into the URL as it is, as it
+always has. Applying `slugify()` would move published pages and break links to
+them, and people type these names themselves, while cameras name photos.
+Instead, the build and `npm run validate` warn about names `slugify()` would
+change and suggest a better one (`src/content-file-names.ts`). Underscores are
+left alone: they do no harm in a URL.

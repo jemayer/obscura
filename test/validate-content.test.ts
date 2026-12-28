@@ -187,6 +187,22 @@ describe('validateContent', () => {
     });
   });
 
+  it('warns about post and page file names that make awkward URLs', async () => {
+    const dir = await site();
+    const content = resolve(dir, 'site/content');
+    await writeFile(
+      resolve(content, 'posts/Mein Post.md'),
+      '---\ntitle: T\ndate: 2026-01-01\n---\n',
+    );
+    await writeFile(resolve(content, 'pages/Über.md'), '---\ntitle: T\n---\n');
+    const { valid, screen } = await run(dir);
+    expect(valid).toBe(true);
+    expect(screen).toContain(
+      '  - site/content/posts/Mein Post.md → mein-post.md',
+    );
+    expect(screen).toContain('  - site/content/pages/Über.md → ueber.md');
+  });
+
   it('warns about a gallery entry without a folder', async () => {
     const dir = await site();
     await writeFile(

@@ -15,6 +15,7 @@ import {
   loadGalleryContent,
   loadHomepageContent,
 } from './markdown.js';
+import { fileNameWarnings } from './content-file-names.js';
 import { exifListMessage } from './exif.js';
 import {
   ErrorWithDetails,
@@ -26,11 +27,13 @@ import {
 import { printLines, type TextOutput } from './reporters/plain.js';
 import type { SlugIndex } from './slugs.js';
 import { loadTheme } from './theme.js';
+import type { BlogPost, Page } from './types.js';
 
 /**
  * Content validation — fast check without image processing.
  * Validates: config, theme existence, image formats, photo folders against
- * galleries.yaml, EXIF/sidecars, sidecars without a photo, slug uniqueness, shortcode references.
+ * galleries.yaml, EXIF/sidecars, sidecars without a photo, slug uniqueness, shortcode references,
+ * file names of posts and pages.
  * Returns whether the content is valid; warnings don't make it invalid.
  */
 export async function validateContent(
@@ -158,9 +161,10 @@ export async function validateContent(
 
   // -- 5. Blog posts (shortcode resolution) --
   const postsDir = resolve(projectDir, 'site', 'content', 'posts');
+  let posts: readonly BlogPost[] = [];
   try {
     if (slugIndex) {
-      const posts = await loadAllBlogPosts(postsDir, slugIndex, '');
+      posts = await loadAllBlogPosts(postsDir, slugIndex, '');
       out.log(`  ✓ blog posts (${String(posts.length)})`);
     } else {
       out.error('  ✗ blog posts: not checked, fix the galleries first');
@@ -171,9 +175,10 @@ export async function validateContent(
 
   // -- 6. Pages and homepage text (shortcode resolution) --
   const pagesDir = resolve(projectDir, 'site', 'content', 'pages');
+  let pages: readonly Page[] = [];
   try {
     if (slugIndex) {
-      const pages = await loadAllPages(pagesDir, slugIndex, '');
+      pages = await loadAllPages(pagesDir, slugIndex, '');
       await loadHomepageContent(pagesDir, slugIndex, '');
       out.log(`  ✓ pages (${String(pages.length)})`);
     } else {
@@ -182,6 +187,9 @@ export async function validateContent(
   } catch (error: unknown) {
     fail('pages', error);
   }
+
+  // -- 6b. File names that make awkward URLs (warn) --
+  warnings.push(...fileNameWarnings(posts, pages));
 
   // -- Summary --
   // Warnings and the verdict through the same layout as a build
