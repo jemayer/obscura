@@ -6,14 +6,12 @@ A release is a pull request like any other, followed by a git tag and a GitHub r
 
 ## Overview
 
-| Step | What | Where |
-|------|------|-------|
-| 1 | Check what's on `main` since the last release | locally |
-| 2 | Update dependencies, fix `npm audit` findings | own pull request |
-| 3 | Version and changelog | release pull request |
-| 4 | Upgrade check | scratch copy of a site |
-| 5 | Merge, wait for green CI on `main` | GitHub |
-| 6 | Tag and GitHub release | GitHub |
+1. Check what's on `main` since the last release (locally)
+2. Update dependencies and fix `npm audit` findings (own pull request)
+3. Version and changelog (release pull request)
+4. Upgrade check (scratch copy of a site)
+5. Merge, wait for green CI on `main` (GitHub)
+6. Tag and GitHub release (GitHub)
 
 Each release has a ticket (`chore: release X.Y.Z [obscura-xxxx]`), like any other change.
 

@@ -61,14 +61,14 @@ New code should fit into one of these categories. Never fail silently: if data i
 
 Messages in the build output come in four kinds, and each one looks the same wherever it appears (`npm run build`, the live view, `npm run dev`, `npm run validate`, `npm run recover`):
 
-| Kind | Looks like | Use it when | Example (first line) |
-|---|---|---|---|
-| Warning | `⚠ ` and a one-line statement; what to do on the next line, indented two spaces to align. One empty line before and after. | Something is probably wrong, and the build carries on. | `⚠ Folder site/content/photos/berlin/ has 12 photos but no gallery configuration.` |
-| Notice | `ℹ ` and a statement, details indented the same way; shown at the end of the build. | Nothing is wrong, but there's advice worth acting on. | `ℹ No language set in site.yaml, falling back to "en" as a default.` |
-| Status | `→ ` and the statement. | A report of what happened, with nothing to do. | `→ Image cache: 28/28 photos skipped (unchanged)` |
-| Error | `✗ Build failed: ` and the reason. | The build stops (see the error policy above). | `✗ Build failed: Unsupported image format: site/content/photos/mono/sketch.psd` |
+| Kind | Looks like | Use it when |
+|---|---|---|
+| Warning | `⚠ ` and a one-line statement; what to do on the next line, indented two spaces to align. One empty line before and after. | Something is probably wrong, and the build carries on. |
+| Notice | `ℹ ` and a statement, details indented the same way; shown at the end of the build. | Nothing is wrong, but there's advice worth acting on. |
+| Status | `→ ` and the statement. | A report of what happened, with nothing to do. |
+| Error | `✗ Build failed: ` and the reason. | The build stops (see the error policy above). |
 
-The full examples, as they appear in the terminal:
+Examples, as they appear in the terminal:
 
 Warning:
 
@@ -112,7 +112,7 @@ A change isn't done until it's tested. Tests use [Vitest](https://vitest.dev/) a
 
 Docs are part of the change, not a follow-up. If your pull request changes behaviour, configuration, or commands, update the relevant files in the same PR:
 
-- `docs/` — user documentation (getting started, content model, theming, CLI, deployment)
+- `docs/` — user documentation (getting started, updating, content model, configuration, sidecar editor, theming, deployment, CLI)
 - `CHANGELOG.md` — no need: the changelog is written at release time, from the commits on `main` (see [Releases](#releases))
 - `README.md` — if a feature list or quick start is affected
 
