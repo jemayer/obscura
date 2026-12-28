@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Use before committing a code, theme or dependency change in Obscura, or when asked whether a change really works. Covers the four checks, a real site build where the change can affect it (the tests don't include one), and whether the docs still hold.
+description: Use before every commit in Obscura (docs-only ones too), or when asked whether a change really works. Covers the four checks, a real site build where the change can affect it (the tests don't include one), and whether the docs still hold.
 ---
 
 # Verify a change
@@ -29,6 +29,11 @@ description: Use before committing a code, theme or dependency change in Obscura
 
 3. **Look at the change** in what was built: the page, feed or message it affects. If the example site doesn't show it, add the case to the scratch folder's `site/` and run `node dist-build/cli.js` there again.
 
-4. **Docs.** What must be added, corrected or removed, for users and for agents? Search the files listed in [CONTRIBUTING.md, "Documentation"](../../../CONTRIBUTING.md#documentation) for the behaviour, setting or message that changed, by its old wording too. The same fact is often in more than one file.
+4. **Docs.** As important as the tests, and needed for every commit. What must be added, corrected or removed, for users and for agents?
 
-Report each check with its result, what was built or tried and what you saw, which docs changed (or that none had to), and anything you couldn't check. If nothing was built, say why in one line. A failure that was there before the change is still reported.
+   - Go through **every** place listed in [CONTRIBUTING.md, "Documentation"](../../../CONTRIBUTING.md#documentation), one by one.
+   - Search the whole repo (except `site/` and `docs/superpowers/`) for the behaviour, setting or message that changed, by its old wording too. Search **all file types**: comments in templates, code and YAML go out of date as well. The same fact is often in more than one file.
+   - Report a table with a result for each place: updated, nothing to change (and why), or not checked. Never leave out a place you skipped.
+   - Sum it up in the commit message, as one line that starts with `Docs:`. A hook (`.claude/hooks/require-docs-line.js`) refuses the commit without it.
+
+Report each check with its result, what was built or tried and what you saw, the docs table from step 4, and anything you couldn't check. If nothing was built, say why in one line. A failure that was there before the change is still reported.

@@ -104,7 +104,8 @@ Docs are part of the change, not a follow-up. If your pull request changes behav
 - `docs/product/PRD.md` — if the change affects what Obscura does or leaves out, its routes, or what stops the build and what only warns
 - `themes/<name>/README.md` — if a built-in theme looks or behaves differently
 - `examples/default-site/site/config/` — the comments in `site.yaml` and `galleries.yaml` explain every setting
-- `CLAUDE.md` and `.claude/skills/` — if a command, convention or workflow for agents changes
+- `CLAUDE.md` and `.claude/` (skills, hooks) — if a command, convention or workflow for agents changes
+- Comments in code, tests and theme templates — if they describe the old behaviour
 - `CHANGELOG.md` — no need: the changelog is written at release time, from the commits on `main` (see [Releases](#releases))
 - `README.md` — if a feature list or quick start is affected
 
@@ -124,6 +125,8 @@ Obscura is built with AI coding agents, and you're welcome to use them too. The 
 - **Respect licenses.** Don't contribute code an agent reproduced from an incompatibly licensed source.
 
 [`CLAUDE.md`](CLAUDE.md) gives agents the checks to run and the conventions they can't read from the code. It's plain Markdown, so any tool can use it, and fixes to it are welcome.
+
+In Claude Code, a hook in `.claude/settings.json` refuses a commit whose message has no `Docs:` line saying which [docs](#documentation) were checked and changed. It doesn't affect commits you make yourself.
 
 ## Tickets (Optional)
 
