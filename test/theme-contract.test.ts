@@ -59,7 +59,21 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
   let htmlFiles: string[];
 
   beforeAll(async () => {
-    site = await buildFixtureWithTheme(theme);
+    // The unlisted post-assets photo gets a tag and a location that have no
+    // page, and a tag that differs from a listed one only in case
+    site = await buildFixtureWithTheme(theme, {
+      prepare: async (workDir) => {
+        const sidecar = resolve(
+          workDir,
+          'site/content/photos/post-assets/post-asset-01.yaml',
+        );
+        const yaml = (await readFile(sidecar, 'utf8')).replace(
+          /^tags:\n(?: {2}- .*\n)*/mu,
+          'tags:\n  - Test\n  - private-client\n',
+        );
+        await writeFile(sidecar, `${yaml}location: Secret Place\n`);
+      },
+    });
     // The second build also sets a language, to check themes use it, and
     // gives the photo a caption and title that try to break out of a script.
     subPathSite = await buildFixtureWithTheme(theme, {
@@ -300,6 +314,31 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
       }
       const tags = metaRow($, 'Tags')?.find('a.tag');
       expect(tags?.first().text().trim()).toBe('test');
+    });
+
+    it('shows tags and locations without a page unlinked', async () => {
+      const $ = await load(
+        site.distDir,
+        'photography/post-assets/post-asset-01/index.html',
+      );
+      const tags = metaRow($, 'Tags');
+      const texts = (selector: string): string[] =>
+        (tags?.find(selector).toArray() ?? []).map((el) => $(el).text().trim());
+      expect(texts('span.tag.tag--no-page')).toEqual(['private-client']);
+      // Same slug as the listed photo's "test": its page exists
+      expect(texts('a.tag')).toEqual(['Test']);
+      const location = metaRow($, 'Location');
+      expect(location?.text().trim()).toBe('Secret Place');
+      expect(location?.find('a').length).toBe(0);
+
+      const listed = await load(
+        site.distDir,
+        'photography/test-gallery/test-photo/index.html',
+      );
+      expect(metaRow(listed, 'Location')?.find('a').text().trim()).toBe(
+        'Berlin, Germany',
+      );
+      expect(metaRow(listed, 'Tags')?.find('a.tag').text().trim()).toBe('test');
     });
 
     it('on a blog post', async () => {

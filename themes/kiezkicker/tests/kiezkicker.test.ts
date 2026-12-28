@@ -1608,7 +1608,7 @@ describe('phones: quiet zine, contact sheets', () => {
     );
     // stickers flat
     expect(phone).toMatch(
-      /\.kk-card \.photo-meta__tags a\.tag\.kk-sticker\s*\{[^}]*transform:\s*none;[^}]*box-shadow:\s*none/u,
+      /\.kk-card \.photo-meta__tags \.tag\.kk-sticker\s*\{[^}]*transform:\s*none;[^}]*box-shadow:\s*none/u,
     );
     // every field keeps its name
     const $ = await page(
@@ -1636,4 +1636,29 @@ describe('phones: quiet zine, contact sheets', () => {
       /\.kk-lead \.kk-sticker,\s*\.kk-posts \.kk-sticker\s*\{[^}]*transform:\s*none;[^}]*box-shadow:\s*none/u,
     );
   }, 60_000);
+});
+
+describe('tags without a page', () => {
+  it('are a sticker that is not stuck on: paper, dim outline, no shadow', async () => {
+    const css = await readFile(
+      resolve(import.meta.dirname, '../assets/css/style.css'),
+      'utf8',
+    );
+    const rule =
+      /\.kk-sticker\.tag--no-page\s*\{([^}]*)\}/u.exec(css)?.[1] ?? '';
+    expect(rule).toMatch(/background:\s*var\(--kk-paper\)/u);
+    expect(rule).toMatch(/(?:^|[\s;])color:\s*var\(--kk-ink-dim\)/u);
+    expect(rule).toMatch(/border-color:\s*var\(--kk-ink-dim\)/u);
+    expect(rule).toMatch(/box-shadow:\s*none/u);
+    expect(css).not.toMatch(/\.tag--no-page[^{]*:hover/u);
+  });
+
+  it('wrap in a card like the stickers that link', async () => {
+    const css = await readFile(
+      resolve(import.meta.dirname, '../assets/css/style.css'),
+      'utf8',
+    );
+    expect(css).toContain('.kk-card .photo-meta__tags .tag.kk-sticker {');
+    expect(css).not.toContain('.kk-card .photo-meta__tags a.tag.kk-sticker {');
+  });
 });

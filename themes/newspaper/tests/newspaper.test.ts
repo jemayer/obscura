@@ -5,7 +5,7 @@
  * test/theme-contract.test.ts (see ADR-020).
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import {
   appendFile,
   mkdir,
@@ -723,5 +723,18 @@ describe('newspaper theme', () => {
         .get();
       expect(texts, JSON.stringify(texts)).toContain(expected);
     });
+  });
+});
+
+describe('tags without a page', () => {
+  it('mute the tag box in the dim ink, without a hover', () => {
+    const css = readFileSync(
+      resolve(import.meta.dirname, '../assets/css/style.css'),
+      'utf8',
+    );
+    const rule = /\.tag--no-page\s*\{([^}]*)\}/u.exec(css)?.[1] ?? '';
+    expect(rule).toMatch(/(?:^|[\s;])color:\s*var\(--np-dim\)/u);
+    expect(rule).toMatch(/border-color:\s*var\(--np-dim\)/u);
+    expect(css).not.toMatch(/\.tag--no-page[^{]*:hover/u);
   });
 });

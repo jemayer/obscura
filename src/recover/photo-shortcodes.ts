@@ -1,4 +1,4 @@
-import type * as cheerio from 'cheerio';
+import * as cheerio from 'cheerio';
 import type { Element } from 'domhandler';
 
 const PLACEHOLDER_PREFIX = '~~~PHOTOCARD~~~';
@@ -36,4 +36,53 @@ export function postProcessShortcodes(markdown: string): string {
   return markdown.replace(PLACEHOLDER_RE, (_match, slug: string) => {
     return `{{< photo "${slug}" >}}`;
   });
+}
+
+/**
+ * The photo pages a post or page links to through its photo cards, as
+ * absolute URLs, each once. Photos of unlisted galleries aren't in the
+ * sitemap; this is how recovery finds the ones that are linked.
+ */
+export function linkedPhotoUrls(html: string, pageUrl: string): string[] {
+  const $ = cheerio.load(html);
+  const urls = new Set<string>();
+  $('div.photo-card').each((_, el) => {
+    const href = $(el).find('a').first().attr('href');
+    if (href === undefined) return;
+    const url = new URL(href, pageUrl);
+    if (/\/photography\/[^/]+\/[^/]+\/$/u.test(url.pathname)) {
+      urls.add(url.href);
+    }
+  });
+  return [...urls];
+}
+
+export interface PhotoUrlSources {
+  /** The site's base URL, without a trailing slash. */
+  readonly baseUrl: string;
+  /** The photo URLs in the sitemap (photos of listed galleries). */
+  readonly sitemapPhotos: readonly string[];
+  /** Pages whose photo cards link photos: [url, html], homepage included. */
+  readonly pages: Iterable<readonly [string, string]>;
+  /** `hero_image` from site.yaml, `gallery/slug`; it may be unlisted. */
+  readonly heroImage?: string | undefined;
+}
+
+/**
+ * Every photo page to recover, each once: the sitemap's, those linked from
+ * posts, pages and the homepage, and the configured hero image. Photos of
+ * unlisted galleries aren't in the sitemap (obscura-1ccc); one that nothing
+ * links to can't be found.
+ */
+export function photoUrlsToRecover(sources: PhotoUrlSources): string[] {
+  const urls = new Set(sources.sitemapPhotos);
+  for (const [url, html] of sources.pages) {
+    for (const photo of linkedPhotoUrls(html, url)) urls.add(photo);
+  }
+  if (sources.heroImage !== undefined) {
+    urls.add(
+      new URL(`photography/${sources.heroImage}/`, `${sources.baseUrl}/`).href,
+    );
+  }
+  return [...urls];
 }

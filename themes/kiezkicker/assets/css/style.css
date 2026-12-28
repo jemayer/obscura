@@ -2227,6 +2227,16 @@ a.kk-sticker:focus-visible {
   transform: rotate(0) translate(-1px, -1px);
 }
 
+/* A tag without a page (only on photos of unlisted galleries): a sticker
+   that isn't stuck on, paper with a dim outline and no shadow */
+.kk-sticker.tag--no-page {
+  background: var(--kk-paper);
+  color: var(--kk-ink-dim);
+  border-color: var(--kk-ink-dim);
+  box-shadow: none;
+  cursor: default;
+}
+
 /* Rubber stamp */
 .kk-stamp {
   display: inline-block;
@@ -2965,7 +2975,7 @@ a.kk-sticker:focus-visible {
   z-index: 1;
 }
 
-.kk-card .photo-meta__tags a.tag.kk-sticker {
+.kk-card .photo-meta__tags .tag.kk-sticker {
   /* Stickers move to the next line before they wrap; only a tag longer than
      the whole card breaks. */
   flex: 0 1 auto;
@@ -3924,7 +3934,7 @@ main:has(.kk-offside) > .content {
     gap: 0.4rem;
   }
 
-  .kk-card .photo-meta__tags a.tag.kk-sticker {
+  .kk-card .photo-meta__tags .tag.kk-sticker {
     transform: none;
     box-shadow: none;
   }

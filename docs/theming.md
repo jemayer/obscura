@@ -135,7 +135,20 @@ All templates have access to:
 - `site` — the full site configuration object. Key fields: `title`, `subtitle`, `description`, `base_url`, `base_path`, `theme`, `language`, `license`, `default_photographer`, `hero_image`, `recent_shots_count`, `gallery_default_layout`, `photo_display_fields`, `lightbox_display_fields`, `social_links`, `navigation`, `images`
 - `current_year` — the current year (for copyright notices)
 - `build_month` — the month of the build as `MM/YYYY`, in local time (Kiezkicker and Newspaper print it as the issue number)
-- `tag_page_slugs` — the slugs of all tags that have a tag page. Tag pages are built from photo tags only, so a tag used only by blog posts has none: link a post tag just when `(tag | slugifytag) in tag_page_slugs`, as Newspaper does
+- `tag_page_slugs` — the slugs of all tags that have a tag page. Tag pages are built from the photo tags of listed galleries only, so a tag used only by blog posts, or only by photos of unlisted galleries, has none
+- `location_page_slugs` — the slugs of all locations that have a location page; likewise built from listed galleries only
+
+Link a tag or location only when its page exists, both on photo pages and for post tags. On a photo page:
+
+```njk
+{% for tag in photo.metadata.tags %}
+  {% if (tag | slugifytag) in tag_page_slugs %}<a class="tag" href="{{ ('/tags/' + (tag | slugifytag) + '/') | url }}">{{ tag }}</a>{% else %}<span class="tag tag--no-page">{{ tag }}</span>{% endif %}
+{% endfor %}
+
+{% if (photo.metadata.location | slugifylocation) in location_page_slugs %}<a href="{{ ('/locations/' + (photo.metadata.location | slugifylocation) + '/') | url }}">{{ photo.metadata.location }}</a>{% else %}{{ photo.metadata.location }}{% endif %}
+```
+
+On photo pages, the built-in themes show a tag without a page muted (`tag--no-page`, no hover) and a location without a page as plain text; Newspaper shows post tags without a page as a plain `<span class="tag">`. A theme that always links them links photos of unlisted galleries to pages that don't exist.
 
 The homepage also gets:
 

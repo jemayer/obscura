@@ -5,7 +5,7 @@ status: todo
 type: feature
 priority: normal
 created_at: 2026-09-26T15:46:22Z
-updated_at: 2026-09-26T15:57:10Z
+updated_at: 2026-12-28T00:08:47Z
 parent: obscura-4kh4
 blocked_by:
     - obscura-xo8s
@@ -196,3 +196,5 @@ Style it in `themes/editorial/assets/css/` in keeping with the existing
 - `src/recover/` does not reconstruct refs from a built site; a recovered site gets
   the photo in its home gallery only. Offer a follow-up bean rather than widening
   this one.
+
+Note from obscura-1ccc (unlisted galleries): a photo of an unlisted gallery that is referenced into a listed gallery counts as listed, so it appears on its tag and location pages and in the sitemap.

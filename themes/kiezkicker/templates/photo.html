@@ -122,7 +122,7 @@
         {% if photo.metadata.location %}
         <li>
           <span class="photo-meta__label">Location</span>
-          <span class="photo-meta__value"><a href="{{ ('/locations/' + (photo.metadata.location | slugifylocation) + '/') | url }}">{{ photo.metadata.location }}</a></span>
+          <span class="photo-meta__value">{% if (photo.metadata.location | slugifylocation) in location_page_slugs %}<a href="{{ ('/locations/' + (photo.metadata.location | slugifylocation) + '/') | url }}">{{ photo.metadata.location }}</a>{% else %}{{ photo.metadata.location }}{% endif %}</span>
         </li>
         {% endif %}
         {% endif %}
@@ -146,7 +146,7 @@
           <span class="photo-meta__label">Tags</span>
           <span class="photo-meta__value photo-meta__tags">
             {% for tag in photo.metadata.tags %}
-            <a class="tag kk-sticker{% if loop.index % 3 == 2 %} kk-sticker--red{% elif loop.index % 3 == 0 %} kk-sticker--brown{% endif %}" href="{{ ('/tags/' + (tag | slugifytag) + '/') | url }}">{{ tag }}</a>
+            {% if (tag | slugifytag) in tag_page_slugs %}<a class="tag kk-sticker{% if loop.index % 3 == 2 %} kk-sticker--red{% elif loop.index % 3 == 0 %} kk-sticker--brown{% endif %}" href="{{ ('/tags/' + (tag | slugifytag) + '/') | url }}">{{ tag }}</a>{% else %}<span class="tag kk-sticker tag--no-page">{{ tag }}</span>{% endif %}
             {% endfor %}
           </span>
         </li>

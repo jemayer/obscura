@@ -7,6 +7,7 @@ import {
   symlink,
   readdir,
   mkdir,
+  writeFile,
 } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
@@ -23,6 +24,7 @@ import {
 } from '../../src/recover/parse-gallery.js';
 import { parsePhotoPage } from '../../src/recover/parse-photo.js';
 import { gallerySlugsFromPhotoUrls } from '../../src/recover/sitemap.js';
+import { photoUrlsToRecover } from '../../src/recover/photo-shortcodes.js';
 import {
   writeSiteConfig,
   writeGalleriesConfig,
@@ -51,6 +53,14 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
     recoverDir = await mkdtemp(resolve(tmpdir(), 'obscura-rt-recover-'));
     const fixture = await buildFixtureWithTheme(theme, {
       siteYaml: { language: 'de' },
+      // The unlisted post-assets photo isn't in the sitemap; recovery finds
+      // it through the post that embeds it (obscura-1ccc)
+      prepare: async (workDir) => {
+        await writeFile(
+          resolve(workDir, 'site/content/posts/with-asset.md'),
+          '---\ntitle: With Asset\ndate: 2024-07-04\ntags: []\n---\n\n{{< photo "post-assets/post-asset-01" >}}\n',
+        );
+      },
     });
     buildDir = fixture.workDir;
     originalBuild = fixture.result;
@@ -135,7 +145,21 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
         galleries.push(parsed.value.entry);
         parsedSlugs.add(parsed.value.entry.slug);
       }
-      const allGallerySlugs = gallerySlugsFromPhotoUrls(urls.photos, baseUrl);
+      // Photos linked from posts and pages (mirrors orchestrator)
+      const pages: [string, string][] = [[`${baseUrl}/`, landing]];
+      for (const u of [...urls.posts, ...urls.pages]) {
+        pages.push([u, await fetchText(u)]);
+      }
+      const photoUrls = photoUrlsToRecover({
+        baseUrl,
+        sitemapPhotos: urls.photos,
+        pages,
+        heroImage: siteCfg.hero_image,
+      });
+      expect(urls.photos.some((u) => u.includes('post-asset-01'))).toBe(false);
+      expect(photoUrls.some((u) => u.includes('post-asset-01'))).toBe(true);
+
+      const allGallerySlugs = gallerySlugsFromPhotoUrls(photoUrls, baseUrl);
       for (const slug of allGallerySlugs) {
         if (parsedSlugs.has(slug)) continue;
         galleries.push({ slug, title: slug, listed: false });
@@ -144,7 +168,7 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
       expect(galleries.map((g) => g.slug).sort()).toContain('post-assets');
 
       // Photos
-      for (const u of urls.photos) {
+      for (const u of photoUrls) {
         const parsed = parsePhotoPage(await fetchText(u), u);
         const { gallerySlug, photoSlug, metadata, imageUrl, imageExt } =
           parsed.value;

@@ -407,6 +407,13 @@ main {
   overflow-wrap: anywhere;
 }
 
+/* A tag without a page (only on photos of unlisted galleries): a grey box */
+.tag--no-page {
+  color: var(--np-dim);
+  border-color: var(--np-dim);
+  cursor: default;
+}
+
 /* -- Footer ------------------------------------------------------------------ */
 
 .np-footer {

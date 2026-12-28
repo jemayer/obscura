@@ -35,6 +35,7 @@ import {
   formatReadable,
   formatRfc822,
 } from './dates.js';
+import { byDateDesc } from './photo-groups.js';
 
 // ---------------------------------------------------------------------------
 // Nunjucks Environment
@@ -319,11 +320,7 @@ export async function renderHomepage(
   const allPhotos = galleries
     .filter((g) => g.listed)
     .flatMap((g) => g.photos.map((p) => ({ photo: p, gallery: g })))
-    .sort((a, b) => {
-      const dateA = a.photo.metadata.date ?? a.photo.exif.date ?? new Date(0);
-      const dateB = b.photo.metadata.date ?? b.photo.exif.date ?? new Date(0);
-      return dateB.getTime() - dateA.getTime();
-    })
+    .sort(byDateDesc)
     .slice(0, engine.siteConfig.recent_shots_count);
 
   const heroImage = selectHeroImage(
@@ -579,7 +576,8 @@ export async function renderSitemap(
     engine,
     'sitemap.xml',
     {
-      galleries,
+      // Unlisted galleries' photo pages stay out (obscura-1ccc)
+      galleries: galleries.filter((g) => g.listed),
       posts,
       pages,
       tag_pages: tagPages,
@@ -625,6 +623,12 @@ export async function renderAll(
   engine.env.addGlobal(
     'tag_page_slugs',
     tagPages.map((t) => t.slug),
+  );
+  // Neither does every photo tag or location have a page: those only on
+  // photos of unlisted galleries don't. A theme links them just when listed
+  engine.env.addGlobal(
+    'location_page_slugs',
+    locationPages.map((l) => l.slug),
   );
 
   // Homepage

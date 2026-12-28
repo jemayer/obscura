@@ -310,7 +310,7 @@ galleries:
 
 - **title**, **description**: put them in double quotes. Without them, a colon stops the build and a `#` cuts off the rest of the line.
 - **slug**: URL-safe identifier, must match the folder name under `site/content/photos/`
-- **listed**: Set to `false` for galleries that should not appear on the gallery index (useful for photos used only in blog posts)
+- **listed**: Set to `false` for galleries that should only be reachable by a direct link or from a post or page (useful for photos used only in blog posts). An unlisted gallery's photos stay out of every overview: the gallery index, the homepage (unless one is set as `hero_image`), tag pages, location pages and `sitemap.xml`. A tag or location used only by unlisted photos gets no page, and the photo page shows it without a link. The photo pages themselves are still built and public, so search engines can still find them through a post that links to them. Unlisted isn't private: anything that must not be public doesn't belong on the site.
 - **layout**: Display layout — `grid` (uniform cells) or `masonry` (variable-height tiles). Optional; overrides the site-wide `gallery_default_layout` setting.
 
 A gallery needs both: a folder under `site/content/photos/` and an entry here. When they don't line up, the build warns and carries on: for a folder with photos but no entry (it isn't built), for a folder and a slug that differ only in case (fine on macOS and Windows, an empty gallery on Linux), and for an entry without a folder.
