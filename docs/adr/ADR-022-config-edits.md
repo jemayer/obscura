@@ -49,7 +49,8 @@ folder added there in future.
 - **Backups.** Before a tool's first change to a file in a session, it copies
   the file to `site/config/.backups/<name>-YYYYMMDD-HHMMSS.yaml`; the newest
   7 backups per file are kept. Only files matching that pattern are ever
-  deleted. If the backup can't be written, the change isn't made.
+  deleted. If the backup can't be written, the change isn't made; if only an
+  old one can't be deleted, the change is made and the user is told.
 
 ## Consequences
 

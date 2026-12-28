@@ -82,30 +82,33 @@ function stamp(date: Date): string {
 /**
  * Copies a config file to `.backups/<name>-YYYYMMDD-HHMMSS.yaml` next to it
  * (local time), then keeps only the newest BACKUP_KEEP backups of that
- * file. Other files in `.backups/` are never touched. Returns the path of
- * the backup.
+ * file. Other files in `.backups/` are never touched. Rejects when the copy
+ * fails; resolves true when only an old backup couldn't be deleted, which
+ * is no reason to stop the change.
  */
-export async function backupConfigFile(
-  filePath: string,
-  now: Date,
-): Promise<string> {
+async function backupConfigFile(filePath: string, now: Date): Promise<boolean> {
   const dir = resolve(dirname(filePath), '.backups');
   const name = basename(filePath, '.yaml');
   await mkdir(dir, { recursive: true });
-  const backup = resolve(dir, `${name}-${stamp(now)}.yaml`);
-  await copyFile(filePath, backup);
+  await copyFile(filePath, resolve(dir, `${name}-${stamp(now)}.yaml`));
 
   const pattern = new RegExp(
     `^${escapeRegExp(name)}-\\d{8}-\\d{6}\\.yaml$`,
     'u',
   );
-  const old = (await readdir(dir))
-    .filter((n) => pattern.test(n))
-    .sort()
-    .reverse()
-    .slice(BACKUP_KEEP);
-  await Promise.all(old.map((n) => rm(resolve(dir, n))));
-  return backup;
+  try {
+    const old = (await readdir(dir))
+      .filter((n) => pattern.test(n))
+      .sort()
+      .reverse()
+      .slice(BACKUP_KEEP);
+    const deleted = await Promise.allSettled(
+      old.map((n) => rm(resolve(dir, n))),
+    );
+    return deleted.some((d) => d.status === 'rejected');
+  } catch {
+    return true;
+  }
 }
 
 function escapeRegExp(text: string): string {
@@ -213,9 +216,10 @@ function editListed(text: string, slug: string, listed: boolean): string {
  * Unlists (`listed: false`) or lists (key removed) the first gallery entry
  * with this slug. Only the text of that key changes; the result is checked
  * before it is written, so the file is never left with anything else
- * changed.
+ * changed. Not exported, like backupConfigFile: other modules only get in
+ * through createGalleryToggle, which checks allow_config_edits (ADR-022).
  */
-export async function setGalleryListed(
+async function setGalleryListed(
   galleriesPath: string,
   slug: string,
   listed: boolean,
@@ -246,15 +250,43 @@ export async function setGalleryListed(
   await writeFile(galleriesPath, next, 'utf-8');
 }
 
+/** What a change did besides writing galleries.yaml. */
+export interface GalleryToggleResult {
+  /** This change made the session's backup. */
+  readonly backedUp: boolean;
+  /** Older backups beyond the newest BACKUP_KEEP couldn't be deleted. */
+  readonly oldBackupsLeft: boolean;
+}
+
+/** What both editors say after a gallery was unlisted or listed. */
+export function galleryToggledText(
+  title: string,
+  listed: boolean,
+  { backedUp, oldBackupsLeft }: GalleryToggleResult,
+): string {
+  return [
+    listed
+      ? `Listed ${title} again.`
+      : `Unlisted ${title}: no longer on the gallery overview.`,
+    ...(backedUp
+      ? ['Original galleries.yaml backed up to site/config/.backups/']
+      : []),
+    ...(oldBackupsLeft ? ['Older backups there could not be deleted.'] : []),
+  ].join('\n');
+}
+
 /** Hiding and showing galleries from the sidecar editor, with the guard. */
 export interface GalleryToggle {
   /** Status text why h can't toggle; undefined when it can. */
   readonly blocked: string | undefined;
   /**
-   * Backs galleries.yaml up once per session, then writes. Resolves true
-   * when this call made the backup. Rejects when blocked.
+   * Backs galleries.yaml up once per session, then writes. Rejects when
+   * blocked, and when the backup can't be made.
    */
-  readonly setListed: (slug: string, listed: boolean) => Promise<boolean>;
+  readonly setListed: (
+    slug: string,
+    listed: boolean,
+  ) => Promise<GalleryToggleResult>;
 }
 
 const OFF_TEXT =
@@ -296,12 +328,13 @@ export function createGalleryToggle(options: {
       // The guard: nothing below site/config/ is written while blocked.
       if (blocked !== undefined) throw new Error(blocked);
       const first = !backedUp;
+      let oldBackupsLeft = false;
       if (first) {
-        await backupConfigFile(path, now());
+        oldBackupsLeft = await backupConfigFile(path, now());
         backedUp = true;
       }
       await setGalleryListed(path, slug, listed);
-      return first;
+      return { backedUp: first, oldBackupsLeft };
     },
   };
 }

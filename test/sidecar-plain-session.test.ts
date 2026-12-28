@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { SidecarEditTarget, SidecarEdits } from '../src/sidecar-edit.js';
+import type { GalleryToggle } from '../src/config-edit.js';
 import type { GalleryEntry } from '../src/types.js';
 
 // npm run sidecar -- --plain, played through from start to finish: every
@@ -69,12 +70,13 @@ const photo = (
 const LAND = [photo('land', 'alpha', ['street']), photo('land', 'beta')];
 const SEA = [photo('sea', 'gamma', ['Night'])];
 const GALLERIES = [
-  { slug: 'land', title: 'Land' },
-  { slug: 'sea', title: 'Sea' },
+  { slug: 'land', title: 'Land', listed: true },
+  { slug: 'sea', title: 'Sea', listed: true },
 ] as GalleryEntry[];
 
 function run(
   write: (path: string, edits: SidecarEdits) => Promise<void>,
+  galleryToggle?: GalleryToggle,
 ): ReturnType<typeof runPlainEditor> {
   return runPlainEditor({
     galleries: GALLERIES,
@@ -87,6 +89,7 @@ function run(
     defaultLicense: 'all-rights-reserved',
     preview: 'none',
     write,
+    ...(galleryToggle ? { galleryToggle } : {}),
   });
 }
 
@@ -192,5 +195,60 @@ describe('plain sidecar editor session', () => {
     expect(loaded).toEqual([]);
     expect(asked).toEqual([{ kind: 'select', message: 'Which gallery?' }]);
     expect(said.at(-1)).toBe('cancel: Cancelled.');
+  });
+});
+
+describe('plain sidecar editor: hiding and showing galleries', () => {
+  const noWrites = (): Promise<void> => Promise.reject(new Error('unexpected'));
+  const toggle = (blocked?: string): GalleryToggle & { calls: unknown[] } => {
+    const calls: unknown[] = [];
+    return {
+      calls,
+      blocked,
+      setListed: (slug, listed) => {
+        calls.push([slug, listed]);
+        return Promise.resolve({ backedUp: false, oldBackupsLeft: false });
+      },
+    };
+  };
+
+  it('says changes are saved when only a gallery changed', async () => {
+    const t = toggle();
+    script.push('#toggle', 'sea', 'land', 'all', 'quit');
+
+    const result = await run(noWrites, t);
+
+    expect(t.calls).toEqual([['sea', false]]);
+    expect(result).toEqual({
+      changed: false,
+      failed: [],
+      galleries: [{ title: 'Sea', listed: false }],
+    });
+    expect(said.at(-1)).toBe('outro: Done. Your changes are saved.');
+  });
+
+  it('says nothing changed after hiding a gallery and showing it again', async () => {
+    script.push('#toggle', 'sea', '#toggle', 'sea', 'land', 'all', 'quit');
+
+    const result = await run(noWrites, toggle());
+
+    expect(result.galleries).toEqual([]);
+    expect(said.at(-1)).toBe('outro: Done. Nothing changed.');
+  });
+
+  it('explains a toggle that is not available and asks again', async () => {
+    const t = toggle('galleries.yaml has no galleries list to change.');
+    script.push('#toggle', CANCEL);
+
+    await run(noWrites, t);
+
+    expect(said).toContain(
+      'warn: galleries.yaml has no galleries list to change.',
+    );
+    expect(asked.map((q) => q.message)).toEqual([
+      'Which gallery?',
+      'Which gallery?',
+    ]);
+    expect(t.calls).toEqual([]);
   });
 });

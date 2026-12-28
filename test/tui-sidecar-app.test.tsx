@@ -607,7 +607,7 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
         if (fail) return Promise.reject(fail);
         const made = first;
         first = false;
-        return Promise.resolve(made);
+        return Promise.resolve({ backedUp: made, oldBackupsLeft: false });
       },
       ...over,
     };
@@ -829,7 +829,7 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
         calls.push([slug, listed]);
         return new Promise((done) =>
           setTimeout(() => {
-            done(true);
+            done({ backedUp: true, oldBackupsLeft: false });
           }, 150),
         );
       },
