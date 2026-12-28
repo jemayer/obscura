@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds the example site from the current working tree, uncommitted changes
 # included, in a new scratch folder. The checkout's own site/ and dist/ are
-# neither read nor written.
+# neither read nor written. CI runs this too (.github/workflows/ci.yml).
 #
 # Usage: build-example.sh [theme…]   (default: every built-in theme)
 set -euo pipefail
