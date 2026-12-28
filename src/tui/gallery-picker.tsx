@@ -15,11 +15,15 @@ export interface GalleryPickerProps {
   readonly showToggleKey?: boolean;
   /** A line under the list, e.g. what h did. */
   readonly status?: string;
+  /** The window's width; rows that would wrap in it lose their bars. */
+  readonly width?: number;
   /** Called on every key, before it is handled. */
   readonly onInput?: () => void;
 }
 
 const BAR_WIDTH = 10;
+/** The box's border and padding, left and right. */
+const FRAME_WIDTH = 6;
 const MAX_NAME = 24;
 const GAP = '   ';
 
@@ -37,11 +41,12 @@ function clip(text: string, width: number): string {
   return text.length <= width ? text : `${text.slice(0, width - 1)}…`;
 }
 
-/** Complete photos as a bar of BAR_WIDTH cells. */
+/** Complete photos as a bar of BAR_WIDTH cells; blank without photos. */
 function bar(count: GalleryCount): {
   readonly done: string;
   readonly todo: string;
 } {
+  if (count.photos === 0) return { done: '', todo: ' '.repeat(BAR_WIDTH) };
   const filled = Math.round(
     ((count.photos - count.incomplete) / count.photos) * BAR_WIDTH,
   );
@@ -84,39 +89,55 @@ export function statusLines(
   return kept;
 }
 
-/** How many columns a row takes, as Row draws it. */
-function rowWidth(
-  option: Option,
-  nameWidth: number,
-  numberWidth: number,
-): number {
-  const { count } = option;
-  const lead = 2 + nameWidth + GAP.length + 1;
-  if (count === undefined) return lead;
-  const photos = 1 + numberWidth + 1 + 'photos'.length + GAP.length;
-  if (count.photos === 0) return lead + photos + 'empty'.length;
-  const status =
-    count.incomplete === 0
+/** How wide each column is, so that every row lines up. */
+interface Columns {
+  readonly name: number;
+  readonly photos: number;
+  /** The incomplete counts' digits; 0 when nothing is incomplete. */
+  readonly incomplete: number;
+  readonly hidden: number;
+  /** Whether rows have a bar: all of them or none. */
+  readonly bar: boolean;
+}
+
+/** "12 incomplete", "complete" or "empty", right-aligned in its column. */
+function statusText(count: GalleryCount, columns: Columns): string {
+  const text =
+    count.photos === 0
+      ? 'empty'
+      : count.incomplete === 0
+        ? 'complete'
+        : `${String(count.incomplete)} incomplete`;
+  return text.padStart(
+    columns.incomplete === 0
       ? 'complete'.length
-      : `${String(count.incomplete)} incomplete`.length;
+      : columns.incomplete + ' incomplete'.length,
+  );
+}
+
+/** How many columns a row takes, as Row draws it. */
+function rowWidth(option: Option, columns: Columns): number {
+  const { count } = option;
+  const lead = 2 + columns.name + GAP.length + 1;
+  if (count === undefined) return lead;
+  const photos = 1 + columns.photos + 1 + 'photos'.length + GAP.length;
   const hidden =
-    count.hidden > 0 ? ` · ${String(count.hidden)} hidden`.length : 0;
-  return lead + photos + BAR_WIDTH + 2 + status + hidden;
+    count.hidden > 0 ? ' · '.length + columns.hidden + ' hidden'.length : 0;
+  const status = statusText(count, columns).length;
+  return lead + photos + (columns.bar ? BAR_WIDTH + 2 : 0) + status + hidden;
 }
 
 function Row({
   option,
   selected,
-  nameWidth,
-  numberWidth,
+  columns,
 }: {
   readonly option: Option;
   readonly selected: boolean;
-  readonly nameWidth: number;
-  readonly numberWidth: number;
+  readonly columns: Columns;
 }): React.JSX.Element {
   const { count } = option;
-  const name = clip(option.label, nameWidth).padEnd(nameWidth);
+  const name = clip(option.label, columns.name).padEnd(columns.name);
   return (
     <Text>
       <Text color="cyan">{selected ? '▸ ' : '  '}</Text>
@@ -135,26 +156,29 @@ function Row({
         <>
           <Text dimColor>
             {' '}
-            {String(count.photos).padStart(numberWidth)}{' '}
+            {String(count.photos).padStart(columns.photos)}{' '}
             {count.photos === 1 ? 'photo ' : 'photos'}
             {GAP}
           </Text>
-          {count.photos === 0 ? (
-            <Text dimColor>empty</Text>
-          ) : (
+          {columns.bar ? (
             <>
               <Text color="green">{bar(count).done}</Text>
               <Text dimColor>{bar(count).todo}</Text>
               <Text>{'  '}</Text>
-              {count.incomplete === 0 ? (
-                <Text color="green">complete</Text>
-              ) : (
-                <Text color="yellow">
-                  {String(count.incomplete)} incomplete
-                </Text>
-              )}
+            </>
+          ) : null}
+          {count.photos === 0 ? (
+            <Text dimColor>{statusText(count, columns)}</Text>
+          ) : (
+            <>
+              <Text color={count.incomplete === 0 ? 'green' : 'yellow'}>
+                {statusText(count, columns)}
+              </Text>
               {count.hidden > 0 ? (
-                <Text dimColor> · {String(count.hidden)} hidden</Text>
+                <Text dimColor>
+                  {' · '}
+                  {String(count.hidden).padStart(columns.hidden)} hidden
+                </Text>
               ) : null}
             </>
           )}
@@ -173,6 +197,7 @@ export function GalleryPicker({
   onToggle,
   showToggleKey = false,
   status,
+  width,
   onInput,
 }: GalleryPickerProps): React.JSX.Element {
   const total = counts
@@ -215,15 +240,20 @@ export function GalleryPicker({
     } else if (key.escape || input === 'q') onCancel();
   });
 
-  const nameWidth = Math.min(
-    MAX_NAME,
-    Math.max(...options.map((o) => o.label.length)),
-  );
-  const numberWidth = String(total?.photos ?? 0).length;
-  const contentWidth = Math.max(
-    SUBTITLE.length,
-    ...options.map((o) => rowWidth(o, nameWidth, numberWidth)),
-  );
+  const withBars: Columns = {
+    name: Math.min(MAX_NAME, Math.max(...options.map((o) => o.label.length))),
+    photos: String(total?.photos ?? 0).length,
+    incomplete: total?.incomplete ? String(total.incomplete).length : 0,
+    hidden: String(total?.hidden ?? 0).length,
+    bar: true,
+  };
+  const widest = (c: Columns): number =>
+    Math.max(...options.map((o) => rowWidth(o, c)));
+  const columns: Columns = {
+    ...withBars,
+    bar: width === undefined || widest(withBars) + FRAME_WIDTH <= width,
+  };
+  const contentWidth = Math.max(SUBTITLE.length, widest(columns));
   const all = options.length - 1;
   const allOption = options[all];
 
@@ -243,8 +273,7 @@ export function GalleryPicker({
           key={o.slugs.join(',')}
           option={o}
           selected={i === selected}
-          nameWidth={nameWidth}
-          numberWidth={numberWidth}
+          columns={columns}
         />
       ))}
       <Box
@@ -256,12 +285,7 @@ export function GalleryPicker({
         borderRight={false}
       />
       {allOption ? (
-        <Row
-          option={allOption}
-          selected={selected === all}
-          nameWidth={nameWidth}
-          numberWidth={numberWidth}
-        />
+        <Row option={allOption} selected={selected === all} columns={columns} />
       ) : null}
       <Text> </Text>
       {status ? (

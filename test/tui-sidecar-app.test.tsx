@@ -656,6 +656,33 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
     expect(row(h.frame(), 'Street')).not.toContain('⊘');
   });
 
+  it('keeps every gallery on one line at 80 columns, without bars', async () => {
+    const names = ['Polychrome Streets by day', 'United States of America'];
+    const targets = names.flatMap((name) =>
+      Array.from({ length: 120 }, (_, i) =>
+        target(`p${String(i)}`, i < 12 ? { listed: false } : {}, name),
+      ),
+    );
+    const props = {
+      galleries: names.map((name) => ({
+        slug: name,
+        title: name,
+        listed: true,
+      })),
+      preselected: [],
+    };
+    const narrow = await start(targets, props, [80, 24]);
+    const frame = narrow.frame();
+    expect(frame).not.toMatch(/[█░]/u);
+    expect(row(frame, 'United States')).toMatch(
+      /120 photos +120 incomplete · 12 hidden/u,
+    );
+    expect(row(frame, 'All galleries')).toMatch(/· 24 hidden/u);
+    narrow.instance.unmount();
+    const wide = await start(targets, props, [120, 40]);
+    expect(row(wide.frame(), 'United States')).toMatch(/░/u);
+  });
+
   it('writes the opposite of what it shows', async () => {
     const toggle = fakeToggle();
     const h = await picker(toggle, [

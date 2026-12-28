@@ -581,6 +581,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
           <GalleryPicker
             galleries={galleryList}
             counts={galleryCounts(everyTarget)}
+            width={columns}
             {...(galleryToggle
               ? {
                   onToggle: toggleGallery,

@@ -737,7 +737,11 @@ describe('photo counts', () => {
       const out = picker();
       expect(row(out, 'Street')).toMatch(/48 photos +█+░+ +12 incomplete/u);
       expect(row(out, 'Landscapes')).toMatch(/6 photos +█{10} +complete/u);
+      // Ends where "12 incomplete" ends, the bar's place left blank
+      const end = (name: string, word: string): number =>
+        row(out, name).indexOf(word) + word.length;
       expect(row(out, 'Post Assets')).toMatch(/0 photos +empty/u);
+      expect(end('Post Assets', 'empty')).toBe(end('Street', 'incomplete'));
       expect(row(out, 'All galleries')).toMatch(/54 photos .*12 incomplete/u);
     });
 
@@ -785,9 +789,82 @@ describe('photo counts', () => {
 
       it('counts hidden photos per gallery and in total', () => {
         const out = draw().lastFrame() ?? '';
-        expect(row(out, 'Landscapes')).toMatch(/complete · 2 hidden\s*│?$/u);
+        expect(row(out, 'Landscapes')).toMatch(/complete +· 2 hidden\s*│?$/u);
         expect(row(out, 'Street')).not.toContain('hidden');
         expect(row(out, 'All galleries')).toMatch(/· 2 hidden/u);
+      });
+
+      it('puts hidden counts in a right-aligned column', () => {
+        const out =
+          draw({
+            counts: new Map([
+              ['street', { photos: 109, incomplete: 106, hidden: 12 }],
+              ['post-assets', { photos: 9, incomplete: 8, hidden: 5 }],
+              ['land', { photos: 6, incomplete: 0, hidden: 1 }],
+            ]),
+          }).lastFrame() ?? '';
+        const hidden = (name: string): string =>
+          / · +\d+ hidden/u.exec(row(out, name))?.[0] ?? '';
+        expect(hidden('Street')).toBe(' · 12 hidden');
+        expect(hidden('Post Assets')).toBe(' ·  5 hidden');
+        expect(hidden('Landscapes')).toBe(' ·  1 hidden');
+        expect(hidden('All galleries')).toBe(' · 18 hidden');
+        const starts = [
+          'Street',
+          'Post Assets',
+          'Landscapes',
+          'All galleries',
+        ].map((name) => row(out, name).indexOf(hidden(name)));
+        expect(new Set(starts).size).toBe(1);
+      });
+
+      it('right-aligns the incomplete counts and complete', () => {
+        const out =
+          draw({
+            counts: new Map([
+              ['street', { photos: 109, incomplete: 106, hidden: 0 }],
+              ['post-assets', { photos: 9, incomplete: 8, hidden: 5 }],
+              ['land', { photos: 6, incomplete: 0, hidden: 0 }],
+            ]),
+          }).lastFrame() ?? '';
+        expect(row(out, 'Street')).toMatch(/[█░] {2}106 incomplete/u);
+        expect(row(out, 'Post Assets')).toMatch(
+          /[█░] {2} {2}8 incomplete · 5 hidden/u,
+        );
+        expect(row(out, 'Landscapes')).toMatch(/█ {2} {6}complete/u);
+      });
+
+      it('leaves out the bars when the rows would not fit, all at once', () => {
+        const wide = new Map([
+          ['street', { photos: 109, incomplete: 106, hidden: 12 }],
+          ['land', { photos: 6, incomplete: 0, hidden: 1 }],
+        ]);
+        const long = entries.map((g) =>
+          g.slug === 'land' ? { ...g, title: 'United States of America' } : g,
+        );
+        const at = (width: number): string =>
+          draw({ galleries: long, counts: wide, width }).lastFrame() ?? '';
+        // The widest row takes 82 columns, the box around it 6 more.
+        expect(at(88)).toMatch(/[█░]/u);
+        const narrow = at(87);
+        expect(narrow).not.toMatch(/[█░]/u);
+        expect(row(narrow, 'Street')).toMatch(
+          /109 photos {3}106 incomplete · 12 hidden/u,
+        );
+        expect(row(narrow, 'United States')).toMatch(
+          / {2}6 photos {9}complete · {2}1 hidden/u,
+        );
+        expect(row(narrow, 'Post Assets')).toMatch(/0 photos {12}empty/u);
+      });
+
+      it('leaves no gap before complete when nothing is incomplete', () => {
+        const out =
+          draw({
+            counts: new Map([
+              ['street', { photos: 48, incomplete: 0, hidden: 0 }],
+            ]),
+          }).lastFrame() ?? '';
+        expect(row(out, 'Street')).toMatch(/█ {2}complete/u);
       });
 
       it('calls onToggle with the selected gallery on h', async () => {

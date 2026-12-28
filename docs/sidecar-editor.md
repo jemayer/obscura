@@ -72,8 +72,8 @@ With more than one gallery, the editor first asks which one to edit:
 │  Incomplete: title, location, caption or tags still missing.           │
 │                                                                        │
 │  ▸ Street            48 photos   ████████░░  12 incomplete             │
-│    Landscapes         6 photos   ██████████  complete · 2 hidden       │
-│    Post Assets     ⊘  0 photos   empty                                 │
+│    Landscapes         6 photos   ██████████       complete · 2 hidden  │
+│    Post Assets     ⊘  0 photos                       empty             │
 │  ────────────────────────────────────────────────────────────────────  │
 │    All galleries     54 photos   ████████░░  12 incomplete · 2 hidden  │
 │                                                                        │
@@ -82,7 +82,7 @@ With more than one gallery, the editor first asks which one to edit:
 ╰────────────────────────────────────────────────────────────────────────╯
 ```
 
-The bar shows how much of each gallery is complete, and how many of its photos are [hidden](#hidden-photos). **g** in the photo list brings this question back (your changes are saved first). To skip it, name the gallery when you start: `npm run sidecar -- --gallery street`, repeatable for several galleries.
+The bar shows how much of each gallery is complete, and how many of its photos are [hidden](#hidden-photos). In a window too narrow for both, the bars are left out. **g** in the photo list brings this question back (your changes are saved first). To skip it, name the gallery when you start: `npm run sidecar -- --gallery street`, repeatable for several galleries.
 
 ### Unlisting galleries
 
