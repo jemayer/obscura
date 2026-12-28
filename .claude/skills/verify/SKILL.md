@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Use before committing a code, theme or dependency change in Obscura, or when asked whether a change really works. Covers the four checks and, where the change can affect it, a real site build, which the tests don't include.
+description: Use before committing a code, theme or dependency change in Obscura, or when asked whether a change really works. Covers the four checks, a real site build where the change can affect it (the tests don't include one), and whether the docs still hold.
 ---
 
 # Verify a change
@@ -29,4 +29,6 @@ description: Use before committing a code, theme or dependency change in Obscura
 
 3. **Look at the change** in what was built: the page, feed or message it affects. If the example site doesn't show it, add the case to the scratch folder's `site/` and run `node dist-build/cli.js` there again.
 
-Report each check with its result, what was built or tried and what you saw, and anything you couldn't check. If nothing was built, say why in one line. A failure that was there before the change is still reported.
+4. **Docs.** What must be added, corrected or removed, for users and for agents? Search the files listed in [CONTRIBUTING.md, "Documentation"](../../../CONTRIBUTING.md#documentation) for the behaviour, setting or message that changed, by its old wording too. The same fact is often in more than one file.
+
+Report each check with its result, what was built or tried and what you saw, which docs changed (or that none had to), and anything you couldn't check. If nothing was built, say why in one line. A failure that was there before the change is still reported.

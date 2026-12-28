@@ -44,7 +44,7 @@ Without the setting, each build says it falls back to `en`. A malformed tag such
 
 ## Hero Image
 
-`hero_image` is a photo as `gallery-slug/photo-slug` or `gallery-slug/file-name.jpg`, for example `landscapes/golden-hour`. Without it, the homepage uses the first landscape photo from the recent shots.
+`hero_image` is a photo as `gallery-slug/photo-slug` or `gallery-slug/file-name.jpg`, for example `landscapes/golden-hour`. Without it, the homepage uses the first landscape photo from the recent shots. The same happens, without a warning, if no photo has that name: check the spelling if another photo shows up.
 
 ## License and Photographer
 
@@ -119,7 +119,7 @@ lightbox_display_fields: [date, camera, location, photographer, license]
 
 The shorthand `exif` expands to `date`, `camera`, `lens`, and `settings` — useful if you want all EXIF fields without listing them individually.
 
-Both fields default to showing everything when omitted.
+Both settings show everything when omitted, and also when the list is empty (`[]`).
 
 ### Exclusion syntax
 

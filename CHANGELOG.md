@@ -45,8 +45,8 @@ The same goes for an entry without a folder, and for a folder whose name differs
 
 ### Recovery
 
-- Restores hidden photos with `listed: false`, as long as a post, page, the homepage or `hero_image` links to them. Photos nothing links to can't be found, and the report says so.
-- Restores unlisted galleries from their own page, with title, description, layout and text. For sites built before 0.5.0 it falls back to a title made from the slug.
+- Restores hidden photos with `listed: false`, as long as a photo shortcode shows them or they are the `hero_image`. An ordinary link isn't enough. Others can't be found, and the report says so.
+- Restores unlisted galleries from their own page, with title, description and text. For sites built before 0.5.0 it falls back to a title made from the slug.
 - Recognises Mastodon, Bluesky and Pixelfed links on any server, not only on a few known domains, and restores the gallery overview's own text (`site/content/photos/index.md`).
 
 ### Starter site

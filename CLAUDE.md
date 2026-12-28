@@ -2,9 +2,9 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Obscura is a static site generator for photography portfolio websites, written in TypeScript/Node.js. [`docs/product/PRD.md`](docs/product/PRD.md) says what it is for and what it deliberately isn't; the files in `docs/` describe how it behaves today.
+Obscura is a static site generator for photography portfolio websites, written in TypeScript/Node.js. [`docs/product/PRD.md`](docs/product/PRD.md) says what it is for and what it deliberately isn't; the files directly in `docs/` describe how it behaves today. `docs/superpowers/` holds old designs and plans, never updated: don't take current behaviour from there.
 
-Where to look, and what to update: settings in `site.yaml` in [`docs/configuration.md`](docs/configuration.md); content files and `galleries.yaml` in [`docs/content-model.md`](docs/content-model.md); templates in [`docs/theming.md`](docs/theming.md).
+Where to look, and what to update: settings in `site.yaml` in [`docs/configuration.md`](docs/configuration.md); content files and `galleries.yaml` in [`docs/content-model.md`](docs/content-model.md); templates in [`docs/theming.md`](docs/theming.md); the sidecar editor in [`docs/sidecar-editor.md`](docs/sidecar-editor.md); error policy, messages and tests in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Checks
 
@@ -36,6 +36,6 @@ The site commands (`build`, `dev`, `sidecar`, `validate`, `recover`) are describ
 - **"Untitled" is a real title**, not a missing one: don't flag, filter or replace it.
 - **Every Ink screen has a non-Ink fallback** (ADR-021). Only drawing lives in `src/tui/*.tsx`; logic stays in plain `.ts`.
 - **Themes are self-contained** (ADR-020) and must work from 320px up: see "Rules Every Theme Must Follow" in [`docs/theming.md`](docs/theming.md).
-- **Tests and docs are part of the change**, not a follow-up.
+- **Tests and docs are part of the change.** Before committing, ask: what must be added, corrected or removed, for users (`docs/`, README, theme READMEs, comments in the example `site.yaml`) and for agents (`CLAUDE.md`, skills)? Search for the old behaviour, not only the file you expect; "nothing" is a valid answer, but say it.
 - **Commits** — Conventional Commits: `<type>(<scope>): <description>`.
 - **Beans tickets (optional)** — open work is tracked as Markdown files in `.beans/` ([beans](https://github.com/hmans/beans)); `beans list --ready` lists what is ready to start. If a change has a ticket, append its ID to the commit message (`[obscura-xxxx]`) and commit the ticket update with the code.

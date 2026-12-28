@@ -141,6 +141,8 @@ All templates have access to:
 - `nav_items` — the menu from `navigation` in `site.yaml`, or the default menu, ready to link. See [Navigation](#navigation)
 - `current_year` — the current year (for copyright notices)
 - `build_month` — the month of the build as `MM/YYYY`, in local time (Kiezkicker and Newspaper print it as the issue number)
+- `build_timestamp` — date and time of the build as `YYYYMMDD-HH:MM:SS`, in local time
+- `obscura_version` — the version of Obscura that built the site; both are needed for the [generator tag](#generator-tag)
 - `tag_page_slugs` — the slugs of all tags that have a tag page. Tag pages are built from the tags of the photos the galleries show, so a tag used only by blog posts, or only by hidden photos (`listed: false` in the sidecar), has none
 - `location_page_slugs` — the slugs of all locations that have a location page; likewise, a location only hidden photos have has none
 

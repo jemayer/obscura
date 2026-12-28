@@ -98,9 +98,13 @@ A change isn't done until it's tested. Tests use [Vitest](https://vitest.dev/) a
 
 ## Documentation
 
-Docs are part of the change, not a follow-up. If your pull request changes behaviour, configuration, or commands, update the relevant files in the same PR:
+Docs are part of the change, not a follow-up. If your pull request changes behaviour, configuration, or commands, add, correct or remove what's affected in the same PR. Search for the old behaviour: the same fact can be in several files.
 
 - `docs/` — user documentation (getting started, updating, content model, configuration, sidecar editor, theming, deployment, CLI); a new file gets a line in [`docs/README.md`](docs/README.md) and in the README
+- `docs/product/PRD.md` — if the change affects what Obscura does or leaves out, its routes, or what stops the build and what only warns
+- `themes/<name>/README.md` — if a built-in theme looks or behaves differently
+- `examples/default-site/site/config/` — the comments in `site.yaml` and `galleries.yaml` explain every setting
+- `CLAUDE.md` and `.claude/skills/` — if a command, convention or workflow for agents changes
 - `CHANGELOG.md` — no need: the changelog is written at release time, from the commits on `main` (see [Releases](#releases))
 - `README.md` — if a feature list or quick start is affected
 
