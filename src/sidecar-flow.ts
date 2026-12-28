@@ -1,5 +1,6 @@
 import type { BuildOptions, BuildResult } from './build.js';
 import type { BuildReporter } from './build-events.js';
+import { errorText } from './messages.js';
 import { SIDECAR_FILTERS, type SidecarFilter } from './sidecar-filters.js';
 import { SIDECAR_SORTS, type SidecarSort } from './sidecar-sort.js';
 import { PREVIEW_KINDS, type PreviewKind } from './terminal/capabilities.js';
@@ -142,7 +143,7 @@ export async function runSidecarFlow(
   try {
     result = await deps.edit();
   } catch (error: unknown) {
-    deps.log(`✗ ${error instanceof Error ? error.message : String(error)}`);
+    deps.log(`✗ ${errorText(error)}`);
     return 1;
   }
   const { failed } = result;

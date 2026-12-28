@@ -267,7 +267,7 @@ describe('validateContent', () => {
     expect(valid).toBe(false);
     expect(lines).toContainEqual({
       stream: 'error',
-      text: `  ✗ ${label}: Error in ${file}: Photo not found: "test-gallery/nope"`,
+      text: `  ✗ ${label}: Error in site/content/${path}: Photo not found: "test-gallery/nope"`,
     });
   });
 

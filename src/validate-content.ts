@@ -16,7 +16,13 @@ import {
   loadHomepageContent,
 } from './markdown.js';
 import { exifListMessage } from './exif.js';
-import { ErrorWithDetails, MessageLayout, type Message } from './messages.js';
+import {
+  ErrorWithDetails,
+  MessageLayout,
+  errorText,
+  projectPaths,
+  type Message,
+} from './messages.js';
 import { printLines, type TextOutput } from './reporters/plain.js';
 import type { SlugIndex } from './slugs.js';
 import { loadTheme } from './theme.js';
@@ -34,10 +40,14 @@ export async function validateContent(
   const warnings: Message[] = [];
   const failed: string[] = [];
   const fail = (label: string, error: unknown): void => {
-    const msg = error instanceof Error ? error.message : 'unknown error';
+    const msg =
+      error instanceof Error ? errorText(error, projectDir) : 'unknown error';
     const details = error instanceof ErrorWithDetails ? error.details : [];
     out.error(
-      [`  ✗ ${label}: ${msg}`, ...details.map((d) => `    ${d}`)].join('\n'),
+      [
+        `  ✗ ${label}: ${msg}`,
+        ...details.map((d) => `    ${projectPaths(d, projectDir)}`),
+      ].join('\n'),
     );
     failed.push(label);
   };
