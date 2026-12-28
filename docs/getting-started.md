@@ -147,4 +147,4 @@ Original photo files (JPEG, PNG, TIFF, WebP) in `site/content/photos/` are **git
 This means:
 - Your photos live on your local machine (back them up separately — cloud storage, NAS, external drive)
 - A fresh clone of your repo won't have the images until you copy them back into `site/content/photos/`
-- The build skips sidecars whose photo is missing, without a warning: those photos are simply not on the site. The same happens to the old sidecar when you rename a photo, so rename the `.yaml` file along with it
+- The build warns about sidecars whose photo is missing and carries on: those photos are not on the site until you copy them back. A blog post that embeds a missing photo does stop the build. The same happens to the old sidecar when you rename a photo, so [rename the `.yaml` file along with it](content-model.md#renaming-or-deleting-a-photo)

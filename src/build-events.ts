@@ -19,8 +19,8 @@ export type BuildStage =
  * command line decides how events are shown (ADR-021).
  *
  * `message` carries only messages that appear *during* a build (cache
- * status, config and image warnings, gallery folder warnings). The messages
- * in `BuildResult` are reported once the build is done.
+ * status, config and image warnings, gallery folder and sidecar warnings).
+ * The messages in `BuildResult` are reported once the build is done.
  */
 export type BuildEvent =
   | { readonly type: 'stage-start'; readonly stage: BuildStage }

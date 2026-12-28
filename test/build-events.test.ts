@@ -162,6 +162,47 @@ describe('build events', () => {
     expect(error).not.toHaveBeenCalled();
   }, 60_000);
 
+  it('warns about the old sidecar of a renamed photo and still builds', async () => {
+    await cp(
+      photos('test-gallery', 'test-photo.jpg'),
+      photos('test-gallery', 'renamed.jpg'),
+    );
+    await writeFile(photos('test-gallery', 'before.yaml'), 'title: Bridge\n');
+    try {
+      const { events } = await collect();
+      const warnings = events.flatMap((e) =>
+        e.type === 'message' && e.message.text.includes('no photo')
+          ? [e.message]
+          : [],
+      );
+      expect(warnings).toHaveLength(1);
+      expect(warnings[0]?.details).toContain('- before.yaml');
+      expect(warnings[0]?.details).not.toContain('- renamed.yaml');
+    } finally {
+      for (const file of ['renamed.jpg', 'renamed.yaml', 'before.yaml']) {
+        await rm(photos('test-gallery', file), { force: true });
+      }
+    }
+  }, 60_000);
+
+  it('builds a gallery that has only sidecars, with a warning', async () => {
+    const aside = await mkdtemp(join(tmpdir(), 'obscura-aside-'));
+    const photo = photos('post-assets', 'post-asset-01.jpg');
+    await rename(photo, join(aside, 'photo.jpg'));
+    try {
+      const { events } = await collect();
+      const texts = events.flatMap((e) =>
+        e.type === 'message' ? [e.message.text] : [],
+      );
+      expect(texts).toContain(
+        'site/content/photos/post-assets/ has 1 sidecar but no photos.',
+      );
+    } finally {
+      await rename(join(aside, 'photo.jpg'), photo);
+      await rm(aside, { recursive: true, force: true });
+    }
+  }, 60_000);
+
   describe('gallery folder warnings', () => {
     const isFolderWarning = (e: BuildEvent): boolean =>
       e.type === 'message' &&
