@@ -52,10 +52,10 @@ GitHub Actions runs the same four checks on every pull request, on Node 22, 24, 
 
 Obscura distinguishes between problems that must stop the build and problems a photographer can fix later:
 
-- **Hard error (build fails):** missing or ambiguous photo shortcodes, unsupported image formats, sidecars that can't be read (a photo would lose its `listed: false` and its license).
-- **Warn and continue:** missing or corrupt EXIF data — the user can fill in the sidecar YAML; sidecars without a photo — the user may have renamed it, or not copied the photos yet.
+- **Hard error (build fails):** the site would be wrong or lose something, like a missing photo shortcode, or a sidecar that can't be read (its photo would lose its `listed: false` and its license).
+- **Warn and continue:** there is a sensible fallback, like missing EXIF data (the user can fill in the sidecar) or a misspelled setting (the default applies).
 
-New code should fit into one of these categories. Never fail silently: if data is dropped or broken, the user should see a warning.
+Every case is in the table in the PRD, ["Error Handling"](docs/product/PRD.md#error-handling); add a line when you add one. New code should fit into one of these categories. Never fail silently: if data is dropped or broken, the user should see a warning.
 
 ### Build Output
 
@@ -125,7 +125,7 @@ Obscura is built with AI coding agents, and you're welcome to use them too. The 
 - **Write issues and comments yourself.** Report only what you've confirmed.
 - **Respect licenses.** Don't contribute code an agent reproduced from an incompatibly licensed source.
 
-[`CLAUDE.md`](CLAUDE.md) gives agents the checks to run and the conventions they can't read from the code. It's plain Markdown, so any tool can use it, and fixes to it are welcome.
+[`CLAUDE.md`](CLAUDE.md) gives agents the checks to run and the conventions they can't read from the code. It's plain Markdown, so any tool can use it, and fixes to it are welcome. `AGENTS.md`, which many other tools look for, only points there.
 
 In Claude Code, a hook in `.claude/settings.json` refuses a commit whose message has no `Docs:` line saying which [docs](#documentation) were checked and changed. It doesn't affect commits you make yourself.
 
@@ -137,7 +137,7 @@ If you'd like to use the CLI, install [beans](https://github.com/hmans/beans), t
 
 ```bash
 beans list --ready      # tickets ready to start
-beans show obscura-4z74 # one ticket in full
+beans show <id>         # one ticket in full
 ```
 
 If your pull request implements a ticket, append its ID to the commit message (`feat(theme): gallery cover images [obscura-51m3]`) and update the ticket in the same commit. Both are optional. Ticket IDs in older commits may refer to tickets that were never published.

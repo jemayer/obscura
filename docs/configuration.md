@@ -88,8 +88,9 @@ width. Sources are never enlarged.
 | 300x200 small | unchanged | 300w |
 
 Photos smaller than the smallest breakpoint still get one native-size variant
-and render normally; the build prints a warning so you know the source is
-low-resolution.
+and render normally. The build warns that the source is low-resolution when it
+processes the photo, not on later builds that take it from the cache;
+`npm run build:clean` shows all these warnings again.
 
 Lowering `max_dimension` shrinks your output and speeds up builds at the cost of
 detail on HiDPI displays. Raising it above the largest breakpoint lets large

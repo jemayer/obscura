@@ -96,3 +96,10 @@ yields non-round dimensions like 2449x1633.
   page, but they are not deleted. A one-off `npm run build:clean` purges them.
 - The cap is a build-time parameter, so changing it re-processes every photo
   (see ADR-013).
+
+## Addendum (2026-12-28): Oversized files are removed
+
+The consequence above, that oversized files stay in `dist/` until a
+`npm run build:clean`, no longer holds: since the addendum of 2026-12-11 to
+[ADR-013](ADR-013-image-cache.md), every build deletes the images it didn't
+produce.
