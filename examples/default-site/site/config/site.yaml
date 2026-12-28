@@ -77,7 +77,7 @@ license: all-rights-reserved
 # photo_display_fields: [date, camera, lens, settings, location, tags, photographer, license]
 
 # Which metadata fields to show in the lightbox overlay.
-# Options: date, camera, lens, settings, location, tags, photographer, license
+# Options: date, camera, lens, settings, location, photographer, license
 # Use "exif" as shorthand for date + camera + lens + settings.
 # Default: all fields shown. The example below shows a shorter selection.
 # lightbox_display_fields: [date, camera, location, photographer, license]

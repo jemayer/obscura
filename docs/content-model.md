@@ -186,7 +186,7 @@ Things to know:
 - **A hidden photo isn't counted** in a position such as Newspaper's "Picture 3 of 12".
 - **A tag or location that only hidden photos have** gets no page. The photo page shows it without a link.
 - **A gallery whose photos are all hidden** shows an empty gallery page and "0 photos" on the overview.
-- **Recovery** brings an unlisted gallery back with all its photos, except hidden ones, whether or not anything links to it (it is found through its photos in the sitemap, so at least one must not be hidden). A hidden photo comes back only if a photo shortcode shows it or it is the `hero_image`; an ordinary link to it isn't enough. Both keep their `listed: false`. Details: [`npm run recover`](cli.md#npm-run-recover----url-target-dir---force).
+- **Recovery** brings back unlisted galleries, but only some hidden photos: see [`npm run recover`](cli.md#npm-run-recover----url-target-dir---force).
 - New sidecars don't get the field. Add it by hand, or use the [sidecar editor](sidecar-editor.md#hidden-photos): **h** in its photo list hides or shows a photo.
 - Galleries can be unlisted by hand in `galleries.yaml`, or with **h** in the sidecar editor's [gallery question](sidecar-editor.md#choosing-galleries).
 
