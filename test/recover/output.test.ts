@@ -68,7 +68,7 @@ describe('recovery output', () => {
   it('refuses a target with a site/ folder as an error with what to do', () => {
     expect(renderMessage(targetNotEmptyMessage())).toBe(
       '✗ site/ already exists and is non-empty in the target directory.\n' +
-        '  Pass --force to overwrite.',
+        '  Move it away, or recover into another folder: npm run recover -- <url> <folder>',
     );
   });
 });

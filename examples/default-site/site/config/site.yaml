@@ -151,7 +151,6 @@ images:
 # Whether Obscura's tools may change the files in site/config/ for you.
 # Today that is the sidecar editor (npm run sidecar) unlisting and listing
 # galleries in galleries.yaml; it keeps backups in site/config/.backups/.
-# Set to false to keep every tool's hands off site/config/ (only npm run
-# recover with --force replaces it regardless). Any value other than true or
-# false counts as false. Default: true.
+# Set to false to keep every tool's hands off site/config/. Any value other
+# than true or false counts as false. Default: true.
 # allow_config_edits: false

@@ -104,7 +104,7 @@ Docs are part of the change, not a follow-up. If your pull request changes behav
 - `docs/product/PRD.md` — if the change affects what Obscura does or leaves out, its routes, or what stops the build and what only warns
 - `themes/<name>/README.md` — if a built-in theme looks or behaves differently
 - `examples/default-site/site/config/` — the comments in `site.yaml` and `galleries.yaml` explain every setting
-- **A new setting** in `site.yaml` or `galleries.yaml` that `npm run recover` can't restore: add it to the lists in `src/recover/report.ts` and in [`docs/cli.md`](docs/cli.md#npm-run-recover----url-target-dir---force), "Check these settings yourself"; both must match
+- **A new setting** in `site.yaml` or `galleries.yaml` that `npm run recover` can't restore: add it to the lists in `src/recover/report.ts` and in [`docs/cli.md`](docs/cli.md#npm-run-recover----url-target-dir), "Check these settings yourself"; both must match
 - `CLAUDE.md` and `.claude/` (skills, hooks) — if a command, convention or workflow for agents changes
 - Comments in code, tests and theme templates — if they describe the old behaviour
 - `CHANGELOG.md` — no need: the changelog is written at release time, from the commits on `main` (see [Releases](#releases))

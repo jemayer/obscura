@@ -63,9 +63,15 @@ folder added there in future.
   change; the docs suggest adding it to `.gitignore`.
 - The build never writes below `site/config/` and needs no change.
 
-## Addendum (2026-12-28): `recover --force`
+## Addendum (2026-12-28): `recover --force` removed
 
-"They only create a configuration where none exists yet" has one exception:
-`npm run recover -- <url> --force` replaces an existing `site.yaml` and
-`galleries.yaml`. It doesn't read `allow_config_edits` and makes no backup; the
-flag is the user's explicit consent. The user docs say so.
+Up to 0.5.0, "they only create a configuration where none exists yet" wasn't
+quite true: `npm run recover -- <url> --force` wrote over an existing `site/`,
+`site.yaml` and `galleries.yaml` included, without reading
+`allow_config_edits` and without a backup. The option is gone (obscura-49bp),
+so the exception above holds as written.
+
+Recovered files are poorer than the originals (no GPS, not all settings), and
+files that recovery didn't overwrite stayed in between. Moving `site/` away or
+recovering into another folder covers every use, a second try after a recovery
+that broke off included, and loses nothing.

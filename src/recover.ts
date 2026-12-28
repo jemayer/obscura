@@ -1,6 +1,5 @@
 import { resolve } from 'node:path';
-import { existsSync } from 'node:fs';
-import { readdir, writeFile, mkdir } from 'node:fs/promises';
+import { writeFile, mkdir } from 'node:fs/promises';
 import { fetchText } from './recover/fetch.js';
 import { identifyFromHtml } from './recover/identify.js';
 import {
@@ -35,6 +34,7 @@ import type { RecoveryWarning } from './recover/types.js';
 import type { GalleryEntry, PhotoMetadata } from './types.js';
 import { MessageLayout, type Message } from './messages.js';
 import { failureMessage, printLines } from './reporters/plain.js';
+import { parseRecoverArgs, targetIsEmpty } from './recover/args.js';
 import {
   identifiedMessage,
   linkedPhotosMessage,
@@ -44,34 +44,6 @@ import {
   targetNotEmptyMessage,
 } from './recover/output.js';
 
-interface CliArgs {
-  readonly url: string;
-  readonly targetDir: string;
-  readonly force: boolean;
-}
-
-function parseArgs(argv: readonly string[]): CliArgs {
-  const positional: string[] = [];
-  let force = false;
-  for (const arg of argv) {
-    if (arg === '--force') force = true;
-    else positional.push(arg);
-  }
-  const [url, targetDirArg] = positional;
-  if (url === undefined) {
-    throw new Error('usage: npm run recover -- <url> [target-dir] [--force]');
-  }
-  const targetDir = resolve(targetDirArg ?? process.cwd());
-  return { url, targetDir, force };
-}
-
-async function targetIsEmpty(targetDir: string): Promise<boolean> {
-  const sitePath = resolve(targetDir, 'site');
-  if (!existsSync(sitePath)) return true;
-  const entries = await readdir(sitePath);
-  return entries.length === 0;
-}
-
 // One layout for the whole run, so the output is spaced like a build's
 const layout = new MessageLayout();
 const show = (message: Message): void => {
@@ -79,12 +51,12 @@ const show = (message: Message): void => {
 };
 
 async function main(): Promise<void> {
-  const args = parseArgs(process.argv.slice(2));
+  const args = parseRecoverArgs(process.argv.slice(2));
   console.log(`Obscura — recovering ${args.url}…\n`);
   layout.other('\n');
   show({ kind: 'status', text: `Target: ${args.targetDir}` });
 
-  if (!args.force && !(await targetIsEmpty(args.targetDir))) {
+  if (!(await targetIsEmpty(args.targetDir))) {
     show(targetNotEmptyMessage());
     process.exitCode = 1;
     return;

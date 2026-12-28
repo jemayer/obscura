@@ -1,3 +1,4 @@
+import { OTHER_FOLDER } from './args.js';
 import type { Message } from '../messages.js';
 
 /** What a recovery counted or recovered. */
@@ -62,6 +63,6 @@ export function targetNotEmptyMessage(): Message {
   return {
     kind: 'error',
     text: 'site/ already exists and is non-empty in the target directory.',
-    details: ['Pass --force to overwrite.'],
+    details: [`Move it away, ${OTHER_FOLDER}`],
   };
 }

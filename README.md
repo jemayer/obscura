@@ -52,7 +52,7 @@ It saves as you go, with undo, suggests the locations and tags you already use, 
 
 ## Lost Your Local Files?
 
-If your site is still online, clone and install Obscura as above, skip `init`, and run `npm run recover -- https://your-site.example`. It rebuilds an editable project from the live site: galleries, texts, photo details, and the largest published version of each photo. [How recovery works, and what it can't bring back](docs/cli.md#npm-run-recover----url-target-dir---force).
+If your site is still online, clone and install Obscura as above, skip `init`, and run `npm run recover -- https://your-site.example`. It rebuilds an editable project from the live site: galleries, texts, photo details, and the largest published version of each photo. [How recovery works, and what it can't bring back](docs/cli.md#npm-run-recover----url-target-dir).
 
 ## Documentation
 

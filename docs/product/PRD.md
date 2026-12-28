@@ -32,7 +32,7 @@ A photographer who wants a portfolio site they own and control. They are comfort
 
 - **The folder is the gallery.** What a site contains should be visible with `ls`. When a feature needs new input from the user, prefer a form that lives next to the photos in `site/content/` over a new entry in `site.yaml` or `galleries.yaml`.
 - **"Untitled" is a title.** New sidecars get `title: Untitled`, and many photos deliberately stay that way. Tools treat it as a real title, not as missing.
-- **The user's files belong to the user.** The build never changes an existing sidecar, and one setting, `allow_config_edits`, keeps every tool out of `site/config/`; only `npm run recover` with `--force` replaces it regardless ([ADR-022](../adr/ADR-022-config-edits.md)).
+- **The user's files belong to the user.** The build never changes an existing sidecar, and one setting, `allow_config_edits`, keeps every tool out of `site/config/` ([ADR-022](../adr/ADR-022-config-edits.md)).
 
 ---
 
