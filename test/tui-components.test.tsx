@@ -804,6 +804,15 @@ describe('photo counts', () => {
         expect(draw().lastFrame()).not.toContain('hide/show');
       });
 
+      it('starts a new line at a line break in the status', () => {
+        const out =
+          draw({ status: 'First part.\nSecond part.' }).lastFrame() ?? '';
+        const lines = out.split('\n');
+        const at = lines.findIndex((l) => l.includes('First part.'));
+        expect(lines[at]).not.toContain('Second part.');
+        expect(lines[at + 1]).toContain('Second part.');
+      });
+
       it('wraps a long status line instead of widening the box', () => {
         const width = (frame: string | undefined): number =>
           Math.max(...(frame ?? '').split('\n').map((l) => l.trimEnd().length));

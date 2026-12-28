@@ -313,7 +313,7 @@ export async function runPlainEditor(
               ? `Listed ${entry.title} again.`
               : `Unlisted ${entry.title}: no longer on the gallery overview.`;
             p.log.success(
-              backup ? `${done} · backup in site/config/.backups/` : done,
+              backup ? `${done}\nBackup in site/config/.backups/` : done,
             );
           } catch (error: unknown) {
             p.log.error(

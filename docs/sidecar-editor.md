@@ -88,7 +88,8 @@ The bar shows how much of each gallery is complete, and how many of its photos a
 An [unlisted gallery](content-model.md#unlisted-galleries-and-hidden-photos) (`listed: false` in `galleries.yaml`) is marked `⊘` and dimmed. **h** unlists the gallery under the cursor, or lists it again, and says so below the list:
 
 ```
-Unlisted Post Assets: no longer on the gallery overview. · backup in site/config/.backups/
+Unlisted Post Assets: no longer on the gallery overview.
+Backup in site/config/.backups/
 ```
 
 - The change is written to `site/config/galleries.yaml` at once: `listed: false` to unlist, the key removed to list again. Comments, order and the other settings in the file stay as they are. Press **h** again to undo.

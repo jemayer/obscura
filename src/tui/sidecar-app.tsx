@@ -212,7 +212,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
           ? `Listed ${entry.title} again.`
           : `Unlisted ${entry.title}: no longer on the gallery overview.`;
         setPickerStatus(
-          backup ? `${done} · backup in site/config/.backups/` : done,
+          backup ? `${done}\nBackup in site/config/.backups/` : done,
         );
       } catch (error: unknown) {
         setPickerStatus(

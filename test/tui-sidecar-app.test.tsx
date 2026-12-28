@@ -636,7 +636,13 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
         .map((l) => l.replace(/^\s*│\s*|\s*│\s*$/gu, ''))
         .join(' ');
     expect(words(h.frame())).toContain(
-      'Unlisted Street: no longer on the gallery overview. · backup in site/config/.backups/',
+      'Unlisted Street: no longer on the gallery overview.',
+    );
+    // The backup goes on a line of its own.
+    const lines = h.frame().split('\n');
+    const at = lines.findIndex((l) => l.includes('Unlisted Street'));
+    expect(lines[at + 1]).toMatch(
+      /│\s+Backup in site\/config\/\.backups\/\s+│/u,
     );
     expect(row(h.frame(), 'Street')).toContain('⊘');
     await press(h.stdin, 'h');
@@ -646,7 +652,7 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
       ['street', true],
     ]);
     expect(h.frame()).toContain('Listed Street again.');
-    expect(h.frame()).not.toContain('backup in');
+    expect(h.frame()).not.toContain('Backup in');
     expect(row(h.frame(), 'Street')).not.toContain('⊘');
   });
 

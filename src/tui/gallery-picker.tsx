@@ -249,9 +249,12 @@ export function GalleryPicker({
       {status ? (
         <>
           {/* Wraps within the rows' width: the box never grows for it. */}
-          {wrapWords(status, contentWidth).map((line, i) => (
-            <Text key={i}>{line}</Text>
-          ))}
+          {status
+            .split('\n')
+            .flatMap((part) => wrapWords(part, contentWidth))
+            .map((line, i) => (
+              <Text key={i}>{line}</Text>
+            ))}
           <Text> </Text>
         </>
       ) : null}
