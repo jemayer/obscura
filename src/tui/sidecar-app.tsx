@@ -23,6 +23,7 @@ import {
 } from '../terminal/capabilities.js';
 import { KITTY_DELETE_ALL } from '../terminal/image.js';
 import type { GalleryEntry } from '../types.js';
+import type { GalleryToggle } from '../config-edit.js';
 import type { Navigate } from './field-types.js';
 import {
   FILTER_LABELS,
@@ -37,8 +38,14 @@ import {
   sortTargets,
   type SidecarSort,
 } from '../sidecar-sort.js';
-import { GalleryPicker } from './gallery-picker.js';
+import { GalleryPicker, statusLines } from './gallery-picker.js';
+import {
+  WarningsBlock,
+  warningLines,
+  warningSummary,
+} from './warnings-block.js';
 import { KeyBar, keyBarLines } from './key-bar.js';
+import type { Message } from '../messages.js';
 import { LicenseField } from './license-field.js';
 import { ListedField } from './listed-field.js';
 import { PhotoList, listWidth, type PhotoMark } from './photo-list.js';
@@ -64,7 +71,17 @@ export interface SidecarAppProps {
   readonly write: WriteFn;
   /** Writes escape sequences to the terminal outside Ink (images). */
   readonly writeRaw: (data: string) => void;
+  /** h in the gallery question (obscura-qtes); absent: no toggling. */
+  readonly galleryToggle?: GalleryToggle;
+  /** Shown below the frame, like the build prints them (obscura-qtes). */
+  readonly startupWarnings?: readonly Message[];
   readonly onExit: (result: EditorResult) => void;
+}
+
+/** A gallery whose `listed` the session changed, net of toggling back. */
+export interface GalleryChange {
+  readonly title: string;
+  readonly listed: boolean;
 }
 
 /** A sidecar whose changes could not be written. */
@@ -79,6 +96,34 @@ export interface EditorResult {
   readonly changed: boolean;
   /** Sidecars still unsaved at the end, because writing them failed. */
   readonly failed: readonly SaveFailure[];
+  /** Galleries unlisted or listed again; only with a gallery toggle. */
+  readonly galleries?: readonly GalleryChange[];
+}
+
+/** The state of each slug's first entry, as setGalleryListed changes it. */
+export function listedBySlug(
+  galleries: readonly GalleryEntry[],
+): ReadonlyMap<string, boolean> {
+  const map = new Map<string, boolean>();
+  for (const g of galleries) if (!map.has(g.slug)) map.set(g.slug, g.listed);
+  return map;
+}
+
+/** Net changes between two states, in gallery order. */
+export function galleryChanges(
+  galleries: readonly GalleryEntry[],
+  before: ReadonlyMap<string, boolean>,
+): readonly GalleryChange[] {
+  const now = listedBySlug(galleries);
+  const seen = new Set<string>();
+  return galleries.flatMap((g) => {
+    if (seen.has(g.slug)) return [];
+    seen.add(g.slug);
+    const listed = now.get(g.slug);
+    return listed === undefined || listed === before.get(g.slug)
+      ? []
+      : [{ title: g.title, listed }];
+  });
 }
 
 type Focus =
@@ -95,7 +140,10 @@ const FIELD_ORDER: readonly Focus[] = [
 type Filter = SidecarFilter;
 
 /** Rows under the preview: EXIF line, fields, suggestions, hint, status. */
-const FIELDS_RESERVE = 16;
+const FIELDS_RESERVE = 17;
+
+/** The status takes up to two lines (obscura-qtes), always both rows. */
+const STATUS_LINES = 2;
 
 function visibleOrder(
   state: SessionState,
@@ -125,9 +173,57 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
     cellRatio,
     write,
     writeRaw,
+    galleryToggle,
     onExit,
   } = props;
   const { exit } = useApp();
+
+  // -- Galleries: unlisting from the gallery question (obscura-qtes) --
+  const [galleryList, setGalleryList] = useState(galleries);
+  const galleriesRef = useRef(galleries);
+  const listedAtStart = useRef(listedBySlug(galleries));
+  const toggles = useRef<Promise<void>>(Promise.resolve());
+  const warnings = props.startupWarnings ?? [];
+  const [pickerStatus, setPickerStatus] = useState('');
+
+  const toggleGallery = (slugs: readonly string[]): void => {
+    if (!galleryToggle) return;
+    if (galleryToggle.blocked !== undefined) {
+      setPickerStatus(galleryToggle.blocked);
+      return;
+    }
+    const [slug] = slugs;
+    if (slugs.length !== 1 || slug === undefined) {
+      setPickerStatus('Choose one gallery to hide or show it.');
+      return;
+    }
+    // Queued, so quick presses each see the state the one before wrote.
+    toggles.current = toggles.current.then(async () => {
+      const entry = galleriesRef.current.find((g) => g.slug === slug);
+      if (!entry) return;
+      const listed = !entry.listed;
+      try {
+        const backup = await galleryToggle.setListed(slug, listed);
+        const next = galleriesRef.current.map((g) =>
+          g.slug === slug ? { ...g, listed } : g,
+        );
+        galleriesRef.current = next;
+        setGalleryList(next);
+        const done = listed
+          ? `Listed ${entry.title} again.`
+          : `Unlisted ${entry.title}: no longer on the gallery overview.`;
+        setPickerStatus(
+          backup
+            ? `${done}\nOriginal galleries.yaml backed up to site/config/.backups/`
+            : done,
+        );
+      } catch (error: unknown) {
+        setPickerStatus(
+          `Could not change galleries.yaml:\n${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    });
+  };
   const { columns, rows } = useWindowSize();
 
   const needsPicker = preselected.length === 0 && galleries.length > 1;
@@ -285,6 +381,8 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
         return Promise.all(pending.map((i) => saveIndex(i)));
       })
       .then(() => queue.current)
+      // A gallery toggle still being written belongs in the result too.
+      .then(() => toggles.current)
       .then(() => {
         if (preview === 'kitty') writeRaw(KITTY_DELETE_ALL);
         const state = sessionRef.current;
@@ -292,6 +390,14 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
           changed:
             changedBefore.current || (state ? hasNetChanges(state) : false),
           failed: [...failures.current.values()],
+          ...(galleryToggle
+            ? {
+                galleries: galleryChanges(
+                  galleriesRef.current,
+                  listedAtStart.current,
+                ),
+              }
+            : {}),
         });
         exit();
       });
@@ -438,6 +544,23 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
   );
 
   // -- Screens --
+  // Start-up warnings below the frame, in the rows beyond the minimum
+  // height; the frame gives them up. No room: the status line counts them.
+  const shownWarnings = warningLines(
+    warnings,
+    columns,
+    Math.max(0, rows - MIN_ROWS - 1),
+  );
+  const warningRows = shownWarnings.length > 0 ? shownWarnings.length + 1 : 0;
+  const frameRows = rows - warningRows;
+  const warningNote =
+    warnings.length > 0 && shownWarnings.length === 0
+      ? warningSummary(warnings.length)
+      : undefined;
+  const warningsBlock =
+    warningRows > 0 ? <WarningsBlock lines={shownWarnings} /> : null;
+
+  // -- Screens --
   if (columns < MIN_COLUMNS || rows < MIN_ROWS) {
     return (
       <Box flexDirection="column" padding={1}>
@@ -454,22 +577,32 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
 
   if (phase === 'pick') {
     return (
-      <Box
-        width={columns}
-        height={rows}
-        flexDirection="column"
-        alignItems="center"
-        justifyContent="center"
-      >
-        <GalleryPicker
-          galleries={galleries}
-          counts={galleryCounts(everyTarget)}
-          onPick={(slugs) => {
-            setChosen(slugs);
-            setPhase('loading');
-          }}
-          onCancel={quit}
-        />
+      <Box flexDirection="column" width={columns} height={rows}>
+        <Box
+          width={columns}
+          height={frameRows}
+          flexDirection="column"
+          alignItems="center"
+          justifyContent="center"
+        >
+          <GalleryPicker
+            galleries={galleryList}
+            counts={galleryCounts(everyTarget)}
+            {...(galleryToggle
+              ? {
+                  onToggle: toggleGallery,
+                  showToggleKey: galleryToggle.blocked === undefined,
+                }
+              : {})}
+            status={pickerStatus === '' ? (warningNote ?? '') : pickerStatus}
+            onPick={(slugs) => {
+              setChosen(slugs);
+              setPhase('loading');
+            }}
+            onCancel={quit}
+          />
+        </Box>
+        {warningsBlock}
       </Box>
     );
   }
@@ -487,7 +620,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
       (c) => keyBarLines(c, columns).length,
     ),
   );
-  const bodyRows = rows - 1 - keyRows;
+  const bodyRows = frameRows - 1 - keyRows;
   const previewBox = {
     cols: Math.max(10, rightWidth - 2),
     rows: Math.max(3, bodyRows - 2 - FIELDS_RESERVE),
@@ -505,7 +638,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
   });
   const galleryLabel =
     chosen.length === 1
-      ? (galleries.find((g) => g.slug === chosen[0])?.title ?? chosen[0])
+      ? (galleryList.find((g) => g.slug === chosen[0])?.title ?? chosen[0])
       : 'all galleries';
   // Right column minus the fields' left padding.
   const fieldWidth = rightWidth - 1;
@@ -516,151 +649,160 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
 
   return (
     <Box flexDirection="column" width={columns} height={rows}>
-      <Box justifyContent="space-between">
-        <Text bold color="magenta">
-          {' '}
-          obscura · sidecar
-        </Text>
-        <Text dimColor>
-          {galleryLabel} · {order.length > 0 ? String(cursor + 1) : '0'} of{' '}
-          {String(order.length)} · {SORT_LABELS[sort]} · undo:{' '}
-          {String(session.undo.length)}{' '}
-        </Text>
-      </Box>
-      <Box height={bodyRows}>
-        <PhotoList
-          targets={order.flatMap((i) => {
-            const t = session.targets[i];
-            return t ? [t] : [];
-          })}
-          selected={cursor}
-          marks={order.map((i) => marks[i] ?? 'missing')}
-          hidden={order.map((i) => !fieldValues(session, i).listed)}
-          height={bodyRows - 3}
-          filterLabel={FILTER_LABELS[filter]}
-          total={session.targets.length}
-          focused={focus === 'list'}
-          width={listColumns}
-          showFilenames={showFilenames}
-        />
-        <Box flexDirection="column" width={rightWidth}>
-          {target && values ? (
-            <>
-              <Box borderStyle="round" borderColor="gray">
-                <Preview
-                  photoPath={target.photoPath}
-                  kind={preview}
-                  box={previewBox}
-                  cellRatio={cellRatio}
-                  imageId={1000 + (current ?? 0)}
-                  origin={{ x: listColumns + 1, y: 2 }}
-                  writeRaw={writeRaw}
-                />
-              </Box>
-              <Text dimColor wrap="truncate">
-                {' '}
-                {target.filename} · {buildContextLine(target)}
-              </Text>
-              <Box flexDirection="column" paddingLeft={1}>
-                <TextField
-                  key={`title-${String(current)}`}
-                  label="Title"
-                  value={values.title}
-                  focused={focus === 'title'}
-                  onChange={(title) => {
-                    edit({ title });
-                  }}
-                  onNavigate={navigate}
-                  width={fieldWidth}
-                />
-                <TextField
-                  key={`location-${String(current)}`}
-                  label="Location"
-                  value={values.location}
-                  focused={focus === 'location'}
-                  onChange={(location) => {
-                    edit({ location });
-                  }}
-                  onNavigate={navigate}
-                  width={fieldWidth}
-                  suggestionPool={pools.locations}
-                  slugify={slugifyLocation}
-                  {...(previous ? { previous: previous.location } : {})}
-                  {...(locationHint !== undefined &&
-                  locationHint !== values.location
-                    ? { hint: `will be saved as “${locationHint}”` }
-                    : {})}
-                />
-                <TextField
-                  key={`caption-${String(current)}`}
-                  label="Caption"
-                  value={values.caption}
-                  focused={focus === 'caption'}
-                  onChange={(caption) => {
-                    edit({ caption });
-                  }}
-                  onNavigate={navigate}
-                  width={fieldWidth}
-                  multiline
-                />
-                <TagField
-                  key={`tags-${String(current)}`}
-                  tags={values.tags}
-                  focused={focus === 'tags'}
-                  pool={pools.tags}
-                  onChange={(tags) => {
-                    edit({ tags });
-                  }}
-                  onNavigate={navigate}
-                />
-                <LicenseField
-                  key={`license-${String(current)}`}
-                  value={values.license}
-                  defaultLicense={defaultLicense}
-                  focused={focus === 'license'}
-                  onChange={(license) => {
-                    edit({ license });
-                  }}
-                  onNavigate={navigate}
-                />
-                <ListedField
-                  key={`listed-${String(current)}`}
-                  value={values.listed}
-                  {...(target.currentValues.listedUnreadable === undefined ||
-                  session.pending.get(current ?? -1)?.listed !== undefined
-                    ? {}
-                    : { unreadable: target.currentValues.listedUnreadable })}
-                  focused={focus === 'listed'}
-                  onChange={(listed) => {
-                    edit({ listed });
-                  }}
-                  onNavigate={navigate}
-                />
-              </Box>
-            </>
-          ) : (
-            <Box padding={1}>
-              <Text dimColor>
-                No photos match “{FILTER_LABELS[filter]}”. Press f for the next
-                filter, g for other galleries, q to quit.
-              </Text>
-            </Box>
-          )}
-          <Box flexGrow={1} />
-          <Text color="green" wrap="truncate">
+      <Box flexDirection="column" width={columns} height={frameRows}>
+        <Box justifyContent="space-between">
+          <Text bold color="magenta">
             {' '}
-            {status}
+            obscura · sidecar
+          </Text>
+          <Text dimColor>
+            {galleryLabel} · {order.length > 0 ? String(cursor + 1) : '0'} of{' '}
+            {String(order.length)} · {SORT_LABELS[sort]} · undo:{' '}
+            {String(session.undo.length)}{' '}
           </Text>
         </Box>
+        <Box height={bodyRows}>
+          <PhotoList
+            targets={order.flatMap((i) => {
+              const t = session.targets[i];
+              return t ? [t] : [];
+            })}
+            selected={cursor}
+            marks={order.map((i) => marks[i] ?? 'missing')}
+            hidden={order.map((i) => !fieldValues(session, i).listed)}
+            height={bodyRows - 3}
+            filterLabel={FILTER_LABELS[filter]}
+            total={session.targets.length}
+            focused={focus === 'list'}
+            width={listColumns}
+            showFilenames={showFilenames}
+          />
+          <Box flexDirection="column" width={rightWidth}>
+            {target && values ? (
+              <>
+                <Box borderStyle="round" borderColor="gray">
+                  <Preview
+                    photoPath={target.photoPath}
+                    kind={preview}
+                    box={previewBox}
+                    cellRatio={cellRatio}
+                    imageId={1000 + (current ?? 0)}
+                    origin={{ x: listColumns + 1, y: 2 }}
+                    writeRaw={writeRaw}
+                  />
+                </Box>
+                <Text dimColor wrap="truncate">
+                  {' '}
+                  {target.filename} · {buildContextLine(target)}
+                </Text>
+                <Box flexDirection="column" paddingLeft={1}>
+                  <TextField
+                    key={`title-${String(current)}`}
+                    label="Title"
+                    value={values.title}
+                    focused={focus === 'title'}
+                    onChange={(title) => {
+                      edit({ title });
+                    }}
+                    onNavigate={navigate}
+                    width={fieldWidth}
+                  />
+                  <TextField
+                    key={`location-${String(current)}`}
+                    label="Location"
+                    value={values.location}
+                    focused={focus === 'location'}
+                    onChange={(location) => {
+                      edit({ location });
+                    }}
+                    onNavigate={navigate}
+                    width={fieldWidth}
+                    suggestionPool={pools.locations}
+                    slugify={slugifyLocation}
+                    {...(previous ? { previous: previous.location } : {})}
+                    {...(locationHint !== undefined &&
+                    locationHint !== values.location
+                      ? { hint: `will be saved as “${locationHint}”` }
+                      : {})}
+                  />
+                  <TextField
+                    key={`caption-${String(current)}`}
+                    label="Caption"
+                    value={values.caption}
+                    focused={focus === 'caption'}
+                    onChange={(caption) => {
+                      edit({ caption });
+                    }}
+                    onNavigate={navigate}
+                    width={fieldWidth}
+                    multiline
+                  />
+                  <TagField
+                    key={`tags-${String(current)}`}
+                    tags={values.tags}
+                    focused={focus === 'tags'}
+                    pool={pools.tags}
+                    onChange={(tags) => {
+                      edit({ tags });
+                    }}
+                    onNavigate={navigate}
+                  />
+                  <LicenseField
+                    key={`license-${String(current)}`}
+                    value={values.license}
+                    defaultLicense={defaultLicense}
+                    focused={focus === 'license'}
+                    onChange={(license) => {
+                      edit({ license });
+                    }}
+                    onNavigate={navigate}
+                  />
+                  <ListedField
+                    key={`listed-${String(current)}`}
+                    value={values.listed}
+                    {...(target.currentValues.listedUnreadable === undefined ||
+                    session.pending.get(current ?? -1)?.listed !== undefined
+                      ? {}
+                      : { unreadable: target.currentValues.listedUnreadable })}
+                    focused={focus === 'listed'}
+                    onChange={(listed) => {
+                      edit({ listed });
+                    }}
+                    onNavigate={navigate}
+                  />
+                </Box>
+              </>
+            ) : (
+              <Box padding={1}>
+                <Text dimColor>
+                  No photos match “{FILTER_LABELS[filter]}”. Press f for the
+                  next filter, g for other galleries, q to quit.
+                </Text>
+              </Box>
+            )}
+            <Box flexGrow={1} />
+            {Array.from({ length: STATUS_LINES }, (_, i) => (
+              <Text key={i} color="green" wrap="truncate">
+                {' '}
+                {statusLines(
+                  status === '' ? (warningNote ?? '') : status,
+                  rightWidth - 2,
+                  STATUS_LINES,
+                )[i] ?? ''}
+              </Text>
+            ))}
+          </Box>
+        </Box>
+        <Box height={keyRows} flexDirection="column">
+          <KeyBar
+            context={
+              focus === 'list' ? 'list' : focus === 'tags' ? 'tags' : 'field'
+            }
+            width={columns}
+          />
+        </Box>
       </Box>
-      <Box height={keyRows} flexDirection="column">
-        <KeyBar
-          context={
-            focus === 'list' ? 'list' : focus === 'tags' ? 'tags' : 'field'
-          }
-          width={columns}
-        />
-      </Box>
+      {warningsBlock}
     </Box>
   );
 }

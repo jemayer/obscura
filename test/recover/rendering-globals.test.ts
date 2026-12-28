@@ -30,6 +30,7 @@ const minimalSiteConfig: SiteConfig = {
   social_links: [],
   photo_display_fields: ['date', 'camera'],
   lightbox_display_fields: ['date'],
+  allow_config_edits: true,
 };
 
 describe('rendering globals', () => {

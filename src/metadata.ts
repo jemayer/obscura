@@ -155,6 +155,8 @@ export interface LoadedMetadata {
   readonly metadata: PhotoMetadata;
   /** The sidecar has a `listed` the build can't read (see parseListed). */
   readonly invalidListed: boolean;
+  /** The sidecar's `listed` as written, for the warning about it. */
+  readonly listedValue: unknown;
 }
 
 export async function loadAndMergeMetadata(
@@ -167,5 +169,6 @@ export async function loadAndMergeMetadata(
   return {
     metadata: mergeMetadata(exif, sidecar, defaultLicense, defaultPhotographer),
     invalidListed: parseListed(sidecar?.listed) === 'invalid',
+    listedValue: sidecar?.listed,
   };
 }

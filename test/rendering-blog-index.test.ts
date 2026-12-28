@@ -18,6 +18,7 @@ const config: SiteConfig = {
   social_links: [],
   photo_display_fields: [],
   lightbox_display_fields: [],
+  allow_config_edits: true,
 };
 
 function photo(name: string): Photo {

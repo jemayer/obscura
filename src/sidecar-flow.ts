@@ -145,10 +145,15 @@ export async function runSidecarFlow(
     deps.log(`✗ ${error instanceof Error ? error.message : String(error)}`);
     return 1;
   }
-  const { changed, failed } = result;
+  const { failed } = result;
+  const galleries = result.galleries ?? [];
   for (const f of failed) {
     deps.log(`✗ Not saved: ${f.filename} (${f.message})`);
   }
+  for (const g of galleries) {
+    deps.log(g.listed ? `Listed ${g.title} again.` : `Unlisted ${g.title}.`);
+  }
+  const changed = result.changed || galleries.length > 0;
   const code = failed.length > 0 ? 1 : 0;
   if (!options.build) return code;
   if (!changed) {

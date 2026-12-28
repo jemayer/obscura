@@ -55,7 +55,8 @@ In the editor: **↑↓** move between photos, **Tab** goes into the fields, **E
 - **Preview** (right): the photo, in the right proportions (see [Photo previews](#photo-previews)).
 - **Info line:** the file name, then camera, date, lens, focal length, aperture, shutter speed; read-only. When the window is narrow, the end is cut off, never the file name.
 - **Fields:** title, location, caption, tags, license, listed. The field you're in is highlighted.
-- **Status line:** what just happened: `Saved …`, `Using the existing spelling “Hamburg, Germany”`, `Could not save …`, `Undid the change to …`.
+- **Status line:** what just happened: `Saved …`, `Using the existing spelling “Hamburg, Germany”`, `Could not save …`, `Undid the change to …`. It has two lines; a longer message is cut with `…`.
+- **Warnings:** problems in your configuration, such as a `listed` that isn't `true` or `false`, show below the editor in the build's words, for as long as the editor runs. The editor gives up rows for them; in a window too short for them, the status line counts them instead (`⚠ 2 warnings: enlarge the window to see them, or run npm run validate.`).
 - **Key bar:** the keys that work right now, keys in colour. It changes when you're in a field or in the tags, and wraps onto a second line when the window is narrow.
 
 The editor needs at least 80×24 characters. If you make the window smaller, it says so and continues when it's big enough again. On a smaller terminal from the start, it uses the [step-by-step editor](#step-by-step-editor).
@@ -65,23 +66,39 @@ The editor needs at least 80×24 characters. If you make the window smaller, it 
 With more than one gallery, the editor first asks which one to edit:
 
 ```
-╭───────────────────────────────────────────────────────────────╮
-│                                                               │
-│  Which galleries?                                             │
-│  Incomplete: title, location, caption or tags still missing.  │
-│                                                               │
-│  ▸ Street          48 photos   ████████░░  12 incomplete      │
-│    Landscapes       6 photos   ██████████  complete           │
-│    Post Assets      0 photos   empty                          │
-│  ───────────────────────────────────────────────────────────  │
-│    All galleries   54 photos   ████████░░  12 incomplete      │
-│                                                               │
-│  ↑↓ choose · Enter start · q quit                             │
-│                                                               │
-╰───────────────────────────────────────────────────────────────╯
+╭────────────────────────────────────────────────────────────────────────╮
+│                                                                        │
+│  Which galleries?                                                      │
+│  Incomplete: title, location, caption or tags still missing.           │
+│                                                                        │
+│  ▸ Street            48 photos   ████████░░  12 incomplete             │
+│    Landscapes         6 photos   ██████████  complete · 2 hidden       │
+│    Post Assets     ⊘  0 photos   empty                                 │
+│  ────────────────────────────────────────────────────────────────────  │
+│    All galleries     54 photos   ████████░░  12 incomplete · 2 hidden  │
+│                                                                        │
+│   ↑↓ choose · Enter start · h hide/show · q quit                       │
+│                                                                        │
+╰────────────────────────────────────────────────────────────────────────╯
 ```
 
-The bar shows how much of each gallery is complete. **g** in the photo list brings this question back (your changes are saved first). To skip it, name the gallery when you start: `npm run sidecar -- --gallery street`, repeatable for several galleries.
+The bar shows how much of each gallery is complete, and how many of its photos are [hidden](#hidden-photos). **g** in the photo list brings this question back (your changes are saved first). To skip it, name the gallery when you start: `npm run sidecar -- --gallery street`, repeatable for several galleries.
+
+### Unlisting galleries
+
+An [unlisted gallery](content-model.md#unlisted-galleries-and-hidden-photos) (`listed: false` in `galleries.yaml`) is marked `⊘` and dimmed. **h** unlists the gallery under the cursor, or lists it again, and says so below the list:
+
+```
+Unlisted Post Assets: no longer on the gallery overview.
+Original galleries.yaml backed up to site/config/.backups/
+```
+
+- The change is written to `site/config/galleries.yaml` at once: `listed: false` to unlist, the key removed to list again. Comments, order and the other settings in the file stay as they are. Press **h** again to undo.
+- Before the first change in a session, the editor copies `galleries.yaml` to `site/config/.backups/`; the 7 newest copies are kept. See [Protecting your configuration](content-model.md#protecting-your-configuration).
+- `allow_config_edits: false` in `site.yaml` turns this off: the markers still show, but **h** only says why. The same happens when `galleries.yaml` has no `galleries:` list.
+- A `listed` in `galleries.yaml` that isn't `true` or `false` (say `listed: 0`) counts as listed, and the editor warns about it when it starts, as the build does. **h** on that gallery writes a correct `listed: false`.
+- With `--build`, unlisting or listing a gallery counts as a change, so the site is rebuilt afterwards.
+- With only one gallery, or with `--gallery`, there is no gallery question, so no **h** either: edit `galleries.yaml` by hand.
 
 ## Finding the work: filters
 
@@ -241,7 +258,7 @@ On a terminal smaller than 80×24, with `TERM=dumb`, or with `--plain`, the edit
 └
 ```
 
-It starts by asking which gallery (unless there's only one or you named it with `--gallery`) and which photos to edit, with counts (`Missing caption (9)`); `--filter` with anything but `all` skips that question. Each change is saved right away. The location prompt suggests existing locations and offers what you typed as the first choice; the tag prompt lets you pick existing tags and then add new ones, comma-separated. **Hide photo** (or **Show photo** for a hidden one) saves at once.
+It starts by asking which gallery (unless there's only one or you named it with `--gallery`) and which photos to edit, with counts (`Missing caption (9)`); `--filter` with anything but `all` skips that question. Each change is saved right away. The location prompt suggests existing locations and offers what you typed as the first choice; the tag prompt lets you pick existing tags and then add new ones, comma-separated. **Hide photo** (or **Show photo** for a hidden one) saves at once. In the gallery question, unlisted galleries are marked `⊘ unlisted`, and **Hide or show a gallery…** at the end unlists or lists one, as **h** does in the full-screen editor.
 
 ## Options
 
@@ -284,7 +301,7 @@ npm run sidecar -- [options]
 
 **Fields:** see [Editing fields](#editing-fields); PgUp PgDn go to the same field on the previous / next photo. **Tags** add: ← select tag, Backspace/Delete remove it, comma add as typed. **License** adds: ←/→ switch, Enter type custom text. **Listed** adds: Space, ←/→ switch.
 
-**Gallery question:** ↑↓ choose, Enter start, q or Esc quit.
+**Gallery question:** ↑↓ choose, Enter start, h hide / show the gallery ([unlisting galleries](#unlisting-galleries)), q or Esc quit.
 
 ## Troubleshooting
 

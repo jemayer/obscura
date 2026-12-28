@@ -15,9 +15,15 @@ import type {
 } from './types.js';
 import { ALL_DISPLAY_FIELDS, EXIF_SUB_FIELDS } from './types.js';
 import { DEFAULT_LANGUAGE, checkLanguage } from './language.js';
-import type { Message } from './messages.js';
+import { valueText, type Message } from './messages.js';
 import { parseListed } from './metadata.js';
 import { galleryListedValueWarning } from './hidden-photos.js';
+import {
+  allowConfigEditsValue,
+  allowConfigEditsWarning,
+  parseAllowConfigEdits,
+  type ConfigEditsSetting,
+} from './config-edit.js';
 
 const DEFAULT_IMAGE_CONFIG: ImageConfig = {
   breakpoints: [400, 800, 1200, 2400],
@@ -91,6 +97,7 @@ const DEFAULT_SITE_CONFIG: SiteConfig = {
   social_links: [],
   photo_display_fields: ALL_DISPLAY_FIELDS,
   lightbox_display_fields: ALL_DISPLAY_FIELDS,
+  allow_config_edits: true,
 };
 
 const DEFAULT_GALLERY_CONFIG: GalleryConfig = {
@@ -325,6 +332,12 @@ export interface LoadedSiteConfig {
   readonly config: SiteConfig;
   /** Informational lines for the build output, e.g. a defaulted language. */
   readonly notices: readonly Message[];
+  /** Warnings about values that were not understood. */
+  readonly warnings: readonly Message[];
+  /** allow_config_edits as understood, for tools that explain why it's off. */
+  readonly configEdits: ConfigEditsSetting;
+  /** allow_config_edits as written, quoted in warnings (see valueText). */
+  readonly configEditsValue: string;
 }
 
 export async function loadSiteConfig(projectRoot: string): Promise<SiteConfig> {
@@ -356,9 +369,24 @@ export async function loadSiteConfigWithNotices(
   }
 
   const raw = await loadYamlFile(filePath);
+  const configEdits = parseAllowConfigEdits(raw);
+  const configEditsValue = valueText(allowConfigEditsValue(raw));
+  const warnings =
+    configEdits === 'unreadable'
+      ? [allowConfigEditsWarning(configEditsValue)]
+      : [];
 
   if (!isSiteConfig(raw)) {
-    return { config: DEFAULT_SITE_CONFIG, notices: [LANGUAGE_NOTICE] };
+    return {
+      config: {
+        ...DEFAULT_SITE_CONFIG,
+        allow_config_edits: configEdits === 'on',
+      },
+      notices: [LANGUAGE_NOTICE],
+      warnings,
+      configEdits,
+      configEditsValue,
+    };
   }
 
   const baseUrl = raw.base_url ?? DEFAULT_SITE_CONFIG.base_url;
@@ -402,8 +430,9 @@ export async function loadSiteConfigWithNotices(
         : undefined,
     navigation: parseNavigation(raw.navigation),
     images: parseImageConfig(raw.images),
+    allow_config_edits: configEdits === 'on',
   };
-  return { config, notices };
+  return { config, notices, warnings, configEdits, configEditsValue };
 }
 
 export async function loadGalleryConfig(
@@ -431,7 +460,7 @@ export async function loadGalleryConfigWithWarnings(
     (g: RawGalleryEntry): GalleryEntry => {
       const listed = parseListed(g.listed);
       if (listed === 'invalid') {
-        warnings.push(galleryListedValueWarning(g.slug));
+        warnings.push(galleryListedValueWarning(g.slug, g.listed));
       }
       const entry: GalleryEntry = {
         slug: g.slug,

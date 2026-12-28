@@ -39,6 +39,12 @@ const HINTS = {
     { key: 'Enter', action: 'start' },
     { key: 'q', action: 'quit' },
   ],
+  pickerToggle: [
+    { key: '↑↓', action: 'choose' },
+    { key: 'Enter', action: 'start' },
+    { key: 'h', action: 'hide/show' },
+    { key: 'q', action: 'quit' },
+  ],
 } as const satisfies Record<string, readonly KeyHint[]>;
 
 export type KeyBarContext = keyof typeof HINTS;

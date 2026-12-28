@@ -7,12 +7,18 @@ import { loadAndMergeMetadata } from './metadata.js';
 import { isPhotoFile, sidecarPathForPhoto } from './sidecar.js';
 import { SlugIndex } from './slugs.js';
 
+/** A sidecar with a `listed` that isn't true or false, and that value. */
+export interface ListedWarning {
+  readonly path: string;
+  readonly value: unknown;
+}
+
 export interface LoadGalleriesResult {
   readonly galleries: readonly Gallery[];
   readonly slugIndex: SlugIndex;
   readonly warnings: readonly ExifWarning[];
   /** Sidecars whose `listed` can't be read; their photos stay listed. */
-  readonly listedWarnings: readonly string[];
+  readonly listedWarnings: readonly ListedWarning[];
 }
 
 async function loadPhotosForGallery(
@@ -20,7 +26,7 @@ async function loadPhotosForGallery(
   galleryDir: string,
   slugIndex: SlugIndex,
   warnings: ExifWarning[],
-  listedWarnings: string[],
+  listedWarnings: ListedWarning[],
   defaultLicense: string,
   defaultPhotographer: string,
 ): Promise<Photo[]> {
@@ -39,13 +45,18 @@ async function loadPhotosForGallery(
     const slug = slugIndex.register(gallerySlug, entry, sourcePath);
 
     const exifResult = await readExif(sourcePath);
-    const { metadata, invalidListed } = await loadAndMergeMetadata(
+    const { metadata, invalidListed, listedValue } = await loadAndMergeMetadata(
       sourcePath,
       exifResult.data,
       defaultLicense,
       defaultPhotographer,
     );
-    if (invalidListed) listedWarnings.push(sidecarPathForPhoto(sourcePath));
+    if (invalidListed) {
+      listedWarnings.push({
+        path: sidecarPathForPhoto(sourcePath),
+        value: listedValue,
+      });
+    }
 
     // Warn only about what the site still lacks once the sidecar is merged
     const warning = exifWarningAfterMerge(
@@ -85,7 +96,7 @@ export async function loadGalleries(
 ): Promise<LoadGalleriesResult> {
   const slugIndex = new SlugIndex();
   const warnings: ExifWarning[] = [];
-  const listedWarnings: string[] = [];
+  const listedWarnings: ListedWarning[] = [];
   const galleries: Gallery[] = [];
 
   for (const entry of galleryEntries) {

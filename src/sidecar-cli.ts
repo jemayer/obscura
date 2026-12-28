@@ -1,6 +1,11 @@
 import { resolve } from 'node:path';
 import { build } from './build.js';
-import { loadGalleryConfig, loadSiteConfig } from './config.js';
+import {
+  isDefaultGalleryConfig,
+  loadGalleryConfigWithWarnings,
+  loadSiteConfigWithNotices,
+} from './config.js';
+import { createGalleryToggle } from './config-edit.js';
 import { createPlainReporter } from './reporters/plain.js';
 import { generateSidecars } from './sidecar.js';
 import {
@@ -46,11 +51,13 @@ async function main(): Promise<void> {
     return;
   }
 
-  let siteConfig;
+  let loadedSite;
   let galleryConfig;
+  let galleryWarnings;
   try {
-    siteConfig = await loadSiteConfig(projectDir);
-    galleryConfig = await loadGalleryConfig(projectDir);
+    loadedSite = await loadSiteConfigWithNotices(projectDir);
+    ({ config: galleryConfig, warnings: galleryWarnings } =
+      await loadGalleryConfigWithWarnings(projectDir));
   } catch (error: unknown) {
     console.error(
       `✗ Could not load the site config: ${error instanceof Error ? error.message : String(error)}`,
@@ -58,7 +65,15 @@ async function main(): Promise<void> {
     process.exitCode = 1;
     return;
   }
+  const siteConfig = loadedSite.config;
   const galleries = galleryConfig.galleries;
+  // h in the gallery question, guarded by allow_config_edits (ADR-022).
+  const galleryToggle = createGalleryToggle({
+    projectDir,
+    setting: loadedSite.configEdits,
+    settingValue: loadedSite.configEditsValue,
+    hasGalleryList: !isDefaultGalleryConfig(galleryConfig),
+  });
   if (galleries.length === 0) {
     console.error('✗ No galleries found in site/config/galleries.yaml.');
     process.exitCode = 1;
@@ -119,6 +134,8 @@ async function main(): Promise<void> {
         defaultLicense: siteConfig.license,
         preview,
         write: writeSidecarEdits,
+        galleryToggle,
+        startupWarnings: [...loadedSite.warnings, ...galleryWarnings],
       };
       if (mode === 'plain') return runPlainEditor(shared);
       const cellRatio = await queryCellRatio(process.stdin, process.stdout);

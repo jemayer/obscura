@@ -107,8 +107,8 @@ describe('validateContent', () => {
     expect(lines).toContainEqual({
       stream: 'warn',
       text: [
-        '⚠ site/content/photos/test-gallery/test-photo.yaml: listed must be true or false, so the photo stays listed.',
-        '  Write listed: false, without quotes, to hide the photo.',
+        '⚠ site/content/photos/test-gallery/test-photo.yaml: listed "false" counts as true.',
+        '  Write listed: true or listed: false, without quotes.',
       ].join('\n'),
     });
   });
@@ -128,8 +128,26 @@ describe('validateContent', () => {
     expect(lines).toContainEqual({
       stream: 'warn',
       text: [
-        '⚠ site/config/galleries.yaml: listed must be true or false for gallery "post-assets", so it stays listed.',
-        '  Write listed: false, without quotes, to unlist the gallery.',
+        '⚠ site/config/galleries.yaml: listed "false" in gallery "post-assets" counts as true.',
+        '  Write listed: true or listed: false, without quotes.',
+      ].join('\n'),
+    });
+  });
+
+  it('warns about an unreadable allow_config_edits', async () => {
+    const dir = await site();
+    const path = resolve(dir, 'site/config/site.yaml');
+    await writeFile(
+      path,
+      `${await readFile(path, 'utf8')}\nallow_config_edits: 0\n`,
+    );
+    const { valid, lines } = await run(dir);
+    expect(valid).toBe(true);
+    expect(lines).toContainEqual({
+      stream: 'warn',
+      text: [
+        '⚠ site/config/site.yaml: allow_config_edits "0" counts as false.',
+        '  Configuration changes are off. Write true to allow them.',
       ].join('\n'),
     });
   });

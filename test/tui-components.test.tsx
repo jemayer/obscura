@@ -1,12 +1,19 @@
 import { useState } from 'react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { Message } from '../src/messages.js';
+import { warningLines } from '../src/tui/warnings-block.js';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Box } from 'ink';
 import { render } from 'ink-testing-library';
 import { PhotoList, listWidth } from '../src/tui/photo-list.js';
 import { ListedField } from '../src/tui/listed-field.js';
-import { GalleryPicker } from '../src/tui/gallery-picker.js';
+import {
+  GalleryPicker,
+  statusLines,
+  wrapWords,
+} from '../src/tui/gallery-picker.js';
 import { KNOWN_LICENSE_TYPES, type GalleryEntry } from '../src/types.js';
 import { Preview } from '../src/tui/preview.js';
 import { TextField } from '../src/tui/text-field.js';
@@ -686,8 +693,11 @@ describe('photo counts', () => {
   });
 
   describe('GalleryPicker', () => {
-    const gallery = (slug: string, title: string): GalleryEntry =>
-      ({ slug, title }) as GalleryEntry;
+    const gallery = (slug: string, title: string): GalleryEntry => ({
+      slug,
+      title,
+      listed: true,
+    });
     const picker = (): string =>
       render(
         <GalleryPicker
@@ -698,8 +708,8 @@ describe('photo counts', () => {
           ]}
           counts={
             new Map([
-              ['street', { photos: 48, incomplete: 12 }],
-              ['land', { photos: 6, incomplete: 0 }],
+              ['street', { photos: 48, incomplete: 12, hidden: 0 }],
+              ['land', { photos: 6, incomplete: 0, hidden: 0 }],
             ])
           }
           onPick={() => undefined}
@@ -730,6 +740,189 @@ describe('photo counts', () => {
       expect(row(out, 'Post Assets')).toMatch(/0 photos +empty/u);
       expect(row(out, 'All galleries')).toMatch(/54 photos .*12 incomplete/u);
     });
+
+    describe('unlisted galleries and hidden photos', () => {
+      const entries: GalleryEntry[] = [
+        { slug: 'street', title: 'Street', listed: true },
+        { slug: 'post-assets', title: 'Post Assets', listed: false },
+        { slug: 'land', title: 'Landscapes', listed: true },
+      ];
+      const counts = new Map([
+        ['street', { photos: 48, incomplete: 12, hidden: 0 }],
+        ['post-assets', { photos: 7, incomplete: 0, hidden: 0 }],
+        ['land', { photos: 6, incomplete: 0, hidden: 2 }],
+      ]);
+      const draw = (
+        props: Partial<React.ComponentProps<typeof GalleryPicker>> = {},
+      ) =>
+        render(
+          <GalleryPicker
+            galleries={entries}
+            counts={counts}
+            onPick={() => undefined}
+            onCancel={() => undefined}
+            {...props}
+          />,
+        );
+
+      it('marks unlisted galleries in a column of their own', () => {
+        const out = draw().lastFrame() ?? '';
+        const rows = [
+          'Street',
+          'Post Assets',
+          'Landscapes',
+          'All galleries',
+        ].map((name) => row(out, name));
+        expect(rows[1]).toContain('⊘');
+        expect(rows[0]).not.toContain('⊘');
+        expect(rows[3]).not.toContain('⊘');
+        expect(new Set(rows.map((r) => r.search(/photos?/u))).size).toBe(1);
+        expect(new Set(rows.map((r) => r.search(/[A-Z]/u))).size).toBe(1);
+        const marker = rows[1]?.indexOf('⊘') ?? -1;
+        expect(marker).toBeGreaterThan(rows[1]?.indexOf('Post Assets') ?? 0);
+        expect(marker).toBeLessThan(rows[1]?.search(/\d+ photos/u) ?? 0);
+      });
+
+      it('counts hidden photos per gallery and in total', () => {
+        const out = draw().lastFrame() ?? '';
+        expect(row(out, 'Landscapes')).toMatch(/complete · 2 hidden\s*│?$/u);
+        expect(row(out, 'Street')).not.toContain('hidden');
+        expect(row(out, 'All galleries')).toMatch(/· 2 hidden/u);
+      });
+
+      it('calls onToggle with the selected gallery on h', async () => {
+        const onToggle = vi.fn();
+        const r = draw({ onToggle });
+        await press(r.stdin, KEYS.down, 'h');
+        expect(onToggle).toHaveBeenCalledWith(['post-assets']);
+        await press(r.stdin, KEYS.down, KEYS.down, 'h');
+        expect(onToggle).toHaveBeenLastCalledWith([
+          'street',
+          'post-assets',
+          'land',
+        ]);
+      });
+
+      it('shows the h key only when asked to', () => {
+        expect(draw({ showToggleKey: true }).lastFrame()).toContain(
+          'hide/show',
+        );
+        expect(draw().lastFrame()).not.toContain('hide/show');
+      });
+
+      it('starts a new line at a line break in the status', () => {
+        const out =
+          draw({ status: 'First part.\nSecond part.' }).lastFrame() ?? '';
+        const lines = out.split('\n');
+        const at = lines.findIndex((l) => l.includes('First part.'));
+        expect(lines[at]).not.toContain('Second part.');
+        expect(lines[at + 1]).toContain('Second part.');
+      });
+
+      it('wraps a long status line instead of widening the box', () => {
+        const width = (frame: string | undefined): number =>
+          Math.max(...(frame ?? '').split('\n').map((l) => l.trimEnd().length));
+        // Centred as in the app, so the box shrinks to its content.
+        const centred = (status?: string): string =>
+          render(
+            <Box width={100} flexDirection="column" alignItems="center">
+              <GalleryPicker
+                galleries={entries}
+                counts={counts}
+                onPick={() => undefined}
+                onCancel={() => undefined}
+                {...(status === undefined ? {} : { status })}
+              />
+            </Box>,
+          ).lastFrame() ?? '';
+        const plain = centred();
+        const status =
+          'Unlisted Post Assets: no longer on the gallery overview. · backup in site/config/.backups/';
+        const withStatus = centred(status);
+        expect(width(withStatus)).toBe(width(plain));
+        const text = withStatus
+          .split('\n')
+          .map((l) => l.replace(/^\s*│\s*|\s*│\s*$/gu, ''))
+          .join(' ');
+        expect(text).toContain('backup in site/config/.backups/');
+      });
+
+      it('shows a status line', () => {
+        expect(draw({ status: 'Listed Street again.' }).lastFrame()).toContain(
+          'Listed Street again.',
+        );
+      });
+
+      it('reports every key to onInput', async () => {
+        const onInput = vi.fn();
+        const r = draw({ onInput });
+        await press(r.stdin, KEYS.down);
+        expect(onInput).toHaveBeenCalledTimes(1);
+      });
+    });
+  });
+});
+
+describe('wrapWords', () => {
+  it('breaks between words, never starting a line with a space', () => {
+    expect(wrapWords('aa bb cc dd', 5)).toEqual(['aa bb', 'cc dd']);
+    expect(wrapWords('aa bb cc', 6)).toEqual(['aa bb', 'cc']);
+  });
+
+  it('keeps a word longer than the width on a line of its own', () => {
+    expect(wrapWords('a site/config/.backups/ b', 8)).toEqual([
+      'a',
+      'site/config/.backups/',
+      'b',
+    ]);
+  });
+});
+
+describe('warningLines', () => {
+  const W = (text: string, details: string[] = []): Message => ({
+    kind: 'warning',
+    text,
+    details,
+  });
+
+  it('puts the icon before each warning and indents its details', () => {
+    expect(warningLines([W('Bad value.', ['Fix it.'])], 40, 10)).toEqual([
+      '⚠ Bad value.',
+      '  Fix it.',
+    ]);
+  });
+
+  it('wraps long lines under the text, not under the icon', () => {
+    expect(warningLines([W('aaaa bbbb cccc')], 11, 10)).toEqual([
+      '⚠ aaaa bbbb',
+      '  cccc',
+    ]);
+  });
+
+  it('shows whole warnings only and counts the rest', () => {
+    expect(
+      warningLines([W('One.', ['a']), W('Two.', ['b']), W('Three.')], 80, 3),
+    ).toEqual([
+      '⚠ One.',
+      '  a',
+      '… 2 more warnings: enlarge the window, or run npm run validate.',
+    ]);
+  });
+
+  it('is empty when not even one warning fits', () => {
+    expect(warningLines([W('One.', ['a']), W('Two.')], 80, 1)).toEqual([]);
+    expect(warningLines([], 80, 10)).toEqual([]);
+  });
+});
+
+describe('statusLines', () => {
+  it('keeps line breaks and wraps within the width', () => {
+    expect(statusLines('aa bb cc\ndd', 5, 3)).toEqual(['aa bb', 'cc', 'dd']);
+  });
+
+  it('cuts after the last allowed line, marking it with …', () => {
+    expect(statusLines('aa bb cc dd ee', 5, 2)).toEqual(['aa bb', 'cc d…']);
+    expect(statusLines('aaaaa bbbbb ccccc', 5, 2)).toEqual(['aaaaa', 'bbbb…']);
   });
 });
 

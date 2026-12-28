@@ -30,12 +30,19 @@ import {
   halfBlockLines,
   loadPreviewImage,
 } from './terminal/image.js';
-import type {
-  EditorResult,
-  SaveFailure,
-  SidecarAppProps,
+import {
+  galleryChanges,
+  listedBySlug,
+  type EditorResult,
+  type SaveFailure,
+  type SidecarAppProps,
 } from './tui/sidecar-app.js';
-import { KNOWN_LICENSE_TYPES, LICENSE_LABELS } from './types.js';
+import {
+  KNOWN_LICENSE_TYPES,
+  LICENSE_LABELS,
+  type GalleryEntry,
+} from './types.js';
+import type { GalleryToggle } from './config-edit.js';
 
 /**
  * Step-by-step sidecar editor for small or basic terminals and `--plain`:
@@ -198,6 +205,48 @@ async function showPreview(
   }
 }
 
+function photos(n: number): string {
+  return `${String(n)} ${n === 1 ? 'photo' : 'photos'}`;
+}
+
+/**
+ * The gallery question: each gallery (unlisted ones marked), all galleries,
+ * and, when the toggle may be used, "Hide or show a gallery…" (obscura-qtes).
+ */
+export function galleryQuestionOptions(
+  galleries: readonly GalleryEntry[],
+  counts: ReadonlyMap<string, number>,
+  total: number,
+  toggle: GalleryToggle | undefined,
+): { value: string; label: string; hint?: string }[] {
+  return [
+    ...galleries.map((g) => {
+      const count = photos(counts.get(g.slug) ?? 0);
+      return {
+        value: g.slug,
+        label: g.title,
+        hint: g.listed ? count : `⊘ unlisted · ${count}`,
+      };
+    }),
+    { value: '*', label: 'All galleries', hint: photos(total) },
+    ...(toggle && toggle.blocked === undefined
+      ? [{ value: '#toggle', label: 'Hide or show a gallery…' }]
+      : []),
+  ];
+}
+
+/** Which gallery to hide or show, each with its state. */
+export function toggleQuestionOptions(
+  galleries: readonly GalleryEntry[],
+  counts: ReadonlyMap<string, number>,
+): { value: string; label: string; hint: string }[] {
+  return galleries.map((g) => ({
+    value: g.slug,
+    label: g.title,
+    hint: `${g.listed ? 'listed' : 'unlisted'} · ${photos(counts.get(g.slug) ?? 0)}`,
+  }));
+}
+
 /** Runs the step-by-step editor; resolves with whether any sidecar changed. */
 export async function runPlainEditor(
   props: Omit<SidecarAppProps, 'onExit' | 'cellRatio' | 'writeRaw'>,
@@ -205,6 +254,25 @@ export async function runPlainEditor(
   const { galleries, preselected = [], loadTargets, allTargets, write } = props;
   p.intro('Obscura — sidecar editor (step by step)');
 
+  const toggle = props.galleryToggle;
+  let galleryList = galleries;
+  const listedAtStart = listedBySlug(galleries);
+  // Gallery changes are reported however the session ends (obscura-qtes).
+  const result = (
+    changed: boolean,
+    failed: readonly SaveFailure[] = [],
+  ): EditorResult => ({
+    changed,
+    failed,
+    ...(toggle
+      ? { galleries: galleryChanges(galleryList, listedAtStart) }
+      : {}),
+  });
+
+  // Like the build: the text, then its details indented below it
+  for (const warning of props.startupWarnings ?? []) {
+    p.log.warn([warning.text, ...(warning.details ?? [])].join('\n'));
+  }
   let slugs: readonly string[] = preselected;
   if (slugs.length === 0) {
     if (galleries.length === 1) slugs = galleries.map((g) => g.slug);
@@ -213,33 +281,59 @@ export async function runPlainEditor(
       for (const t of allTargets) {
         counts.set(t.gallerySlug, (counts.get(t.gallerySlug) ?? 0) + 1);
       }
-      const picked = await p.select({
-        message: 'Which gallery?',
-        options: [
-          ...galleries.map((g) => ({
-            value: g.slug,
-            label: g.title,
-            hint: `${String(counts.get(g.slug) ?? 0)} photos`,
-          })),
-          {
-            value: '*',
-            label: 'All galleries',
-            hint: `${String(allTargets.length)} photos`,
-          },
-        ],
-      });
-      if (p.isCancel(picked)) {
-        p.cancel('Cancelled.');
-        return { changed: false, failed: [] };
+      for (;;) {
+        const picked = await p.select({
+          message: 'Which gallery?',
+          options: galleryQuestionOptions(
+            galleryList,
+            counts,
+            allTargets.length,
+            toggle,
+          ),
+        });
+        if (p.isCancel(picked)) {
+          p.cancel('Cancelled.');
+          return result(false);
+        }
+        if (picked === '#toggle' && toggle) {
+          const which = await p.select({
+            message: 'Hide or show which gallery?',
+            options: toggleQuestionOptions(galleryList, counts),
+          });
+          if (p.isCancel(which)) continue;
+          const entry = galleryList.find((g) => g.slug === which);
+          if (!entry) continue;
+          const listed = !entry.listed;
+          try {
+            const backup = await toggle.setListed(entry.slug, listed);
+            galleryList = galleryList.map((g) =>
+              g.slug === entry.slug ? { ...g, listed } : g,
+            );
+            const done = listed
+              ? `Listed ${entry.title} again.`
+              : `Unlisted ${entry.title}: no longer on the gallery overview.`;
+            p.log.success(
+              backup
+                ? `${done}\nOriginal galleries.yaml backed up to site/config/.backups/`
+                : done,
+            );
+          } catch (error: unknown) {
+            p.log.error(
+              `Could not change galleries.yaml:\n${error instanceof Error ? error.message : String(error)}`,
+            );
+          }
+          continue;
+        }
+        slugs = picked === '*' ? galleryList.map((g) => g.slug) : [picked];
+        break;
       }
-      slugs = picked === '*' ? galleries.map((g) => g.slug) : [picked];
     }
   }
 
   let state = createSession(await loadTargets(slugs));
   if (state.targets.length === 0) {
     p.outro('No photos found.');
-    return { changed: false, failed: [] };
+    return result(false);
   }
 
   let filter = props.initialFilter;
@@ -250,14 +344,14 @@ export async function runPlainEditor(
     });
     if (p.isCancel(picked)) {
       p.cancel('Cancelled.');
-      return { changed: false, failed: [] };
+      return result(false);
     }
     filter = picked;
   }
   const order = plainOrder(state, filter, props.initialSort ?? 'name');
   if (order.length === 0) {
     p.outro('No photos match that filter.');
-    return { changed: false, failed: [] };
+    return result(false);
   }
 
   const pools = (): ReturnType<typeof poolsFromTargets> => {
@@ -439,5 +533,5 @@ export async function runPlainEditor(
 
   const changed = hasNetChanges(state);
   p.outro(changed ? 'Done. Your changes are saved.' : 'Done. Nothing changed.');
-  return { changed, failed: [...failures.values()] };
+  return result(changed, [...failures.values()]);
 }

@@ -135,6 +135,32 @@ describe('runSidecarFlow', () => {
     expect(d.calls).toEqual(['build(clean)', 'edit', 'build']);
   });
 
+  it('--build rebuilds after a gallery toggle and names it', async () => {
+    const base = deps(false);
+    const d = {
+      ...base,
+      edit: () => {
+        base.calls.push('edit');
+        return Promise.resolve({
+          changed: false,
+          failed: [],
+          galleries: [
+            { title: 'Street', listed: false },
+            { title: 'Land', listed: true },
+          ],
+        });
+      },
+    };
+    expect(await runSidecarFlow(OPTIONS, d)).toBe(0);
+    expect(d.calls).toEqual([
+      'build(clean)',
+      'edit',
+      'log: Unlisted Street.',
+      'log: Listed Land again.',
+      'build',
+    ]);
+  });
+
   it('--build skips the rebuild when nothing changed', async () => {
     const d = deps(false);
     expect(await runSidecarFlow(OPTIONS, d)).toBe(0);

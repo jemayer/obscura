@@ -4,6 +4,7 @@ import {
   renderMessage,
   type LayoutLine,
   type Message,
+  valueText,
 } from '../src/messages.js';
 
 const texts = (lines: readonly LayoutLine[]): string[] =>
@@ -77,5 +78,16 @@ describe('MessageLayout', () => {
     expect(layout.gap()).toEqual([]);
     layout.lines(notice('n'));
     expect(layout.gap()).toEqual([{ text: '', kind: 'status' }]);
+  });
+});
+
+describe('valueText', () => {
+  it('quotes YAML values the way they were written', () => {
+    expect(valueText(null)).toBe('');
+    expect(valueText(undefined)).toBe('');
+    expect(valueText('no')).toBe('no');
+    expect(valueText(0)).toBe('0');
+    expect(valueText(true)).toBe('true');
+    expect(valueText(['a', 'b'])).toBe('["a","b"]');
   });
 });

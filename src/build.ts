@@ -78,7 +78,10 @@ export async function build(
     'config',
     async () => {
       const loaded = await loadSiteConfigWithNotices(projectDir);
-      for (const message of imageConfigWarnings(loaded.config.images)) {
+      for (const message of [
+        ...loaded.warnings,
+        ...imageConfigWarnings(loaded.config.images),
+      ]) {
         emit({ type: 'message', message });
       }
       const galleries = await loadGalleryConfigWithWarnings(projectDir);
@@ -161,10 +164,10 @@ export async function build(
         siteConfig.default_photographer ?? '',
       );
       exifWarnings.push(...loaded.warnings);
-      for (const path of loaded.listedWarnings) {
+      for (const { path, value } of loaded.listedWarnings) {
         emit({
           type: 'message',
-          message: listedValueWarning(relative(projectDir, path)),
+          message: listedValueWarning(relative(projectDir, path), value),
         });
       }
 
