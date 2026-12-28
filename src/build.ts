@@ -226,7 +226,7 @@ export async function build(
         slugIndex,
         siteConfig.base_path,
       );
-      // -- 8b. File names that make awkward URLs (warn) --
+      // -- 8b. File names that make awkward URLs or clash with a section (warn) --
       for (const message of fileNameWarnings(posts, loaded)) {
         emit({ type: 'message', message });
       }

@@ -188,7 +188,7 @@ export async function validateContent(
     fail('pages', error);
   }
 
-  // -- 6b. File names that make awkward URLs (warn) --
+  // -- 6b. File names that make awkward URLs or clash with a section (warn) --
   warnings.push(...fileNameWarnings(posts, pages));
 
   // -- Summary --

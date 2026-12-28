@@ -277,6 +277,11 @@ Two photo files in the same gallery that end up with the same slug (`Köln.jpg` 
 
 Markdown files in `site/content/pages/`. Each file becomes a top-level page (e.g., `about.md` → `/about/`). The [advice on file names](#file-names-of-posts-and-pages) for posts applies here too.
 
+**Four names are taken by Obscura's own overviews;** the build and `npm run validate` warn about them:
+
+- `photography.md` and `blog.md` always replace the overview of your galleries or posts. Do that only on purpose; the galleries, photos and posts keep their own pages.
+- `tags.md` and `locations.md` are replaced by the overview as soon as a photo has a tag or a location.
+
 ### Frontmatter
 
 ```yaml

@@ -60,3 +60,36 @@ describe('fileNameWarnings', () => {
     expect(warnings(['📷'])[0]).toContain('- site/content/posts/📷.md\n');
   });
 });
+
+// A page and a section's overview can't share an address (obscura-0p11)
+describe('pages named like a section', () => {
+  it.each([
+    ['photography', 'gallery overview'],
+    ['blog', 'blog overview'],
+  ])('%s.md replaces the overview', (name, overview) => {
+    expect(warnings([], [name])).toEqual([
+      `⚠ Page site/content/pages/${name}.md has the same address as the ${overview} (/${name}/) and replaces it.\n` +
+        '  Rename the page, unless you replace the overview on purpose.',
+    ]);
+  });
+
+  it.each([
+    ['tags', 'tag overview', 'a photo has a tag'],
+    ['locations', 'location overview', 'a photo has a location'],
+  ])('%s.md is replaced by the overview', (name, overview, when) => {
+    expect(warnings([], [name])).toEqual([
+      `⚠ Page site/content/pages/${name}.md has the same address as the ${overview} (/${name}/) and is replaced by it as soon as ${when}.\n` +
+        '  Rename the page.',
+    ]);
+  });
+
+  it('ignores case, and never suggests the name of a section', () => {
+    const shown = warnings([], ['Blog']);
+    expect(shown).toHaveLength(1);
+    expect(shown[0]).toContain('site/content/pages/Blog.md has the same');
+  });
+
+  it('leaves posts alone: they are below /blog/', () => {
+    expect(warnings(['blog', 'tags'])).toEqual([]);
+  });
+});
