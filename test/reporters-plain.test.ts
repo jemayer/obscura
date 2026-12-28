@@ -3,6 +3,7 @@ import { createPlainReporter, failureMessage } from '../src/reporters/plain.js';
 import { prunedImagesMessage } from '../src/image-prune.js';
 import { exifSummaryMessage } from '../src/exif.js';
 import { renderMessage } from '../src/messages.js';
+import { UnreadableSidecarsError } from '../src/metadata.js';
 import type { BuildResult } from '../src/build.js';
 import type { BuildEvent } from '../src/build-events.js';
 
@@ -220,6 +221,16 @@ describe('plain build reporter', () => {
 });
 
 describe('failureMessage', () => {
+  it('lists each unreadable sidecar on its own line', () => {
+    const error = new UnreadableSidecarsError([
+      { path: 'a.yaml', line: 3, reason: 'Bad' },
+      { path: 'b.yaml', reason: 'Worse' },
+    ]);
+    expect(renderMessage(failureMessage(error))).toBe(
+      "✗ Build failed: 2 sidecars can't be read.\n  a.yaml, line 3: Bad\n  b.yaml: Worse",
+    );
+  });
+
   // fetch() fails with a cause that has no message, only a code
   it('names the code of a cause without a message', () => {
     const cause = Object.assign(new AggregateError([], ''), {

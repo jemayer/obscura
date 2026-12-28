@@ -113,6 +113,27 @@ describe('validateContent', () => {
     });
   });
 
+  it('fails on a broken sidecar and names it once', async () => {
+    const dir = await site();
+    await writeFile(
+      resolve(dir, 'site/content/photos/test-gallery/test-photo.yaml'),
+      'title: Berlin: Mitte\n',
+    );
+    const { valid, lines, screen } = await run(dir);
+    expect(valid).toBe(false);
+    expect(lines).toContainEqual({
+      stream: 'error',
+      text: [
+        "  ✗ galleries: 1 sidecar can't be read.",
+        '    site/content/photos/test-gallery/test-photo.yaml, line 1: Nested mappings are not allowed in compact mappings',
+      ].join('\n'),
+    });
+    expect(screen.filter((l) => l.includes('test-photo.yaml'))).toHaveLength(1);
+    expect(screen).toContain(
+      '  ✗ blog posts: not checked, fix the galleries first',
+    );
+  });
+
   it('warns about a gallery listed value it cannot read', async () => {
     const dir = await site();
     const path = resolve(dir, 'site/config/galleries.yaml');

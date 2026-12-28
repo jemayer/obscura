@@ -52,7 +52,7 @@ GitHub Actions runs the same four checks on every pull request, on Node 22, 24, 
 
 Obscura distinguishes between problems that must stop the build and problems a photographer can fix later:
 
-- **Hard error (build fails):** missing or ambiguous photo shortcodes, unsupported image formats.
+- **Hard error (build fails):** missing or ambiguous photo shortcodes, unsupported image formats, sidecars that can't be read (a photo would lose its `listed: false` and its license).
 - **Warn and continue:** missing or corrupt EXIF data — the user can fill in the sidecar YAML.
 
 New code should fit into one of these categories. Never fail silently: if data is dropped or broken, the user should see a warning.

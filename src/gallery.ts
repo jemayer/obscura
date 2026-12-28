@@ -1,9 +1,13 @@
 import { readdir } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import type { Gallery, GalleryEntry, Photo } from './types.js';
 import { exifWarningAfterMerge, readExif } from './exif.js';
 import type { ExifWarning } from './exif.js';
-import { loadAndMergeMetadata } from './metadata.js';
+import {
+  loadAndMergeMetadata,
+  UnreadableSidecarsError,
+  type SidecarProblem,
+} from './metadata.js';
 import { isPhotoFile, sidecarPathForPhoto } from './sidecar.js';
 import { SlugIndex } from './slugs.js';
 
@@ -12,6 +16,9 @@ export interface ListedWarning {
   readonly path: string;
   readonly value: unknown;
 }
+
+/** A sidecar that can't be read, its path relative to the project. */
+type UnreadableSidecar = SidecarProblem & { readonly path: string };
 
 export interface LoadGalleriesResult {
   readonly galleries: readonly Gallery[];
@@ -27,6 +34,7 @@ async function loadPhotosForGallery(
   slugIndex: SlugIndex,
   warnings: ExifWarning[],
   listedWarnings: ListedWarning[],
+  unreadable: UnreadableSidecar[],
   defaultLicense: string,
   defaultPhotographer: string,
 ): Promise<Photo[]> {
@@ -45,12 +53,20 @@ async function loadPhotosForGallery(
     const slug = slugIndex.register(gallerySlug, entry, sourcePath);
 
     const exifResult = await readExif(sourcePath);
-    const { metadata, invalidListed, listedValue } = await loadAndMergeMetadata(
-      sourcePath,
-      exifResult.data,
-      defaultLicense,
-      defaultPhotographer,
-    );
+    const { metadata, invalidListed, listedValue, problem } =
+      await loadAndMergeMetadata(
+        sourcePath,
+        exifResult.data,
+        defaultLicense,
+        defaultPhotographer,
+      );
+    if (problem) {
+      const file = basename(sidecarPathForPhoto(sourcePath));
+      unreadable.push({
+        path: `site/content/photos/${gallerySlug}/${file}`,
+        ...problem,
+      });
+    }
     if (invalidListed) {
       listedWarnings.push({
         path: sidecarPathForPhoto(sourcePath),
@@ -88,6 +104,10 @@ async function loadPhotosForGallery(
   return photos;
 }
 
+/**
+ * Loads every configured gallery. Throws an UnreadableSidecarsError naming
+ * all sidecars that can't be read.
+ */
 export async function loadGalleries(
   photosDir: string,
   galleryEntries: readonly GalleryEntry[],
@@ -97,6 +117,7 @@ export async function loadGalleries(
   const slugIndex = new SlugIndex();
   const warnings: ExifWarning[] = [];
   const listedWarnings: ListedWarning[] = [];
+  const unreadable: UnreadableSidecar[] = [];
   const galleries: Gallery[] = [];
 
   for (const entry of galleryEntries) {
@@ -107,6 +128,7 @@ export async function loadGalleries(
       slugIndex,
       warnings,
       listedWarnings,
+      unreadable,
       defaultLicense,
       defaultPhotographer,
     );
@@ -127,6 +149,8 @@ export async function loadGalleries(
       galleries.push(gallery);
     }
   }
+
+  if (unreadable.length > 0) throw new UnreadableSidecarsError(unreadable);
 
   return { galleries, slugIndex, warnings, listedWarnings };
 }

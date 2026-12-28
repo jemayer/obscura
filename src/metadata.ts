@@ -1,6 +1,6 @@
 import { tidyCamera, tidyLens } from './camera-names.js';
 import { readFile } from 'node:fs/promises';
-import { parse as parseYaml } from 'yaml';
+import { parse as parseYaml, YAMLParseError } from 'yaml';
 import type { ExifData, PhotoMetadata } from './types.js';
 import { sidecarPathForPhoto } from './sidecar.js';
 import { parsePhotoDate } from './dates.js';
@@ -31,20 +31,71 @@ interface RawSidecar {
 }
 
 function isSidecar(value: unknown): value is RawSidecar {
-  return typeof value === 'object' && value !== null;
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-async function loadSidecar(photoPath: string): Promise<RawSidecar | undefined> {
-  const sidecarPath = sidecarPathForPhoto(photoPath);
+/** Why a sidecar can't be read, and where if the YAML parser knows. */
+export interface SidecarProblem {
+  readonly line?: number;
+  readonly reason: string;
+}
+
+/**
+ * Sidecars that exist but can't be read. This stops the build: without its
+ * sidecar a photo would also lose `listed: false` and its license, so a
+ * hidden photo would be published (obscura-fqlw).
+ */
+export class UnreadableSidecarsError extends Error {
+  /** One line per sidecar: path, line and reason. */
+  readonly details: readonly string[];
+
+  constructor(sidecars: readonly (SidecarProblem & { path: string })[]) {
+    const count =
+      sidecars.length === 1
+        ? '1 sidecar'
+        : `${String(sidecars.length)} sidecars`;
+    super(`${count} can't be read.`);
+    this.name = 'UnreadableSidecarsError';
+    this.details = sidecars.map(({ path, line, reason }) =>
+      line === undefined
+        ? `${path}: ${reason}`
+        : `${path}, line ${String(line)}: ${reason}`,
+    );
+  }
+}
+
+function sidecarProblem(error: unknown): SidecarProblem {
+  if (!(error instanceof Error)) return { reason: 'unknown error' };
+  // The parser's message goes on with the position and an excerpt
+  const [firstLine = ''] = error.message.split('\n');
+  if (!(error instanceof YAMLParseError)) return { reason: firstLine };
+  const line = error.linePos?.[0].line;
+  return {
+    reason: firstLine.replace(/ at line \d+, column \d+:$/u, ''),
+    ...(line === undefined ? {} : { line }),
+  };
+}
+
+interface SidecarResult {
+  readonly sidecar?: RawSidecar;
+  readonly problem?: SidecarProblem;
+}
+
+/** Neither sidecar nor problem: there is no sidecar, or it is empty. */
+async function loadSidecar(photoPath: string): Promise<SidecarResult> {
   try {
-    const content = await readFile(sidecarPath, 'utf-8');
+    const content = await readFile(sidecarPathForPhoto(photoPath), 'utf-8');
     const parsed: unknown = parseYaml(content);
-    if (isSidecar(parsed)) {
-      return parsed;
+    if (isSidecar(parsed)) return { sidecar: parsed };
+    if (parsed === null || parsed === undefined) return {};
+    return {
+      problem: { reason: 'No fields found, expected lines like "title: …"' },
+    };
+  } catch (error: unknown) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+      return {};
     }
-    return undefined;
-  } catch {
-    return undefined;
+    return { problem: sidecarProblem(error) };
   }
 }
 
@@ -157,6 +208,8 @@ export interface LoadedMetadata {
   readonly invalidListed: boolean;
   /** The sidecar's `listed` as written, for the warning about it. */
   readonly listedValue: unknown;
+  /** The sidecar exists but can't be read; `metadata` is without it. */
+  readonly problem?: SidecarProblem;
 }
 
 export async function loadAndMergeMetadata(
@@ -165,10 +218,11 @@ export async function loadAndMergeMetadata(
   defaultLicense: string = 'all-rights-reserved',
   defaultPhotographer: string = '',
 ): Promise<LoadedMetadata> {
-  const sidecar = await loadSidecar(photoPath);
+  const { sidecar, problem } = await loadSidecar(photoPath);
   return {
     metadata: mergeMetadata(exif, sidecar, defaultLicense, defaultPhotographer),
     invalidListed: parseListed(sidecar?.listed) === 'invalid',
     listedValue: sidecar?.listed,
+    ...(problem ? { problem } : {}),
   };
 }
