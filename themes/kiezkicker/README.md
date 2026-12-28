@@ -49,7 +49,7 @@ To change the theme, copy it to `site/themes/kiezkicker/`: see [Customising a Bu
 
 - `tests/kiezkicker.test.ts`: the site frame, the homepage cover, galleries, the photo page, blog, pages, sticker walls and 404, and the phone layout (contact sheets, the ransom-note menu, the calmer masthead).
 - `tests/lightbox.test.ts`: the lightbox caption, full on wide screens, title and link on phones.
-- `tests/masonry.test.ts`: the masonry layout script that places the pasted-in thumbnails, and that it follows a new column count when the screen is resized or turned.
+- `tests/masonry.test.ts`: the masonry layout script that places the pasted-in thumbnails, that it follows a new column count when the screen is resized or turned, and that the cards stay in place while photos load.
 - The checks every theme must pass (all templates present, the build succeeds, no third-party requests, the recovery hooks and more) are shared and live in the core: `test/theme-contract.test.ts` and `test/recover/roundtrip.test.ts`.
 
 See [ADR-020](../../docs/adr/ADR-020-self-contained-themes.md) for how theme tests are organised.

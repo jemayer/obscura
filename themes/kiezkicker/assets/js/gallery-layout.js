@@ -57,6 +57,9 @@
     );
   }
 
+  // The page's width when the cards were last placed
+  var placedAt = new WeakMap();
+
   function layoutMasonry(grid) {
     var items = Array.prototype.slice.call(
       grid.querySelectorAll('.gallery-item'),
@@ -64,8 +67,12 @@
     // Drop the last placement first: a card left in column 3 of a grid that
     // now has 2 columns (an iPad turned to portrait) adds an implicit third
     // column, which would be counted and kept. Cleared, the cards also take
-    // their new width before they are measured.
-    clearMasonry(grid);
+    // their new width before they are measured. Only when the width changed:
+    // without their places the page is shorter, and Firefox and Safari would
+    // move the scroll position each time a photo loads.
+    var width = document.documentElement.clientWidth;
+    if (placedAt.get(grid) !== width) clearMasonry(grid);
+    placedAt.set(grid, width);
     var heights = items.map(function (item) {
       var margin = parseFloat(getComputedStyle(item).marginBottom) || 0;
       return item.offsetHeight + margin;
