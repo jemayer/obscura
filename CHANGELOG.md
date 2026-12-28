@@ -1,5 +1,79 @@
 # Changelog
 
+## 0.5.0 — 2026-12-28
+
+Hide single photos, give unlisted galleries a page of their own, and switch both on and off in the sidecar editor. Plus warnings when photo folders and `galleries.yaml` don't match, build output that follows one style throughout, and fixes for recovery, tablets and `npm run dev`.
+
+### Upgrading from 0.4.2
+
+- No new dependencies and no clean build needed: pull, `npm install`, then `npm run build`. Images are taken from the cache, and your sidecar files are not changed. Checked on a real site with 319 photos: apart from the build time, only the theme's CSS and gallery script changed, plus one new page for its unlisted gallery.
+- **An unlisted gallery (`listed: false` in `galleries.yaml`) now gets its own page** at `/photography/<slug>/`. It isn't on the gallery overview or in the sitemap, and nothing links to it, but like the photo pages it is public. As in 0.4.2, its photos are on tag and location pages and in the sitemap, but not among the homepage's recent shots.
+- **Only `listed: false` unlists or hides.** Any other value (`"false"` in quotes, `no`, `0`, an empty `listed:`) now makes the build and `npm run validate` warn, and the gallery or photo stays listed. Until now, `listed: 0` in `galleries.yaml` unlisted a gallery without a warning.
+- New warnings may show up on the first build: photo folders without an entry in `galleries.yaml`, entries without a folder, and names that differ only in case.
+- Using a custom theme? See [For theme authors](#for-theme-authors).
+
+### Hidden photos
+
+Write `listed: false` in a photo's sidecar to keep it out of every list: its gallery's grid, cover and count, tag and location pages, the homepage's recent shots, "Picture N of M" and the sitemap. Its page is still built at the usual address, and shortcodes and `hero_image` still find it. Hidden isn't private: the page is public for anyone with the link.
+
+A tag or location that only hidden photos have gets no page, and on photo pages it is shown without a link. All three themes style such tags in their own way.
+
+[Unlisted Galleries and Hidden Photos](docs/content-model.md#unlisted-galleries-and-hidden-photos) compares both in a table.
+
+### Sidecar editor
+
+- **Hide and show photos:** a new Listed field under License (Space, ← or → switch), and **h** in the photo list for several photos in a row. Hidden photos are dimmed and marked `⊘`, and the new filter *hidden photos* (or `--filter hidden`) shows all of them. The step-by-step editor has *Hide photo* / *Show photo*. See [Hidden photos](docs/sidecar-editor.md#hidden-photos).
+- **PgUp / PgDn inside a field** go to the same field of the previous / next photo, saving the one you leave.
+- **A wider photo list** in wide windows: a third of the width, up to 44 characters. At 80 characters it stays as it was.
+
+### Photo folders and `galleries.yaml`
+
+A gallery needs a folder under `site/content/photos/` and an entry in `galleries.yaml`. When they don't line up, the build and `npm run validate` now say so and carry on:
+
+```
+⚠ Folder site/content/photos/berlin/ has 12 photos but no gallery configuration.
+  Add an entry to site/config/galleries.yaml (slug: berlin) for the gallery to build.
+```
+
+The same goes for an entry without a folder, and for a folder whose name differs from its slug only in case, which works on macOS and Windows but builds an empty gallery on Linux.
+
+### Build output
+
+- Every message has a symbol: `⚠` warning, `ℹ` notice, `→` status, `✗` error. A warning says what to do on an indented second line and stands apart from the rest. `npm run build`, `npm run dev`, `npm run validate`, `npm run sidecar -- --build` and `npm run recover` all print this way.
+- `npm run dev` shows the same warnings as the build, on the first build and on every rebuild.
+- `npm run validate` lists EXIF problems with paths from your project folder.
+
+### Recovery
+
+- Restores hidden photos with `listed: false`, as long as a post, page, the homepage or `hero_image` links to them. Photos nothing links to can't be found, and the report says so.
+- Restores unlisted galleries from their own page, with title, description, layout and text. For sites built before 0.5.0 it falls back to a title made from the slug.
+- Recognises Mastodon, Bluesky and Pixelfed links on any server, not only on a few known domains, and restores the gallery overview's own text (`site/content/photos/index.md`).
+
+### Starter site
+
+`npm run init` copies a `site.yaml` and `galleries.yaml` that explain every setting in comments, including when to put quotes around titles. The `hero_image` example now points to a photo that exists.
+
+### Fixes
+
+- **Tablets:** in Editorial and Kiezkicker, the photo page's info card sits under the title and caption on tablets in portrait, instead of squeezing into a narrow column beside the photo.
+- **Kiezkicker:** a masonry gallery follows the new number of columns after you rotate a tablet, without a reload.
+- **`npm run dev`** stops right away with a clear message when its port is taken, for example by another `npm run dev`, instead of building and then crashing.
+
+### For theme authors
+
+- `gallery.photos` holds only the photos a gallery shows, so lists built from it leave hidden photos out without changes. Hidden photos are in `gallery.hiddenPhotos`, and on a hidden photo's page `photo.metadata.listed` is `false`.
+- `gallery.html` is now also rendered for unlisted galleries. `galleries` still holds only the listed ones, so an unlisted gallery has no position in it: a template that looks up the current gallery there (as Newspaper does for its page numbers and previous/next) must handle finding none.
+- New template variable `location_page_slugs`, next to `tag_page_slugs`: link a tag or location only when its page exists.
+- Two new recovery hooks: `data-listed="false"` on `.photo-detail` of a hidden photo's page, and the class `gallery-index-content` around the gallery overview's own text. The theme contract checks both. See [Theming](docs/theming.md).
+
+### Dependencies
+
+- Minor updates within the existing version ranges: `@clack/prompts` 1.9.1 and `nunjucks` 3.2.5.
+
+### Known issue: `npm audit`
+
+Unchanged since 0.4.0: `npm audit` reports 5 high-severity findings in `domutils`, a dependency of `cheerio`, used only by `npm run recover`. Building your site is not affected. A fixed `domutils` exists now, but it doesn't work with the `cheerio` release out today (tested: recovery fails), so Obscura will update when `cheerio` does.
+
 ## 0.4.2 — 2026-12-26
 
 A richer example site, a "made with Obscura" social link, and fixes that make the first build and your posts less fussy: EXIF warnings respect your sidecars, shortcodes take file names, and odd sidecar values no longer break the build.
