@@ -32,6 +32,7 @@ describe('formatReport', () => {
     });
     expect(report).toContain('# Recovery Report');
     expect(report).toContain('https://example.com');
+    expect(report).toContain('- Blog posts: 1\n- Pages of your own: 2\n');
     expect(report).toContain('## Identification');
     expect(report).toContain('## Photos');
     expect(report).toContain('sample/sample-02');
@@ -87,7 +88,7 @@ describe('formatReport: hidden photos', () => {
       warnings: [],
     });
     expect(report).toContain(
-      "- Pages: 0\n\nHidden photos (`listed: false`) are recovered only when a photo shortcode in a post, page, gallery text or the homepage text shows them, or when they are the `hero_image`; an ordinary link isn't enough, and others can't be found.\n",
+      "- Pages of your own: 0\n\nHidden photos (`listed: false`) are recovered only when a photo shortcode in a post, page, gallery text or the homepage text shows them, or when they are the `hero_image`; an ordinary link isn't enough, and others can't be found.\n",
     );
   });
 });

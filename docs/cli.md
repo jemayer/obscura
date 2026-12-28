@@ -43,6 +43,8 @@ Obscura — building site…
 ✓ Built 42 pages, 28 photos in 210ms
 ```
 
+The pages are all the HTML pages in `dist/`: your own pages and blog posts, and one for each photo, gallery, tag and location, plus the overviews, the homepage and the 404 page.
+
 **With warnings:** photos with incomplete EXIF data (no camera, lens or date, neither in the file nor in its sidecar) are summed up in two short lines, so the output stays short even when many photos lack a lens entry:
 
 ```
@@ -132,6 +134,13 @@ Reconstruct an editable Obscura project from a deployed site's URL. Use this whe
 
 - `<url>` — landing URL of the live Obscura site (required).
 - `[target-dir]` — defaults to the current directory. The recovered project is written into `target-dir/site/`, and `target-dir/recovery-report.md` lists what couldn't be recovered and what to check by hand.
+
+**What the numbers mean:** at the end, recovery counts the content it wrote. "Pages of your own" are the files in `site/content/pages/`, without the homepage text. The next build reports many more pages, because it creates one for each photo, gallery, tag and location too:
+
+```
+✓ Recovered the content of your site: 6 galleries, 319 photos, 4 blog posts, 2 pages of your own
+  The build creates more pages from it, e.g. one for each photo, tag and location.
+```
 
 **Recovery never overwrites a site:** if `target-dir/site/` already has something in it, it stops before doing anything. Move `site/` away or recover into another `target-dir`. The same goes for a second try after a recovery that broke off, and if you ran `npm run init` first. (The `--force` option of version 0.5.0 and older is gone.)
 

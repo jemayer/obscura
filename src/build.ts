@@ -387,7 +387,7 @@ export async function build(
     (sum, g) => sum + everyPhoto(g).length,
     0,
   );
-  // Pages: homepage + gallery index + galleries + photos + blog index + posts + pages + 404 + feed + sitemap
+  // Every HTML page; feed.xml and sitemap.xml aren't pages
   const pageCount =
     1 + // homepage
     1 + // gallery index
@@ -398,9 +398,7 @@ export async function build(
     pages.length + // pages
     (tagPages.length > 0 ? 1 + tagPages.length : 0) + // tag index + tag pages
     (locationPages.length > 0 ? 1 + locationPages.length : 0) + // location index + location pages
-    1 + // 404
-    1 + // feed.xml
-    1; // sitemap.xml
+    1; // 404
 
   const durationMs = Math.round(performance.now() - startTime);
 

@@ -9,8 +9,8 @@ import {
 } from '../../src/recover/output.js';
 import { renderMessage } from '../../src/messages.js';
 
-// npm run recover prints like a build: status lines, warnings, one summary
-// line (obscura-9327).
+// npm run recover prints like a build: status lines, warnings, a summary
+// (obscura-9327).
 
 const COUNTS = { galleries: 6, photos: 319, posts: 4, pages: 2 };
 
@@ -29,7 +29,9 @@ describe('recovery output', () => {
       renderMessage(
         sitemapMessage({ galleries: 5, photos: 319, posts: 1, pages: 0 }),
       ),
-    ).toBe('→ Sitemap: 5 galleries, 319 photos, 1 post, 0 pages');
+    ).toBe(
+      '→ Sitemap: 5 galleries, 319 photos, 1 blog post, 0 pages of your own',
+    );
   });
 
   it('counts the photos found through links as a status line', () => {
@@ -56,12 +58,14 @@ describe('recovery output', () => {
     );
   });
 
-  it('ends with one summary line', () => {
+  it('ends with what it recovered, not to be mistaken for what a build creates', () => {
     expect(recoveredLine(COUNTS)).toBe(
-      '✓ Recovered 6 galleries, 319 photos, 4 posts, 2 pages',
+      '✓ Recovered the content of your site: 6 galleries, 319 photos, 4 blog posts, 2 pages of your own\n' +
+        '  The build creates more pages from it, e.g. one for each photo, tag and location.',
     );
     expect(recoveredLine({ galleries: 1, photos: 1, posts: 1, pages: 1 })).toBe(
-      '✓ Recovered 1 gallery, 1 photo, 1 post, 1 page',
+      '✓ Recovered the content of your site: 1 gallery, 1 photo, 1 blog post, 1 page of your own\n' +
+        '  The build creates more pages from it, e.g. one for each photo, tag and location.',
     );
   });
 
