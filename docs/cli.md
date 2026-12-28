@@ -14,8 +14,8 @@ Runs the build pipeline with incremental image caching:
 2. Validates image formats
 3. Generates sidecar YAML for photos without them
 4. Reads EXIF data and merges with sidecars
-5. Loads blog posts and resolves photo shortcodes
-6. Loads pages
+5. Loads gallery texts and blog posts, and checks their photo shortcodes
+6. Loads pages and the homepage text, and checks theirs
 7. Processes images (resize, WebP conversion, thumbnails) — **skips unchanged photos via cache**
 8. Removes images in `dist/assets/images/` that no current photo produces (deleted, renamed or moved photos, removed galleries) and lists them
 9. Renders all templates
@@ -143,14 +143,14 @@ Reconstruct an editable Obscura project from a deployed site's URL. Use this whe
 - Per-photo image: the largest variant offered by the upstream `<img srcset>` (typically the 2400 px WebP)
 - Blog posts and pages: frontmatter + HTML-to-Markdown body, with photo references restored to `{{< photo "gallery/slug" >}}` shortcodes
 
-**What it does not extract** (not recoverable from published HTML): GPS coordinates, EXIF data not displayed by the theme, the original full-resolution photos, and hidden photos (`listed: false` in the sidecar) that no post, page or the homepage links to.
+**What it does not extract** (not recoverable from published HTML): GPS coordinates, EXIF data not displayed by the theme, the original full-resolution photos, and hidden photos (`listed: false` in the sidecar) that no post, page, gallery text or the homepage links to.
 
 **Check these settings yourself:** recovery doesn't restore them, and `recovery-report.md` doesn't mention them. Until you set them again, the defaults apply.
 
 - `site.yaml`: `recent_shots_count`, `gallery_default_layout`, `photo_display_fields`, `lightbox_display_fields`, everything below `images`, `allow_config_edits`
 - `galleries.yaml`: `layout`, and the `description` of galleries with an `index.md`
 
-**Unlisted galleries and hidden photos:** an unlisted gallery's photos are in the sitemap, so they are all recovered. Its page isn't, but recovery knows its address from the photos and recovers the gallery's title, description and own text from it, with `listed: false`. Sites built before Obscura 0.5.0 have no page for an unlisted gallery; recovery then uses the slug as its title (noted in `recovery-report.md`). A hidden photo isn't in the sitemap: recovery finds it when a post, page or the homepage embeds it, or when it is the `hero_image`, and writes `listed: false` back into its sidecar. See [Unlisted galleries and hidden photos](./content-model.md#unlisted-galleries-and-hidden-photos).
+**Unlisted galleries and hidden photos:** an unlisted gallery's photos are in the sitemap, so they are all recovered. Its page isn't, but recovery knows its address from the photos and recovers the gallery's title, description and own text from it, with `listed: false`. Sites built before Obscura 0.5.0 have no page for an unlisted gallery; recovery then uses the slug as its title (noted in `recovery-report.md`). A hidden photo isn't in the sitemap: recovery finds it when a post, page, gallery text or the homepage embeds it, or when it is the `hero_image`, and writes `listed: false` back into its sidecar. See [Unlisted galleries and hidden photos](./content-model.md#unlisted-galleries-and-hidden-photos).
 
 **Identification:** Recovery requires the `<meta name="generator">` tag every Obscura theme emits. The richer `data-theme` / `data-version` attributes are used when present; older builds fall back to `theme=editorial` and the current Obscura version, with the assumptions noted in `recovery-report.md`. Recovery fails fast if the tag is missing or `/sitemap.xml` is unavailable.
 
@@ -170,7 +170,7 @@ Fast content validation without image processing. Checks:
 - Photos are loadable; photos with missing EXIF data are listed, relative to the project
 - `listed` in sidecars and `galleries.yaml` is `true` or `false` (warns, like the build, about any other value: the photo or gallery stays listed)
 - Slug uniqueness holds
-- Blog post shortcodes reference valid photos (shortcodes in pages aren't checked)
+- Photo shortcodes in posts, pages, the homepage text and gallery texts reference valid photos
 - Pages parse correctly (`page:` links in the navigation aren't checked; the build does that)
 
 Warnings don't fail the validation; errors do (exit code 1). Useful for quick feedback while writing content.
@@ -196,7 +196,7 @@ Formats source files with Prettier. `npm run format:check` only reports files th
 | Error                         | Cause                                                                           | Fix                                                        |
 | ----------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | `Unsupported image format`    | An image Obscura can't read in a gallery folder (HEIC, RAW, GIF, …)             | Export it as JPEG, PNG, TIFF or WebP, or move it elsewhere |
-| `Photo not found: "slug"`     | Shortcode references a photo that doesn't exist                                 | Check the slug spelling and gallery name                   |
+| `Photo not found: "slug"`     | Shortcode references a photo that doesn't exist                                 | Check the slug in the file named, and the gallery name     |
 | `Ambiguous photo slug "slug"` | Same filename in multiple galleries                                             | Use the full `gallery/photo` form                          |
 | `Duplicate photo slug`        | Two files with the same name in one gallery                                     | Rename one of the files                                    |
 | `Theme "X" not found`         | Theme name in `site.yaml` doesn't match a folder in `site/themes/` or `themes/` | Check the `theme` setting                                  |

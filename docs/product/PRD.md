@@ -150,9 +150,8 @@ The active theme is set in `site/config/site.yaml`.
 
 | Condition | Behaviour |
 |---|---|
-| `{{< photo >}}` shortcode references a non-existent photo | **Hard error** — build fails |
+| `{{< photo >}}` shortcode references a non-existent photo, in a post, a page, the homepage text or a gallery's `index.md` | **Hard error** — build fails |
 | Ambiguous shortcode slug (matches photos in multiple galleries) | **Hard error** — build fails |
-| The same two in a page or a gallery's `index.md` | Meant to be the same; not implemented yet (`obscura-xrzq`) |
 | Unsupported image file format in a gallery directory | **Hard error** — build fails with a message to export to a supported format |
 | A gallery folder without an entry in `galleries.yaml`, or the other way round | **Warning** — build succeeds |
 | `listed` or `allow_config_edits` is neither `true` nor `false` | **Warning** — build succeeds; `listed` counts as `true`, `allow_config_edits` as `false` |

@@ -2,6 +2,7 @@ import { describe, it, expect, afterAll } from 'vitest';
 import { extractBasePath } from '../src/config.js';
 import { prefixedSrcset } from '../src/responsive.js';
 import { loadPage } from '../src/markdown.js';
+import { SlugIndex } from '../src/slugs.js';
 import { writeFile, mkdir, rm } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -88,7 +89,7 @@ describe('Markdown base_path rewriting', () => {
       'utf-8',
     );
 
-    const page = await loadPage(mdFile, '/portfolio');
+    const page = await loadPage(mdFile, new SlugIndex(), '/portfolio');
     expect(page.renderedContent).toContain('href="/portfolio/about/"');
   });
 
@@ -101,7 +102,7 @@ describe('Markdown base_path rewriting', () => {
       'utf-8',
     );
 
-    const page = await loadPage(mdFile, '/portfolio');
+    const page = await loadPage(mdFile, new SlugIndex(), '/portfolio');
     expect(page.renderedContent).toContain('href="https://google.com"');
   });
 
@@ -114,7 +115,7 @@ describe('Markdown base_path rewriting', () => {
       'utf-8',
     );
 
-    const page = await loadPage(mdFile, '/portfolio');
+    const page = await loadPage(mdFile, new SlugIndex(), '/portfolio');
     expect(page.renderedContent).toContain('href="sibling/"');
   });
 
@@ -127,7 +128,7 @@ describe('Markdown base_path rewriting', () => {
       'utf-8',
     );
 
-    const page = await loadPage(mdFile, '');
+    const page = await loadPage(mdFile, new SlugIndex(), '');
     expect(page.renderedContent).toContain('href="/about/"');
   });
 });

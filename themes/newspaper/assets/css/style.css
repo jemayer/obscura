@@ -1385,14 +1385,16 @@ main {
 /* Photos show whole, with their caption; on wide screens they break out of
    the text column (only where the page leaves room on both sides) */
 .post-body .photo-card,
-.np-simple .page-body .photo-card {
+.np-simple .page-body .photo-card,
+.np-prose .photo-card {
   margin: 1.5rem 0;
 }
 
 /* full width, but no taller than 80% of the screen: an upright photo
    stands centred at its natural shape */
 .post-body .photo-card img,
-.np-simple .page-body .photo-card img {
+.np-simple .page-body .photo-card img,
+.np-prose .photo-card img {
   display: block;
   width: auto;
   max-width: 100%;
@@ -1401,7 +1403,8 @@ main {
 }
 
 .post-body .photo-card a,
-.np-simple .page-body .photo-card a {
+.np-simple .page-body .photo-card a,
+.np-prose .photo-card a {
   text-decoration: none;
 }
 

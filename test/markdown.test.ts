@@ -5,6 +5,8 @@ import { join } from 'node:path';
 import {
   extractShortcodes,
   resolveShortcodes,
+  loadHomepageContent,
+  loadPage,
   loadGalleryContent,
 } from '../src/markdown.js';
 import { SlugIndex } from '../src/slugs.js';
@@ -76,24 +78,94 @@ describe('loadGalleryContent', () => {
       '# Hello\n\nSome **bold** text.',
       'utf-8',
     );
-    const result = await loadGalleryContent(tempDir, '');
+    const result = await loadGalleryContent(tempDir, new SlugIndex(), '');
     expect(result).toContain('<h1>Hello</h1>');
     expect(result).toContain('<strong>bold</strong>');
   });
 
   it('returns undefined when index.md does not exist', async () => {
-    const result = await loadGalleryContent(tempDir, '');
+    const result = await loadGalleryContent(tempDir, new SlugIndex(), '');
     expect(result).toBeUndefined();
   });
 
   it('returns undefined when gallery dir does not exist', async () => {
-    const result = await loadGalleryContent(join(tempDir, 'nonexistent'), '');
+    const result = await loadGalleryContent(
+      join(tempDir, 'nonexistent'),
+      new SlugIndex(),
+      '',
+    );
     expect(result).toBeUndefined();
   });
 
   it('applies base path to links', async () => {
     await writeFile(join(tempDir, 'index.md'), '[About](/about/)', 'utf-8');
-    const result = await loadGalleryContent(tempDir, '/portfolio');
+    const result = await loadGalleryContent(
+      tempDir,
+      new SlugIndex(),
+      '/portfolio',
+    );
     expect(result).toContain('href="/portfolio/about/"');
   });
+});
+
+// Pages, the homepage text and gallery texts check their shortcodes like
+// posts do (obscura-xrzq)
+describe('shortcodes outside posts', () => {
+  let tempDir: string;
+  const index = new SlugIndex();
+  index.register('mono', 'rain.jpg', '/a.jpg');
+  index.register('mono', 'sunset.jpg', '/b.jpg');
+  index.register('travel', 'sunset.jpg', '/c.jpg');
+
+  beforeEach(async () => {
+    tempDir = await mkdtemp(join(tmpdir(), 'obscura-shortcodes-'));
+  });
+
+  afterEach(async () => {
+    await rm(tempDir, { recursive: true, force: true });
+  });
+
+  const loaders = [
+    [
+      'a page',
+      'about.md',
+      () => loadPage(join(tempDir, 'about.md'), index, ''),
+    ],
+    [
+      'the homepage text',
+      'index.md',
+      () => loadHomepageContent(tempDir, index, ''),
+    ],
+    [
+      'a gallery text',
+      'index.md',
+      () => loadGalleryContent(tempDir, index, ''),
+    ],
+  ] as const;
+
+  const write = (file: string, slug: string): Promise<void> =>
+    writeFile(
+      join(tempDir, file),
+      `---\ntitle: Test\n---\n\n{{< photo "${slug}" >}}\n`,
+    );
+
+  it.each(loaders)('accepts a known photo in %s', async (_, file, load) => {
+    await write(file, 'rain');
+    await expect(load()).resolves.toBeDefined();
+  });
+
+  it.each(loaders)('rejects an unknown photo in %s', async (_, file, load) => {
+    await write(file, 'mono/nope');
+    await expect(load()).rejects.toThrow(
+      `Error in ${join(tempDir, file)}: Photo not found: "mono/nope"`,
+    );
+  });
+
+  it.each(loaders)(
+    'rejects an ambiguous bare slug in %s',
+    async (_, file, load) => {
+      await write(file, 'sunset');
+      await expect(load()).rejects.toThrow('Ambiguous photo slug "sunset"');
+    },
+  );
 });

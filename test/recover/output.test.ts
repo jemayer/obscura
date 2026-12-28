@@ -34,10 +34,10 @@ describe('recovery output', () => {
 
   it('counts the photos found through links as a status line', () => {
     expect(renderMessage(linkedPhotosMessage(1))).toBe(
-      '→ Linked from posts, pages and the homepage: 1 more photo',
+      '→ Linked from posts, pages, gallery texts and the homepage: 1 more photo',
     );
     expect(renderMessage(linkedPhotosMessage(12))).toBe(
-      '→ Linked from posts, pages and the homepage: 12 more photos',
+      '→ Linked from posts, pages, gallery texts and the homepage: 12 more photos',
     );
   });
 

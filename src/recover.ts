@@ -120,12 +120,12 @@ async function main(): Promise<void> {
     }),
   );
 
-  // Posts and pages first: the photo pages they link to are recovered too.
+  // All texts first: the photo pages they link to are recovered too.
   // Hidden photos (listed: false) aren't in the sitemap (obscura-cgf1), so a
   // linked one is found this way; one linked from nowhere can't be.
   const fetchAll = async (
     list: readonly string[],
-    category: 'post' | 'page',
+    category: 'post' | 'page' | 'gallery',
   ): Promise<Map<string, string>> => {
     const fetched = new Map<string, string>();
     for (const url of list) {
@@ -143,21 +143,27 @@ async function main(): Promise<void> {
   };
   const postHtml = await fetchAll(urls.posts, 'post');
   const pageHtml = await fetchAll(urls.pages, 'page');
-  // The homepage resolves against base_url, like the sitemap's URLs, even
-  // when recovery started from another origin (www., http://)
-  const photoUrls = photoUrlsToRecover({
-    baseUrl,
-    sitemapPhotos: urls.photos,
-    pages: [[`${baseUrl}/`, landingHtml], ...postHtml, ...pageHtml],
-    heroImage: siteConfig.hero_image,
-  });
-  if (photoUrls.length > urls.photos.length) {
-    show(linkedPhotosMessage(photoUrls.length - urls.photos.length));
-  }
-
+  const galleryHtml = await fetchAll(urls.galleries, 'gallery');
   const galleryIndexHtml = urls.galleryIndex
     ? await fetchText(urls.galleryIndex)
     : undefined;
+  // The homepage resolves against base_url, like the sitemap's URLs, even
+  // when recovery started from another origin (www., http://)
+  let photoUrls = photoUrlsToRecover({
+    baseUrl,
+    sitemapPhotos: urls.photos,
+    pages: [
+      [`${baseUrl}/`, landingHtml],
+      ...postHtml,
+      ...pageHtml,
+      ...galleryHtml,
+      ...(urls.galleryIndex && galleryIndexHtml
+        ? [[urls.galleryIndex, galleryIndexHtml] as const]
+        : []),
+    ],
+    heroImage: siteConfig.hero_image,
+  });
+
   const listedSlugs = galleryIndexHtml
     ? parseGalleryIndex(galleryIndexHtml, baseUrl)
     : new Set<string>();
@@ -171,9 +177,8 @@ async function main(): Promise<void> {
 
   const galleries: GalleryEntry[] = [];
   const parsedSlugs = new Set<string>();
-  for (const url of urls.galleries) {
+  for (const [url, html] of galleryHtml) {
     try {
-      const html = await fetchText(url);
       const parsed = parseGalleryPage(html, url, listedSlugs);
       allWarnings.push(...parsed.warnings);
       galleries.push(parsed.value.entry);
@@ -192,7 +197,7 @@ async function main(): Promise<void> {
       allWarnings.push({
         category: 'gallery',
         subject: url,
-        message: `failed to fetch/parse: ${e instanceof Error ? e.message : String(e)}`,
+        message: `failed to parse: ${e instanceof Error ? e.message : String(e)}`,
       });
     }
   }
@@ -200,10 +205,14 @@ async function main(): Promise<void> {
   // Discover unlisted galleries: neither the sitemap nor the gallery index
   // lists their pages, but their photos are in the sitemap. Fetch each page
   // directly (built since 0.5.0, obscura-cgf1); for older sites, make the
-  // entry up from the slug so the build loads their photos.
-  const allGallerySlugs = gallerySlugsFromPhotoUrls(photoUrls, baseUrl);
-  for (const slug of allGallerySlugs) {
-    if (parsedSlugs.has(slug)) continue;
+  // entry up from the slug so the build loads their photos. Their texts can
+  // link more photos, in more unlisted galleries: look again after each one.
+  for (;;) {
+    const slug = [...gallerySlugsFromPhotoUrls(photoUrls, baseUrl)].find(
+      (s) => !parsedSlugs.has(s),
+    );
+    if (slug === undefined) break;
+    parsedSlugs.add(slug);
     const recovered = await recoverUnlistedGallery(
       slug,
       baseUrl,
@@ -212,7 +221,15 @@ async function main(): Promise<void> {
     );
     galleries.push(recovered.entry);
     allWarnings.push(...recovered.warnings);
-    const content = recovered.html ? parseGalleryContent(recovered.html) : null;
+    if (recovered.html === null) continue;
+    photoUrls = photoUrlsToRecover({
+      baseUrl,
+      sitemapPhotos: photoUrls,
+      pages: [
+        [`${baseUrl}/photography/${encodeURIComponent(slug)}/`, recovered.html],
+      ],
+    });
+    const content = parseGalleryContent(recovered.html);
     if (content && content.markdownBody.length > 0) {
       await writeGalleryIndexContent(
         args.targetDir,
@@ -220,6 +237,10 @@ async function main(): Promise<void> {
         content.markdownBody,
       );
     }
+  }
+
+  if (photoUrls.length > urls.photos.length) {
+    show(linkedPhotosMessage(photoUrls.length - urls.photos.length));
   }
 
   // Photo pass 1: parse, download images, buffer metadata for the hoist pass.

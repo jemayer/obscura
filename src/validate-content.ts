@@ -9,7 +9,12 @@ import { galleryFolderWarnings } from './gallery-folders.js';
 import { orphanedSidecarWarnings } from './orphaned-sidecars.js';
 import { validateAllGalleryFormats } from './image-validation.js';
 import { loadGalleries } from './gallery.js';
-import { loadAllBlogPosts, loadAllPages } from './markdown.js';
+import {
+  loadAllBlogPosts,
+  loadAllPages,
+  loadGalleryContent,
+  loadHomepageContent,
+} from './markdown.js';
 import { exifListMessage } from './exif.js';
 import { ErrorWithDetails, MessageLayout, type Message } from './messages.js';
 import { printLines, type TextOutput } from './reporters/plain.js';
@@ -125,6 +130,22 @@ export async function validateContent(
     fail('galleries', error);
   }
 
+  // -- 4b. Gallery texts (shortcode resolution) --
+  // Shortcodes can only be checked against the loaded galleries
+  if (slugIndex) {
+    try {
+      await loadGalleryContent(photosDir, slugIndex, '');
+      for (const slug of gallerySlugs) {
+        await loadGalleryContent(resolve(photosDir, slug), slugIndex, '');
+      }
+      out.log('  ✓ gallery texts');
+    } catch (error: unknown) {
+      fail('gallery texts', error);
+    }
+  } else {
+    out.error('  ✗ gallery texts: not checked, fix the galleries first');
+  }
+
   // -- 5. Blog posts (shortcode resolution) --
   const postsDir = resolve(projectDir, 'site', 'content', 'posts');
   try {
@@ -132,18 +153,22 @@ export async function validateContent(
       const posts = await loadAllBlogPosts(postsDir, slugIndex, '');
       out.log(`  ✓ blog posts (${String(posts.length)})`);
     } else {
-      // Shortcodes can only be checked against the loaded galleries
       out.error('  ✗ blog posts: not checked, fix the galleries first');
     }
   } catch (error: unknown) {
     fail('blog posts', error);
   }
 
-  // -- 6. Pages --
+  // -- 6. Pages and homepage text (shortcode resolution) --
   const pagesDir = resolve(projectDir, 'site', 'content', 'pages');
   try {
-    const pages = await loadAllPages(pagesDir, '');
-    out.log(`  ✓ pages (${String(pages.length)})`);
+    if (slugIndex) {
+      const pages = await loadAllPages(pagesDir, slugIndex, '');
+      await loadHomepageContent(pagesDir, slugIndex, '');
+      out.log(`  ✓ pages (${String(pages.length)})`);
+    } else {
+      out.error('  ✗ pages: not checked, fix the galleries first');
+    }
   } catch (error: unknown) {
     fail('pages', error);
   }
