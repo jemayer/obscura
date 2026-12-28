@@ -44,10 +44,12 @@ export function parseGalleryPage(
     });
   }
 
-  // Editorial shows .page-subtitle only when there's no gallery index.md.
-  // When index.md is present, it's rendered as .gallery-content and the
-  // description is suppressed — recovered separately by parseGalleryContent.
-  const description = $('.page-subtitle').first().text().trim();
+  // Themes show .page-subtitle only when there's no gallery index.md, whose
+  // text replaces it (recovered separately by parseGalleryContent). The
+  // description is then only in og:description.
+  const description =
+    $('.page-subtitle').first().text().trim() ||
+    ($('meta[property="og:description"]').attr('content') ?? '').trim();
   const layout = detectLayout($);
 
   const entry: GalleryEntry = {

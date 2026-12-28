@@ -131,13 +131,13 @@ Needs an interactive terminal. When it exits with code 1: see the end of [Troubl
 Reconstruct an editable Obscura project from a deployed site's URL. Use this when your local setup is gone but the site is still live.
 
 - `<url>` — landing URL of the live Obscura site (required).
-- `[target-dir]` — defaults to the current directory. The recovered project is written into `target-dir/site/`, and `target-dir/recovery-report.md` summarises anything that couldn't be fully recovered.
+- `[target-dir]` — defaults to the current directory. The recovered project is written into `target-dir/site/`, and `target-dir/recovery-report.md` lists what couldn't be recovered and what to check by hand.
 - `--force` — proceed even if `target-dir/site/` already exists and is non-empty. Existing files may be overwritten.
 
 **What recovery extracts:**
 
 - `site.yaml`: title, subtitle, description, base URL, theme, language (unless it is the default, English), social links (also on servers of their own, such as Mastodon or Bluesky instances; a link whose platform recovery can't tell is listed in `recovery-report.md`), default license and photographer (when all photos have the same one), hero image, custom navigation
-- `galleries.yaml`: every gallery's slug, title, description (unless the gallery has its own `index.md`, which is shown instead) and listed flag
+- `galleries.yaml`: every gallery's slug, title, description and listed flag
 - The text of the gallery overview (`site/content/photos/index.md`) and of each gallery (`site/content/photos/<gallery>/index.md`)
 - Per-photo sidecar YAML: title, caption, date, camera, lens, focal length, aperture, ISO, shutter speed, location, photographer, license, tags, and `listed: false` for hidden photos
 - Per-photo image: the largest variant offered by the upstream `<img srcset>` (typically the 2400 px WebP)
@@ -145,10 +145,10 @@ Reconstruct an editable Obscura project from a deployed site's URL. Use this whe
 
 **What it does not extract** (not recoverable from published HTML): GPS coordinates, EXIF data not displayed by the theme, the original full-resolution photos, and hidden photos (`listed: false` in the sidecar) that no photo shortcode shows and that aren't the `hero_image`.
 
-**Check these settings yourself:** recovery doesn't restore them, and `recovery-report.md` doesn't mention them. Until you set them again, the defaults apply.
+**Check these settings yourself:** recovery doesn't restore them. `recovery-report.md` lists them too. Until you set them again, the defaults apply.
 
 - `site.yaml`: `recent_shots_count`, `gallery_default_layout`, `photo_display_fields`, `lightbox_display_fields`, everything below `images`, `allow_config_edits`
-- `galleries.yaml`: `layout`, and the `description` of galleries with an `index.md`
+- `galleries.yaml`: `layout`
 
 **Unlisted galleries and hidden photos:** an unlisted gallery's photos are in the sitemap, so they are all recovered, except hidden ones. Its page isn't, but recovery knows its address from the photos it recovered (without any, the gallery isn't found) and recovers the gallery's title, description and own text from it, with `listed: false`. Sites built before Obscura 0.5.0 have no page for an unlisted gallery; recovery then uses the slug as its title (noted in `recovery-report.md`). A hidden photo isn't in the sitemap: recovery finds it when a photo shortcode in a post, page, gallery text or the homepage text shows it, or when it is the `hero_image` (an ordinary link isn't enough), and writes `listed: false` back into its sidecar. See [Unlisted galleries and hidden photos](./content-model.md#unlisted-galleries-and-hidden-photos).
 

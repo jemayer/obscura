@@ -38,6 +38,27 @@ describe('parseGalleryPage', () => {
     );
     expect(result.value.entry.listed).toBe(false);
   });
+
+  // With an index.md, themes show its text instead of the description; only
+  // og:description still has it (obscura-fl96)
+  it('reads the description from og:description when the page shows none', () => {
+    const result = parseGalleryPage(
+      '<head><meta property="og:description" content="Fog &amp; rain"></head>' +
+        '<h1>Sample</h1><div class="gallery-content"><p>Own text.</p></div>',
+      'https://example.com/photography/sample/',
+      new Set(['sample']),
+    );
+    expect(result.value.entry.description).toBe('Fog & rain');
+  });
+
+  it('leaves the description out when the page has none anywhere', () => {
+    const result = parseGalleryPage(
+      '<h1>Sample</h1><div class="gallery-content"><p>Own text.</p></div>',
+      'https://example.com/photography/sample/',
+      new Set(['sample']),
+    );
+    expect(result.value.entry).not.toHaveProperty('description');
+  });
 });
 
 describe('parseGalleryIndex', () => {
