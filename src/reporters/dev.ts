@@ -1,7 +1,7 @@
 import type { BuildEventSink } from '../build-events.js';
 import type { BuildResult } from '../build.js';
 import { prunedImagesMessage } from '../image-prune.js';
-import { MessageLayout, type Message } from '../messages.js';
+import { MessageLayout, projectPaths, type Message } from '../messages.js';
 import {
   failureMessage,
   printLines,
@@ -57,7 +57,7 @@ export function createDevReporter(
     },
     changed: (path) => {
       printLines(out, layout.gap());
-      log(`↻ Change detected: ${path}`);
+      log(`↻ Change detected: ${projectPaths(path, options.projectDir)}`);
     },
     finish: (result, rebuild) => {
       for (const message of resultMessages(result, options)) show(message);
@@ -75,6 +75,7 @@ export function createDevReporter(
         failureMessage(
           error,
           rebuild ? 'Rebuild failed' : 'Initial build failed',
+          options.projectDir,
         ),
       );
       // Unlike a build, dev goes on after an error: set it apart

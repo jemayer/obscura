@@ -1,3 +1,5 @@
+import { sep } from 'node:path';
+
 /**
  * Build messages as data. A message says what kind it is and what it says;
  * `renderMessage` decides how it looks and `MessageLayout` where the empty
@@ -28,6 +30,34 @@ export class ErrorWithDetails extends Error {
     this.name = 'ErrorWithDetails';
     this.details = details;
   }
+}
+
+/**
+ * The text with absolute paths below the project folder shortened to paths
+ * from it (site/content/…), the way every message shows them. Commands run
+ * in the project folder, hence the default. Errors, system errors included,
+ * go through here when they are shown, so code that throws can use the path
+ * it has (obscura-nby3).
+ */
+export function projectPaths(
+  text: string,
+  projectDir: string = process.cwd(),
+): string {
+  if (projectDir.endsWith(sep)) return text; // the root folder
+  const root = `${projectDir}${sep}`.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+  // Not in the middle of a longer path or a URL
+  return text.replace(
+    new RegExp(`(?<![\\p{L}\\p{N}._~/\\\\-])${root}`, 'gu'),
+    '',
+  );
+}
+
+/** What an error says, with paths from the project folder. */
+export function errorText(error: unknown, projectDir?: string): string {
+  return projectPaths(
+    error instanceof Error ? error.message : String(error),
+    projectDir,
+  );
 }
 
 const SYMBOLS: Readonly<Record<MessageKind, string>> = {

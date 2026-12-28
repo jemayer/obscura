@@ -17,6 +17,7 @@ import {
   undoLast,
   type SessionState,
 } from './sidecar-session.js';
+import { errorText } from './messages.js';
 import { slugifyLocation, slugifyTag } from './slugs.js';
 import {
   canonicalSpelling,
@@ -151,7 +152,7 @@ export async function savePhoto(
       state: discardPending(state, index),
       failure: {
         filename: state.targets[index]?.filename ?? '',
-        message: error instanceof Error ? error.message : String(error),
+        message: errorText(error),
       },
     };
   }
@@ -200,7 +201,7 @@ async function showPreview(
     const depth = preview === '256' ? '256' : 'truecolor';
     console.log((await halfBlockLines(photoPath, box, depth)).join('\n'));
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : String(error);
+    const msg = errorText(error);
     p.log.warn(`No preview: ${msg}`);
   }
 }
@@ -323,7 +324,7 @@ export async function runPlainEditor(
             p.log.success(galleryToggledText(entry.title, listed, toggled));
           } catch (error: unknown) {
             p.log.error(
-              `Could not change galleries.yaml:\n${error instanceof Error ? error.message : String(error)}`,
+              `Could not change galleries.yaml:\n${errorText(error)}`,
             );
           }
           continue;

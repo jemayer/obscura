@@ -195,7 +195,7 @@ export function createLiveReporter(
     },
     fail: async (error) => {
       await close();
-      await createPlainReporter().fail(error);
+      await createPlainReporter(console, { projectDir }).fail(error);
     },
   };
 }

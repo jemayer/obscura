@@ -33,7 +33,7 @@ async function main(): Promise<void> {
   const distDir = resolve(projectDir, 'dist');
   const port = 3000;
   const clean = process.argv.includes('--clean');
-  const reporter = createDevReporter();
+  const reporter = createDevReporter(console, { projectDir });
   const { onEvent } = reporter;
 
   // Load config to get base_path for URL stripping. A config error ends dev

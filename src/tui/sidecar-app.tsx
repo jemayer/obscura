@@ -45,7 +45,7 @@ import {
   warningSummary,
 } from './warnings-block.js';
 import { KeyBar, keyBarLines } from './key-bar.js';
-import type { Message } from '../messages.js';
+import { errorText, type Message } from '../messages.js';
 import { LicenseField } from './license-field.js';
 import { ListedField } from './listed-field.js';
 import { PhotoList, listWidth, type PhotoMark } from './photo-list.js';
@@ -212,7 +212,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
         setPickerStatus(galleryToggledText(entry.title, listed, result));
       } catch (error: unknown) {
         setPickerStatus(
-          `Could not change galleries.yaml:\n${error instanceof Error ? error.message : String(error)}`,
+          `Could not change galleries.yaml:\n${errorText(error)}`,
         );
       }
     });
@@ -255,9 +255,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
 
   const enqueue = (job: () => Promise<void>): Promise<void> => {
     queue.current = queue.current.then(job).catch((error: unknown) => {
-      setStatus(
-        `Could not save: ${error instanceof Error ? error.message : String(error)}`,
-      );
+      setStatus(`Could not save: ${errorText(error)}`);
     });
     return queue.current;
   };
@@ -330,7 +328,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
       try {
         next = await saveEdits(state, index, write);
       } catch (error: unknown) {
-        const message = error instanceof Error ? error.message : String(error);
+        const message = errorText(error);
         failures.current.set(target.sidecarPath, {
           filename: target.filename,
           message,

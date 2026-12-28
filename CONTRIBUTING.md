@@ -66,7 +66,7 @@ Messages in the build output come in four kinds. Choose by what the user should 
 - **Status:** a report of what happened, with nothing to do.
 - **Error:** the build stops (see the error policy above). Throw an `Error` with the reason, or an `ErrorWithDetails` if it needs more lines; the reporter turns it into the message.
 
-In code, a message is a `Message` (`src/messages.ts`): its kind, the first line as `text`, the rest as `details`. **Write only the words.** Symbols, indents, empty lines and "Build failed:" are added for you, the same way in every command. So this:
+In code, a message is a `Message` (`src/messages.ts`): its kind, the first line as `text`, the rest as `details`. **Write only the words.** Symbols, indents, empty lines and "Build failed:" are added for you, the same way in every command. **Paths are shown from the project folder** (`site/content/posts/a.md`), never absolute: errors are shortened when they're shown, so an `Error` can carry any path, but show one from a `catch` with `errorText()`, not `error.message`; in any other message, write the short path yourself. So this:
 
 ```ts
 {

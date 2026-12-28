@@ -5,6 +5,8 @@ import { exifListMessage, exifSummaryMessage } from '../exif.js';
 import {
   ErrorWithDetails,
   MessageLayout,
+  errorText,
+  projectPaths,
   type LayoutLine,
   type Message,
   type MessageKind,
@@ -18,7 +20,7 @@ export function summaryLine(result: BuildResult): string {
 export interface WarningOptions {
   /** List every photo with incomplete EXIF data (`--with-warnings`). */
   readonly withWarnings?: boolean;
-  /** Paths in the list are shown relative to it. */
+  /** Paths are shown relative to it. */
   readonly projectDir?: string;
 }
 
@@ -67,29 +69,37 @@ export function printLines(
   for (const line of lines) stream[line.kind](line.text);
 }
 
-/** The error message for a failed build: the reason, and what caused it. */
-export function failureMessage(error: unknown, text = 'Build failed'): Message {
+/**
+ * The error message for a failed build: the reason, and what caused it. All
+ * paths are shown from the project folder.
+ */
+export function failureMessage(
+  error: unknown,
+  text = 'Build failed',
+  projectDir?: string,
+): Message {
   if (!(error instanceof Error)) {
     return { kind: 'error', text: `${text} with an unknown error` };
   }
+  const reason = `${text}: ${errorText(error, projectDir)}`;
   if (error instanceof ErrorWithDetails) {
     return {
       kind: 'error',
-      text: `${text}: ${error.message}`,
-      details: error.details,
+      text: reason,
+      details: error.details.map((d) => projectPaths(d, projectDir)),
     };
   }
   // A cause may carry only a code (fetch: ECONNREFUSED), or nothing at all
   const cause =
     error.cause instanceof Error
-      ? error.cause.message ||
+      ? errorText(error.cause, projectDir) ||
         ('code' in error.cause && typeof error.cause.code === 'string'
           ? error.cause.code
           : '')
       : '';
   return {
     kind: 'error',
-    text: `${text}: ${error.message}`,
+    text: reason,
     ...(cause === '' ? {} : { details: [`Caused by: ${cause}`] }),
   };
 }
@@ -134,7 +144,7 @@ export function createPlainReporter(
       log(summaryLine(result));
     },
     fail: (error) => {
-      show(failureMessage(error));
+      show(failureMessage(error, undefined, options.projectDir));
     },
   };
 }
