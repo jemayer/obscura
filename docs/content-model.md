@@ -69,6 +69,18 @@ You only need to add meaningful titles, locations, captions and tags.
 
 Use `npm run sidecar` to fill in missing fields interactively with terminal image previews, or edit the YAML files by hand. See the [Sidecar Editor guide](./sidecar-editor.md) for details.
 
+#### Renaming or deleting a photo
+
+A sidecar belongs to its photo by name, so rename or delete both together. If you rename only the photo, the build treats it as a new one and generates a sidecar without your texts; the title, caption and tags you wrote stay behind in the old file and are not on the site. The build and `npm run validate` warn about such files and carry on:
+
+```
+⚠ 1 sidecar in site/content/photos/usa/ has no photo of the same name:
+  - brooklyn-bridge.yaml
+  Photo renamed? Rename its old sidecar to match, replacing a newly generated one. Photo deleted? Delete the sidecar too.
+```
+
+If a gallery has sidecars but no photos at all, as in a fresh clone, the warning only says how many there are.
+
 ### Gallery Content (Optional)
 
 You can add a markdown file to include formatted text on gallery pages. No frontmatter is needed — titles and metadata come from `galleries.yaml`.

@@ -6,6 +6,7 @@ import {
   loadSiteConfigWithNotices,
 } from './config.js';
 import { galleryFolderWarnings } from './gallery-folders.js';
+import { orphanedSidecarWarnings } from './orphaned-sidecars.js';
 import { validateAllGalleryFormats } from './image-validation.js';
 import { loadGalleries } from './gallery.js';
 import { loadAllBlogPosts, loadAllPages } from './markdown.js';
@@ -19,7 +20,7 @@ import { loadTheme } from './theme.js';
 /**
  * Content validation — fast check without image processing.
  * Validates: config, theme existence, image formats, photo folders against
- * galleries.yaml, EXIF/sidecars, slug uniqueness, shortcode references.
+ * galleries.yaml, EXIF/sidecars, sidecars without a photo, slug uniqueness, shortcode references.
  * Returns whether the content is valid; warnings don't make it invalid.
  */
 export async function validateContent(
@@ -99,6 +100,9 @@ export async function validateContent(
       checkMissingFolders: !isDefaultGalleryConfig(galleryConfig),
     })),
   );
+
+  // -- 3c. Sidecars whose photo is gone (warn) --
+  warnings.push(...(await orphanedSidecarWarnings(photosDir, gallerySlugs)));
 
   // -- 4. Galleries (EXIF + sidecars + slug uniqueness) --
   let slugIndex: SlugIndex | undefined;

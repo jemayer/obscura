@@ -8,6 +8,7 @@ import {
   loadGalleryConfigWithWarnings,
 } from './config.js';
 import { galleryFolderWarnings } from './gallery-folders.js';
+import { orphanedSidecarWarnings } from './orphaned-sidecars.js';
 import { everyPhoto, listedValueWarning } from './hidden-photos.js';
 import { stage, type BuildEventSink } from './build-events.js';
 import { generateAllSidecars } from './sidecar.js';
@@ -150,6 +151,14 @@ export async function build(
   // -- 5. Generate sidecars for photos without them --
   await stage(emit, 'sidecars', async () => {
     await generateAllSidecars(photosDir, gallerySlugs);
+
+    // -- 5b. Sidecars whose photo is gone, e.g. renamed (warn) --
+    for (const message of await orphanedSidecarWarnings(
+      photosDir,
+      gallerySlugs,
+    )) {
+      emit({ type: 'message', message });
+    }
   });
 
   const { slugIndex, galleriesWithContent, galleryIndexContent } = await stage(

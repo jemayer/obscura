@@ -56,7 +56,7 @@ Obscura — building site…
 ✓ Built 42 pages, 28 photos in 210ms
 ```
 
-Other warnings (two tag spellings that share a URL, outdated photo addresses, image settings, photo folders that don't match `galleries.yaml`, a `listed` in a sidecar or `galleries.yaml` that isn't `true` or `false`) are rare and each needs fixing, so they are always shown in full. Every warning starts with `⚠`, says what to do on its second line, and is set apart by an empty line:
+Other warnings (two tag spellings that share a URL, outdated photo addresses, image settings, photo folders that don't match `galleries.yaml`, sidecars without a photo, a `listed` in a sidecar or `galleries.yaml` that isn't `true` or `false`) are rare and each needs fixing, so they are always shown in full. Every warning starts with `⚠`, says what to do on its second line, and is set apart by an empty line:
 
 ```
 ⚠ Tags "black & white" and "black-white" have the same URL and are shown on one page.
@@ -166,6 +166,7 @@ Fast content validation without image processing. Checks:
 - Theme exists and has a valid manifest
 - All image formats are supported
 - Photo folders and `galleries.yaml` line up (warns, like the build, about a folder without an entry, an entry without a folder, or names that differ only in case)
+- Every sidecar has its photo (warns, like the build, about those left behind by a renamed or deleted photo)
 - Photos are loadable; photos with missing EXIF data are listed, relative to the project
 - `listed` in sidecars and `galleries.yaml` is `true` or `false` (warns, like the build, about any other value: the photo or gallery stays listed)
 - Slug uniqueness holds

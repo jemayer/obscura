@@ -1,11 +1,11 @@
 ---
 # obscura-iuef
 title: Build does not warn about orphaned sidecars, contrary to ADR-011
-status: todo
+status: completed
 type: bug
 priority: normal
 created_at: 2026-09-26T16:00:18Z
-updated_at: 2026-12-28T15:54:46Z
+updated_at: 2026-12-28T17:21:53Z
 ---
 
 ADR-011 states:
@@ -54,13 +54,21 @@ structure.
 
 ## Todo
 
-- [ ] Detect `.yaml` files in a gallery directory with no corresponding image (excluding `index.md`, `.ref.yaml`, and any other non-sidecar YAML)
-- [ ] Warn once per orphan, naming the file and the image it expected
-- [ ] Never fail the build; a gallery of nothing but orphaned sidecars still builds
-- [ ] Tests: orphaned sidecar warns; renamed photo produces exactly one warning for the stale sidecar; a gallery with no images at all warns per sidecar and builds
-- [ ] `npm run typecheck && npm run lint && npm test`
-- [ ] Re-read ADR-011's consequences against the implemented behaviour and correct the ADR if the wording still overstates what the build does
-- [ ] Mention the warning in `docs/content-model.md` where sidecars are described
-- [ ] Commit
+- [x] Detect `.yaml` files in a gallery directory with no corresponding image (excluding `index.md`, `.ref.yaml`, and any other non-sidecar YAML)
+- [x] Warn once per orphan, naming the file and the image it expected
+- [x] Never fail the build; a gallery of nothing but orphaned sidecars still builds
+- [x] Tests: orphaned sidecar warns; renamed photo produces exactly one warning for the stale sidecar; a gallery with no images at all warns per sidecar and builds
+- [x] `npm run typecheck && npm run lint && npm test`
+- [x] Re-read ADR-011's consequences against the implemented behaviour and correct the ADR if the wording still overstates what the build does
+- [x] Mention the warning in `docs/content-model.md` where sidecars are described
+- [x] Commit
 
 **Docs:** when this is fixed, update "A Note on Photos and Git" in `docs/getting-started.md` and the addendum in ADR-011.
+
+## Summary of Changes
+
+- New `src/orphaned-sidecars.ts`, called by the build (step 5b) and by `npm run validate`. It returns `Message` objects like `galleryFolderWarnings`, not `ExifWarning`s: normal builds only sum those up in two lines, which would hide the file names.
+- One warning per gallery that lists the files, instead of one per sidecar. A gallery without any photos gets one line with the count, so a fresh clone with hundreds of sidecars stays readable. The files are named, not the expected image: its extension isn't known.
+- Files are compared by identity, not by name, so `PHOTO.jpg` with `photo.yaml` warns on Linux only, where the build really doesn't use it.
+- `.ref.yaml` is already skipped, for obscura-rzru.
+- Docs: content model (renaming or deleting a photo), getting started, CLI, error policy, ADR-011 addendum.

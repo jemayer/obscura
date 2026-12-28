@@ -95,6 +95,20 @@ describe('validateContent', () => {
     });
   });
 
+  it('warns about a sidecar without its photo, like the build', async () => {
+    const dir = await site();
+    await writeFile(
+      resolve(dir, 'site/content/photos/test-gallery/gone.yaml'),
+      'title: Gone\n',
+    );
+    const { valid, screen } = await run(dir);
+    expect(valid).toBe(true);
+    expect(screen).toContain(
+      '⚠ 1 sidecar in site/content/photos/test-gallery/ has no photo of the same name:',
+    );
+    expect(screen).toContain('  - gone.yaml');
+  });
+
   it('warns about a listed value it cannot read, like the build', async () => {
     const dir = await site();
     const sidecar = resolve(
