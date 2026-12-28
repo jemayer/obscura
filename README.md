@@ -1,114 +1,74 @@
 # Obscura
 
-**A static site generator built for photographers only.**
+**A static site generator built for photographers only.** *Less webpack, more f-stop.*
 
-*Less webpack, more f-stop.* Drop your photos into folders, write in Markdown, invoke `npm run build`, and get a fast, beautiful portfolio site you can host everywhere. Get back in the driver's seat!
+Put your photos into folders, run one command, and get a fast portfolio site with galleries, a lightbox and a blog. It's plain files: host them anywhere, and keep them for good.
 
-[Project Homepage](https://obscura.md)
+[![The Editorial theme: a light header with the title and menu, and a photo of the New York skyline across the full width with the site title set over it](docs/assets/editorial-01.jpg)](https://obscura.md/demo/editorial/)
 
-![Screenshot of the Obscura project homepage](/docs/assets/homepage-01.webp)
+| [![The Kiezkicker theme: a zine cover with a ransom-note title, a big masthead and the hero photo with a NEU! sticker](docs/assets/kiezkicker-01.jpg)](https://obscura.md/demo/kiezkicker/) | [![The Newspaper theme: a front page with a masthead, the hero photo as the lead story with headline and standfirst, and the galleries in a side column](docs/assets/newspaper-01.jpg)](https://obscura.md/demo/newspaper/) |
+|---|---|
 
-## Why Obscura?
+One site, three built-in themes. **Try them live:** [Editorial](https://obscura.md/demo/editorial/), quiet and magazine-like · [Kiezkicker](https://obscura.md/demo/kiezkicker/), a 90s fanzine · [Newspaper](https://obscura.md/demo/newspaper/), a classical broadsheet. Switching is one line in your config.
 
-Most static site generators are built for developers. Obscura is built for photographers. No plugins to install, no wild frontmatter gymnastics – you are not fighting that generic tool into doing what you need! The entire design, from the image pipeline to the content model, serves a single use case: **publishing your photography on the web.**
-
-Keep your photos in folders, organised by gallery. Obscura reads EXIF data from your images, generates responsive WebP variants at multiple breakpoints, builds a gallery with a full-screen lightbox viewer, and produces plain static files you can host anywhere.
-
-Your content lives in Markdown and YAML. Your site belongs to you.
-
-## The sidecar editor
-
-Your camera knows the shutter speed. It doesn't know where you were, what happened, or what the photo means. `npm run sidecar` is where you add that: a full-screen terminal editor that shows each photo with a preview, next to its title, location, caption and tags.
-
-- **See the photo while you write**: real previews in Ghostty, Kitty, iTerm2 and WezTerm, coloured blocks elsewhere.
-- **Saves as you go**, with undo.
-- **Suggests** the locations and tags you already use.
-- **Finds the work**: which galleries and photos are still incomplete, sorted by name, date or title.
-- **One command for a new batch**: `npm run sidecar -- --build` builds, lets you edit, and rebuilds.
-
-![Screenshot of the full-screen sidecar editor: photo list, preview, EXIF line and fields](/docs/assets/sidecar.webp)
-
-See the **[Sidecar Editor guide](docs/sidecar-editor.md)** for every key.
-
-## Features
-
-- **Automatic image processing** — resizes at configurable breakpoints, converts to WebP, generates thumbnails and `srcset` for responsive loading. Output is capped at a configurable longest side (`images.max_dimension`, default 2400px) so huge originals don't ship as huge WebPs. Powered by [sharp](https://sharp.pixelplumbing.com/).
-- **EXIF extraction** — camera, lens, date, GPS coordinates pulled straight from your files. No manual data entry required.
-- **Sidecar metadata** — auto-generated YAML sidecars hold titles, locations, captions and tags, edited in [the sidecar editor](#the-sidecar-editor).
-- **Photo shortcodes in blog posts** — embed any photo in a blog post with `{{< photo "gallery/shot" >}}`. Renders as a styled card with metadata. Cross-references link back from photos to the posts that feature them.
-- **Gallery browsing with lightbox** — [PhotoSwipe](https://photoswipe.com/)-powered full-screen viewer with keyboard and swipe navigation.
-- **Theming** — ships with three themes: `editorial`, a polished magazine look with automatic dark mode; `kiezkicker`, a 90s fanzine with tape, label-maker strips and a typewriter; and `newspaper`, a classical broadsheet with picture spreads. CSS custom properties make it easy to customise or build your own.
-- **Incremental builds** — processed images are cached. Only new or changed photos are re-processed on subsequent builds.
-- **Watch mode** — `npm run dev` rebuilds on every file change with a local preview server.
-- **Blog posts and pages** — A markdown blog with tags and RSS feed, plus simple pages for About, Contact, and anything else.
-- **Plain static output** — no JavaScript frameworks, no backend required. Deploy to GitHub Pages, Netlify, Cloudflare Pages, or your own server.
+More about the project: [obscura.md](https://obscura.md). A real site built with it: [coma.photography](https://coma.photography).
 
 ## Quick Start
 
-```bash
-git clone https://github.com/jemayer/obscura.git my-portfolio
-cd my-portfolio
-npm install
-npm run init    # scaffold example site
-npm run dev     # build and preview at localhost:3000
-npm run sidecar # add titles, places, captions and tags
-```
-
-Add your photos to `site/content/photos/<gallery>/`, declare galleries in `site/config/galleries.yaml`, and build. That's it!
-
-See the **[Getting Started guide](docs/getting-started.md)** for the full walkthrough.
-
-## Project Structure
-
-```
-my-portfolio/
-├── site/                  # YOUR content (created by npm run init)
-│   ├── config/            #   site.yaml, galleries.yaml
-│   ├── content/
-│   │   ├── photos/        #   Photo galleries (images + sidecar YAML)
-│   │   ├── posts/         #   Blog posts (Markdown)
-│   │   └── pages/         #   Static pages (About, Contact, etc.)
-│   └── themes/            #   Custom theme overrides
-├── themes/                # Built-in themes: editorial (default), kiezkicker, newspaper
-├── src/                   # Obscura engine (TypeScript)
-├── dist/                  # Generated site output (gitignored)
-└── docs/                  # Documentation
-```
-
-Everything under `site/` is yours. Everything else is Obscura's engine — pull updates without touching your content.
-
-## I lost my local setup
-
-If your local Obscura project is gone but your site is still live, you can rebuild a working project straight from the deployed URL:
+You need [Node.js](https://nodejs.org/) 22 or later, [Git](https://git-scm.com/) and a terminal.
 
 ```bash
 git clone https://github.com/jemayer/obscura.git my-portfolio
 cd my-portfolio
 npm install
-npm run recover -- https://your-site.example
-npm run build
+npm run init    # create your site, with example photos and posts
+npm run dev     # build it and preview it at http://localhost:3000
 ```
 
-`recover` reconstructs `site/config/site.yaml`, `site/config/galleries.yaml`, every photo's sidecar YAML, blog posts, and pages, and downloads the largest available image variant for each photo. It writes `recovery-report.md` next to `site/` listing anything that couldn't be fully recovered (e.g. GPS coordinates and other EXIF that isn't published).
+Then make it yours: put your photos into `site/content/photos/<gallery>/` and add the gallery to `site/config/galleries.yaml`. The **[Getting Started guide](docs/getting-started.md)** walks you through it, up to the finished site.
 
-Recovery requires the upstream site to have been built by Obscura — it identifies sites via the `<meta name="generator">` tag every Obscura theme emits. Older builds without `data-theme` / `data-version` attributes are recovered with sensible defaults (theme `editorial`, current Obscura version), with the assumptions noted in the report.
+Everything below `site/` is yours. Updating Obscura doesn't touch it.
+
+## Why Obscura?
+
+Most static site generators are built for developers, and you have to talk them into showing photos. Obscura does one thing: **publishing your photography on the web.** There are no plugins to choose and no templates to write before the first photo is online.
+
+- **Your folders are your galleries.** Your texts are plain Markdown and YAML files. No database, no account, no lock-in.
+- **Your camera's data, already filled in.** Date, camera, lens and exposure are read from your files; you can correct everything.
+- **Sharp on every screen, fast on every connection.** Each photo is prepared in several sizes, and visitors only load the one they need. Your originals are never published.
+- **Photos and stories belong together.** Put any photo into a blog post with one line; the photo's page links back to the post.
+- **Browse by place and topic.** Every tag and location of your photos gets its own page, across all galleries.
+- **Quick to work with.** Only new and changed photos are processed again, and the preview rebuilds as you edit.
+
+## The Sidecar Editor
+
+Your camera knows the shutter speed. It doesn't know where you were, what happened, or what the photo means. `npm run sidecar` is where you add that: a full-screen terminal editor that shows each photo next to its title, location, caption and tags.
+
+![The full-screen sidecar editor: photo list, preview, EXIF line and fields](docs/assets/sidecar.webp)
+
+It saves as you go, with undo, suggests the locations and tags you already use, and finds the photos that still miss something. Real photo previews work in Ghostty, Kitty, iTerm2 and WezTerm; other terminals show coloured blocks. The **[Sidecar Editor guide](docs/sidecar-editor.md)** explains every key.
+
+## Lost Your Local Files?
+
+If your site is still online, clone and install Obscura as above, skip `init`, and run `npm run recover -- https://your-site.example`. It rebuilds an editable project from the live site: galleries, texts, photo details, and the largest published version of each photo. [How recovery works, and what it can't bring back](docs/cli.md#npm-run-recover----url-target-dir---force).
 
 ## Documentation
 
-- **[Getting Started](docs/getting-started.md)** — install, first build, adding photos
-- **[Content Model](docs/content-model.md)** — photos, galleries, posts, pages
-- **[Theming](docs/theming.md)** — customising the look of your site
-- **[Deployment](docs/deployment.md)** — GitHub Pages, Netlify, Cloudflare Pages, rsync
+- **[Getting Started](docs/getting-started.md)** — install, first build, your own photos, updating
+- **[Content Model](docs/content-model.md)** — photos, galleries, posts, pages, and all settings
+- **[Sidecar Editor](docs/sidecar-editor.md)** — titles, locations, captions and tags in the terminal
+- **[Theming](docs/theming.md)** — the built-in themes, changing them, writing your own
+- **[Deployment](docs/deployment.md)** — your own server, GitHub Pages, Netlify, Cloudflare Pages
 - **[CLI Reference](docs/cli.md)** — all commands and flags
-- **[Sidecar Editor](docs/sidecar-editor.md)** — the terminal editor for titles, locations, captions and tags: screen, keys, previews
-- **[Product Requirements](docs/product/PRD.md)** — what Obscura is for, its design principles and what it leaves out
+- **[Product Requirements](docs/product/PRD.md)** — what Obscura is for, and what it deliberately leaves out
+- **[Changelog](CHANGELOG.md)** — what's new, and what to do when you update
 
 ## Contributing
 
-Contributions are welcome! See **[CONTRIBUTING.md](CONTRIBUTING.md)** for setup, checks, and conventions.
+Questions, bugs and ideas are welcome in the [issues](https://github.com/jemayer/obscura/issues), and so are pull requests: see **[CONTRIBUTING.md](CONTRIBUTING.md)**. Built something with Obscura? Show us!
 
 ## License
 
 [MIT](LICENSE)
 
-The example photos in `examples/` are not part of the MIT License: they are © Jens Comiotto-Mayer, all rights reserved. Replace them with your own before you publish. See [PHOTOS-LICENSE.md](examples/default-site/PHOTOS-LICENSE.md).
+The example photos in `examples/` and the photos in the screenshots are not part of the MIT License: they are © Jens Comiotto-Mayer, all rights reserved. Replace the example photos with your own before you publish. See [PHOTOS-LICENSE.md](examples/default-site/PHOTOS-LICENSE.md).

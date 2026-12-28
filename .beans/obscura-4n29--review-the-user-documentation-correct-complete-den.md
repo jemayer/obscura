@@ -5,7 +5,7 @@ status: in-progress
 type: task
 priority: normal
 created_at: 2026-12-28T15:33:43Z
-updated_at: 2026-12-28T15:54:46Z
+updated_at: 2026-12-28T16:13:44Z
 ---
 
 Analysis first, no doc changes. Findings go into this ticket; the maintainer then picks what to do, split into a few PRs (factual errors first).
@@ -64,7 +64,7 @@ ADRs: no decision seems to be missing. ADR-011 is contradicted by the code (A3).
 - [ ] **C2 (2)** Unlisted/hidden: explained in full in the content model, again in its Gallery Configuration, the PRD, the sidecar guide and `cli.md`. Keep the table, link from the rest.
 - [ ] **C3 (2)** "`site/` is yours, updates don't touch it": five times in Getting Started alone, plus README. Project tree in both README and Getting Started.
 - [ ] **C4 (2)** PRD repeats the content model (sidecar template, shortcodes, galleries), the CLI list, the error table and CONTRIBUTING's testing rules. Shorten only under the rule "Agents read these docs too" below: replace what another doc says in full by a link, keep what only the PRD says.
-- [ ] **C5 (2)** Recovery: README explains details that `cli.md` has too. Two sentences and a link are enough.
+- [x] **C5 (2)** Recovery: README explains details that `cli.md` has too. Two sentences and a link are enough.
 - [ ] **C6 (3)** CONTRIBUTING, Build Output: each example appears in the table and again below. Only the double example may go; the kinds, their format and when to use them stay.
 - [ ] **C7 (3)** Copying a theme is explained in the theming guide and in two theme READMEs; `images:` appears three times in the content model.
 
@@ -92,17 +92,17 @@ ADRs: no decision seems to be missing. ADR-011 is contradicted by the code (A3).
 
 ### G. Screenshots
 
-- [ ] **G1 (1)** All three theme screenshots (20 and 21 December) show the old example site with one gallery; Newspaper's even shows the typo "Adjiust". A new user gets a different hero photo and two galleries.
+- [x] **G1 (1)** All three theme screenshots (20 and 21 December) show the old example site with one gallery; Newspaper's even shows the typo "Adjiust". A new user gets a different hero photo and two galleries.
 - Sidecar editor: current (28 December, keys and fields match the code).
-- [ ] **G2 (3)** Project homepage: headline and menu still match the live page; not compared pixel by pixel. See H1.
+- [x] **G2 (3)** Project homepage: headline and menu still match the live page; not compared pixel by pixel. See H1.
 
 ### H. README
 
-- [ ] **H1 (1)** Lead with sites Obscura makes: the three themes side by side, linked to the live demos `obscura.md/demo/editorial/`, `/kiezkicker/`, `/newspaper/`. They run 0.5.0, and no doc links them. The current hero shows the project homepage, which isn't an Obscura site.
-- [ ] **H2 (1)** Quick Start right after that, with "Node.js 22 or later" (missing today).
-- [ ] **H3 (2)** Features: ten long bullets, some technical (`srcset`, `images.max_dimension`). Six short ones about what the photographer gets.
-- [ ] **H4 (2)** Drop the project tree, shorten recovery (C3, C5). Link coma.photography as a real site.
-- [ ] **H5 (3)** Tone: "wild frontmatter gymnastics", "Get back in the driver's seat!" next to matter-of-fact docs. Keep "Less webpack, more f-stop".
+- [x] **H1 (1)** Lead with sites Obscura makes: the three themes side by side, linked to the live demos `obscura.md/demo/editorial/`, `/kiezkicker/`, `/newspaper/`. They run 0.5.0, and no doc links them. The current hero shows the project homepage, which isn't an Obscura site.
+- [x] **H2 (1)** Quick Start right after that, with "Node.js 22 or later" (missing today).
+- [x] **H3 (2)** Features: ten long bullets, some technical (`srcset`, `images.max_dimension`). Six short ones about what the photographer gets.
+- [x] **H4 (2)** Drop the project tree, shorten recovery (C3, C5). Link coma.photography as a real site.
+- [x] **H5 (3)** Tone: "wild frontmatter gymnastics", "Get back in the driver's seat!" next to matter-of-fact docs. Keep "Less webpack, more f-stop".
 
 ### I. Example site
 
@@ -112,7 +112,7 @@ ADRs: no decision seems to be missing. ADR-011 is contradicted by the code (A3).
 ### J. Links, wording, GitHub
 
 - Internal links, anchors and external links: all fine. One relative link in an example post works on the site, not on GitHub; leave it.
-- [ ] **J1 (3)** README link texts and alt texts are fine; Newspaper's README has a weaker alt text than the theming guide.
+- [x] **J1 (3)** README link texts and alt texts are fine; Newspaper's README has a weaker alt text than the theming guide.
 - [ ] **J2 (2)** GitHub: website and topics empty, no social preview, no issue templates (bug, theme or site question).
 - [ ] **J3 (3)** `docs/superpowers/` (37 plans and specs) sits between the user docs. Suggestion: leave it, and add `docs/README.md` as an index of the user docs.
 
@@ -150,3 +150,11 @@ Only in the PRD, so it stays (or gets a new home first): vision, target user, go
 ## Done: facts (2026-12-28)
 
 A1-A13, B1, B2 (as a known limitation), B10 and I1. The docs describe today's behaviour; the fixes in obscura-iuef, obscura-211s, obscura-xrzq, obscura-72c6 and obscura-fl96 have to update them again. Systems: used on macOS, CachyOS and Omarchy; Windows untested. The gh-pages command was tested against a local repository, the Actions workflow only for valid YAML.
+
+## Done: README and screenshots (2026-12-28)
+
+H1-H5, G1, G2 (homepage screenshot removed), C5, J1. Open from this part: J2 (website, topics, social preview, issue templates), which needs the maintainer's OK.
+
+**Removed from the README, and where it is now:** project tree: `docs/getting-started.md`, "Project Structure". `images.max_dimension`, breakpoints, WebP: `docs/content-model.md`, "Image Sizing". Recovery details, generator tag, fallbacks: `docs/cli.md`, `recover`. sharp and PhotoSwipe: PRD, "Tech Stack". Shortcode syntax: `docs/content-model.md`, "Photo Shortcode".
+
+**Taking the theme screenshots again:** example site from `npm run init`, light mode, 1440x1000, homepage of each theme, JPEG quality 85. Editorial's title fades in, so wait about a second.
