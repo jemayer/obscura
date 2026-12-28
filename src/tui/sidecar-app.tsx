@@ -23,7 +23,7 @@ import {
 } from '../terminal/capabilities.js';
 import { KITTY_DELETE_ALL } from '../terminal/image.js';
 import type { GalleryEntry } from '../types.js';
-import type { GalleryToggle } from '../config-edit.js';
+import { galleryToggledText, type GalleryToggle } from '../config-edit.js';
 import type { Navigate } from './field-types.js';
 import {
   FILTER_LABELS,
@@ -203,20 +203,13 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
       if (!entry) return;
       const listed = !entry.listed;
       try {
-        const backup = await galleryToggle.setListed(slug, listed);
+        const result = await galleryToggle.setListed(slug, listed);
         const next = galleriesRef.current.map((g) =>
           g.slug === slug ? { ...g, listed } : g,
         );
         galleriesRef.current = next;
         setGalleryList(next);
-        const done = listed
-          ? `Listed ${entry.title} again.`
-          : `Unlisted ${entry.title}: no longer on the gallery overview.`;
-        setPickerStatus(
-          backup
-            ? `${done}\nOriginal galleries.yaml backed up to site/config/.backups/`
-            : done,
-        );
+        setPickerStatus(galleryToggledText(entry.title, listed, result));
       } catch (error: unknown) {
         setPickerStatus(
           `Could not change galleries.yaml:\n${error instanceof Error ? error.message : String(error)}`,

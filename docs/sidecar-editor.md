@@ -94,7 +94,7 @@ Original galleries.yaml backed up to site/config/.backups/
 ```
 
 - The change is written to `site/config/galleries.yaml` at once: `listed: false` to unlist, the key removed to list again. Comments, order and the other settings in the file stay as they are. Press **h** again to undo.
-- Before the first change in a session, the editor copies `galleries.yaml` to `site/config/.backups/`; the 7 newest copies are kept. See [Protecting your configuration](content-model.md#protecting-your-configuration).
+- Before the first change in a session, the editor copies `galleries.yaml` to `site/config/.backups/`; the 7 newest copies are kept. If older ones can't be deleted, the editor says so and saves the change anyway; if the copy itself fails, nothing is changed. See [Protecting your configuration](content-model.md#protecting-your-configuration).
 - `allow_config_edits: false` in `site.yaml` turns this off: the markers still show, but **h** only says why. The same happens when `galleries.yaml` has no `galleries:` list.
 - A `listed` in `galleries.yaml` that isn't `true` or `false` (say `listed: 0`) counts as listed, and the editor warns about it when it starts, as the build does. **h** on that gallery writes a correct `listed: false`.
 - With `--build`, unlisting or listing a gallery counts as a change, so the site is rebuilt afterwards.
@@ -258,7 +258,7 @@ On a terminal smaller than 80×24, with `TERM=dumb`, or with `--plain`, the edit
 └
 ```
 
-It starts by asking which gallery (unless there's only one or you named it with `--gallery`) and which photos to edit, with counts (`Missing caption (9)`); `--filter` with anything but `all` skips that question. Each change is saved right away. The location prompt suggests existing locations and offers what you typed as the first choice; the tag prompt lets you pick existing tags and then add new ones, comma-separated. **Hide photo** (or **Show photo** for a hidden one) saves at once. In the gallery question, unlisted galleries are marked `⊘ unlisted`, and **Hide or show a gallery…** at the end unlists or lists one, as **h** does in the full-screen editor.
+It starts by asking which gallery (unless there's only one or you named it with `--gallery`) and which photos to edit, with counts (`Missing caption (9)`); `--filter` with anything but `all` skips that question. Each change is saved right away. The location prompt suggests existing locations and offers what you typed as the first choice; the tag prompt lets you pick existing tags and then add new ones, comma-separated. **Hide photo** (or **Show photo** for a hidden one) saves at once. In the gallery question, unlisted galleries are marked `⊘ unlisted`, and **Hide or show a gallery…** at the end unlists or lists one, as **h** does in the full-screen editor. When that isn't possible (`allow_config_edits: false`, or no `galleries:` list), it is marked `not available`, and choosing it says why.
 
 ## Options
 

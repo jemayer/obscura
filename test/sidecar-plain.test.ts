@@ -175,7 +175,8 @@ describe('gallery questions (obscura-qtes)', () => {
   ]);
   const toggle = (blocked?: string): GalleryToggle => ({
     blocked,
-    setListed: () => Promise.resolve(false),
+    setListed: () =>
+      Promise.resolve({ backedUp: false, oldBackupsLeft: false }),
   });
 
   it('marks unlisted galleries in the hint', () => {
@@ -191,15 +192,22 @@ describe('gallery questions (obscura-qtes)', () => {
     });
   });
 
-  it('offers the toggle last, only when it may be used', () => {
+  it('offers the toggle last, marked when it may not be used', () => {
     expect(
       galleryQuestionOptions(GALLERIES, COUNTS, 55, toggle()).at(-1),
     ).toEqual({ value: '#toggle', label: 'Hide or show a gallery…' });
-    for (const t of [undefined, toggle('off')]) {
-      expect(
-        galleryQuestionOptions(GALLERIES, COUNTS, 55, t).map((o) => o.value),
-      ).not.toContain('#toggle');
-    }
+    expect(
+      galleryQuestionOptions(GALLERIES, COUNTS, 55, toggle('off')).at(-1),
+    ).toEqual({
+      value: '#toggle',
+      label: 'Hide or show a gallery…',
+      hint: 'not available',
+    });
+    expect(
+      galleryQuestionOptions(GALLERIES, COUNTS, 55, undefined).map(
+        (o) => o.value,
+      ),
+    ).not.toContain('#toggle');
   });
 
   it('says listed or unlisted in the toggle question', () => {

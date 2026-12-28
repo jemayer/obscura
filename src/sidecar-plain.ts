@@ -42,7 +42,7 @@ import {
   LICENSE_LABELS,
   type GalleryEntry,
 } from './types.js';
-import type { GalleryToggle } from './config-edit.js';
+import { galleryToggledText, type GalleryToggle } from './config-edit.js';
 
 /**
  * Step-by-step sidecar editor for small or basic terminals and `--plain`:
@@ -211,7 +211,8 @@ function photos(n: number): string {
 
 /**
  * The gallery question: each gallery (unlisted ones marked), all galleries,
- * and, when the toggle may be used, "Hide or show a gallery…" (obscura-qtes).
+ * and "Hide or show a gallery…" (obscura-qtes). That one stays when changes
+ * are blocked, so that choosing it can say why, as h does (obscura-voyc).
  */
 export function galleryQuestionOptions(
   galleries: readonly GalleryEntry[],
@@ -229,8 +230,14 @@ export function galleryQuestionOptions(
       };
     }),
     { value: '*', label: 'All galleries', hint: photos(total) },
-    ...(toggle && toggle.blocked === undefined
-      ? [{ value: '#toggle', label: 'Hide or show a gallery…' }]
+    ...(toggle
+      ? [
+          {
+            value: '#toggle',
+            label: 'Hide or show a gallery…',
+            ...(toggle.blocked === undefined ? {} : { hint: 'not available' }),
+          },
+        ]
       : []),
   ];
 }
@@ -296,6 +303,10 @@ export async function runPlainEditor(
           return result(false);
         }
         if (picked === '#toggle' && toggle) {
+          if (toggle.blocked !== undefined) {
+            p.log.warn(toggle.blocked);
+            continue;
+          }
           const which = await p.select({
             message: 'Hide or show which gallery?',
             options: toggleQuestionOptions(galleryList, counts),
@@ -305,18 +316,11 @@ export async function runPlainEditor(
           if (!entry) continue;
           const listed = !entry.listed;
           try {
-            const backup = await toggle.setListed(entry.slug, listed);
+            const toggled = await toggle.setListed(entry.slug, listed);
             galleryList = galleryList.map((g) =>
               g.slug === entry.slug ? { ...g, listed } : g,
             );
-            const done = listed
-              ? `Listed ${entry.title} again.`
-              : `Unlisted ${entry.title}: no longer on the gallery overview.`;
-            p.log.success(
-              backup
-                ? `${done}\nOriginal galleries.yaml backed up to site/config/.backups/`
-                : done,
-            );
+            p.log.success(galleryToggledText(entry.title, listed, toggled));
           } catch (error: unknown) {
             p.log.error(
               `Could not change galleries.yaml:\n${error instanceof Error ? error.message : String(error)}`,
@@ -532,6 +536,11 @@ export async function runPlainEditor(
   }
 
   const changed = hasNetChanges(state);
-  p.outro(changed ? 'Done. Your changes are saved.' : 'Done. Nothing changed.');
-  return result(changed, [...failures.values()]);
+  const ended = result(changed, [...failures.values()]);
+  p.outro(
+    changed || (ended.galleries ?? []).length > 0
+      ? 'Done. Your changes are saved.'
+      : 'Done. Nothing changed.',
+  );
+  return ended;
 }

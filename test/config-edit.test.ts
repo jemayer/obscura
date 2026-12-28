@@ -7,16 +7,16 @@ import {
   rm,
   writeFile,
 } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { parse } from 'yaml';
 import {
   allowConfigEditsWarning,
-  backupConfigFile,
   BACKUP_KEEP,
   createGalleryToggle,
+  galleryToggledText,
+  type GalleryToggle,
   parseAllowConfigEdits,
-  setGalleryListed,
 } from '../src/config-edit.js';
 import { loadSiteConfigWithNotices } from '../src/config.js';
 import { renderMessage } from '../src/messages.js';
@@ -154,10 +154,23 @@ function entry(text: string, slug: string): GalleryItem {
   return found;
 }
 
-describe('setGalleryListed', () => {
+/** One change through the guarded toggle, the only way to write there. */
+async function setListed(
+  galleriesPath: string,
+  slug: string,
+  listed: boolean,
+): Promise<void> {
+  await createGalleryToggle({
+    projectDir: resolve(dirname(galleriesPath), '..', '..'),
+    setting: 'on',
+    hasGalleryList: true,
+  }).setListed(slug, listed);
+}
+
+describe('setListed', () => {
   it('unlists one gallery and keeps comments and other keys', async () => {
     const { path } = await galleriesProject();
-    await setGalleryListed(path, 'street', false);
+    await setListed(path, 'street', false);
     const text = await readFile(path, 'utf8');
     expect(entry(text, 'street').listed).toBe(false);
     expect(entry(text, 'street').layout).toBe('grid');
@@ -168,8 +181,8 @@ describe('setGalleryListed', () => {
 
   it('leaves the file byte for byte as it was after unlist and list', async () => {
     const { path } = await galleriesProject();
-    await setGalleryListed(path, 'street', false);
-    await setGalleryListed(path, 'street', true);
+    await setListed(path, 'street', false);
+    await setListed(path, 'street', true);
     expect(await readFile(path, 'utf8')).toBe(GALLERIES);
   });
 
@@ -177,9 +190,9 @@ describe('setGalleryListed', () => {
     const { path } = await galleriesProject(
       'galleries:\n  - slug: street\n    title: Street\n    listed: 0\n',
     );
-    await setGalleryListed(path, 'street', false);
+    await setListed(path, 'street', false);
     expect(entry(await readFile(path, 'utf8'), 'street').listed).toBe(false);
-    await setGalleryListed(path, 'street', true);
+    await setListed(path, 'street', true);
     expect(entry(await readFile(path, 'utf8'), 'street')).not.toHaveProperty(
       'listed',
     );
@@ -189,7 +202,7 @@ describe('setGalleryListed', () => {
     const { path } = await galleriesProject(
       'galleries:\n  - slug: street\n    title: A\n  - slug: street\n    title: B\n',
     );
-    await setGalleryListed(path, 'street', false);
+    await setListed(path, 'street', false);
     const doc = parse(await readFile(path, 'utf8')) as {
       galleries: GalleryItem[];
     };
@@ -201,39 +214,47 @@ describe('setGalleryListed', () => {
     const { path } = await galleriesProject(
       'galleries:\n  - slug: street\n    title: Street\n    listed: false\n',
     );
-    await setGalleryListed(path, 'street', false);
+    await setListed(path, 'street', false);
     expect(entry(await readFile(path, 'utf8'), 'street').listed).toBe(false);
   });
 
   it('rejects a file without a galleries list', async () => {
     const { path } = await galleriesProject('# nothing\n');
-    await expect(setGalleryListed(path, 'street', false)).rejects.toThrow(
+    await expect(setListed(path, 'street', false)).rejects.toThrow(
       'galleries.yaml has no galleries list',
     );
   });
 
   it('rejects an unknown slug', async () => {
     const { path } = await galleriesProject();
-    await expect(setGalleryListed(path, 'nope', false)).rejects.toThrow(
+    await expect(setListed(path, 'nope', false)).rejects.toThrow(
       'no gallery "nope" in galleries.yaml',
     );
   });
 });
 
-describe('backupConfigFile', () => {
-  const NOW = new Date(2026, 11, 28, 16, 30, 12);
+describe('backups of galleries.yaml', () => {
+  const toggleIn = (projectDir: string): GalleryToggle =>
+    createGalleryToggle({
+      projectDir,
+      setting: 'on',
+      hasGalleryList: true,
+      now: () => new Date(2026, 11, 28, 16, 30, 12),
+    });
 
   it('copies the file into .backups with a local time stamp', async () => {
-    const { dir, path } = await galleriesProject();
-    const backup = await backupConfigFile(path, NOW);
-    expect(backup).toBe(
-      resolve(dir, 'site/config/.backups/galleries-20261228-163012.yaml'),
-    );
-    expect(await readFile(backup, 'utf8')).toBe(GALLERIES);
+    const { dir } = await galleriesProject();
+    await toggleIn(dir).setListed('street', false);
+    expect(
+      await readFile(
+        resolve(dir, 'site/config/.backups/galleries-20261228-163012.yaml'),
+        'utf8',
+      ),
+    ).toBe(GALLERIES);
   });
 
   it(`keeps the newest ${String(BACKUP_KEEP)} and touches nothing else`, async () => {
-    const { dir, path } = await galleriesProject();
+    const { dir } = await galleriesProject();
     const backups = resolve(dir, 'site/config/.backups');
     await mkdir(backups);
     for (let day = 1; day <= 8; day++) {
@@ -247,7 +268,10 @@ describe('backupConfigFile', () => {
     }
     await writeFile(resolve(backups, 'notes.txt'), 'mine');
     await writeFile(resolve(backups, 'site-20261201-000000.yaml'), 'site');
-    await backupConfigFile(path, NOW);
+    expect(await toggleIn(dir).setListed('street', false)).toEqual({
+      backedUp: true,
+      oldBackupsLeft: false,
+    });
     const names = (await readdir(backups)).sort();
     expect(names.filter((n) => n.startsWith('galleries-'))).toEqual([
       'galleries-20261203-000000.yaml',
@@ -260,6 +284,60 @@ describe('backupConfigFile', () => {
     ]);
     expect(names).toContain('notes.txt');
     expect(names).toContain('site-20261201-000000.yaml');
+  });
+
+  it('changes the file even if an old backup cannot be deleted', async () => {
+    const { dir, path } = await galleriesProject();
+    const backups = resolve(dir, 'site/config/.backups');
+    await mkdir(backups);
+    // A folder under a backup's name: deleting it as a file fails.
+    await mkdir(resolve(backups, 'galleries-20261201-000000.yaml'));
+    for (let day = 2; day <= 9; day++) {
+      await writeFile(
+        resolve(backups, `galleries-2026120${String(day)}-000000.yaml`),
+        'old',
+      );
+    }
+    const toggle = toggleIn(dir);
+    expect(await toggle.setListed('street', false)).toEqual({
+      backedUp: true,
+      oldBackupsLeft: true,
+    });
+    expect(entry(await readFile(path, 'utf8'), 'street').listed).toBe(false);
+    // The others beyond the newest seven are gone all the same.
+    const names = await readdir(backups);
+    expect(names).toHaveLength(BACKUP_KEEP + 1);
+    expect(names).not.toContain('galleries-20261202-000000.yaml');
+    // Said once: the next change makes no backup.
+    expect(await toggle.setListed('street', true)).toEqual({
+      backedUp: false,
+      oldBackupsLeft: false,
+    });
+  });
+});
+
+describe('galleryToggledText', () => {
+  it('says what changed, and about the backup when one was made', () => {
+    const none = { backedUp: false, oldBackupsLeft: false };
+    expect(galleryToggledText('Street', true, none)).toBe(
+      'Listed Street again.',
+    );
+    expect(
+      galleryToggledText('Street', false, { ...none, backedUp: true }),
+    ).toBe(
+      'Unlisted Street: no longer on the gallery overview.\n' +
+        'Original galleries.yaml backed up to site/config/.backups/',
+    );
+    expect(
+      galleryToggledText('Street', false, {
+        backedUp: true,
+        oldBackupsLeft: true,
+      }),
+    ).toBe(
+      'Unlisted Street: no longer on the gallery overview.\n' +
+        'Original galleries.yaml backed up to site/config/.backups/\n' +
+        'Older backups there could not be deleted.',
+    );
   });
 });
 
@@ -278,8 +356,8 @@ describe('createGalleryToggle', () => {
       now: () => new Date(2026, 11, 28, 16, 30, 12),
     });
     expect(toggle.blocked).toBeUndefined();
-    expect(await toggle.setListed('street', false)).toBe(true);
-    expect(await toggle.setListed('street', true)).toBe(false);
+    expect((await toggle.setListed('street', false)).backedUp).toBe(true);
+    expect((await toggle.setListed('street', true)).backedUp).toBe(false);
     expect(await readdir(resolve(dir, 'site/config/.backups'))).toEqual([
       'galleries-20261228-163012.yaml',
     ]);
@@ -337,19 +415,19 @@ describe('createGalleryToggle', () => {
   });
 });
 
-describe('setGalleryListed keeps every other byte (review finding)', () => {
+describe('setListed keeps every other byte (review finding)', () => {
   const roundTrip = async (yaml: string, slug: string): Promise<string> => {
     const { path } = await galleriesProject(yaml);
-    await setGalleryListed(path, slug, false);
+    await setListed(path, slug, false);
     const unlisted = await readFile(path, 'utf8');
     expect(entry(unlisted, slug).listed).toBe(false);
-    await setGalleryListed(path, slug, true);
+    await setListed(path, slug, true);
     return unlisted;
   };
   const after = async (yaml: string, slug: string): Promise<string> => {
     const { path } = await galleriesProject(yaml);
-    await setGalleryListed(path, slug, false);
-    await setGalleryListed(path, slug, true);
+    await setListed(path, slug, false);
+    await setListed(path, slug, true);
     return readFile(path, 'utf8');
   };
 
@@ -396,11 +474,11 @@ describe('setGalleryListed keeps every other byte (review finding)', () => {
   it('replaces an empty or unreadable value in place', async () => {
     const empty = 'galleries:\n  - slug: a\n    listed:\n    title: A\n';
     const { path } = await galleriesProject(empty);
-    await setGalleryListed(path, 'a', false);
+    await setListed(path, 'a', false);
     expect(await readFile(path, 'utf8')).toBe(
       'galleries:\n  - slug: a\n    listed: false\n    title: A\n',
     );
-    await setGalleryListed(path, 'a', true);
+    await setListed(path, 'a', true);
     expect(await readFile(path, 'utf8')).toBe(
       'galleries:\n  - slug: a\n    title: A\n',
     );
@@ -409,7 +487,7 @@ describe('setGalleryListed keeps every other byte (review finding)', () => {
   it('removes listed when it is the first key of the entry', async () => {
     const yaml = 'galleries:\n  - listed: false\n    slug: a\n    title: A\n';
     const { path } = await galleriesProject(yaml);
-    await setGalleryListed(path, 'a', true);
+    await setListed(path, 'a', true);
     expect(await readFile(path, 'utf8')).toBe(
       'galleries:\n  - slug: a\n    title: A\n',
     );
