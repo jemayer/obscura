@@ -79,10 +79,8 @@ function sectionWarnings(pages: readonly Named[]): Message[] {
           }
         : {
             kind: 'warning',
-            text: `${same}.`,
-            details: [
-              `Rename the page: it isn't on the site as soon as ${when}.`,
-            ],
+            text: `${same} and is replaced by it as soon as ${when}.`,
+            details: ['Rename the page.'],
           },
     ];
   });

@@ -78,8 +78,8 @@ describe('pages named like a section', () => {
     ['locations', 'location overview', 'a photo has a location'],
   ])('%s.md is replaced by the overview', (name, overview, when) => {
     expect(warnings([], [name])).toEqual([
-      `⚠ Page site/content/pages/${name}.md has the same address as the ${overview} (/${name}/).\n` +
-        `  Rename the page: it isn't on the site as soon as ${when}.`,
+      `⚠ Page site/content/pages/${name}.md has the same address as the ${overview} (/${name}/) and is replaced by it as soon as ${when}.\n` +
+        '  Rename the page.',
     ]);
   });
 
