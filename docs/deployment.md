@@ -56,7 +56,7 @@ To redeploy after changes, repeat step 2.
 
 ### GitHub Actions (Requires Photos in CI)
 
-If you want fully automated deploys on every push, `site/` must be committed and the CI runner needs access to your photos. This requires extra setup: a sync step from cloud storage, or Git LFS. For LFS, also remove the photo patterns (`site/content/photos/**/*.jpg` and so on) from `.gitignore`; otherwise the photos are never committed.
+If you want fully automated deploys on every push, `site/` must be committed and the CI runner needs access to your photos. This requires extra setup: a sync step from cloud storage, or Git LFS. For LFS, also remove the photo patterns (the lines starting with `site/content/photos/`) from `.gitignore`; otherwise the photos are never committed.
 
 If you have that set up, create `.github/workflows/deploy.yml`:
 
