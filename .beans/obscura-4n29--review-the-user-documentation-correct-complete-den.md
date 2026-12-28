@@ -5,7 +5,7 @@ status: in-progress
 type: task
 priority: normal
 created_at: 2026-12-28T15:33:43Z
-updated_at: 2026-12-28T16:19:48Z
+updated_at: 2026-12-28T16:24:22Z
 ---
 
 Analysis first, no doc changes. Findings go into this ticket; the maintainer then picks what to do, split into a few PRs (factual errors first).
@@ -160,3 +160,5 @@ H1-H5, G1, G2 (homepage screenshot removed), C5, J1. Open from this part: J2 (we
 **Taking the theme screenshots again:** example site from `npm run init`, light mode, 1440x1000, homepage of each theme, JPEG quality 85. Editorial's title fades in, so wait about a second.
 
 **Checked again (2026-12-28):** every technical detail removed from the README was searched for in the other docs. Two were lost (link to sharp, "no JavaScript frameworks") and are back in the README's "Under the hood". Only in the README and PRD, so mind this when shortening the PRD (C4): sharp and PhotoSwipe as the tools used, keyboard and swipe navigation.
+
+**GitHub page (J2), 2026-12-28:** website and topics are set. Open: social preview image (upload by hand), issue templates.
