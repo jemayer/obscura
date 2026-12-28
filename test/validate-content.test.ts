@@ -251,6 +251,26 @@ describe('validateContent', () => {
     });
   });
 
+  it.each([
+    ['pages', 'pages/about.md'],
+    ['pages', 'pages/index.md'],
+    ['gallery texts', 'photos/index.md'],
+    ['gallery texts', 'photos/test-gallery/index.md'],
+  ])('fails %s for an unknown photo in %s', async (label, path) => {
+    const dir = await site();
+    const file = resolve(dir, 'site/content', path);
+    await writeFile(
+      file,
+      '---\ntitle: Test\n---\n\n{{< photo "test-gallery/nope" >}}\n',
+    );
+    const { valid, lines } = await run(dir);
+    expect(valid).toBe(false);
+    expect(lines).toContainEqual({
+      stream: 'error',
+      text: `  ✗ ${label}: Error in ${file}: Photo not found: "test-gallery/nope"`,
+    });
+  });
+
   it('stops with one error block when the config is broken', async () => {
     const dir = await site();
     await writeFile(resolve(dir, 'site/config/galleries.yaml'), 'galleries: [');

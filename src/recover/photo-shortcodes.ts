@@ -39,7 +39,7 @@ export function postProcessShortcodes(markdown: string): string {
 }
 
 /**
- * The photo pages a post or page links to through its photo cards, as
+ * The photo pages a post, page or gallery text links to through its photo cards, as
  * absolute URLs, each once. Hidden photos (listed: false) aren't in the
  * sitemap; this is how recovery finds the ones that are linked.
  */
@@ -62,7 +62,10 @@ export interface PhotoUrlSources {
   readonly baseUrl: string;
   /** The photo URLs in the sitemap (photos of listed galleries). */
   readonly sitemapPhotos: readonly string[];
-  /** Pages whose photo cards link photos: [url, html], homepage included. */
+  /**
+   * Pages whose photo cards link photos: [url, html], homepage and galleries
+   * included.
+   */
   readonly pages: Iterable<readonly [string, string]>;
   /** `hero_image` from site.yaml, `gallery/slug`; it may be unlisted. */
   readonly heroImage?: string | undefined;
@@ -70,9 +73,9 @@ export interface PhotoUrlSources {
 
 /**
  * Every photo page to recover, each once: the sitemap's, those linked from
- * posts, pages and the homepage, and the configured hero image. Hidden photos
- * aren't in the sitemap (obscura-cgf1); one that nothing links to can't be
- * found.
+ * posts, pages, gallery texts and the homepage, and the configured hero image.
+ * Hidden photos aren't in the sitemap (obscura-cgf1); one that nothing links
+ * to can't be found.
  */
 export function photoUrlsToRecover(sources: PhotoUrlSources): string[] {
   const urls = new Set(sources.sitemapPhotos);

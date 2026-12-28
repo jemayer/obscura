@@ -158,7 +158,7 @@ A gallery needs both: a folder under `site/content/photos/` and an entry here. W
 | Homepage: recent shots | Photos left out | Left out |
 | Homepage: `hero_image` | Works | Works |
 | Tag and location pages | Photos shown | Left out |
-| Photo shortcodes in posts and pages | Work | Work |
+| Photo shortcodes in posts, pages and gallery texts | Work | Work |
 | `sitemap.xml` | Page left out, photos listed | Left out |
 | `npm run recover` | Recovered | Recovered if something links to it |
 
@@ -227,7 +227,7 @@ Posts, pages, the homepage text and a gallery's `index.md` are written in standa
 
 ### Photo Shortcode
 
-Reference photos from any gallery inside your posts and [pages](#pages):
+Reference photos from any gallery inside your posts, [pages](#pages), the [homepage text](#homepage-text) and a gallery's `index.md`:
 
 ```markdown
 Check out this photo from Berlin:
@@ -243,9 +243,7 @@ The shortcode renders as a styled photo card with the image, its title, location
 
 **File names work too.** Instead of the slug you can write the photo's file name as it is in the folder, in any case and with or without its extension: `{{< photo "street/IMG_1234.jpg" >}}` and `{{< photo "street/img-1234" >}}` show the same photo. The same goes for `hero_image` in `site.yaml`.
 
-**Bare slugs** work only when the photo name is unique across all galleries. If the same filename exists in multiple galleries, you must use the full `gallery/photo` form. In a post, an ambiguous or non-existent slug causes a build error.
-
-**Check pages yourself.** In a page or the [homepage text](#homepage-text), a photo that doesn't exist is left out without an error, and an ambiguous slug shows the first match. In a gallery's `index.md`, shortcodes don't work: they appear as plain text.
+**Bare slugs** work only when the photo name is unique across all galleries. If the same filename exists in multiple galleries, you must use the full `gallery/photo` form. An ambiguous or non-existent slug causes a build error that names the file, wherever the shortcode is, even inside a code example.
 
 ### How Names Become URLs
 

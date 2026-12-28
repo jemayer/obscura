@@ -66,6 +66,16 @@ beforeAll(async () => {
     resolve(siteDir, 'site', 'content', 'posts', 'file-name.md'),
     '---\ntitle: File Name\ndate: 2024-07-03\ntags: []\n---\n\n{{< photo "test-gallery/Köln Dom, 2024.jpg" >}}\n\n{{< photo "Black & White.jpg" >}}\n',
   );
+  // The gallery texts, the homepage text and a page embed photos too (obscura-xrzq)
+  const card = 'Text.\n\n{{< photo "test-gallery/test-photo" >}}\n';
+  await writeFile(resolve(gallery, 'index.md'), card);
+  await writeFile(resolve(gallery, '..', 'index.md'), card);
+  const pages = resolve(siteDir, 'site', 'content', 'pages');
+  await writeFile(resolve(pages, 'index.md'), card);
+  await writeFile(
+    resolve(pages, 'shots.md'),
+    `---\ntitle: Shots\n---\n\n${card}`,
+  );
   await appendFile(
     resolve(siteDir, 'site', 'config', 'site.yaml'),
     'hero_image: test-gallery/kln-dom-2024\n',
@@ -161,6 +171,19 @@ describe('build with non-ASCII names', () => {
     const post = await html('blog', 'file-name', 'index.html');
     expect(post).toContain('/photography/test-gallery/black-white/');
     expect(post).not.toContain('{{');
+  });
+
+  it.each([
+    ['a gallery', 'photography/test-gallery/index.html'],
+    ['the gallery overview', 'photography/index.html'],
+    ['the homepage', 'index.html'],
+    ['a page', 'shots/index.html'],
+  ])('shows a photo card in the text of %s', async (_, path) => {
+    const page = await html(path);
+    expect(page).toMatch(
+      /<div class="photo-card">\s*<a href="\/photography\/test-gallery\/test-photo\/">/u,
+    );
+    expect(page).not.toContain('{{');
   });
 
   it('resolves the old slug in hero_image', async () => {

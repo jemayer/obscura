@@ -39,7 +39,7 @@ export function sitemapMessage(c: RecoveryCounts): Message {
 export function linkedPhotosMessage(n: number): Message {
   return {
     kind: 'status',
-    text: `Linked from posts, pages and the homepage: ${count(n, 'more photo', 'more photos')}`,
+    text: `Linked from posts, pages, gallery texts and the homepage: ${count(n, 'more photo', 'more photos')}`,
   };
 }
 

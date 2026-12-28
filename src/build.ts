@@ -186,6 +186,7 @@ export async function build(
         const galleryDir = resolve(photosDir, gallery.slug);
         const renderedContent = await loadGalleryContent(
           galleryDir,
+          loaded.slugIndex,
           siteConfig.base_path,
         );
         if (renderedContent !== undefined) {
@@ -198,6 +199,7 @@ export async function build(
       // -- 6c. Load optional gallery index markdown content --
       const indexContent = await loadGalleryContent(
         photosDir,
+        loaded.slugIndex,
         siteConfig.base_path,
       );
       return {
@@ -218,9 +220,10 @@ export async function build(
     emit,
     'pages',
     async () => ({
-      pages: await loadAllPages(pagesDir, siteConfig.base_path),
+      pages: await loadAllPages(pagesDir, slugIndex, siteConfig.base_path),
       homepageContent: await loadHomepageContent(
         pagesDir,
+        slugIndex,
         siteConfig.base_path,
       ),
       crossReferences: buildCrossReferenceGraph(posts),

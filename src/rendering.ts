@@ -330,13 +330,7 @@ export async function renderHomepage(
     engine.siteConfig.hero_image,
   );
 
-  const processedContent = homepageContent
-    ? replaceShortcodes(
-        homepageContent,
-        buildPhotoIndex(galleries),
-        engine.siteConfig.base_path,
-      )
-    : undefined;
+  const processedContent = withPhotoCards(engine, homepageContent, galleries);
 
   // Pass a handful of recent posts for the homepage
   const recentPosts = posts.slice(0, 5);
@@ -364,10 +358,11 @@ export async function renderGalleryIndex(
   distDir: string,
 ): Promise<void> {
   const listed = galleries.filter((g) => g.listed);
+  const content = withPhotoCards(engine, galleryIndexContent, galleries);
   await renderToFile(
     engine,
     'gallery-index.html',
-    { galleries: listed, gallery_index_content: galleryIndexContent },
+    { galleries: listed, gallery_index_content: content },
     distDir,
     'photography/index.html',
   );
@@ -384,10 +379,17 @@ export async function renderGalleryPage(
   galleries: readonly Gallery[],
   distDir: string,
 ): Promise<void> {
+  const renderedContent = withPhotoCards(
+    engine,
+    gallery.renderedContent,
+    galleries,
+  );
+  const galleryWithCards =
+    renderedContent === undefined ? gallery : { ...gallery, renderedContent };
   await renderToFile(
     engine,
     'gallery.html',
-    { gallery, galleries: galleries.filter((g) => g.listed) },
+    { gallery: galleryWithCards, galleries: galleries.filter((g) => g.listed) },
     distDir,
     `photography/${gallery.slug}/index.html`,
   );
@@ -730,9 +732,6 @@ function buildPhotoIndex(
   return index;
 }
 
-/**
- * Replace {{< photo "slug" >}} shortcodes in rendered HTML with photo cards.
- */
 /** Undo the escaping Markdown applies to text: `&`, `<`, `>`, quotes. */
 function unescapeHtml(text: string): string {
   return text.replace(
@@ -752,6 +751,24 @@ function unescapeHtml(text: string): string {
   );
 }
 
+/** An optional text (homepage, galleries) with its shortcodes as photo cards. */
+function withPhotoCards(
+  engine: RenderingEngine,
+  html: string | undefined,
+  galleries: readonly Gallery[],
+): string | undefined {
+  if (!html) return undefined;
+  return replaceShortcodes(
+    html,
+    buildPhotoIndex(galleries),
+    engine.siteConfig.base_path,
+  );
+}
+
+/**
+ * Replace {{< photo "slug" >}} shortcodes in rendered HTML with photo cards.
+ * The loaders in markdown.ts have checked that every photo exists.
+ */
 function replaceShortcodes(
   html: string,
   photoIndex: Map<string, { photo: Photo; gallery: Gallery }>,

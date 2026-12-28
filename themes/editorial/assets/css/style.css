@@ -960,6 +960,16 @@ a:hover {
   }
 }
 
+/* Gallery texts already span the whole container: nothing to break out of */
+.gallery-content.page-body p:has(> img),
+.gallery-content.page-body .photo-card,
+.gallery-index-content.page-body p:has(> img),
+.gallery-index-content.page-body .photo-card {
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+}
+
 .post-body .photo-card a,
 .post-body .photo-card a:hover,
 .page-body .photo-card a,

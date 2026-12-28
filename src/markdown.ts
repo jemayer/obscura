@@ -235,11 +235,13 @@ export async function loadAllBlogPosts(
 
 export async function loadPage(
   filePath: string,
+  slugIndex: SlugIndex,
   basePath: string,
 ): Promise<Page> {
   const raw = await readFile(filePath, 'utf-8');
   const { frontmatterRaw, body } = extractFrontmatterRaw(raw);
   const frontmatter = parsePageFrontmatter(frontmatterRaw, filePath);
+  resolveShortcodes(extractShortcodes(body), slugIndex, filePath);
   const slug = basename(filePath, extname(filePath));
   const renderedContent = await renderMarkdown(raw, basePath);
 
@@ -253,6 +255,7 @@ export async function loadPage(
 
 export async function loadAllPages(
   pagesDir: string,
+  slugIndex: SlugIndex,
   basePath: string,
 ): Promise<Page[]> {
   let entries: string[];
@@ -270,7 +273,7 @@ export async function loadAllPages(
   const pages: Page[] = [];
   for (const entry of entries) {
     const filePath = resolve(pagesDir, entry);
-    const page = await loadPage(filePath, basePath);
+    const page = await loadPage(filePath, slugIndex, basePath);
     pages.push(page);
   }
 
@@ -278,35 +281,42 @@ export async function loadAllPages(
 }
 
 /**
- * Load optional homepage content from content/pages/index.md.
+ * Load a Markdown file that may be missing, with its shortcodes checked.
  * Returns the rendered HTML string, or undefined if the file doesn't exist.
  */
-export async function loadHomepageContent(
-  pagesDir: string,
+async function loadOptionalText(
+  filePath: string,
+  slugIndex: SlugIndex,
   basePath: string,
 ): Promise<string | undefined> {
-  const filePath = resolve(pagesDir, 'index.md');
+  let raw: string;
   try {
-    const raw = await readFile(filePath, 'utf-8');
-    return await renderMarkdown(raw, basePath);
+    raw = await readFile(filePath, 'utf-8');
   } catch {
     return undefined;
   }
+  const { body } = extractFrontmatterRaw(raw);
+  resolveShortcodes(extractShortcodes(body), slugIndex, filePath);
+  return renderMarkdown(raw, basePath);
+}
+
+/** Load optional homepage content from content/pages/index.md. */
+export async function loadHomepageContent(
+  pagesDir: string,
+  slugIndex: SlugIndex,
+  basePath: string,
+): Promise<string | undefined> {
+  return loadOptionalText(resolve(pagesDir, 'index.md'), slugIndex, basePath);
 }
 
 /**
- * Load optional gallery content from content/photos/<slug>/index.md.
- * Returns the rendered HTML string, or undefined if the file doesn't exist.
+ * Load optional gallery content from content/photos/<slug>/index.md, or the
+ * gallery overview's from content/photos/index.md.
  */
 export async function loadGalleryContent(
   galleryDir: string,
+  slugIndex: SlugIndex,
   basePath: string,
 ): Promise<string | undefined> {
-  const filePath = resolve(galleryDir, 'index.md');
-  try {
-    const raw = await readFile(filePath, 'utf-8');
-    return await renderMarkdown(raw, basePath);
-  } catch {
-    return undefined;
-  }
+  return loadOptionalText(resolve(galleryDir, 'index.md'), slugIndex, basePath);
 }

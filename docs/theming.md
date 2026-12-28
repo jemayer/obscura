@@ -344,7 +344,7 @@ Declare the site's language on every page and in the feed, so browsers hyphenate
 | photo page | `.photo-detail__title`, `.photo-detail__image img`, `.photo-detail__caption`, `.photo-meta__label`, `.photo-meta__value`, `a.tag`, `time`, `.photo-detail[data-listed="false"]` (on a hidden photo's page) |
 | blog post | `article`, `h1`, `time`, `.post-body`, `.post-list__tags .tag` |
 | simple page | `main.page, main`, `h1`, `.page-body` |
-| posts and pages | `div.photo-card` (rendered by Obscura from photo shortcodes) |
+| posts, pages, homepage and gallery texts | `div.photo-card` (rendered by Obscura from photo shortcodes) |
 
 - **Photo metadata labels are part of the contract.** Each value is found by the exact text of its `.photo-meta__label`: `Date`, `Camera`, `Lens`, `Settings`, `Location`, `Photographer`, `License`, `Tags`. Keep these English labels verbatim, each with its `.photo-meta__value` in the same parent element.
 - **The text of `header .site-title a`** must read exactly as `site.title`, however the title is styled (Kiezkicker wraps each letter in a span).

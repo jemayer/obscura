@@ -20,6 +20,7 @@ import { identifyFromHtml } from '../../src/recover/identify.js';
 import { categoriseSitemap } from '../../src/recover/sitemap.js';
 import { parseHomepage } from '../../src/recover/parse-site.js';
 import {
+  parseGalleryContent,
   parseGalleryPage,
   parseGalleryIndex,
 } from '../../src/recover/parse-gallery.js';
@@ -66,6 +67,19 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
         await writeFile(
           resolve(gallery, 'hidden-photo.yaml'),
           'title: Hidden Photo\ndate: 2024-06-16\ntags:\n  - private-client\nlisted: false\n',
+        );
+        // And one that only the gallery's own text embeds (obscura-xrzq)
+        await copyFile(
+          resolve(gallery, 'test-photo.jpg'),
+          resolve(gallery, 'text-photo.jpg'),
+        );
+        await writeFile(
+          resolve(gallery, 'text-photo.yaml'),
+          'title: Text Photo\ndate: 2024-06-17\nlisted: false\n',
+        );
+        await writeFile(
+          resolve(gallery, 'index.md'),
+          'About these.\n\n{{< photo "text-photo" >}}\n',
         );
         await writeFile(
           resolve(workDir, 'site/content/posts/with-hidden.md'),
@@ -156,9 +170,9 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
         galleries.push(parsed.value.entry);
         parsedSlugs.add(parsed.value.entry.slug);
       }
-      // Photos linked from posts and pages (mirrors orchestrator)
+      // Photos linked from any text (mirrors orchestrator)
       const pages: [string, string][] = [[`${baseUrl}/`, landing]];
-      for (const u of [...urls.posts, ...urls.pages]) {
+      for (const u of [...urls.posts, ...urls.pages, ...urls.galleries]) {
         pages.push([u, await fetchText(u)]);
       }
       const photoUrls = photoUrlsToRecover({
@@ -172,6 +186,11 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
       expect(urls.photos.some((u) => u.includes('post-asset-01'))).toBe(true);
       expect(urls.photos.some((u) => u.includes('hidden-photo'))).toBe(false);
       expect(photoUrls.some((u) => u.includes('hidden-photo'))).toBe(true);
+      expect(photoUrls.some((u) => u.includes('text-photo'))).toBe(true);
+      const galleryUrl = urls.galleries.find((u) => u.includes('test-gallery'));
+      expect(
+        parseGalleryContent(await fetchText(galleryUrl ?? ''))?.markdownBody,
+      ).toContain('{{< photo "test-gallery/text-photo" >}}');
 
       // An unlisted gallery comes back from its own page (mirrors orchestrator)
       const allGallerySlugs = gallerySlugsFromPhotoUrls(photoUrls, baseUrl);
