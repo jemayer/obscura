@@ -1,7 +1,10 @@
 import { OTHER_FOLDER } from './args.js';
 import type { Message } from '../messages.js';
 
-/** What a recovery counted or recovered. */
+/**
+ * What a recovery counted or recovered: content, not what a build makes of it.
+ * `pages` are the user's own, in site/content/pages/.
+ */
 export interface RecoveryCounts {
   readonly galleries: number;
   readonly photos: number;
@@ -17,8 +20,8 @@ function counts(c: RecoveryCounts): string {
   return [
     count(c.galleries, 'gallery', 'galleries'),
     count(c.photos, 'photo', 'photos'),
-    count(c.posts, 'post', 'posts'),
-    count(c.pages, 'page', 'pages'),
+    count(c.posts, 'blog post', 'blog posts'),
+    count(c.pages, 'page of your own', 'pages of your own'),
   ].join(', ');
 }
 
@@ -54,9 +57,15 @@ export function reportMessage(warnings: number, reportPath: string): Message {
   };
 }
 
-/** The last line of every successful recovery. */
+/**
+ * The end of every successful recovery. The second line is there because the
+ * next build reports far more pages (obscura-z3x6).
+ */
 export function recoveredLine(c: RecoveryCounts): string {
-  return `✓ Recovered ${counts(c)}`;
+  return [
+    `✓ Recovered the content of your site: ${counts(c)}`,
+    '  The build creates more pages from it, e.g. one for each photo, tag and location.',
+  ].join('\n');
 }
 
 export function targetNotEmptyMessage(): Message {

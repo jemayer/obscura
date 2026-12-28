@@ -63,8 +63,8 @@ export function formatReport(input: ReportInput): string {
   lines.push('');
   lines.push(`- Galleries: ${String(input.counts.galleries)}`);
   lines.push(`- Photos: ${String(input.counts.photos)}`);
-  lines.push(`- Posts: ${String(input.counts.posts)}`);
-  lines.push(`- Pages: ${String(input.counts.pages)}`);
+  lines.push(`- Blog posts: ${String(input.counts.posts)}`);
+  lines.push(`- Pages of your own: ${String(input.counts.pages)}`);
   lines.push('');
   lines.push(
     "Hidden photos (`listed: false`) are recovered only when a photo shortcode in a post, page, gallery text or the homepage text shows them, or when they are the `hero_image`; an ordinary link isn't enough, and others can't be found.",
