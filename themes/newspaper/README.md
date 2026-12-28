@@ -9,7 +9,7 @@ theme: newspaper
 
 There are no other settings. The theme reads the site language (`language` in `site.yaml`) to hyphenate headlines and justified text: set it if your site isn't in English.
 
-![The Newspaper front page](../../docs/assets/newspaper-01.jpg)
+![The Newspaper front page: a masthead over a dateline between double rules, the hero photo as the lead story with headline and standfirst, and the galleries in a side column](../../docs/assets/newspaper-01.jpg)
 
 ## Page by page
 
