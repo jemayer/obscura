@@ -1,11 +1,11 @@
 ---
 # obscura-vurt
 title: Misspelled hero_image is silently ignored
-status: draft
+status: todo
 type: bug
 priority: low
 created_at: 2026-12-11T19:43:59Z
-updated_at: 2026-12-11T19:43:59Z
+updated_at: 2026-12-28T21:28:24Z
 ---
 
 Found during the test-suite review, 2026-12-11.
@@ -20,7 +20,9 @@ Status draft: **needs a maintainer decision** on how loud this should be:
 Note: since obscura-tg22, `build.ts` already calls `slugIndex.resolve(siteConfig.hero_image)` (to warn about outdated slugs) and swallows "not found". A warning would go right there.
 
 ## Todo
-- [ ] Decide the behaviour
+- [x] Decide the behaviour: warn and fall back
 - [ ] Implement in `src/build.ts` (the try/catch around `slugIndex.resolve(hero_image)`)
 - [ ] Test: unknown hero_image produces the decided warning/error
 - [ ] Docs: `hero_image` in `docs/configuration.md`, "Hero Image"
+
+**Decision (maintainer, 2026-12-28):** a warning; the automatic hero image is used as before.
