@@ -2,7 +2,7 @@
 
 ## 0.5.0 — 2026-12-28
 
-Hide single photos, give unlisted galleries a page of their own, and switch both on and off in the sidecar editor. Plus warnings when photo folders and `galleries.yaml` don't match, build output that follows one style throughout, and fixes for recovery, tablets and `npm run dev`.
+Hide single photos, by hand or with the sidecar editor, and give unlisted galleries a page of their own. Plus warnings when photo folders and `galleries.yaml` don't match, build output that follows one style throughout, and fixes for recovery, tablets and `npm run dev`.
 
 ### Upgrading from 0.4.2
 
