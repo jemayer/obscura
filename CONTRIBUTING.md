@@ -111,7 +111,7 @@ A change isn't done until it's tested. Tests use [Vitest](https://vitest.dev/) a
 Docs are part of the change, not a follow-up. If your pull request changes behaviour, configuration, or commands, update the relevant files in the same PR:
 
 - `docs/` — user documentation (getting started, content model, theming, CLI, deployment)
-- `CHANGELOG.md` — add an entry under **Unreleased**
+- `CHANGELOG.md` — no need: the changelog is written at release time, from the commits on `main` (see [Releases](#releases))
 - `README.md` — if a feature list or quick start is affected
 
 ### Architecture Decision Records
@@ -179,6 +179,10 @@ For example: `fix(exif): read metadata from WebP containers` or `docs(cli): docu
 Common types are `feat`, `fix`, `docs`, `test`, `refactor`, `style`, and `chore`. The scope is usually the module or area you touched (`exif`, `images`, `recover`, `theme`, …).
 
 Maintainers also append a ticket ID (e.g. `[obscura-4z74]`); see [Tickets](#tickets-optional). You don't need to.
+
+## Releases
+
+Releases are cut by the maintainer: a release pull request with the version and changelog, then a git tag and a GitHub release once CI on `main` is green. The full checklist is in [`docs/releasing.md`](docs/releasing.md).
 
 ## License
 
