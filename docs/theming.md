@@ -133,6 +133,7 @@ Follow the [rules every theme must follow](#rules-every-theme-must-follow).
 All templates have access to:
 
 - `site` — the full site configuration object. Key fields: `title`, `subtitle`, `description`, `base_url`, `base_path`, `theme`, `language`, `license`, `default_photographer`, `hero_image`, `recent_shots_count`, `gallery_default_layout`, `photo_display_fields`, `lightbox_display_fields`, `social_links`, `navigation`, `images`
+- `nav_items` — the menu from `navigation` in `site.yaml`, or the default menu, ready to link. See [Navigation](#navigation)
 - `current_year` — the current year (for copyright notices)
 - `build_month` — the month of the build as `MM/YYYY`, in local time (Kiezkicker and Newspaper print it as the issue number)
 - `tag_page_slugs` — the slugs of all tags that have a tag page. Tag pages are built from the tags of the photos the galleries show, so a tag used only by blog posts, or only by hidden photos (`listed: false` in the sidecar), has none
@@ -150,13 +151,32 @@ Link a tag or location only when its page exists, both on photo pages and for po
 
 On photo pages, the built-in themes show a tag without a page muted (`tag--no-page`, no hover) and a location without a page as plain text; Newspaper shows post tags without a page as a plain `<span class="tag">`. A theme that always links them links hidden photos to pages that don't exist.
 
-The homepage also gets:
+What each template gets on top of that is listed under [Page-Specific Variables](#page-specific-variables).
 
-- `galleries` — the listed galleries (those with `listed: true`), in the order of `galleries.yaml`
+### Navigation
 
-The blog index (`blog-index.html`) also gets:
+Each item of `nav_items` has:
 
-- `post_photos` — for each post, by slug, the first photo embedded in it (the one used as its social preview image), or `null`. Kiezkicker and Newspaper show it on the lead story; a theme can ignore it.
+- `label` — the text
+- `href` — the finished address, including `base_path`: don't pass it through `url` again
+- `external` — `true` for a link to another site, which opens in a new tab
+- `navKey` — for highlighting the current section: `photography`, `tags`, `locations`, `blog`, a page's slug, or `null`
+
+Every template that belongs to a section sets a variable of its own, which `base.html` compares with `navKey`. In `gallery.html`, for example, after `{% extends "base.html" %}`:
+
+```njk
+{% set nav_current = 'photography' %}
+```
+
+In `base.html`:
+
+```njk
+<nav class="site-nav">
+  {% for item in nav_items %}
+  <a href="{{ item.href }}"{% if item.navKey and nav_current == item.navKey %} aria-current="page"{% endif %}{% if item.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
+  {% endfor %}
+</nav>
+```
 
 ### Template Filters
 
@@ -173,6 +193,9 @@ The blog index (`blog-index.html`) also gets:
 | `graphemes` | Split text into characters, keeping emoji and accents whole | `{% for ch in title \| graphemes %}` |
 | `bareslug` | Extract photo slug from namespaced slug | `{{ photo.slug \| bareslug }}` |
 | `slugifytag` | The URL slug of a tag, as its tag page uses it | `{{ ('/tags/' + (tag \| slugifytag) + '/') \| url }}` |
+| `slugifylocation` | The URL slug of a location, as its location page uses it | `{{ ('/locations/' + (location \| slugifylocation) + '/') \| url }}` |
+| `licenselabel` | The readable name of a license; custom text stays as it is | `{{ "CC-BY-4.0" \| licenselabel }}` → "CC BY 4.0" |
+| `licenseurl` | The address of a Creative Commons license, or an empty string for any other | `{{ "CC-BY-4.0" \| licenseurl }}` → "https://creativecommons.org/licenses/by/4.0/" |
 | `url` | Build URL with base_path; non-ASCII characters are percent-encoded | `{{ "/blog/" \| url }}` |
 | `absurl` | Build absolute URL with base_url; non-ASCII characters are percent-encoded | `{{ "/blog/" \| absurl }}` |
 | `truncatewords` | Truncate to N words | `{{ text \| truncatewords(50) }}` |
@@ -193,9 +216,43 @@ The lightbox reads its field list from the `data-lightbox-fields` attribute on t
 
 ### Page-Specific Variables
 
-Each template receives specific context variables. Refer to the editorial theme templates for examples.
+| Template | Variables |
+|---|---|
+| `homepage.html` | `hero` (an [entry](#objects), or not set when there is no suitable photo), `recent_photos` (entries, newest first), `galleries`, `recent_posts` (the five newest posts), `homepage_content` (HTML of the [homepage text](./content-model.md#homepage-text), if any) |
+| `gallery-index.html` | `galleries`, `gallery_index_content` (HTML of `site/content/photos/index.md`, if any) |
+| `gallery.html` | `gallery`, `galleries` |
+| `photo.html` | `photo`, `gallery`, `back_links` (the posts that show this photo) |
+| `blog-index.html` | `posts` (newest first), `post_photos` |
+| `blog-post.html` | `post`, `og_image` (the first photo embedded in the post, or `null`) |
+| `page.html` | `page` |
+| `tag-index.html` | `tag_pages` |
+| `tag.html` | `tag_page` |
+| `location-index.html` | `location_pages` |
+| `location.html` | `location_page` |
+| `404.html` | none |
+| `feed.xml` | `posts` |
+| `sitemap.xml` | `galleries`, `posts`, `pages`, `tag_pages`, `location_pages` |
 
-`gallery.html` gets the gallery as `gallery` and also `galleries`: the listed galleries in their order, the same list the gallery index gets. A theme can use it to number galleries or link the previous and next one (Newspaper does), or ignore it. Unlisted galleries get a page too, but they aren't in `galleries`, so their page has no previous or next gallery.
+`galleries` are the listed galleries in the order of `galleries.yaml`. Only in `sitemap.xml` they are all galleries: list a gallery's own page there only when `gallery.listed` is true.
+
+`post_photos` holds, for each post, by slug, the first photo embedded in it (the one used as its social preview image), or `null`. Kiezkicker and Newspaper show it on the lead story; a theme can ignore it.
+
+In `gallery.html`, `galleries` is the same list the gallery index gets. A theme can use it to number galleries or link the previous and next one (Newspaper does), or ignore it. Unlisted galleries get a page too, but they aren't in `galleries`, so their page has no previous or next gallery.
+
+#### Objects
+
+The fields of the objects above. `src/types.ts` is the source of truth.
+
+- **Photo:** `slug` (with its gallery, `street/morning-light`; use `bareslug` for the last part), `gallerySlug`, `variants` (each with `width`, `height` and `path`; for `srcset` and `bestvariant`), `thumbnailPath`, `metadata`
+- **Photo metadata** (`photo.metadata`), sidecar and EXIF already merged: always set are `title`, `location`, `caption`, `photographer` (each may be an empty string), `tags` (may be empty) and `license`; only if known: `date`, `camera`, `lens`, `focal_length`, `iso`, `aperture`, `shutter_speed`, `gps_lat`, `gps_lon`. Showing the coordinates publishes where a photo was taken; no built-in theme does
+- **Gallery:** `slug`, `title`, `description`, `listed`, `layout` (not set unless `galleries.yaml` sets it: use `gallery.layout or site.gallery_default_layout`), `photos` (newest first), `hiddenPhotos`, `renderedContent` (HTML of the gallery's `index.md`, if any)
+- **Entry:** a photo with the gallery it belongs to, as `photo` and `gallery`. Used where photos of several galleries are mixed
+- **Post:** `slug`, `frontmatter` (`title`, `date`, `tags`, `summary`), `renderedContent` (HTML), `content` (the Markdown source)
+- **Page:** `slug`, `frontmatter.title`, `renderedContent` (HTML)
+- **Tag page:** `tag` (the name, in lower case), `slug`, `photos` (entries, newest first)
+- **Location page:** `location` (the name, in lower case), `slug`, `photos` (entries, newest first)
+
+HTML such as `renderedContent` and `homepage_content` needs the `safe_html` filter, or it shows up as text. Paths such as `variants[0].path` need `url`.
 
 #### Hidden photos
 

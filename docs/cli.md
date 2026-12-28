@@ -2,6 +2,10 @@
 
 ## Commands
 
+### `npm run init`
+
+Copies the example site into `site/`: configuration, sample galleries, posts and pages. It stops without changing anything if `site/config/site.yaml` already exists.
+
 ### `npm run build`
 
 Runs the build pipeline with incremental image caching:
@@ -163,6 +167,10 @@ Reconstruct an editable Obscura project from a deployed site's URL. Use this whe
 
 **Identification:** Recovery requires the `<meta name="generator">` tag every Obscura theme emits. The richer `data-theme` / `data-version` attributes are used when present; older builds fall back to `theme=editorial` and the current Obscura version, with the assumptions noted in `recovery-report.md`. Recovery fails fast if the tag is missing or `/sitemap.xml` is unavailable.
 
+### `npm run migrate`
+
+Only for sites from early versions of Obscura that have `config/` and `content/` in the project folder: moves both into `site/`. The build tells you when you need it. If `site/config/site.yaml` already exists, it changes nothing.
+
 ### `npm run validate`
 
 Fast content validation without image processing. Checks:
@@ -175,13 +183,13 @@ Fast content validation without image processing. Checks:
 - `listed` in sidecars and `galleries.yaml` is `true` or `false` (warns, like the build, about any other value: the photo or gallery stays listed)
 - Slug uniqueness holds
 - Blog post shortcodes reference valid photos (shortcodes in pages aren't checked)
-- Pages parse correctly
+- Pages parse correctly (`page:` links in the navigation aren't checked; the build does that)
 
 Warnings don't fail the validation; errors do (exit code 1). Useful for quick feedback while writing content.
 
 ### `npm test`
 
-Runs the test suite (Vitest).
+Runs the test suite (Vitest). `npm run test:watch` keeps running and repeats the affected tests whenever a file changes.
 
 ### `npm run typecheck`
 
@@ -193,7 +201,7 @@ Runs ESLint on the source, the tests and the themes' tests.
 
 ### `npm run format`
 
-Formats source files with Prettier.
+Formats source files with Prettier. `npm run format:check` only reports files that aren't formatted, and changes nothing.
 
 ## Common Errors
 
@@ -204,3 +212,12 @@ Formats source files with Prettier.
 | `Ambiguous photo slug "slug"` | Same filename in multiple galleries                                             | Use the full `gallery/photo` form                          |
 | `Duplicate photo slug`        | Two files with the same name in one gallery                                     | Rename one of the files                                    |
 | `Theme "X" not found`         | Theme name in `site.yaml` doesn't match a folder in `site/themes/` or `themes/` | Check the `theme` setting                                  |
+| `Config file not found: …/site.yaml` | There is no site yet, or the command runs in the wrong folder            | Run `npm run init`, or create the file                     |
+| `ENOENT: no such file or directory, open '…/galleries.yaml'` | `site/config/galleries.yaml` is missing          | Create it: see [Gallery Configuration](content-model.md#gallery-configuration) |
+| `Nested mappings are not allowed in compact mappings` | A text with a colon and no quotes, in the configuration or a post's or page's frontmatter | Put the text in double quotes: `title: "Berlin: Mitte"` |
+| `Invalid frontmatter in …`    | A post without `title` or `date`, or a page without `title`                     | Add the missing field at the top of the file               |
+| `Navigation error: page "X" not found` | `page:X` in `navigation`, but no `site/content/pages/X.md`             | Correct the name; the message lists the pages there are    |
+| `Dependencies are not installed`, `Some dependencies are missing` | Packages are missing, often after an update | Run `npm install`                                          |
+| `Port 3000 is already in use` | Another `npm run dev`, or another program, uses the port                        | Use the server already running, or stop it                 |
+
+The "Nested mappings" message gives line and column, but not the file: `npm run validate` shows whether it is `site.yaml`, `galleries.yaml`, a post or a page. A sidecar with the same mistake isn't reported at all; its photo appears without the sidecar's title, caption and tags.
