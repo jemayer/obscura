@@ -36,7 +36,7 @@ The other file in `site/config/`, `galleries.yaml`, lists your galleries: see [G
 | `images.max_dimension` | number | `2400` | [Longest side](#image-sizing) of any generated image |
 | `allow_config_edits` | boolean | `true` | Whether [tools may change](#protecting-your-configuration) files below `site/config/` |
 
-**Check the spelling.** A misspelled setting name (`recent_shot_count`), an unknown `gallery_default_layout` or an unknown name in the display fields has no effect, and neither the build nor `npm run validate` warns about it. If a setting doesn't seem to work, compare it with this table.
+**Typos don't go unnoticed.** The build, `npm run dev`, `npm run validate` and the sidecar editor warn about a setting name that doesn't exist (`recent_shot_count`), an unknown `gallery_default_layout`, unknown names in the display fields, and incomplete entries in `navigation` and `social_links`. The rest of the file still applies.
 
 ## Language
 
@@ -46,7 +46,7 @@ Without the setting, each build says it falls back to `en`. A malformed tag such
 
 ## Hero Image
 
-`hero_image` is a photo as `gallery-slug/photo-slug` or `gallery-slug/file-name.jpg`, for example `landscapes/golden-hour`. Without it, the homepage uses the first landscape photo from the recent shots. The same happens, without a warning, if no photo has that name: check the spelling if another photo shows up.
+`hero_image` is a photo as `gallery-slug/photo-slug` or `gallery-slug/file-name.jpg`, for example `landscapes/golden-hour`. Without it, the homepage uses the first landscape photo from the recent shots. The same happens if no photo has that name; the build and `npm run validate` then warn.
 
 ## License and Photographer
 
@@ -156,6 +156,9 @@ Each item has a `label` (display text) and a `url` (link target):
 | Page reference | `page:about` | Links to a page in `site/content/pages/`. Build fails if the page doesn't exist |
 | Literal path | `/custom/page/` | Used as-is (with `base_path` prepended) |
 | External URL | `https://prints.example.com` | Opens in a new tab |
+| Mail or phone | `mailto:me@example.com`, `tel:+49401234` | Used as-is |
+
+Every entry needs both; without one, it is left out and the build warns. It also warns about a single word that is neither a keyword nor the name of a page, such as `photografy`, because that link leads nowhere.
 
 Active-link highlighting works automatically for built-in keywords, page references, and simple `/<slug>/` literal paths.
 
@@ -211,7 +214,7 @@ social_links:
     url: https://obscura.md
 ```
 
-Supported platforms: `500px`, `bluesky`, `flickr`, `github`, `glass`, `instagram`, `mastodon`, `obscura`, `pixelfed`. Entries with unrecognised platforms or missing URLs are silently ignored.
+Supported platforms: `500px`, `bluesky`, `flickr`, `github`, `glass`, `instagram`, `mastodon`, `obscura`, `pixelfed`. Entries with another platform or without a URL are left out, and the build warns.
 
 Links to your own profiles are marked `rel="me"`, so Mastodon and others can verify them. `obscura` is different: it links to Obscura itself, as a "made with Obscura" credit with the Obscura mark: screen readers announce it as "Made with Obscura", and it is not marked `rel="me"`.
 

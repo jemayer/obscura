@@ -158,6 +158,9 @@ The active theme is set in `site/config/site.yaml`.
 | A gallery folder without an entry in `galleries.yaml`, or the other way round | **Warning** — build succeeds |
 | A post's or page's file name with spaces, umlauts or the like, which goes into the URL as it is | **Warning** — build succeeds and suggests a better name |
 | A page named like a section (`photography.md`, `blog.md`, `tags.md`, `locations.md`), which has the same address as its overview | **Warning** — build succeeds |
+| A setting in `site.yaml` without effect: a misspelled name, an unknown value, an incomplete menu entry or social link, a menu link to neither a section nor a page | **Warning** — build succeeds; the default applies, or the entry is left out |
+| A field in `galleries.yaml` that doesn't exist, or an unknown `layout` | **Warning** — build succeeds; the field has no effect, the default layout applies |
+| `hero_image` names no photo, or several | **Warning** — build succeeds; Obscura picks the photo |
 | `listed` or `allow_config_edits` is neither `true` nor `false` | **Warning** — build succeeds; `listed` counts as `true`, `allow_config_edits` as `false` |
 | Missing or corrupt EXIF data | **Warning** — build succeeds. The build sums the affected photos up; `--with-warnings` and `npm run validate` list each file and what it lacks |
 

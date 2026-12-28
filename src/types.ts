@@ -58,16 +58,20 @@ export const ALL_DISPLAY_FIELDS: readonly DisplayField[] = [
 
 export type GalleryLayout = 'grid' | 'masonry';
 
-export type SocialPlatform =
-  | '500px'
-  | 'bluesky'
-  | 'flickr'
-  | 'github'
-  | 'instagram'
-  | 'mastodon'
-  | 'pixelfed'
-  | 'glass'
-  | 'obscura';
+/** The platforms Obscura has an icon for. */
+export const SOCIAL_PLATFORMS = [
+  '500px',
+  'bluesky',
+  'flickr',
+  'github',
+  'glass',
+  'instagram',
+  'mastodon',
+  'obscura',
+  'pixelfed',
+] as const;
+
+export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
 
 export interface SocialLink {
   readonly platform: SocialPlatform;

@@ -114,6 +114,17 @@ describe('parseHomepage', () => {
     ]);
   });
 
+  it('keeps mail and phone links in the menu (obscura-06x4)', () => {
+    const html = fixture('homepage-full.html').replace(
+      '</nav>',
+      '<a href="mailto:me@example.com">Mail</a></nav>',
+    );
+    expect(parseHomepage(html, 'editorial').value.navigation).toContainEqual({
+      label: 'Mail',
+      url: 'mailto:me@example.com',
+    });
+  });
+
   it('omits navigation when upstream uses the exact default menu', () => {
     const html = fixture('homepage-default-nav.html');
     const result = parseHomepage(html, 'editorial');

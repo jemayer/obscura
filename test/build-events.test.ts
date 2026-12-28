@@ -20,7 +20,7 @@ import {
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { build } from '../src/build.js';
-import { renderMessage } from '../src/messages.js';
+import { renderMessage, type Message } from '../src/messages.js';
 import type { BuildEvent } from '../src/build-events.js';
 
 const FIXTURE_DIR = resolve(import.meta.dirname, 'fixtures', 'site');
@@ -35,6 +35,7 @@ describe('build events', () => {
     events: BuildEvent[];
     photoCount: number;
     prunedImages: readonly string[];
+    messages: readonly Message[];
   }> {
     const events: BuildEvent[] = [];
     const result = await build(siteDir, { onEvent: (e) => events.push(e) });
@@ -42,6 +43,7 @@ describe('build events', () => {
       events,
       photoCount: result.photoCount,
       prunedImages: result.prunedImages,
+      messages: result.messages,
     };
   }
 
@@ -156,6 +158,36 @@ describe('build events', () => {
       );
     } finally {
       await rm(path);
+    }
+  });
+
+  it('warns about settings without effect (obscura-06x4, obscura-vurt)', async () => {
+    const path = resolve(siteDir, 'site', 'config', 'site.yaml');
+    const before = await readFile(path, 'utf-8');
+    await writeFile(
+      path,
+      `${before}\nrecent_shot_count: 5\nhero_image: test-gallery/nope\nnavigation:\n  - label: Pics\n    url: photografy\n`,
+    );
+    try {
+      const { events, messages } = await collect();
+      const texts = events.flatMap((e) =>
+        e.type === 'message' ? [e.message.text] : [],
+      );
+      expect(texts).toContain(
+        'site/config/site.yaml: unknown setting "recent_shot_count" has no effect.',
+      );
+      expect(texts).toContain(
+        'site/config/site.yaml: menu entry "Pics" links to "photografy", which is neither a section nor a page.',
+      );
+      expect(messages).toContainEqual({
+        kind: 'warning',
+        text: 'site/config/site.yaml: hero_image can\'t be used. Photo not found: "test-gallery/nope"',
+        details: [
+          'The homepage shows a photo Obscura picks until you correct it.',
+        ],
+      });
+    } finally {
+      await writeFile(path, before);
     }
   });
 

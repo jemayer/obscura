@@ -28,7 +28,8 @@ import { processAllPhotosWithCache } from './image-cache.js';
 import { mergeExifWarnings, type ExifWarning } from './exif.js';
 import { loadTheme, copyThemeAssets } from './theme.js';
 import { copyPhotoSwipeAssets } from './photoswipe.js';
-import { resolveNavigation } from './navigation.js';
+import { navigationWarnings, resolveNavigation } from './navigation.js';
+import { heroImageWarnings } from './config-warnings.js';
 import { createRenderingEngine, renderAll } from './rendering.js';
 import type { BuildContext, Gallery, Photo } from './types.js';
 import { findSlugCollisions, slugCollisionWarning } from './slugs.js';
@@ -232,6 +233,9 @@ export async function build(
       }
       // -- 8c. Links in the menu (hard error on a missing page) --
       resolveNavigation(siteConfig, loaded);
+      for (const message of navigationWarnings(siteConfig, loaded)) {
+        emit({ type: 'message', message });
+      }
       return {
         pages: loaded,
         homepageContent: await loadHomepageContent(
@@ -349,15 +353,8 @@ export async function build(
     const locations = buildLocationPages(galleriesWithImages);
 
     // -- Warn about outdated photo slugs and spellings sharing a page (ADR-019) --
-    if (siteConfig.hero_image !== undefined) {
-      try {
-        // Records the alias if hero_image uses an outdated slug; an unknown
-        // hero_image falls back to auto-selection when rendering.
-        slugIndex.resolve(siteConfig.hero_image);
-      } catch {
-        // Not found: handled by selectHeroImage
-      }
-    }
+    // Also records the alias if hero_image uses an outdated slug
+    warnings.push(...heroImageWarnings(siteConfig.hero_image, slugIndex));
     warnings.push(...slugIndex.outdatedSlugWarnings());
     // Hidden photos get no tag or location pages, so they can't share one
     const builtPhotos = galleriesWithImages.flatMap((g) => g.photos);

@@ -1,3 +1,4 @@
+import type { Message } from './messages.js';
 import type { SiteConfig, Page, ResolvedNavItem } from './types.js';
 
 /** Built-in route keywords and their URL paths. */
@@ -39,6 +40,29 @@ export function resolveNavigation(
   return items.map((item) => resolveNavItem(item, config.base_path, pageSlugs));
 }
 
+/**
+ * Menu entries whose address is a single word that is neither a section nor
+ * a page, usually a typo (obscura-06x4). They still become /<word>/.
+ */
+export function navigationWarnings(
+  config: SiteConfig,
+  pages: readonly Page[],
+): readonly Message[] {
+  const known = new Set([
+    ...Object.keys(BUILTIN_ROUTES),
+    ...pages.map((p) => p.slug),
+  ]);
+  return (config.navigation ?? [])
+    .filter(({ url }) => !/[/:]/u.test(url) && !known.has(url))
+    .map(({ label, url }) => ({
+      kind: 'warning',
+      text: `site/config/site.yaml: menu entry "${label}" links to "${url}", which is neither a section nor a page.`,
+      details: [
+        `Use ${Object.keys(BUILTIN_ROUTES).join(', ')}, page:<name>, a path such as /photography/street/, or a full address with https://.`,
+      ],
+    }));
+}
+
 function resolveNavItem(
   item: { readonly label: string; readonly url: string },
   basePath: string,
@@ -49,6 +73,11 @@ function resolveNavItem(
   // External URL
   if (url.startsWith('http://') || url.startsWith('https://')) {
     return { label, href: url, navKey: null, external: true };
+  }
+
+  // Mail and phone links open no page, so not in a new tab
+  if (/^(?:mailto|tel):/iu.test(url)) {
+    return { label, href: url, navKey: null, external: false };
   }
 
   // Page reference: page:<slug>
