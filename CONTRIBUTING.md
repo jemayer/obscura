@@ -112,7 +112,7 @@ A change isn't done until it's tested. Tests use [Vitest](https://vitest.dev/) a
 
 Docs are part of the change, not a follow-up. If your pull request changes behaviour, configuration, or commands, update the relevant files in the same PR:
 
-- `docs/` — user documentation (getting started, updating, content model, configuration, sidecar editor, theming, deployment, CLI)
+- `docs/` — user documentation (getting started, updating, content model, configuration, sidecar editor, theming, deployment, CLI); a new file gets a line in [`docs/README.md`](docs/README.md) and in the README
 - `CHANGELOG.md` — no need: the changelog is written at release time, from the commits on `main` (see [Releases](#releases))
 - `README.md` — if a feature list or quick start is affected
 
