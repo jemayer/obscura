@@ -39,6 +39,11 @@ const VALID_SOCIAL_PLATFORMS: readonly string[] = [
   'obscura',
 ];
 
+/** Whether `value` names a social platform Obscura has an icon for. */
+export function isSocialPlatform(value: string): value is SocialPlatform {
+  return VALID_SOCIAL_PLATFORMS.includes(value);
+}
+
 /**
  * The `language` from site.yaml as a canonical BCP 47 tag (`de-ch` → `de-CH`),
  * or undefined when it isn't set. A malformed tag (`de_DE`), an unknown one

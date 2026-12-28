@@ -22,6 +22,45 @@ describe('parseHomepage', () => {
     ]);
   });
 
+  it('takes the platform from the link label, for servers of its own', () => {
+    // Bluesky, Mastodon and Pixelfed run on many servers: the domain alone
+    // doesn't say which platform a link is (obscura-9327)
+    const html =
+      '<html><head><title>T</title>' +
+      '<meta property="og:url" content="https://example.com/"></head>' +
+      '<body><footer><ul class="social-links">' +
+      '<li><a class="social-links__link" href="https://mu.social/profile/me" aria-label="bluesky"></a></li>' +
+      '<li><a class="social-links__link" href="https://norden.social/@me" aria-label="mastodon"></a></li>' +
+      '<li><a class="social-links__link" href="https://streetphotography.social/me" aria-label="pixelfed"></a></li>' +
+      '<li><a class="social-links__link" href="https://obscura.md" aria-label="Made with Obscura"></a></li>' +
+      '</ul></footer></body></html>';
+    const result = parseHomepage(html, 'kiezkicker');
+    expect(result.value.social_links).toEqual([
+      { platform: 'bluesky', url: 'https://mu.social/profile/me' },
+      { platform: 'mastodon', url: 'https://norden.social/@me' },
+      { platform: 'pixelfed', url: 'https://streetphotography.social/me' },
+      { platform: 'obscura', url: 'https://obscura.md' },
+    ]);
+    expect(result.warnings).toEqual([]);
+  });
+
+  it('reports a social link it cannot place instead of dropping it silently', () => {
+    const html =
+      '<html><head><title>T</title>' +
+      '<meta property="og:url" content="https://example.com/"></head>' +
+      '<body><footer><ul class="social-links">' +
+      '<li><a class="social-links__link" href="https://example.org/me"></a></li>' +
+      '</ul></footer></body></html>';
+    const result = parseHomepage(html, 'editorial');
+    expect(result.value.social_links).toEqual([]);
+    expect(result.warnings).toContainEqual({
+      category: 'site',
+      subject: 'https://example.org/me',
+      message:
+        'social link skipped: its platform is unknown; add it to social_links in site.yaml by hand',
+    });
+  });
+
   it('extracts full site config from a rich homepage', () => {
     const html = fixture('homepage-full.html');
     const result = parseHomepage(html, 'editorial');
