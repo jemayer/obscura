@@ -53,14 +53,7 @@ All colours, typography and spacing are CSS custom properties in `assets/css/sty
 
 Dark mode sets the colour properties again, inside `@media (prefers-color-scheme: dark)` and for the button's choice.
 
-To change the theme, copy it to `site/themes/editorial/` (your copy wins over the built-in one) and leave its tests behind, which only run inside the Obscura repo:
-
-```bash
-cp -r themes/editorial site/themes/editorial
-rm -r site/themes/editorial/tests
-```
-
-See the [theming guide](../../docs/theming.md) for the templates, variables and filters.
+To change the theme, copy it to `site/themes/editorial/`: see [Customising a Built-in Theme](../../docs/theming.md#customising-a-built-in-theme). The guide also lists the templates, variables and filters.
 
 ## Tests
 

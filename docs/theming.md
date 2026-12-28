@@ -1,5 +1,8 @@
 # Theming Guide
 
+- **Using a theme:** [the built-in themes](#built-in-themes), [switching](#switching-themes), [changing colours, fonts and more](#customising-a-built-in-theme)
+- **Writing a theme:** [first steps](#creating-a-new-theme), [structure](#theme-structure), [template reference](#template-reference), [rules](#rules-every-theme-must-follow)
+
 ## Built-in vs. Custom Themes
 
 Obscura has two theme locations:
@@ -62,6 +65,27 @@ Worth knowing:
 - **Your own copy wins.** If `site/themes/<name>/` exists, it is used instead of the built-in theme of that name, even if it's an old copy.
 - **Dark mode choice is kept.** Visitors who picked light or dark mode keep that choice in the new theme.
 
+## Customising a Built-in Theme
+
+The easiest way to customise is to fork a built-in theme, without its tests (they only run inside the Obscura repo, and nothing under `site/` is tested):
+
+```bash
+cp -r themes/editorial site/themes/editorial
+rm -r site/themes/editorial/tests
+```
+
+Every theme keeps its colours, typography and spacing in CSS custom properties at the top of `assets/css/style.css`; the theme's `README.md` lists the ones worth knowing. Now edit `site/themes/editorial/` freely — your copy takes priority over the built-in one. When Obscura updates the built-in theme, your copy is unaffected.
+
+## Creating a New Theme
+
+1. Create a folder under `site/themes/` with your theme name (or copy a built-in theme there under a new name, without its `tests/`)
+2. Add a [`manifest.yaml`](#manifest)
+3. Create the required templates (see [Theme Structure](#theme-structure))
+4. Add your CSS/JS in `assets/`
+5. Set `theme: your-theme-name` in `site/config/site.yaml`
+
+What templates can use is in the [Template Reference](#template-reference). Follow the [rules every theme must follow](#rules-every-theme-must-follow).
+
 ## Theme Structure
 
 Each theme lives in its own folder:
@@ -107,26 +131,7 @@ version: "1.0.0"
 author: Obscura
 ```
 
-## Customising a Built-in Theme
-
-The easiest way to customise is to fork a built-in theme, without its tests (they only run inside the Obscura repo, and nothing under `site/` is tested):
-
-```bash
-cp -r themes/editorial site/themes/editorial
-rm -r site/themes/editorial/tests
-```
-
-Every theme keeps its colours, typography and spacing in CSS custom properties at the top of `assets/css/style.css`; the theme's `README.md` lists the ones worth knowing. Now edit `site/themes/editorial/` freely — your copy takes priority over the built-in one. When Obscura updates the built-in theme, your copy is unaffected.
-
-## Creating a New Theme
-
-1. Create a folder under `site/themes/` with your theme name (or copy a built-in theme there under a new name, without its `tests/`)
-2. Add a `manifest.yaml`
-3. Create the required templates (see the list above)
-4. Add your CSS/JS in `assets/`
-5. Set `theme: your-theme-name` in `site/config/site.yaml`
-
-Follow the [rules every theme must follow](#rules-every-theme-must-follow).
+## Template Reference
 
 ### Template Variables
 

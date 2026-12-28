@@ -43,14 +43,7 @@ The general properties (`--font-*`, `--color-*`, `--space-*`) work as in Editori
 
 Flutlicht sets the tokens again, inside `@media (prefers-color-scheme: dark)` and for the ⚽ button's choice. The fonts are set in `--font-display` (Anton), `--font-body` (Courier Prime) and `--font-mono` (Special Elite); `assets/css/fonts.css` loads them from `assets/fonts/`.
 
-To change the theme, copy it to `site/themes/kiezkicker/` (your copy wins over the built-in one) and leave its tests behind, which only run inside the Obscura repo:
-
-```bash
-cp -r themes/kiezkicker site/themes/kiezkicker
-rm -r site/themes/kiezkicker/tests
-```
-
-See the [theming guide](../../docs/theming.md) for the templates, variables and filters.
+To change the theme, copy it to `site/themes/kiezkicker/`: see [Customising a Built-in Theme](../../docs/theming.md#customising-a-built-in-theme). The guide also lists the templates, variables and filters.
 
 ## Tests
 

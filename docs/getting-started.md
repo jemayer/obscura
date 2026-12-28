@@ -10,7 +10,7 @@ cd my-portfolio
 npm install
 ```
 
-That gives you the Obscura engine, the built-in themes, and the example content. Your site directory is created in the next step — it's not tracked in the repository, so pulling updates later won't touch your files.
+That gives you the Obscura engine, the built-in themes, and the example content. To keep your site in a GitHub repository of your own, you can [fork Obscura instead](updating.md#optional-fork-instead-of-clone).
 
 ## 2. Initialise the Example Site
 
@@ -22,7 +22,7 @@ This creates `site/` with two sample galleries, an empty one for blog photos (`p
 
 > **Replace the example photos before you publish.** All pictures in the example content are © Jens Comiotto-Mayer, all rights reserved, and only there to show what's possible. Remove them or replace them with your own before your site goes online ([details](../examples/default-site/PHOTOS-LICENSE.md)).
 
-If you prefer to start from scratch, create `site/config/site.yaml` and `site/config/galleries.yaml` yourself: the build needs both files. The [Content Model Reference](./content-model.md#site-configuration) describes them.
+If you prefer to start from scratch, create `site/config/site.yaml` and `site/config/galleries.yaml` yourself: the build needs both files. See [Configuration](./configuration.md) and [Gallery Configuration](./content-model.md#gallery-configuration).
 
 ## 3. Add Your Content
 
@@ -108,10 +108,10 @@ The output lands in `dist/` — plain static files ready to deploy anywhere. Sub
   license: CC-BY-4.0
   default_photographer: Your Name
   ```
-  The [Content Model Reference](./content-model.md#site-configuration) covers all the options.
+  [Configuration](./configuration.md) covers all the options.
 - **Write a blog post** — Create a Markdown file in `site/content/posts/` and use photo shortcodes to embed your images. The welcome post shows you how.
-- **Customise your theme** — Copy `themes/editorial/` to `site/themes/editorial/` and modify it freely. User themes in `site/themes/` take priority over built-in ones. See the [Theming Guide](./theming.md) for details.
-- **Stay up to date** — Since `site/` isn't tracked in the repository, updating Obscura is just `git pull && npm install`. Your content is never affected.
+- **Change the look** — Switch to another built-in theme, or make a copy of one and modify it freely. See the [Theming Guide](./theming.md).
+- **Stay up to date** — `git pull && npm install`. See [Updating Obscura](./updating.md).
 
 ## Project Structure
 
@@ -132,7 +132,7 @@ my-portfolio/
 └── .cache/                # Build cache (gitignored)
 ```
 
-**What's yours:** `site/`. This directory is created by `npm run init` and is yours to edit day-to-day. It's not tracked in the upstream repo, so pulling updates will never cause merge conflicts on your content or custom themes.
+**What's yours:** `site/`. It isn't tracked in Obscura's repository, so updates never touch your content or custom themes.
 
 **What's Obscura's:** `src/`, `examples/`, `themes/`, `package.json`, `docs/`. These are updated when you pull from upstream.
 
@@ -144,49 +144,3 @@ This means:
 - Your photos live on your local machine (back them up separately — cloud storage, NAS, external drive)
 - A fresh clone of your repo won't have the images until you copy them back into `site/content/photos/`
 - The build skips sidecars whose photo is missing, without a warning: those photos are simply not on the site. The same happens to the old sidecar when you rename a photo, so rename the `.yaml` file along with it
-
-## Optional: Fork Instead of Clone
-
-If you'd like to version-control your content on GitHub — or contribute back to Obscura — you can fork the repository instead of cloning it directly:
-
-1. Go to [github.com/jemayer/obscura](https://github.com/jemayer/obscura)
-2. Click the **Fork** button (top-right corner)
-3. On the "Create a new fork" page, choose your GitHub account as the owner
-4. Optionally rename the repository (e.g. `my-portfolio`)
-5. Click **Create fork**
-6. Clone your fork instead:
-
-```bash
-git clone https://github.com/YOUR-USERNAME/obscura.git my-portfolio
-cd my-portfolio
-npm install
-```
-
-> **A fork of a public repository is always public.** Everything you commit is visible to everyone, including unlisted galleries, hidden photos' sidecars and the [GPS coordinates](./content-model.md#location-data-gps) your camera saved in them. If you don't want that, keep `site/` out of your commits, or use a private repository of your own instead of a fork.
-
-Add the original repo as an upstream remote to pull engine updates:
-
-```bash
-git remote add upstream https://github.com/jemayer/obscura.git
-```
-
-You now have two remotes:
-- **origin** — your fork on GitHub (your content, your site)
-- **upstream** — the original Obscura repo (engine updates, theme improvements)
-
-When Obscura releases new features or bug fixes, pull them into your fork:
-
-```bash
-git fetch upstream
-git merge upstream/main
-npm install
-npm run build
-```
-
-A normal build is enough: images stay cached, so it's much faster than `npm run build:clean` on big galleries. The [changelog](../CHANGELOG.md) says when an update needs a clean build.
-
-Don't skip `npm install`: updates sometimes bring new packages (0.4.0 added the ones for the sidecar editor). If you forget it, every `npm run` command stops with `✗ Some dependencies are missing (…) — run npm install first.` Run `npm install`, then the command again.
-
-Conflicts are rare because your content (`site/`) isn't tracked in the upstream repo at all — only engine code changes come through. Custom themes in `site/themes/` are also yours, so they won't conflict with upstream updates to built-in themes in `themes/`.
-
-This is entirely optional. A plain clone works perfectly for most workflows.

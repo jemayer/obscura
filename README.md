@@ -40,7 +40,7 @@ Most static site generators are built for developers, and you have to talk them 
 - **Browse by place and topic.** Every tag and location of your photos gets its own page, across all galleries.
 - **Quick to work with.** Only new and changed photos are processed again, and the preview rebuilds as you edit.
 
-**Under the hood:** [TypeScript](https://github.com/microsoft/TypeScript) on [Node.js](https://github.com/nodejs/node). [sharp](https://github.com/lovell/sharp) turns your photos into WebP images in [several widths](docs/content-model.md#site-configuration--image-sizing), [PhotoSwipe](https://github.com/dimsemenov/PhotoSwipe) is the full-screen viewer with keyboard and swipe navigation, and [Ink](https://github.com/vadimdemedes/ink) draws the sidecar editor in your terminal. The finished site is static HTML and CSS with a little JavaScript: no framework, no backend.
+**Under the hood:** [TypeScript](https://github.com/microsoft/TypeScript) on [Node.js](https://github.com/nodejs/node). [sharp](https://github.com/lovell/sharp) turns your photos into WebP images in [several widths](docs/configuration.md#image-sizing), [PhotoSwipe](https://github.com/dimsemenov/PhotoSwipe) is the full-screen viewer with keyboard and swipe navigation, and [Ink](https://github.com/vadimdemedes/ink) draws the sidecar editor in your terminal. The finished site is static HTML and CSS with a little JavaScript: no framework, no backend.
 
 ## The Sidecar Editor
 
@@ -56,11 +56,13 @@ If your site is still online, clone and install Obscura as above, skip `init`, a
 
 ## Documentation
 
-- **[Getting Started](docs/getting-started.md)** — install, first build, your own photos, updating
-- **[Content Model](docs/content-model.md)** — photos, galleries, posts, pages, and all settings
+- **[Getting Started](docs/getting-started.md)** — install, first build, your own photos
+- **[Content Model](docs/content-model.md)** — photos, sidecar files, galleries, posts and pages
+- **[Configuration](docs/configuration.md)** — all settings in `site.yaml`
 - **[Sidecar Editor](docs/sidecar-editor.md)** — titles, locations, captions and tags in the terminal
 - **[Theming](docs/theming.md)** — the built-in themes, changing them, writing your own
 - **[Deployment](docs/deployment.md)** — your own server, GitHub Pages, Netlify, Cloudflare Pages
+- **[Updating](docs/updating.md)** — new versions, and working in a fork
 - **[CLI Reference](docs/cli.md)** — all commands and flags
 - **[Product Requirements](docs/product/PRD.md)** — what Obscura is for, and what it deliberately leaves out
 - **[Changelog](CHANGELOG.md)** — what's new, and what to do when you update

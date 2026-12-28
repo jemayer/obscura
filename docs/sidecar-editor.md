@@ -51,15 +51,38 @@ In the editor: **↑↓** move between photos, **Tab** goes into the fields, **E
   - `●` changes on this photo that aren't saved yet
   - `⊘` the photo is [hidden](#hidden-photos); its name is dimmed
   - The bottom line names the filter and how many photos it shows (`missing caption   9 of 24`).
-  - The list takes a third of a wide window (up to 44 characters), so long titles have more room; at 80 characters it is 30 wide.
 - **Preview** (right): the photo, in the right proportions (see [Photo previews](#photo-previews)).
-- **Info line:** the file name, then camera, date, lens, focal length, aperture, shutter speed; read-only. When the window is narrow, the end is cut off, never the file name.
+- **Info line:** the file name, then camera, date, lens, focal length, aperture, shutter speed; read-only.
 - **Fields:** title, location, caption, tags, license, listed. The field you're in is highlighted.
 - **Status line:** what just happened: `Saved …`, `Using the existing spelling “Hamburg, Germany”`, `Could not save …`, `Undid the change to …`. It has two lines; a longer message is cut with `…`.
-- **Warnings:** problems in your configuration, such as a `listed` that isn't `true` or `false`, show below the editor in the build's words, for as long as the editor runs. The editor gives up rows for them; in a window too short for them, the status line counts them instead (`⚠ 2 warnings: enlarge the window to see them, or run npm run validate.`).
-- **Key bar:** the keys that work right now, keys in colour. It changes when you're in a field or in the tags, and wraps onto a second line when the window is narrow.
+- **Warnings:** problems in your configuration, such as a `listed` that isn't `true` or `false`, show below the editor in the build's words, for as long as the editor runs.
+- **Key bar:** the keys that work right now, keys in colour. It changes when you're in a field or in the tags.
 
-The editor needs at least 80×24 characters. If you make the window smaller, it says so and continues when it's big enough again. On a smaller terminal from the start, it uses the [step-by-step editor](#step-by-step-editor).
+The editor needs at least 80×24 characters; on a smaller terminal it uses the [step-by-step editor](#step-by-step-editor). What gives way when space is short: [Narrow and short windows](#narrow-and-short-windows).
+
+## Key reference
+
+**Photo list**
+
+| Key | Action |
+|---|---|
+| ↑ ↓ | previous / next photo |
+| PgUp PgDn | ten photos up / down |
+| Home End | first / last photo |
+| Tab, Enter | into the fields |
+| u | undo the last change |
+| p | copy location and tags from the photo above |
+| h | hide / show the photo |
+| f | next filter |
+| s | next sort order |
+| n | file names / titles in the list |
+| g | choose galleries |
+| q, Esc | save and quit |
+| Ctrl+C | save and quit, from anywhere |
+
+**Fields:** see [Editing fields](#editing-fields); PgUp PgDn go to the same field on the previous / next photo. **Tags** add: ← select tag, Backspace/Delete remove it, comma add as typed. **License** adds: ←/→ switch, Enter type custom text. **Listed** adds: Space, ←/→ switch.
+
+**Gallery question:** ↑↓ choose, Enter start, h hide / show the gallery ([unlisting galleries](#unlisting-galleries)), q or Esc quit.
 
 ## Choosing galleries
 
@@ -82,7 +105,7 @@ With more than one gallery, the editor first asks which one to edit:
 ╰────────────────────────────────────────────────────────────────────────╯
 ```
 
-The bar shows how much of each gallery is complete, and how many of its photos are [hidden](#hidden-photos). In a window too narrow for both, the bars are left out. **g** in the photo list brings this question back (your changes are saved first). To skip it, name the gallery when you start: `npm run sidecar -- --gallery street`, repeatable for several galleries.
+The bar shows how much of each gallery is complete, and how many of its photos are [hidden](#hidden-photos). **g** in the photo list brings this question back (your changes are saved first). To skip it, name the gallery when you start: `npm run sidecar -- --gallery street`, repeatable for several galleries.
 
 ### Unlisting galleries
 
@@ -93,8 +116,8 @@ Unlisted Post Assets: no longer on the gallery overview.
 Original galleries.yaml backed up to site/config/.backups/
 ```
 
-- The change is written to `site/config/galleries.yaml` at once: `listed: false` to unlist, the key removed to list again. Comments, order and the other settings in the file stay as they are. Press **h** again to undo.
-- Before the first change in a session, the editor copies `galleries.yaml` to `site/config/.backups/`; the 7 newest copies are kept. If older ones can't be deleted, the editor says so and saves the change anyway; if the copy itself fails, nothing is changed. See [Protecting your configuration](content-model.md#protecting-your-configuration).
+- The change is written to `site/config/galleries.yaml` at once: `listed: false` to unlist, the key removed to list again. Press **h** again to undo.
+- Your comments and the order of the file stay as they are, and `galleries.yaml` is backed up before the first change of a session: see [Protecting your configuration](configuration.md#protecting-your-configuration).
 - `allow_config_edits: false` in `site.yaml` turns this off: the markers still show, but **h** only says why. The same happens when `galleries.yaml` has no `galleries:` list.
 - A `listed` in `galleries.yaml` that isn't `true` or `false` (say `listed: 0`) counts as listed, and the editor warns about it when it starts, as the build does. **h** on that gallery writes a correct `listed: false`.
 - With `--build`, unlisting or listing a gallery counts as a change, so the site is rebuilt afterwards.
@@ -115,12 +138,10 @@ A photo you just completed stays in the list until you switch the filter, so it 
 
 **s** in the photo list steps through four orders:
 
-| Order | |
-|---|---|
-| **by file name** (default) | as the files are named; with camera numbering, usually shooting order |
-| **newest first** | by photo date, as the galleries on the site show them |
-| **oldest first** | by photo date, in shooting order, handy for a series with **p** |
-| **by title** | A–Z, ignoring case |
+1. **by file name** (default): as the files are named; with camera numbering, usually shooting order
+2. **newest first**: by photo date, as the galleries on the site show them
+3. **oldest first**: by photo date, in shooting order, handy for a series with **p**
+4. **by title**: A–Z, ignoring case
 
 Photos without a date (or title) come last, by file name. With several galleries open, each gallery is sorted on its own, under its heading. The cursor stays on the photo you're on. Filter and sort combine: **f** decides which photos are listed, **s** in what order. To start with an order: `--sort newest` (or `oldest`, `title`, `name`).
 
@@ -198,12 +219,12 @@ License   ◂ site default (© All Rights Reserved) ▸
 Listed    ◂ no ▸
 ```
 
-A photo with `listed: false` in its sidecar is [hidden](content-model.md#unlisted-galleries-and-hidden-photos): it isn't in its gallery, on tag and location pages or in the sitemap, but its page is still built. **Space**, **←** or **→** in the Listed field switch between *yes* and *no*. Faster, for several photos in a row: **h** in the photo list hides or shows the current photo (↓ h ↓ h …).
+A photo with `listed: false` in its sidecar is [hidden](content-model.md#unlisted-galleries-and-hidden-photos): it is in no list, but its page is still built and public. **Space**, **←** or **→** in the Listed field switch between *yes* and *no*. Faster, for several photos in a row: **h** in the photo list hides or shows the current photo (↓ h ↓ h …).
 
 - Hiding writes `listed: false`; showing removes the key. The change is saved like any other when you move on, and **u** undoes it.
 - Hidden photos are marked `⊘` in the list; the **hidden photos** [filter](#finding-the-work-filters) shows all of them.
 - A `listed` the build can't read, such as `listed: "false"` in quotes, shows as *yes* with a note, because the photo stays listed. Any change in the field writes a correct value.
-- **p** doesn't copy whether a photo is hidden, and *incomplete* still means title, location, caption or tags missing: a hidden photo's page is public.
+- **p** doesn't copy whether a photo is hidden, and *incomplete* still means title, location, caption or tags missing, because a hidden photo's page is public.
 
 ## Series of photos
 
@@ -279,29 +300,14 @@ npm run sidecar -- [options]
 
 **Without `--build`**, the editor creates sidecars for new photos in the galleries you open; run `npm run build` afterwards to see your changes on the site.
 
-## Key reference
+## Narrow and short windows
 
-**Photo list**
-
-| Key | Action |
-|---|---|
-| ↑ ↓ | previous / next photo |
-| PgUp PgDn | ten photos up / down |
-| Home End | first / last photo |
-| Tab, Enter | into the fields |
-| u | undo the last change |
-| p | copy location and tags from the photo above |
-| h | hide / show the photo |
-| f | next filter |
-| s | next sort order |
-| n | file names / titles in the list |
-| g | choose galleries |
-| q, Esc | save and quit |
-| Ctrl+C | save and quit, from anywhere |
-
-**Fields:** see [Editing fields](#editing-fields); PgUp PgDn go to the same field on the previous / next photo. **Tags** add: ← select tag, Backspace/Delete remove it, comma add as typed. **License** adds: ←/→ switch, Enter type custom text. **Listed** adds: Space, ←/→ switch.
-
-**Gallery question:** ↑↓ choose, Enter start, h hide / show the gallery ([unlisting galleries](#unlisting-galleries)), q or Esc quit.
+- **Window made smaller than 80×24** while the editor runs: it says so and continues when the window is big enough again.
+- **Photo list:** 30 characters wide at 80, a third of a wider window, up to 44.
+- **Info line:** the end is cut off, never the file name.
+- **Key bar:** wraps onto a second line.
+- **Warnings** take rows from the editor. In a window too short for them, the status line counts them instead (`⚠ 2 warnings: enlarge the window to see them, or run npm run validate.`).
+- **Gallery question:** the bars are left out when they don't fit next to the counts.
 
 ## Troubleshooting
 
@@ -310,6 +316,7 @@ npm run sidecar -- [options]
 - **The preview is garbled, stretched or missing**: choose it with `--preview=…` (see [Photo previews](#photo-previews)), or turn it off with `--no-preview`.
 - **`Could not save …`**: the sidecar file is broken or not writable. Open it, fix the YAML, and edit the photo again.
 - **The editor closes with an error after choosing galleries**: their photos couldn't be read, or a missing sidecar couldn't be written (often a folder without write permission). The message names the cause.
+- **Unlisting a gallery and the backup:** if the copy of `galleries.yaml` can't be written, nothing is changed. If only the oldest backups can't be deleted, the editor says so and saves the change anyway.
 - **A location keeps its old spelling**: other photos use that spelling for the same place, and the editor keeps one spelling per place. To change it everywhere, edit the sidecars of those photos by hand.
 
 The command exits with code 1 when it can't start (unknown option, no interactive terminal, broken config), when a build fails, when the chosen galleries can't be loaded, or when a sidecar couldn't be saved.
