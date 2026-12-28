@@ -8,7 +8,7 @@ Where to look, and what to update: settings in `site.yaml` in [`docs/configurati
 
 ## Checks
 
-All four must pass before a change is done; CI runs the same ones.
+All four must pass before a change is done; CI runs the same ones, and builds the example site with every theme.
 
 - `npm run typecheck`
 - `npm run lint`

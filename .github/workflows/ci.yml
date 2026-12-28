@@ -44,3 +44,8 @@ jobs:
       - run: npm run lint
       - run: npm run format:check
       - run: npm test
+      # The site `npm run init` creates, with every built-in theme; the tests
+      # only build small fixture sites. Once is enough.
+      - name: Build the example site
+        if: matrix.node == 26 && matrix.tz == 'UTC'
+        run: bash .claude/skills/verify/scripts/build-example.sh
