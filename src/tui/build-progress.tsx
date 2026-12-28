@@ -123,7 +123,7 @@ export function BuildProgress({
           ) : (
             <Text
               key={line.key}
-              {...(line.tone === 'warn' ? { color: 'yellow' } : {})}
+              {...(line.tone === 'warn' ? { color: 'yellow', bold: true } : {})}
               {...(line.tone === 'error' ? { color: 'red', bold: true } : {})}
               {...(line.tone === 'done' ? { color: 'green' } : {})}
             >

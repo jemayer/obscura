@@ -2,10 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Writable } from 'node:stream';
 import { createTerminalOutput } from '../src/terminal/output.js';
 
-// Errors are bold and red in a terminal, plain everywhere else (obscura-rh3b)
+// Errors are bold red, warnings bold yellow in a terminal, both plain everywhere else (obscura-rh3b)
 
 const RED = '\u001b[1m\u001b[31m';
+const YELLOW = '\u001b[1m\u001b[33m';
 const END = '\u001b[39m\u001b[22m';
+
+const PLAIN = ['built', '⚠ typo\n  fix it', '', '✗ Build failed\n  why'];
 
 /** What reaches the console when stderr is a terminal, or isn't. */
 function printed(isTTY: boolean): string[] {
@@ -19,7 +22,7 @@ function printed(isTTY: boolean): string[] {
   });
   const out = createTerminalOutput({ log: add, warn: add, error: add }, stderr);
   out.log('built');
-  out.warn('⚠ typo');
+  out.warn('⚠ typo\n  fix it');
   out.error('');
   out.error('✗ Build failed\n  why');
   return lines;
@@ -35,21 +38,21 @@ describe('createTerminalOutput', () => {
     vi.unstubAllEnvs();
   });
 
-  it('prints errors bold and red, with their details, and nothing else', () => {
+  it('colours whole errors and warnings, and nothing else', () => {
     expect(printed(true)).toEqual([
       'built',
-      '⚠ typo',
+      `${YELLOW}⚠ typo\n  fix it${END}`,
       '',
       `${RED}✗ Build failed\n  why${END}`,
     ]);
   });
 
   it('adds no colour codes when stderr is a file or a pipe', () => {
-    expect(printed(false).at(-1)).toBe('✗ Build failed\n  why');
+    expect(printed(false)).toEqual(PLAIN);
   });
 
   it('respects NO_COLOR', () => {
     vi.stubEnv('NO_COLOR', '1');
-    expect(printed(true).at(-1)).toBe('✗ Build failed\n  why');
+    expect(printed(true)).toEqual(PLAIN);
   });
 });
