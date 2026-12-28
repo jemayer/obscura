@@ -1,0 +1,6 @@
+# Blank issues stay on: for ideas, and for the "Show Us Your Site" links.
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://github.com/jemayer/obscura/blob/main/docs/README.md
+    about: Guides and references, including a list of common errors in the CLI reference.
