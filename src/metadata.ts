@@ -27,6 +27,7 @@ interface RawSidecar {
   photographer?: unknown;
   tags?: unknown;
   license?: unknown;
+  listed?: unknown;
 }
 
 function isSidecar(value: unknown): value is RawSidecar {
@@ -70,6 +71,17 @@ function nonEmpty(value: string | undefined): string | undefined {
   return value;
 }
 
+/**
+ * `listed` in a sidecar or galleries.yaml: absent means listed, a boolean is
+ * read as it is; anything else (empty `listed:`, which YAML reads as null,
+ * `"false"`, `no`, which YAML 1.2 reads as text, a number) is `'invalid'`.
+ */
+export function parseListed(value: unknown): boolean | 'invalid' {
+  if (value === undefined) return true;
+  if (typeof value === 'boolean') return value;
+  return 'invalid';
+}
+
 export function mergeMetadata(
   exif: ExifData,
   sidecar: RawSidecar | undefined,
@@ -96,6 +108,7 @@ export function mergeMetadata(
     tags: readonly string[];
     license: string;
     photographer: string;
+    listed?: false;
   } = {
     title: text(sidecar?.title) ?? '',
     location: text(sidecar?.location) ?? '',
@@ -133,8 +146,15 @@ export function mergeMetadata(
   if (shutter_speed !== undefined) result.shutter_speed = shutter_speed;
   if (gps_lat !== undefined) result.gps_lat = gps_lat;
   if (gps_lon !== undefined) result.gps_lon = gps_lon;
+  if (parseListed(sidecar?.listed) === false) result.listed = false;
 
   return result;
+}
+
+export interface LoadedMetadata {
+  readonly metadata: PhotoMetadata;
+  /** The sidecar has a `listed` the build can't read (see parseListed). */
+  readonly invalidListed: boolean;
 }
 
 export async function loadAndMergeMetadata(
@@ -142,7 +162,10 @@ export async function loadAndMergeMetadata(
   exif: ExifData,
   defaultLicense: string = 'all-rights-reserved',
   defaultPhotographer: string = '',
-): Promise<PhotoMetadata> {
+): Promise<LoadedMetadata> {
   const sidecar = await loadSidecar(photoPath);
-  return mergeMetadata(exif, sidecar, defaultLicense, defaultPhotographer);
+  return {
+    metadata: mergeMetadata(exif, sidecar, defaultLicense, defaultPhotographer),
+    invalidListed: parseListed(sidecar?.listed) === 'invalid',
+  };
 }

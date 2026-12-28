@@ -137,7 +137,11 @@ export function parsePhotoPage(
     photographer?: string;
     license?: string;
     tags?: readonly string[];
+    listed?: false;
   };
+
+  // Themes mark a hidden photo's page (obscura-cgf1)
+  if ($('.photo-detail[data-listed="false"]').length > 0) mut.listed = false;
 
   const title = $('.photo-detail__title').first().text().trim();
   if (title.length > 0) mut.title = title;

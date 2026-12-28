@@ -738,3 +738,40 @@ describe('tags without a page', () => {
     expect(css).not.toMatch(/\.tag--no-page[^{]*:hover/u);
   });
 });
+
+// A hidden photo (listed: false, obscura-cgf1) isn't in its gallery's list,
+// so its page has no "Picture N of M"; the others count without it.
+describe('newspaper: hidden photos', () => {
+  let site: FixtureBuild;
+
+  beforeAll(async () => {
+    site = await buildNp({
+      prepare: async (workDir) => {
+        const gallery = resolve(workDir, 'site/content/photos/test-gallery');
+        await writeFile(
+          resolve(gallery, 'hidden-photo.jpg'),
+          await readFile(resolve(gallery, 'test-photo.jpg')),
+        );
+        await writeFile(
+          resolve(gallery, 'hidden-photo.yaml'),
+          'title: Hidden\ndate: 2024-06-16\nlisted: false\n',
+        );
+      },
+    });
+  }, 60_000);
+
+  it('shows no "Picture N of M" on a hidden photo\'s page', async () => {
+    const hidden = await page(
+      site,
+      'photography/test-gallery/hidden-photo/index.html',
+    );
+    expect(hidden('.np-section-line__facts').length).toBe(0);
+    const listed = await page(
+      site,
+      'photography/test-gallery/test-photo/index.html',
+    );
+    expect(listed('.np-section-line__facts').text()).toContain(
+      'Picture 1 of 1',
+    );
+  });
+});

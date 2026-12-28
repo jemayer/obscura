@@ -59,8 +59,9 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
   let htmlFiles: string[];
 
   beforeAll(async () => {
-    // The unlisted post-assets photo gets a tag and a location that have no
-    // page, and a tag that differs from a listed one only in case
+    // The post-assets photo is hidden (listed: false, obscura-cgf1), with a
+    // tag and a location that have no page, and a tag that differs from a
+    // listed one only in case. A post embeds it.
     site = await buildFixtureWithTheme(theme, {
       prepare: async (workDir) => {
         const sidecar = resolve(
@@ -71,7 +72,14 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
           /^tags:\n(?: {2}- .*\n)*/mu,
           'tags:\n  - Test\n  - private-client\n',
         );
-        await writeFile(sidecar, `${yaml}location: Secret Place\n`);
+        await writeFile(
+          sidecar,
+          `${yaml}location: Secret Place\nlisted: false\n`,
+        );
+        await writeFile(
+          resolve(workDir, 'site/content/posts/hidden-embed.md'),
+          '---\ntitle: Hidden Embed\ndate: 2024-01-02\ntags: []\n---\n\n{{< photo "post-assets/post-asset-01" >}}\n',
+        );
       },
     });
     // The second build also sets a language, to check themes use it, and
@@ -328,6 +336,19 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
       expect(tags?.first().text().trim()).toBe('test');
     });
 
+    it('on a hidden photo\'s page, data-listed="false"', async () => {
+      const hidden = await load(
+        site.distDir,
+        'photography/post-assets/post-asset-01/index.html',
+      );
+      expect(hidden('.photo-detail[data-listed="false"]').length).toBe(1);
+      const listed = await load(
+        site.distDir,
+        'photography/test-gallery/test-photo/index.html',
+      );
+      expect(listed('[data-listed]').length).toBe(0);
+    });
+
     it('shows tags and locations without a page unlinked', async () => {
       const $ = await load(
         site.distDir,
@@ -351,6 +372,28 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
         'Berlin, Germany',
       );
       expect(metaRow(listed, 'Tags')?.find('a.tag').text().trim()).toBe('test');
+    });
+
+    it("renders a post's photo card for a hidden photo", async () => {
+      const $ = await load(site.distDir, 'blog/hidden-embed/index.html');
+      const card = $(
+        'div.photo-card a[href*="photography/post-assets/post-asset-01/"]',
+      );
+      expect(card.length).toBe(1);
+    });
+
+    it("renders an unlisted gallery's page, linked from none of its photos", async () => {
+      const gallery = await load(
+        site.distDir,
+        'photography/post-assets/index.html',
+      );
+      // No previous/next gallery: themes take those from the listed galleries
+      expect(gallery('a[href*="photography/test-gallery/"]').length).toBe(0);
+      const photo = await load(
+        site.distDir,
+        'photography/post-assets/post-asset-01/index.html',
+      );
+      expect(photo('a[href$="photography/post-assets/"]').length).toBe(0);
     });
 
     it('on a blog post', async () => {

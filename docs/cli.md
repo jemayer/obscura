@@ -52,7 +52,7 @@ Image cache: 28/28 photos skipped (unchanged)
 ✓ Built 42 pages, 28 photos in 210ms
 ```
 
-Other warnings (two tag spellings that share a URL, outdated photo addresses, image settings, photo folders that don't match `galleries.yaml`) are rare and each needs fixing, so they are always shown in full. Every warning starts with `⚠`, says what to do on its second line, and is set apart by an empty line:
+Other warnings (two tag spellings that share a URL, outdated photo addresses, image settings, photo folders that don't match `galleries.yaml`, a `listed` in a sidecar or `galleries.yaml` that isn't `true` or `false`) are rare and each needs fixing, so they are always shown in full. Every warning starts with `⚠`, says what to do on its second line, and is set apart by an empty line:
 
 ```
 ⚠ Tags "black & white" and "black-white" have the same URL and are shown on one page.
@@ -148,13 +148,13 @@ Reconstruct an editable Obscura project from a deployed site's URL. Use this whe
 - `site.yaml`: title, subtitle, description, base URL, theme, language (unless it is the default, English), social links (also on servers of their own, such as Mastodon or Bluesky instances; a link whose platform recovery can't tell is listed in `recovery-report.md`), default photographer, image breakpoints
 - `galleries.yaml`: every gallery's slug, title, description, layout, and listed flag
 - The text of the gallery overview (`site/content/photos/index.md`) and of each gallery (`site/content/photos/<gallery>/index.md`)
-- Per-photo sidecar YAML: title, caption, date, camera, lens, focal length, aperture, ISO, shutter speed, location, photographer, license, tags
+- Per-photo sidecar YAML: title, caption, date, camera, lens, focal length, aperture, ISO, shutter speed, location, photographer, license, tags, and `listed: false` for hidden photos
 - Per-photo image: the largest variant offered by the upstream `<img srcset>` (typically the 2400 px WebP)
 - Blog posts and pages: frontmatter + HTML-to-Markdown body, with photo references restored to `{{< photo "gallery/slug" >}}` shortcodes
 
-**What it does not extract** (not recoverable from published HTML): GPS coordinates, EXIF data not displayed by the theme, the original full-resolution photos, and photos of unlisted galleries that no post or page links to.
+**What it does not extract** (not recoverable from published HTML): GPS coordinates, EXIF data not displayed by the theme, the original full-resolution photos, and hidden photos (`listed: false` in the sidecar) that no post, page or the homepage links to.
 
-**Unlisted galleries:** their photos aren't in the sitemap. Recovery finds the ones that a post, page or the homepage embeds, and the configured `hero_image`, and recovers their gallery with the slug as its title (noted in `recovery-report.md`).
+**Unlisted galleries and hidden photos:** an unlisted gallery's photos are in the sitemap, so they are all recovered. Its page isn't, but recovery knows its address from the photos and recovers the gallery's title, description, layout and own text from it, with `listed: false`. Sites built before Obscura 0.5.0 have no page for an unlisted gallery; recovery then uses the slug as its title (noted in `recovery-report.md`). A hidden photo isn't in the sitemap: recovery finds it when a post, page or the homepage embeds it, or when it is the `hero_image`, and writes `listed: false` back into its sidecar. See [Unlisted galleries and hidden photos](./content-model.md#unlisted-galleries-and-hidden-photos).
 
 **Identification:** Recovery requires the `<meta name="generator">` tag every Obscura theme emits. The richer `data-theme` / `data-version` attributes are used when present; older builds fall back to `theme=editorial` and the current Obscura version, with the assumptions noted in `recovery-report.md`. Recovery fails fast if the tag is missing or `/sitemap.xml` is unavailable.
 
@@ -167,6 +167,7 @@ Fast content validation without image processing. Checks:
 - All image formats are supported
 - Photo folders and `galleries.yaml` line up (warns, like the build, about a folder without an entry, an entry without a folder, or names that differ only in case)
 - Photos are loadable; photos with missing EXIF data are listed, relative to the project
+- `listed` in sidecars and `galleries.yaml` is `true` or `false` (warns, like the build, about any other value: the photo or gallery stays listed)
 - Slug uniqueness holds
 - Blog post shortcodes reference valid photos
 - Pages parse correctly

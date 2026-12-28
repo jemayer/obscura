@@ -135,8 +135,8 @@ All templates have access to:
 - `site` — the full site configuration object. Key fields: `title`, `subtitle`, `description`, `base_url`, `base_path`, `theme`, `language`, `license`, `default_photographer`, `hero_image`, `recent_shots_count`, `gallery_default_layout`, `photo_display_fields`, `lightbox_display_fields`, `social_links`, `navigation`, `images`
 - `current_year` — the current year (for copyright notices)
 - `build_month` — the month of the build as `MM/YYYY`, in local time (Kiezkicker and Newspaper print it as the issue number)
-- `tag_page_slugs` — the slugs of all tags that have a tag page. Tag pages are built from the photo tags of listed galleries only, so a tag used only by blog posts, or only by photos of unlisted galleries, has none
-- `location_page_slugs` — the slugs of all locations that have a location page; likewise built from listed galleries only
+- `tag_page_slugs` — the slugs of all tags that have a tag page. Tag pages are built from the tags of the photos the galleries show, so a tag used only by blog posts, or only by hidden photos (`listed: false` in the sidecar), has none
+- `location_page_slugs` — the slugs of all locations that have a location page; likewise, a location only hidden photos have has none
 
 Link a tag or location only when its page exists, both on photo pages and for post tags. On a photo page:
 
@@ -148,7 +148,7 @@ Link a tag or location only when its page exists, both on photo pages and for po
 {% if (photo.metadata.location | slugifylocation) in location_page_slugs %}<a href="{{ ('/locations/' + (photo.metadata.location | slugifylocation) + '/') | url }}">{{ photo.metadata.location }}</a>{% else %}{{ photo.metadata.location }}{% endif %}
 ```
 
-On photo pages, the built-in themes show a tag without a page muted (`tag--no-page`, no hover) and a location without a page as plain text; Newspaper shows post tags without a page as a plain `<span class="tag">`. A theme that always links them links photos of unlisted galleries to pages that don't exist.
+On photo pages, the built-in themes show a tag without a page muted (`tag--no-page`, no hover) and a location without a page as plain text; Newspaper shows post tags without a page as a plain `<span class="tag">`. A theme that always links them links hidden photos to pages that don't exist.
 
 The homepage also gets:
 
@@ -195,7 +195,16 @@ The lightbox reads its field list from the `data-lightbox-fields` attribute on t
 
 Each template receives specific context variables. Refer to the editorial theme templates for examples.
 
-`gallery.html` gets the gallery as `gallery` and also `galleries`: the listed galleries in their order, the same list the gallery index gets. A theme can use it to number galleries or link the previous and next one (Newspaper does), or ignore it. Only listed galleries get a page of their own.
+`gallery.html` gets the gallery as `gallery` and also `galleries`: the listed galleries in their order, the same list the gallery index gets. A theme can use it to number galleries or link the previous and next one (Newspaper does), or ignore it. Unlisted galleries get a page too, but they aren't in `galleries`, so their page has no previous or next gallery.
+
+#### Hidden photos
+
+A photo with `listed: false` in its sidecar is in no list (see [Unlisted galleries and hidden photos](./content-model.md#unlisted-galleries-and-hidden-photos)). Obscura does the work, so a theme needs nothing for the lists:
+
+- `gallery.photos` holds only the photos the gallery shows. Every list a theme builds from it (the grid, the cover, the count, the lightbox, "photo N of M", previous/next) leaves hidden photos out without knowing about them.
+- `gallery.hiddenPhotos` holds the hidden ones, if there are any. A theme rarely needs it.
+- On a hidden photo's own page, `photo.metadata.listed` is `false` (otherwise it isn't set), and `gallery.photos` doesn't contain the photo, so a position or previous/next computed from it simply doesn't appear.
+- Mark a hidden photo's page for recovery: `<div class="photo-detail"{% if photo.metadata.listed == false %} data-listed="false"{% endif %}>` (see the recovery hooks).
 
 ## Rules Every Theme Must Follow
 
@@ -270,7 +279,7 @@ Declare the site's language on every page and in the feed, so browsers hyphenate
 | every page | `meta[name="generator"]`, `meta[name="description"]`, `meta[property="og:url"]`, `title`, `header .site-title`, `header .site-title a`, `.site-title__separator`, `.site-title__subtitle`, `nav.site-nav > a[href]`, `footer .site-credit`, `footer .social-links a[href]` |
 | homepage | `img.hero__image`, `.hero__subtitle`, `section.homepage-intro` |
 | gallery index and gallery | `.gallery`, `.gallery-content`, `.page-subtitle`, `h1`, `a` |
-| photo page | `.photo-detail__title`, `.photo-detail__image img`, `.photo-detail__caption`, `.photo-meta__label`, `.photo-meta__value`, `a.tag`, `time` |
+| photo page | `.photo-detail__title`, `.photo-detail__image img`, `.photo-detail__caption`, `.photo-meta__label`, `.photo-meta__value`, `a.tag`, `time`, `.photo-detail[data-listed="false"]` (on a hidden photo's page) |
 | blog post | `article`, `h1`, `time`, `.post-body`, `.post-list__tags .tag` |
 | simple page | `main.page, main`, `h1`, `.page-body` |
 | posts and pages | `div.photo-card` (rendered by Obscura from photo shortcodes) |

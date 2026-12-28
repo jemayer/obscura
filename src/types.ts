@@ -206,6 +206,11 @@ export interface PhotoMetadata {
   readonly tags: readonly string[];
   readonly license: string;
   readonly photographer: string;
+  /**
+   * `false` when the sidecar says `listed: false`: the photo's page is built,
+   * but the photo is in no list (obscura-cgf1). Absent means listed.
+   */
+  readonly listed?: false;
 }
 
 export interface ImageVariant {
@@ -234,7 +239,13 @@ export interface Gallery {
   readonly description?: string;
   readonly listed: boolean;
   readonly layout?: GalleryLayout | undefined;
+  /** The photos the gallery shows: every list reads these. */
   readonly photos: readonly Photo[];
+  /**
+   * Photos with `listed: false` in their sidecar: their pages are built, but
+   * they are in no list (obscura-cgf1). Absent means none.
+   */
+  readonly hiddenPhotos?: readonly Photo[];
   /** Rendered HTML from an optional index.md in the gallery folder. */
   readonly renderedContent?: string | undefined;
 }

@@ -56,6 +56,52 @@ afterAll(async () => {
   await rm(photosDir, { recursive: true, force: true });
 });
 
+// listed: false in a sidecar (obscura-cgf1)
+describe('hidden photos', () => {
+  const HIDDEN_ENTRIES: readonly GalleryEntry[] = [
+    { slug: 'mixed', title: 'Mixed', listed: true },
+  ];
+
+  beforeAll(async () => {
+    await addPhoto('mixed', 'a.jpg', 'title: A\ndate: 2024-05-03\n');
+    await addPhoto(
+      'mixed',
+      'b.jpg',
+      'title: B\ndate: 2024-05-02\nlisted: false\n',
+    );
+    await addPhoto('mixed', 'd.jpg', 'title: D\ndate: 2024-04-30\nlisted:\n');
+    await addPhoto(
+      'mixed',
+      'c.jpg',
+      'title: C\ndate: 2024-05-01\nlisted: "false"\n',
+    );
+  });
+
+  it('keeps hidden photos apart from the ones the gallery shows', async () => {
+    const { galleries } = await loadGalleries(photosDir, HIDDEN_ENTRIES);
+    const mixed = galleries[0];
+    expect(mixed?.photos.map((p) => p.slug)).toEqual([
+      'mixed/a',
+      'mixed/c',
+      'mixed/d',
+    ]);
+    expect(mixed?.hiddenPhotos?.map((p) => p.slug)).toEqual(['mixed/b']);
+  });
+
+  it('still finds a hidden photo by its slug', async () => {
+    const { slugIndex } = await loadGalleries(photosDir, HIDDEN_ENTRIES);
+    expect(slugIndex.resolve('mixed/b')).toBe('mixed/b');
+  });
+
+  it('names the sidecar whose listed it cannot read', async () => {
+    const { listedWarnings } = await loadGalleries(photosDir, HIDDEN_ENTRIES);
+    expect([...listedWarnings].sort()).toEqual([
+      resolve(photosDir, 'mixed', 'c.yaml'),
+      resolve(photosDir, 'mixed', 'd.yaml'),
+    ]);
+  });
+});
+
 const ENTRIES: readonly GalleryEntry[] = [
   {
     slug: 'street',

@@ -6,8 +6,8 @@ import {
   photoUrlsToRecover,
 } from '../../src/recover/photo-shortcodes.js';
 
-// Photos of unlisted galleries aren't in the sitemap; recovery finds the ones
-// a post or page links to through its photo cards (obscura-1ccc).
+// Hidden photos (listed: false) aren't in the sitemap; recovery finds the
+// ones a post or page links to through its photo cards (obscura-cgf1).
 
 const fixture = (name: string): string =>
   readFileSync(resolve(import.meta.dirname, 'fixtures', name), 'utf-8');
@@ -54,7 +54,7 @@ describe('photoUrlsToRecover', () => {
     ]);
   });
 
-  it('adds a configured hero image, which may sit in an unlisted gallery', () => {
+  it('adds a configured hero image, which may be a hidden photo', () => {
     expect(
       photoUrlsToRecover({
         baseUrl: 'https://example.com/sub',

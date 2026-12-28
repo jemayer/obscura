@@ -4,6 +4,7 @@ import {
   cp,
   mkdir,
   mkdtemp,
+  readFile,
   realpath,
   rm,
   symlink,
@@ -90,6 +91,45 @@ describe('validateContent', () => {
       text: [
         '⚠ Folder site/content/photos/stray/ has 1 photo but no gallery configuration.',
         '  Add an entry to site/config/galleries.yaml (slug: stray) for the gallery to build.',
+      ].join('\n'),
+    });
+  });
+
+  it('warns about a listed value it cannot read, like the build', async () => {
+    const dir = await site();
+    const sidecar = resolve(
+      dir,
+      'site/content/photos/test-gallery/test-photo.yaml',
+    );
+    await writeFile(sidecar, 'title: Test Photo\nlisted: "false"\n');
+    const { valid, lines } = await run(dir);
+    expect(valid).toBe(true);
+    expect(lines).toContainEqual({
+      stream: 'warn',
+      text: [
+        '⚠ site/content/photos/test-gallery/test-photo.yaml: listed must be true or false, so the photo stays listed.',
+        '  Write listed: false, without quotes, to hide the photo.',
+      ].join('\n'),
+    });
+  });
+
+  it('warns about a gallery listed value it cannot read', async () => {
+    const dir = await site();
+    const path = resolve(dir, 'site/config/galleries.yaml');
+    await writeFile(
+      path,
+      (await readFile(path, 'utf8')).replace(
+        /(slug: post-assets[\s\S]*?listed: )false/u,
+        '$1"false"',
+      ),
+    );
+    const { valid, lines } = await run(dir);
+    expect(valid).toBe(true);
+    expect(lines).toContainEqual({
+      stream: 'warn',
+      text: [
+        '⚠ site/config/galleries.yaml: listed must be true or false for gallery "post-assets", so it stays listed.',
+        '  Write listed: false, without quotes, to unlist the gallery.',
       ].join('\n'),
     });
   });

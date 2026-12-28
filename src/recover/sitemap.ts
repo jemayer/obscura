@@ -79,9 +79,8 @@ export function categoriseSitemap(
 
 /**
  * Return the unique set of gallery slugs referenced by a list of photo URLs.
- * Used to discover unlisted galleries: the sitemap has no index URL for a
- * `listed: false` gallery, and since obscura-1ccc none of its photo URLs
- * either; those come from the links in posts, pages and the homepage.
+ * Used to discover unlisted galleries: the sitemap has no page URL for a
+ * `listed: false` gallery, but it has its photos' URLs (obscura-cgf1).
  */
 export function gallerySlugsFromPhotoUrls(
   photoUrls: readonly string[],

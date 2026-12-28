@@ -23,6 +23,7 @@ Each photo in a gallery can have a companion YAML sidecar file with the same nam
 | `tags`          | string[] | Tags for categorisation                              |
 | `photographer`  | string   | Photographer name (overrides EXIF Artist and site default) |
 | `license`       | string   | License for this photo (overrides site-wide default) |
+| `listed`        | boolean  | `false` hides the photo from every list; its page is still built. See [Unlisted galleries and hidden photos](#unlisted-galleries-and-hidden-photos) |
 
 Sidecar values always win over EXIF data when both are present. Empty sidecar fields, or fields with only spaces, do not override EXIF values.
 
@@ -305,15 +306,52 @@ galleries:
 
   - slug: post-assets
     title: "Post Assets"
-    listed: false                         # hidden from gallery index
+    listed: false                         # page built, but in no list
 ```
 
 - **title**, **description**: put them in double quotes. Without them, a colon stops the build and a `#` cuts off the rest of the line.
 - **slug**: URL-safe identifier, must match the folder name under `site/content/photos/`
-- **listed**: Set to `false` for galleries that should only be reachable by a direct link or from a post or page (useful for photos used only in blog posts). An unlisted gallery's photos stay out of every overview: the gallery index, the homepage (unless one is set as `hero_image`), tag pages, location pages and `sitemap.xml`. A tag or location used only by unlisted photos gets no page, and the photo page shows it without a link. The photo pages themselves are still built and public, so search engines can still find them through a post that links to them. Unlisted isn't private: anything that must not be public doesn't belong on the site.
+- **listed**: Set to `false` for a gallery that should be reachable only by its link (useful for photos used only in blog posts). Its page is built, but it isn't on the gallery index or in `sitemap.xml`, and its photos aren't among the homepage's recent shots. Its photos are still on tag and location pages. To hide single photos instead, use `listed: false` in their sidecars. See [Unlisted galleries and hidden photos](#unlisted-galleries-and-hidden-photos).
 - **layout**: Display layout — `grid` (uniform cells) or `masonry` (variable-height tiles). Optional; overrides the site-wide `gallery_default_layout` setting.
 
 A gallery needs both: a folder under `site/content/photos/` and an entry here. When they don't line up, the build warns and carries on: for a folder with photos but no entry (it isn't built), for a folder and a slug that differ only in case (fine on macOS and Windows, an empty gallery on Linux), and for an entry without a folder.
+
+## Unlisted Galleries and Hidden Photos
+
+`listed: false` works the same way for a gallery (in `galleries.yaml`) and for a single photo (in its sidecar): **the page is built and reachable by its link, but it is in no list.** What counts as a list differs:
+
+| Where | Gallery `listed: false` (`galleries.yaml`) | Photo `listed: false` (sidecar) |
+|---|---|---|
+| Gallery overview (`/photography/`) | Not shown | The gallery is shown; the photo isn't its cover and isn't counted |
+| Gallery page | Built, reachable by its link; no previous/next gallery, and its photos' pages don't link to it | Built, without the photo |
+| Photo page | Built | Built; not counted in a position such as Newspaper's "Picture 3 of 12" |
+| Homepage: recent shots | Its photos are left out | Left out |
+| Homepage: `hero_image` | Works | Works |
+| Tag and location pages | Its photos are shown | Left out; a tag or location only hidden photos have gets no page |
+| Photo shortcodes in posts and pages | Work | Work |
+| `sitemap.xml` | Gallery page left out; its photos listed | Left out |
+| `npm run recover` | Recovered, with title, description and layout, from its page | Recovered if a post, page, the homepage or `hero_image` links to it; `listed: false` is restored |
+
+Hiding a photo:
+
+```yaml
+# site/content/photos/street/dsc01234.yaml
+title: "For the Hamburg post only"
+listed: false
+```
+
+Typical uses:
+
+- **Photos only for posts:** put them in an unlisted gallery, like the starter site's `post-assets`.
+- **One photo for a post that shouldn't show in its gallery:** leave it where it is and give it `listed: false`.
+
+Things to know:
+
+- **Neither is private.** The pages are public, and anyone with the link can open them; search engines can find them through a post that links to them. Anything that must not be public doesn't belong on the site.
+- **Only `false` hides**, for galleries and photos alike. Leaving the field out or `listed: true` means listed. Any other value, such as an empty `listed:`, `"false"` in quotes, `no` or `0`, makes the build and `npm run validate` warn, and the gallery or photo stays listed.
+- **A tag or location without a page** is shown on the photo page without a link.
+- **A gallery whose photos are all hidden** shows an empty gallery page and "0 photos" on the overview.
+- New sidecars don't get the field; add it by hand. The sidecar editor doesn't edit it yet.
 
 ## Blog Posts
 

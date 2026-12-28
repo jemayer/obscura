@@ -63,7 +63,7 @@
 {% endblock %}
 
 {% block content %}
-<article class="photo-detail np-photo">
+<article class="photo-detail np-photo"{% if photo.metadata.listed == false %} data-listed="false"{% endif %}>
   <figure class="photo-detail__image">
     {% if photo.variants.length %}
     {% set v = photo.variants | bestvariant(2400) %}
