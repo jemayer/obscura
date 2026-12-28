@@ -24,6 +24,8 @@ class SizedStdout extends EventEmitter {
 class FakeStdin extends EventEmitter {
   readonly isTTY = true;
   private data: string | null = null;
+  /** Frames the app has written so far; see `press` in tui-keys.ts. */
+  framesWritten: () => number = () => 0;
   write = (data: string): void => {
     this.data = data;
     this.emit('readable');
@@ -43,7 +45,7 @@ class FakeStdin extends EventEmitter {
 }
 
 export interface SizedRender {
-  readonly stdin: { write(data: string): void };
+  readonly stdin: { write(data: string): void; framesWritten(): number };
   readonly lastFrame: () => string;
   readonly resize: (columns: number, rows: number) => void;
   readonly instance: Instance;
@@ -60,6 +62,7 @@ export function renderSized(
 ): SizedRender {
   const stdout = new SizedStdout(columns, rows);
   const stdin = new FakeStdin();
+  stdin.framesWritten = () => stdout.frames.length;
   const instance = inkRender(tree, {
     stdout: stdout as unknown as NodeJS.WriteStream,
     stderr: new SizedStdout(columns, rows) as unknown as NodeJS.WriteStream,
