@@ -45,6 +45,10 @@ export function formatReport(input: ReportInput): string {
   lines.push(`- Posts: ${String(input.counts.posts)}`);
   lines.push(`- Pages: ${String(input.counts.pages)}`);
   lines.push('');
+  lines.push(
+    "Hidden photos (`listed: false`) are recovered only when a post, page, the homepage or `hero_image` links to them; others can't be found.",
+  );
+  lines.push('');
 
   if (input.warnings.length === 0) {
     lines.push('## Issues');
@@ -73,15 +77,15 @@ export function formatReport(input: ReportInput): string {
 }
 
 /**
- * The warning for a gallery found only through its photos: an unlisted one.
- * Its photos aren't in the sitemap, so only the linked ones were recovered.
+ * The warning for an unlisted gallery whose page can't be fetched: sites
+ * built before 0.5.0 build none (obscura-cgf1), so the entry is made up from
+ * the slug.
  */
 export function unlistedGalleryWarning(slug: string): RecoveryWarning {
   return {
     category: 'gallery',
     subject: slug,
     message:
-      'unlisted gallery (no index page); title derived from slug, no description/layout available. ' +
-      'Only the photos linked from posts, pages or the homepage (or set as hero_image) were recovered; the gallery may have had more.',
+      'unlisted gallery without a page of its own (built before Obscura 0.5.0); title derived from slug, no description/layout available',
   };
 }

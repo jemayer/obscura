@@ -1,13 +1,14 @@
 import { existsSync } from 'node:fs';
-import { basename, resolve } from 'node:path';
+import { basename, relative, resolve } from 'node:path';
 import { cp, mkdir, readdir, rm } from 'node:fs/promises';
 import {
   imageConfigWarnings,
   isDefaultGalleryConfig,
   loadSiteConfigWithNotices,
-  loadGalleryConfig,
+  loadGalleryConfigWithWarnings,
 } from './config.js';
 import { galleryFolderWarnings } from './gallery-folders.js';
+import { everyPhoto, listedValueWarning } from './hidden-photos.js';
 import { stage, type BuildEventSink } from './build-events.js';
 import { generateAllSidecars } from './sidecar.js';
 import { validateAllGalleryFormats } from './image-validation.js';
@@ -80,10 +81,14 @@ export async function build(
       for (const message of imageConfigWarnings(loaded.config.images)) {
         emit({ type: 'message', message });
       }
+      const galleries = await loadGalleryConfigWithWarnings(projectDir);
+      for (const message of galleries.warnings) {
+        emit({ type: 'message', message });
+      }
       return {
         siteConfig: loaded.config,
         notices: loaded.notices,
-        galleryConfig: await loadGalleryConfig(projectDir),
+        galleryConfig: galleries.config,
       };
     },
   );
@@ -156,6 +161,12 @@ export async function build(
         siteConfig.default_photographer ?? '',
       );
       exifWarnings.push(...loaded.warnings);
+      for (const path of loaded.listedWarnings) {
+        emit({
+          type: 'message',
+          message: listedValueWarning(relative(projectDir, path)),
+        });
+      }
 
       // -- 6b. Load optional gallery markdown content --
       const withContent: Gallery[] = [];
@@ -210,7 +221,7 @@ export async function build(
     async () => {
       // -- 10. Process images (resize, WebP, thumbnails, with cache) --
       const allPhotos = galleriesWithContent.flatMap((g) =>
-        g.photos.map((p) => ({
+        everyPhoto(g).map((p) => ({
           slug: p.slug,
           gallerySlug: p.gallerySlug,
           sourcePath: p.sourcePath,
@@ -225,19 +236,21 @@ export async function build(
       );
 
       // -- 11. Attach image variants back to photos --
+      const withVariants = (photo: Photo): Photo => {
+        const result = results.get(photo.slug);
+        if (!result) return photo;
+        return {
+          ...photo,
+          variants: result.variants,
+          thumbnailPath: result.thumbnailPath,
+        };
+      };
       const withImages: Gallery[] = galleriesWithContent.map((gallery) => ({
         ...gallery,
-        photos: gallery.photos.map((photo): Photo => {
-          const result = results.get(photo.slug);
-          if (result) {
-            return {
-              ...photo,
-              variants: result.variants,
-              thumbnailPath: result.thumbnailPath,
-            };
-          }
-          return photo;
-        }),
+        photos: gallery.photos.map(withVariants),
+        ...(gallery.hiddenPhotos
+          ? { hiddenPhotos: gallery.hiddenPhotos.map(withVariants) }
+          : {}),
       }));
       return { imageResults: results, galleriesWithImages: withImages };
     },
@@ -296,11 +309,10 @@ export async function build(
     engine.env.addGlobal('has_logo_light', existsSync(logoLightSrc));
     engine.env.addGlobal('has_logo_dark', existsSync(logoDarkSrc));
 
-    // -- Tag and location pages: listed galleries only. An unlisted photo is
-    // reachable by its link, but turns up in no overview (obscura-1ccc) --
-    const listed = galleriesWithImages.filter((g) => g.listed);
-    const tags = buildTagPages(listed);
-    const locations = buildLocationPages(listed);
+    // -- Tag and location pages, from the photos the galleries show: a
+    // hidden photo is in no list (obscura-cgf1) --
+    const tags = buildTagPages(galleriesWithImages);
+    const locations = buildLocationPages(galleriesWithImages);
 
     // -- Warn about outdated photo slugs and spellings sharing a page (ADR-019) --
     if (siteConfig.hero_image !== undefined) {
@@ -313,8 +325,8 @@ export async function build(
       }
     }
     warnings.push(...slugIndex.outdatedSlugWarnings());
-    // Only listed photos get tag and location pages, so only they can share one
-    const builtPhotos = listed.flatMap((g) => g.photos);
+    // Hidden photos get no tag or location pages, so they can't share one
+    const builtPhotos = galleriesWithImages.flatMap((g) => g.photos);
     for (const [kind, values] of [
       ['Tags', builtPhotos.flatMap((p) => p.metadata.tags)],
       [
@@ -345,15 +357,14 @@ export async function build(
 
   // -- 14. Count output --
   const photoCount = galleriesWithImages.reduce(
-    (sum, g) => sum + g.photos.length,
+    (sum, g) => sum + everyPhoto(g).length,
     0,
   );
   // Pages: homepage + gallery index + galleries + photos + blog index + posts + pages + 404 + feed + sitemap
-  const listedGalleries = galleriesWithImages.filter((g) => g.listed);
   const pageCount =
     1 + // homepage
     1 + // gallery index
-    listedGalleries.length + // gallery pages
+    galleriesWithImages.length + // gallery pages, unlisted ones too
     photoCount + // photo permalinks
     1 + // blog index
     posts.length + // blog posts

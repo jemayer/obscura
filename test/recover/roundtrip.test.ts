@@ -8,6 +8,7 @@ import {
   readdir,
   mkdir,
   writeFile,
+  copyFile,
 } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
@@ -25,6 +26,7 @@ import {
 import { parsePhotoPage } from '../../src/recover/parse-photo.js';
 import { gallerySlugsFromPhotoUrls } from '../../src/recover/sitemap.js';
 import { photoUrlsToRecover } from '../../src/recover/photo-shortcodes.js';
+import { recoverUnlistedGallery } from '../../src/recover/unlisted-gallery.js';
 import {
   writeSiteConfig,
   writeGalleriesConfig,
@@ -53,12 +55,21 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
     recoverDir = await mkdtemp(resolve(tmpdir(), 'obscura-rt-recover-'));
     const fixture = await buildFixtureWithTheme(theme, {
       siteYaml: { language: 'de' },
-      // The unlisted post-assets photo isn't in the sitemap; recovery finds
-      // it through the post that embeds it (obscura-1ccc)
+      // A hidden photo isn't in the sitemap; recovery finds it through the
+      // post that embeds it and restores listed: false (obscura-cgf1)
       prepare: async (workDir) => {
+        const gallery = resolve(workDir, 'site/content/photos/test-gallery');
+        await copyFile(
+          resolve(gallery, 'test-photo.jpg'),
+          resolve(gallery, 'hidden-photo.jpg'),
+        );
         await writeFile(
-          resolve(workDir, 'site/content/posts/with-asset.md'),
-          '---\ntitle: With Asset\ndate: 2024-07-04\ntags: []\n---\n\n{{< photo "post-assets/post-asset-01" >}}\n',
+          resolve(gallery, 'hidden-photo.yaml'),
+          'title: Hidden Photo\ndate: 2024-06-16\ntags:\n  - private-client\nlisted: false\n',
+        );
+        await writeFile(
+          resolve(workDir, 'site/content/posts/with-hidden.md'),
+          '---\ntitle: With Hidden\ndate: 2024-07-04\ntags: []\n---\n\n{{< photo "test-gallery/hidden-photo" >}}\n',
         );
       },
     });
@@ -137,7 +148,7 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
         ? parseGalleryIndex(await fetchText(urls.galleryIndex), baseUrl)
         : new Set<string>();
 
-      // Galleries (mirrors orchestrator: parse index URLs, then synthesize unlisted)
+      // Galleries (mirrors orchestrator: parse the sitemap's gallery pages, then fetch unlisted ones)
       const galleries: GalleryEntry[] = [];
       const parsedSlugs = new Set<string>();
       for (const u of urls.galleries) {
@@ -156,16 +167,29 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
         pages,
         heroImage: siteCfg.hero_image,
       });
-      expect(urls.photos.some((u) => u.includes('post-asset-01'))).toBe(false);
-      expect(photoUrls.some((u) => u.includes('post-asset-01'))).toBe(true);
+      // An unlisted gallery's photos are in the sitemap; a hidden photo
+      // only comes from the post that embeds it
+      expect(urls.photos.some((u) => u.includes('post-asset-01'))).toBe(true);
+      expect(urls.photos.some((u) => u.includes('hidden-photo'))).toBe(false);
+      expect(photoUrls.some((u) => u.includes('hidden-photo'))).toBe(true);
 
+      // An unlisted gallery comes back from its own page (mirrors orchestrator)
       const allGallerySlugs = gallerySlugsFromPhotoUrls(photoUrls, baseUrl);
       for (const slug of allGallerySlugs) {
         if (parsedSlugs.has(slug)) continue;
-        galleries.push({ slug, title: slug, listed: false });
+        const recovered = await recoverUnlistedGallery(
+          slug,
+          baseUrl,
+          listedSlugs,
+          fetchText,
+        );
+        expect(recovered.warnings).toEqual([]);
+        galleries.push(recovered.entry);
       }
-      expect(galleries.length).toBeGreaterThan(0);
-      expect(galleries.map((g) => g.slug).sort()).toContain('post-assets');
+      expect(galleries.find((g) => g.slug === 'post-assets')).toMatchObject({
+        title: 'Post Assets',
+        listed: false,
+      });
 
       // Photos
       for (const u of photoUrls) {
@@ -247,6 +271,18 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
           );
         }
       }
+
+      // The hidden photo comes back hidden
+      const hidden = parseYaml(
+        await readFile(
+          resolve(
+            recoverDir,
+            'site/content/photos/test-gallery/hidden-photo.yaml',
+          ),
+          'utf-8',
+        ),
+      ) as Record<string, unknown>;
+      expect(hidden).toMatchObject({ title: 'Hidden Photo', listed: false });
 
       // The recovered project builds, with the same photos as the original.
       await mkdir(resolve(recoverDir, 'themes'), { recursive: true });

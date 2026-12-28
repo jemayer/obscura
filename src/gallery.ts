@@ -4,13 +4,15 @@ import type { Gallery, GalleryEntry, Photo } from './types.js';
 import { exifWarningAfterMerge, readExif } from './exif.js';
 import type { ExifWarning } from './exif.js';
 import { loadAndMergeMetadata } from './metadata.js';
-import { isPhotoFile } from './sidecar.js';
+import { isPhotoFile, sidecarPathForPhoto } from './sidecar.js';
 import { SlugIndex } from './slugs.js';
 
 export interface LoadGalleriesResult {
   readonly galleries: readonly Gallery[];
   readonly slugIndex: SlugIndex;
   readonly warnings: readonly ExifWarning[];
+  /** Sidecars whose `listed` can't be read; their photos stay listed. */
+  readonly listedWarnings: readonly string[];
 }
 
 async function loadPhotosForGallery(
@@ -18,6 +20,7 @@ async function loadPhotosForGallery(
   galleryDir: string,
   slugIndex: SlugIndex,
   warnings: ExifWarning[],
+  listedWarnings: string[],
   defaultLicense: string,
   defaultPhotographer: string,
 ): Promise<Photo[]> {
@@ -36,12 +39,13 @@ async function loadPhotosForGallery(
     const slug = slugIndex.register(gallerySlug, entry, sourcePath);
 
     const exifResult = await readExif(sourcePath);
-    const metadata = await loadAndMergeMetadata(
+    const { metadata, invalidListed } = await loadAndMergeMetadata(
       sourcePath,
       exifResult.data,
       defaultLicense,
       defaultPhotographer,
     );
+    if (invalidListed) listedWarnings.push(sidecarPathForPhoto(sourcePath));
 
     // Warn only about what the site still lacks once the sidecar is merged
     const warning = exifWarningAfterMerge(
@@ -81,6 +85,7 @@ export async function loadGalleries(
 ): Promise<LoadGalleriesResult> {
   const slugIndex = new SlugIndex();
   const warnings: ExifWarning[] = [];
+  const listedWarnings: string[] = [];
   const galleries: Gallery[] = [];
 
   for (const entry of galleryEntries) {
@@ -90,16 +95,20 @@ export async function loadGalleries(
       galleryDir,
       slugIndex,
       warnings,
+      listedWarnings,
       defaultLicense,
       defaultPhotographer,
     );
 
+    // Hidden photos get their pages but are in no list (obscura-cgf1)
+    const hiddenPhotos = photos.filter((p) => p.metadata.listed === false);
     const gallery: Gallery = {
       slug: entry.slug,
       title: entry.title,
       listed: entry.listed,
       layout: entry.layout,
-      photos,
+      photos: photos.filter((p) => p.metadata.listed !== false),
+      ...(hiddenPhotos.length > 0 ? { hiddenPhotos } : {}),
     };
     if (entry.description !== undefined) {
       galleries.push({ ...gallery, description: entry.description });
@@ -108,5 +117,5 @@ export async function loadGalleries(
     }
   }
 
-  return { galleries, slugIndex, warnings };
+  return { galleries, slugIndex, warnings, listedWarnings };
 }

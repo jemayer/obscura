@@ -36,6 +36,7 @@ import {
 } from './dates.js';
 import { byDateDesc } from './photo-groups.js';
 import { getBackLinks } from './crossref.js';
+import { everyPhoto } from './hidden-photos.js';
 
 // ---------------------------------------------------------------------------
 // Nunjucks Environment
@@ -576,8 +577,9 @@ export async function renderSitemap(
     engine,
     'sitemap.xml',
     {
-      // Unlisted galleries' photo pages stay out (obscura-1ccc)
-      galleries: galleries.filter((g) => g.listed),
+      // Every gallery: the templates list only listed galleries' pages, and
+      // gallery.photos leaves hidden photos out (obscura-cgf1)
+      galleries,
       posts,
       pages,
       tag_pages: tagPages,
@@ -624,8 +626,8 @@ export async function renderAll(
     'tag_page_slugs',
     tagPages.map((t) => t.slug),
   );
-  // Neither does every photo tag or location have a page: those only on
-  // photos of unlisted galleries don't. A theme links them just when listed
+  // Neither does every photo tag or location have a page: those only hidden
+  // photos have don't (obscura-cgf1). A theme links them just when listed
   engine.env.addGlobal(
     'location_page_slugs',
     locationPages.map((l) => l.slug),
@@ -639,11 +641,10 @@ export async function renderAll(
 
   // Individual galleries and photos
   for (const gallery of galleries) {
-    if (gallery.listed) {
-      await renderGalleryPage(engine, gallery, galleries, distDir);
-    }
+    // Unlisted galleries get their page too, in no list (obscura-cgf1)
+    await renderGalleryPage(engine, gallery, galleries, distDir);
 
-    for (const photo of gallery.photos) {
+    for (const photo of everyPhoto(gallery)) {
       const postSlugs = getBackLinks(crossReferences, photo.slug);
       const backLinks = posts.filter((p) => postSlugs.includes(p.slug));
       await renderPhotoPage(engine, photo, gallery, backLinks, distDir);
@@ -707,7 +708,7 @@ function buildPhotoIndex(
 ): Map<string, { photo: Photo; gallery: Gallery }> {
   const index = new Map<string, { photo: Photo; gallery: Gallery }>();
   for (const gallery of galleries) {
-    for (const photo of gallery.photos) {
+    for (const photo of everyPhoto(gallery)) {
       index.set(photo.slug, { photo, gallery });
       // Also index by bare slug for shortcode matching
       const bare = bareSlug(photo.slug);

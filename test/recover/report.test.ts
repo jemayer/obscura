@@ -53,13 +53,28 @@ describe('formatReport', () => {
 });
 
 describe('unlistedGalleryWarning', () => {
-  it('says that an unlisted gallery may have more photos than were recovered', () => {
+  it('says the gallery page was missing, so the title comes from the slug', () => {
     const warning = unlistedGalleryWarning('post-assets');
     expect(warning.category).toBe('gallery');
     expect(warning.subject).toBe('post-assets');
     expect(warning.message).toBe(
-      'unlisted gallery (no index page); title derived from slug, no description/layout available. ' +
-        'Only the photos linked from posts, pages or the homepage (or set as hero_image) were recovered; the gallery may have had more.',
+      'unlisted gallery without a page of its own (built before Obscura 0.5.0); title derived from slug, no description/layout available',
+    );
+  });
+});
+
+describe('formatReport: hidden photos', () => {
+  it('says which hidden photos can be recovered, right after the counts', () => {
+    const report = formatReport({
+      sourceUrl: 'https://example.com',
+      identifiedVersion: '0.5.0',
+      identifiedTheme: 'editorial',
+      buildTimestamp: null,
+      counts: { galleries: 1, photos: 1, posts: 0, pages: 0 },
+      warnings: [],
+    });
+    expect(report).toContain(
+      "- Pages: 0\n\nHidden photos (`listed: false`) are recovered only when a post, page, the homepage or `hero_image` links to them; others can't be found.\n",
     );
   });
 });

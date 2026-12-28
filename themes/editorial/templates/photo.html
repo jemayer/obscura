@@ -50,7 +50,7 @@
 
 {% block content %}
 <div class="content">
-  <div class="photo-detail">
+  <div class="photo-detail"{% if photo.metadata.listed == false %} data-listed="false"{% endif %}>
     <div class="photo-detail__image">
       {% if photo.variants.length %}
       <img src="{{ (photo.variants | bestvariant(2400)).path | url }}"

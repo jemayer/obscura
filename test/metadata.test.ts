@@ -2,7 +2,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { existsSync, readdirSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { mergeMetadata } from '../src/metadata.js';
+import { mergeMetadata, parseListed } from '../src/metadata.js';
 import type { ExifData } from '../src/types.js';
 import {
   buildFixtureWithTheme,
@@ -414,5 +414,28 @@ describe('sidecar values YAML reads as numbers (obscura-c51x)', () => {
       expect(html).toContain('<span class="photo-meta__value">5</span>');
       expect(html).toContain('<span class="photo-meta__value">50</span>');
     });
+  });
+});
+
+// listed: false in a sidecar hides the photo from every list (obscura-cgf1)
+describe('listed in the sidecar', () => {
+  it('hides a photo only for listed: false', () => {
+    expect(mergeMetadata({}, { listed: false }).listed).toBe(false);
+    expect(mergeMetadata({}, { listed: true }).listed).toBeUndefined();
+    expect(mergeMetadata({}, {}).listed).toBeUndefined();
+    expect(mergeMetadata({}, undefined).listed).toBeUndefined();
+    expect(mergeMetadata({}, { listed: null }).listed).toBeUndefined();
+    expect(mergeMetadata({}, { listed: 'false' }).listed).toBeUndefined();
+  });
+
+  it('tells a valid listed value from an invalid one', () => {
+    expect(parseListed(undefined)).toBe(true);
+    // listed: with no value is YAML null: stays listed, but warns
+    expect(parseListed(null)).toBe('invalid');
+    expect(parseListed(true)).toBe(true);
+    expect(parseListed(false)).toBe(false);
+    expect(parseListed('false')).toBe('invalid');
+    expect(parseListed('no')).toBe('invalid');
+    expect(parseListed(0)).toBe('invalid');
   });
 });

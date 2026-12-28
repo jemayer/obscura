@@ -28,7 +28,8 @@ import {
   writePost,
   writePage,
 } from './recover/write.js';
-import { formatReport, unlistedGalleryWarning } from './recover/report.js';
+import { formatReport } from './recover/report.js';
+import { recoverUnlistedGallery } from './recover/unlisted-gallery.js';
 import { hoistCommonFields } from './recover/hoist.js';
 import type { RecoveryWarning } from './recover/types.js';
 import type { GalleryEntry, PhotoMetadata } from './types.js';
@@ -120,7 +121,7 @@ async function main(): Promise<void> {
   );
 
   // Posts and pages first: the photo pages they link to are recovered too.
-  // Photos of unlisted galleries aren't in the sitemap (obscura-1ccc), so a
+  // Hidden photos (listed: false) aren't in the sitemap (obscura-cgf1), so a
   // linked one is found this way; one linked from nowhere can't be.
   const fetchAll = async (
     list: readonly string[],
@@ -196,15 +197,29 @@ async function main(): Promise<void> {
     }
   }
 
-  // Discover unlisted galleries: the sitemap has no index URL for
-  // listed:false galleries; their photos come from the links in posts and
-  // pages. Synthesize entries so the build pipeline loads their photos into
-  // the slug index.
+  // Discover unlisted galleries: neither the sitemap nor the gallery index
+  // lists their pages, but their photos are in the sitemap. Fetch each page
+  // directly (built since 0.5.0, obscura-cgf1); for older sites, make the
+  // entry up from the slug so the build loads their photos.
   const allGallerySlugs = gallerySlugsFromPhotoUrls(photoUrls, baseUrl);
   for (const slug of allGallerySlugs) {
     if (parsedSlugs.has(slug)) continue;
-    galleries.push({ slug, title: slug, listed: false });
-    allWarnings.push(unlistedGalleryWarning(slug));
+    const recovered = await recoverUnlistedGallery(
+      slug,
+      baseUrl,
+      listedSlugs,
+      fetchText,
+    );
+    galleries.push(recovered.entry);
+    allWarnings.push(...recovered.warnings);
+    const content = recovered.html ? parseGalleryContent(recovered.html) : null;
+    if (content && content.markdownBody.length > 0) {
+      await writeGalleryIndexContent(
+        args.targetDir,
+        slug,
+        content.markdownBody,
+      );
+    }
   }
 
   // Photo pass 1: parse, download images, buffer metadata for the hoist pass.

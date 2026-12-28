@@ -16,6 +16,8 @@ import type {
 import { ALL_DISPLAY_FIELDS, EXIF_SUB_FIELDS } from './types.js';
 import { DEFAULT_LANGUAGE, checkLanguage } from './language.js';
 import type { Message } from './messages.js';
+import { parseListed } from './metadata.js';
+import { galleryListedValueWarning } from './hidden-photos.js';
 
 const DEFAULT_IMAGE_CONFIG: ImageConfig = {
   breakpoints: [400, 800, 1200, 2400],
@@ -137,7 +139,7 @@ interface RawGalleryEntry {
   slug: string;
   title: string;
   description?: string;
-  listed?: boolean;
+  listed?: unknown;
   layout?: GalleryLayout;
 }
 
@@ -407,19 +409,34 @@ export async function loadSiteConfigWithNotices(
 export async function loadGalleryConfig(
   projectRoot: string,
 ): Promise<GalleryConfig> {
+  return (await loadGalleryConfigWithWarnings(projectRoot)).config;
+}
+
+/**
+ * galleries.yaml, and a warning for each `listed` that isn't true or false:
+ * only false unlists a gallery, as in a photo's sidecar (obscura-cgf1).
+ */
+export async function loadGalleryConfigWithWarnings(
+  projectRoot: string,
+): Promise<{ config: GalleryConfig; warnings: Message[] }> {
   const filePath = resolve(projectRoot, 'site', 'config', 'galleries.yaml');
   const raw = await loadYamlFile(filePath);
 
   if (!isGalleryConfig(raw) || !Array.isArray(raw.galleries)) {
-    return DEFAULT_GALLERY_CONFIG;
+    return { config: DEFAULT_GALLERY_CONFIG, warnings: [] };
   }
 
+  const warnings: Message[] = [];
   const galleries: GalleryEntry[] = raw.galleries.map(
     (g: RawGalleryEntry): GalleryEntry => {
+      const listed = parseListed(g.listed);
+      if (listed === 'invalid') {
+        warnings.push(galleryListedValueWarning(g.slug));
+      }
       const entry: GalleryEntry = {
         slug: g.slug,
         title: g.title,
-        listed: g.listed ?? true,
+        listed: listed !== false,
         layout: g.layout,
       };
       if (g.description !== undefined) {
@@ -429,5 +446,5 @@ export async function loadGalleryConfig(
     },
   );
 
-  return { galleries };
+  return { config: { galleries }, warnings };
 }

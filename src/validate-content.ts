@@ -1,7 +1,8 @@
-import { resolve } from 'node:path';
+import { relative, resolve } from 'node:path';
+import { listedValueWarning } from './hidden-photos.js';
 import {
   isDefaultGalleryConfig,
-  loadGalleryConfig,
+  loadGalleryConfigWithWarnings,
   loadSiteConfig,
 } from './config.js';
 import { galleryFolderWarnings } from './gallery-folders.js';
@@ -42,7 +43,9 @@ export async function validateContent(
   }
 
   try {
-    galleryConfig = await loadGalleryConfig(projectDir);
+    const loaded = await loadGalleryConfigWithWarnings(projectDir);
+    galleryConfig = loaded.config;
+    warnings.push(...loaded.warnings);
     out.log('  ✓ galleries.yaml');
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : 'unknown error';
@@ -95,15 +98,20 @@ export async function validateContent(
 
   // -- 4. Galleries (EXIF + sidecars + slug uniqueness) --
   try {
-    const { slugIndex, warnings: galleryWarnings } = await loadGalleries(
-      photosDir,
-      galleryConfig.galleries,
-    );
+    const {
+      slugIndex,
+      warnings: galleryWarnings,
+      listedWarnings,
+    } = await loadGalleries(photosDir, galleryConfig.galleries);
     out.log(
       `  ✓ galleries (${String(gallerySlugs.length)} configured, ${String(slugIndex.size)} photos indexed)`,
     );
     const exif = exifListMessage(galleryWarnings, projectDir);
     if (exif) warnings.push(exif);
+    // Like the build: a listed value it can't read keeps the photo listed
+    for (const path of listedWarnings) {
+      warnings.push(listedValueWarning(relative(projectDir, path)));
+    }
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : 'unknown error';
     out.error(`  ✗ galleries: ${msg}`);

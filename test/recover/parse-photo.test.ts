@@ -16,6 +16,14 @@ describe('parsePhotoPage', () => {
     expect(result.value.photoSlug).toBe('寺');
   });
 
+  it('reads a hidden photo (obscura-cgf1)', () => {
+    const url = 'https://example.com/photography/sample/sample-01/';
+    const hidden = parsePhotoPage(fixture('photo-hidden.html'), url);
+    expect(hidden.value.metadata.listed).toBe(false);
+    const listed = parsePhotoPage(fixture('photo-full.html'), url);
+    expect(listed.value.metadata.listed).toBeUndefined();
+  });
+
   it('extracts every field from a fully populated page', () => {
     const html = fixture('photo-full.html');
     const result = parsePhotoPage(
@@ -47,8 +55,8 @@ describe('parsePhotoPage', () => {
   });
 
   it('reads tags and the location that have no page', () => {
-    // Photos of unlisted galleries: tags and the location without a page
-    // aren't links (obscura-1ccc)
+    // Tags and the location only hidden photos have get no page, so they
+    // aren't links (obscura-cgf1)
     const result = parsePhotoPage(
       fixture('photo-unlinked.html'),
       'https://example.com/photography/sample/sample-01/',
