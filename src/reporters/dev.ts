@@ -1,10 +1,12 @@
 import type { BuildEventSink } from '../build-events.js';
 import type { BuildResult } from '../build.js';
+import { terminalOutput } from '../terminal/output.js';
 import { prunedImagesMessage } from '../image-prune.js';
 import { MessageLayout, projectPaths, type Message } from '../messages.js';
 import {
   failureMessage,
   printLines,
+  printSuccess,
   resultMessages,
   type TextOutput,
   type WarningOptions,
@@ -27,7 +29,7 @@ export interface DevReporter {
 }
 
 export function createDevReporter(
-  out: TextOutput = console,
+  out: TextOutput = terminalOutput,
   options: WarningOptions = {},
 ): DevReporter {
   // One layout for the whole session, so rebuilds never stack empty lines.
@@ -64,11 +66,11 @@ export function createDevReporter(
       printLines(out, layout.gap());
       const pages = String(result.pageCount);
       const ms = String(result.durationMs);
-      log(
-        rebuild
-          ? `✓ Rebuilt ${pages} pages in ${ms}ms`
-          : `✓ Built ${pages} pages in ${ms}ms\n`,
-      );
+      const line = rebuild
+        ? `✓ Rebuilt ${pages} pages in ${ms}ms`
+        : `✓ Built ${pages} pages in ${ms}ms\n`;
+      printSuccess(out, line);
+      layout.other(line);
     },
     fail: (error, rebuild) => {
       show(

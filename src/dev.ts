@@ -12,6 +12,7 @@ import {
 } from './dev-server.js';
 import { createRebuildQueue } from './rebuild-queue.js';
 import { failureMessage } from './reporters/plain.js';
+import { terminalOutput } from './terminal/output.js';
 import { createDevReporter } from './reporters/dev.js';
 
 const MIME_TYPES: Record<string, string> = {
@@ -33,7 +34,7 @@ async function main(): Promise<void> {
   const distDir = resolve(projectDir, 'dist');
   const port = 3000;
   const clean = process.argv.includes('--clean');
-  const reporter = createDevReporter(console, { projectDir });
+  const reporter = createDevReporter(terminalOutput, { projectDir });
   const { onEvent } = reporter;
 
   // Load config to get base_path for URL stripping. A config error ends dev

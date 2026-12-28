@@ -56,7 +56,7 @@ export function WarningsBlock({
     <Box flexDirection="column">
       <Text> </Text>
       {lines.map((line, i) => (
-        <Text key={i} color="yellow" wrap="truncate">
+        <Text key={i} color="yellow" bold wrap="truncate">
           {line}
         </Text>
       ))}

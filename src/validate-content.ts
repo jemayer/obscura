@@ -29,7 +29,12 @@ import {
   projectPaths,
   type Message,
 } from './messages.js';
-import { printLines, type TextOutput } from './reporters/plain.js';
+import {
+  printLines,
+  printSuccess,
+  type TextOutput,
+} from './reporters/plain.js';
+import { terminalOutput } from './terminal/output.js';
 import type { SlugIndex } from './slugs.js';
 import { loadTheme } from './theme.js';
 import type { BlogPost, Page } from './types.js';
@@ -43,7 +48,7 @@ import type { BlogPost, Page } from './types.js';
  */
 export async function validateContent(
   projectDir: string,
-  out: TextOutput = console,
+  out: TextOutput = terminalOutput,
 ): Promise<boolean> {
   const warnings: Message[] = [];
   const failed: string[] = [];
@@ -234,6 +239,6 @@ export async function validateContent(
     return false;
   }
   printLines(out, layout.gap());
-  out.log('✓ All content valid.');
+  printSuccess(out, '✓ All content valid.');
   return true;
 }

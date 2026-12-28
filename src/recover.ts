@@ -34,6 +34,7 @@ import type { RecoveryWarning } from './recover/types.js';
 import type { GalleryEntry, PhotoMetadata } from './types.js';
 import { MessageLayout, type Message } from './messages.js';
 import { failureMessage, printLines } from './reporters/plain.js';
+import { terminalOutput } from './terminal/output.js';
 import { parseRecoverArgs } from './recover/args.js';
 import { siteIsEmpty } from './site-folder.js';
 import {
@@ -48,7 +49,7 @@ import {
 // One layout for the whole run, so the output is spaced like a build's
 const layout = new MessageLayout();
 const show = (message: Message): void => {
-  printLines(console, layout.lines(message));
+  printLines(terminalOutput, layout.lines(message));
 };
 
 async function main(): Promise<void> {
@@ -341,7 +342,7 @@ async function main(): Promise<void> {
       resolve(args.targetDir, 'recovery-report.md'),
     ),
   );
-  printLines(console, layout.gap());
+  printLines(terminalOutput, layout.gap());
   console.log(
     recoveredLine({
       galleries: galleries.length,
