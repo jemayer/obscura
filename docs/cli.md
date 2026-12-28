@@ -82,7 +82,7 @@ A file whose EXIF data can't be read at all is listed as `corrupt EXIF`. A photo
 **On error** (hard errors abort the build):
 
 ```
-✗ Build failed: Unsupported image format: site/content/photos/mono/sketch.psd
+✗ Build failed: Unsupported image format: site/content/photos/mono/sketch.psd. Please export to JPEG, PNG, TIFF, or WebP.
 ```
 
 ### `npm run build:clean`
@@ -132,7 +132,7 @@ Reconstruct an editable Obscura project from a deployed site's URL. Use this whe
 
 - `<url>` — landing URL of the live Obscura site (required).
 - `[target-dir]` — defaults to the current directory. The recovered project is written into `target-dir/site/`, and `target-dir/recovery-report.md` lists what couldn't be recovered and what to check by hand.
-- `--force` — proceed even if `target-dir/site/` already exists and is non-empty. Existing files may be overwritten.
+- `--force` — proceed even if `target-dir/site/` already exists and is non-empty. Existing files may be overwritten; `site.yaml` and `galleries.yaml` always are, without a backup and even with [`allow_config_edits: false`](configuration.md#protecting-your-configuration). Copy `site/` first if you still need anything in it, or recover into another `target-dir`.
 
 **What recovery extracts:**
 

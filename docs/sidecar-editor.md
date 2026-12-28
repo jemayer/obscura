@@ -44,7 +44,7 @@ In the editor: **↑↓** move between photos, **Tab** goes into the fields, **E
  s sort · n names · g galleries · q quit
 ```
 
-- **Header:** the gallery of the current photo, its position in the list (`3 of 24`), the [sort order](#sorting), and how many changes you can undo.
+- **Header:** the gallery you're editing (*all galleries* if you opened more than one), the photo's position in the list (`3 of 24`), the [sort order](#sorting), and how many changes you can undo.
 - **Photo list** (left): one line per photo, its title or, until it has one, its file name; **n** shows [file names](#file-names) for all photos. With several galleries open, the photos are grouped under gallery headings.
   - `✓` title, location, caption and tags are all filled in
   - `·` at least one of them is missing

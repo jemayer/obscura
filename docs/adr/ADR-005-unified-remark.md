@@ -26,3 +26,11 @@ Use the unified/remark ecosystem for all Markdown processing.
 - rehype (the HTML side of unified) gives precise control over the output HTML
 - The ecosystem is modular — we pull in only what we need
 - The AST approach is more verbose than string-replacement shortcode handling, but much more robust (no accidental matches inside code blocks, etc.)
+
+## Addendum (2026-12-28): Shortcodes are matched as text
+
+There is no custom plugin that works on the syntax tree, as described above.
+`src/markdown.ts` finds shortcodes in the Markdown source with a regular
+expression and checks that their photos exist; `src/rendering.ts` replaces them
+in the finished HTML, skipping `<pre>` and `<code>`. So a shortcode in a code
+example is shown as text, but its photo must still exist.

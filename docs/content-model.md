@@ -192,7 +192,9 @@ Things to know:
 
 ## Blog Posts
 
-Markdown files in `site/content/posts/`. The filename (without `.md`) becomes the URL slug.
+Markdown files in `site/content/posts/`. The filename without `.md` becomes the URL: `first-shoot.md` → `/blog/first-shoot/`.
+
+<a id="file-names-of-posts-and-pages"></a>**Use only a–z, 0–9 and hyphens in the file names of posts and pages: no spaces, umlauts or accents** (`koeln`, not `Köln`). Unlike photo names, they go into the URL exactly as they are: `Mein Köln Post.md` becomes `/blog/Mein%20K%C3%B6ln%20Post/`. Such addresses work, but they are hard to read and share. Renaming a published post or page changes its address.
 
 ### Frontmatter
 
@@ -250,7 +252,7 @@ The shortcode renders as a styled photo card with the image, its title, location
 
 ### How Names Become URLs
 
-Photo filenames, tags, and locations are turned into URL slugs by the same rules ([ADR-019](./adr/ADR-019-slugs.md)):
+Photo filenames, tags, and locations are turned into URL slugs by the same rules ([ADR-019](./adr/ADR-019-slugs.md)). File names of posts and pages are [not](#file-names-of-posts-and-pages).
 
 | Name | Slug |
 |------|------|
@@ -273,7 +275,7 @@ Two photo files in the same gallery that end up with the same slug (`Köln.jpg` 
 
 ## Pages
 
-Markdown files in `site/content/pages/`. Each file becomes a top-level page (e.g., `about.md` → `/about/`).
+Markdown files in `site/content/pages/`. Each file becomes a top-level page (e.g., `about.md` → `/about/`). The [advice on file names](#file-names-of-posts-and-pages) for posts applies here too.
 
 ### Frontmatter
 
