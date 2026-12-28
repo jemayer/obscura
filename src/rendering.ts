@@ -26,7 +26,6 @@ import {
   slugifyLocation,
   slugifyTag,
 } from './slugs.js';
-import type { ResolvedNavItem } from './types.js';
 import { resolveNavigation } from './navigation.js';
 import {
   formatDate,
@@ -617,10 +616,7 @@ export async function renderAll(
   } = context;
 
   // Resolve navigation and inject as global template variable
-  const navItems: readonly ResolvedNavItem[] = resolveNavigation(
-    siteConfig,
-    pages,
-  );
+  const navItems = resolveNavigation(siteConfig, pages);
   engine.env.addGlobal('nav_items', navItems);
   // Tag pages exist for photo tags only: a theme links a post tag just when
   // its slug is here

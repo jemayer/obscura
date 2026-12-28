@@ -30,4 +30,4 @@ export function createTerminalOutput(
   };
 }
 
-export const terminalOutput: TextOutput = createTerminalOutput();
+export const terminalOutput = createTerminalOutput();

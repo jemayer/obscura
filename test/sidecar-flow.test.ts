@@ -4,7 +4,6 @@ import {
   parseSidecarArgs,
   runSidecarFlow,
   type SidecarFlowDeps,
-  type SidecarOptions,
 } from '../src/sidecar-flow.js';
 import type { BuildOptions, BuildResult } from '../src/build.js';
 import type { BuildReporter } from '../src/build-events.js';
@@ -126,7 +125,7 @@ function deps(
   };
 }
 
-const OPTIONS: SidecarOptions = parseSidecarArgs(['--build', '--clean']);
+const OPTIONS = parseSidecarArgs(['--build', '--clean']);
 
 describe('runSidecarFlow', () => {
   it('--build runs build, editor, and a rebuild when something changed', async () => {
