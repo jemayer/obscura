@@ -51,7 +51,9 @@
        data-pswp-photographer="{{ photo.metadata.photographer }}"
        data-pswp-permalink="{{ ('/photography/' + gallery.slug + '/' + (photo.slug | bareslug) + '/') | url }}">
       {% if photo.variants.length %}
-      <img src="{{ (photo.variants | bestvariant(800)).path | url }}"
+      {% set thumb_variant = photo.variants | bestvariant(800) %}
+      <img src="{{ thumb_variant.path | url }}"
+           width="{{ thumb_variant.width }}" height="{{ thumb_variant.height }}"
            srcset="{{ photo.variants | srcset }}"
            sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
            alt="{{ photo.metadata.title or (photo.slug | bareslug) }}"

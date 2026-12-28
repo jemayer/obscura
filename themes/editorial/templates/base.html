@@ -84,38 +84,22 @@
       var ROW_HEIGHT = 4; // matches grid-auto-rows in CSS
       var saved = localStorage.getItem(STORAGE_KEY);
 
-      // Measure a single masonry item and set its row span
-      function layoutMasonryItem(item, gap) {
-        var img = item.querySelector('img');
-        if (!img || !img.naturalHeight) return;
-        var colWidth = item.getBoundingClientRect().width;
-        if (!colWidth) return;
-        var imgHeight = (img.naturalHeight / img.naturalWidth) * colWidth;
-        var span = Math.ceil((imgHeight + gap) / (ROW_HEIGHT + gap));
-        item.style.gridRowEnd = 'span ' + span;
-      }
-
-      // Measure images and set row spans for masonry grid
+      // Set the row span of every card. The photo's shape comes from the
+      // width and height attributes, not from the loaded photo: cards sized
+      // one by one as photos arrive would push the cards below into other
+      // columns, and the page would jump.
       function layoutMasonry(grid) {
         var gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
-        grid.querySelectorAll('.gallery-item').forEach(function(item) {
-          layoutMasonryItem(item, gap);
+        var items = Array.prototype.slice.call(grid.querySelectorAll('.gallery-item'));
+        var widths = items.map(function(item) {
+          return item.getBoundingClientRect().width;
         });
-      }
-
-      // Watch for lazy-loaded images and re-layout their grid item
-      function observeMasonryImages(grid) {
-        var gap = parseFloat(getComputedStyle(grid).rowGap) || 0;
-        grid.querySelectorAll('.gallery-item').forEach(function(item) {
+        items.forEach(function(item, i) {
           var img = item.querySelector('img');
-          if (!img) return;
-          if (img.complete && img.naturalHeight) {
-            layoutMasonryItem(item, gap);
-          } else {
-            img.addEventListener('load', function() {
-              layoutMasonryItem(item, gap);
-            });
-          }
+          if (!img || !widths[i]) return;
+          var imgHeight = (img.getAttribute('height') / img.getAttribute('width')) * widths[i];
+          var span = Math.ceil((imgHeight + gap) / (ROW_HEIGHT + gap));
+          item.style.gridRowEnd = 'span ' + span;
         });
       }
 
@@ -131,7 +115,6 @@
           grid.classList.toggle('gallery-grid--masonry', isMasonry);
           if (isMasonry) {
             layoutMasonry(grid);
-            observeMasonryImages(grid);
           } else {
             clearMasonry(grid);
           }
@@ -152,19 +135,7 @@
 
       updateButtons(initial);
 
-      // Wait for images to load before measuring
-      function initMasonry() {
-        if (initial === 'masonry') applyLayout('masonry');
-      }
-
-      // Apply masonry class immediately so CSS kicks in, then observe images
-      if (initial === 'masonry') {
-        document.querySelectorAll('.gallery-grid').forEach(function(grid) {
-          grid.classList.add('gallery-grid--masonry');
-          observeMasonryImages(grid);
-        });
-      }
-      window.addEventListener('load', initMasonry);
+      if (initial === 'masonry') applyLayout('masonry');
 
       // Re-layout on resize
       var resizeTimer;
