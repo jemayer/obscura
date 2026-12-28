@@ -120,6 +120,7 @@ describe('template date filters', () => {
     social_links: [],
     photo_display_fields: [],
     lightbox_display_fields: [],
+    allow_config_edits: true,
   };
   const templates = resolve(
     import.meta.dirname,

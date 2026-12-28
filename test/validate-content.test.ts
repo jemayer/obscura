@@ -134,6 +134,24 @@ describe('validateContent', () => {
     });
   });
 
+  it('warns about an unreadable allow_config_edits', async () => {
+    const dir = await site();
+    const path = resolve(dir, 'site/config/site.yaml');
+    await writeFile(
+      path,
+      `${await readFile(path, 'utf8')}\nallow_config_edits: 0\n`,
+    );
+    const { valid, lines } = await run(dir);
+    expect(valid).toBe(true);
+    expect(lines).toContainEqual({
+      stream: 'warn',
+      text: [
+        "⚠ site/config/site.yaml: allow_config_edits must be true or false, so tools won't change your configuration.",
+        '  Write allow_config_edits: true or false, without quotes.',
+      ].join('\n'),
+    });
+  });
+
   it('warns about a gallery entry without a folder', async () => {
     const dir = await site();
     await writeFile(

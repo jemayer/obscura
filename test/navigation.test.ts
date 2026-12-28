@@ -17,6 +17,7 @@ function makeConfig(overrides: Partial<SiteConfig> = {}): SiteConfig {
     social_links: [],
     photo_display_fields: [],
     lightbox_display_fields: [],
+    allow_config_edits: true,
     ...overrides,
   };
 }

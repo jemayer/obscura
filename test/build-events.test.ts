@@ -126,6 +126,25 @@ describe('build events', () => {
     expect(prunedImages.length).toBeGreaterThan(0);
   }, 60_000);
 
+  it('emits a warning for an unreadable allow_config_edits', async () => {
+    const path = resolve(siteDir, 'site', 'config', 'site.yaml');
+    const original = await readFile(path, 'utf8');
+    await writeFile(path, `${original}\nallow_config_edits: "false"\n`);
+    try {
+      const { events } = await collect();
+      const texts = events.flatMap((e) =>
+        e.type === 'message' ? [e.message.text] : [],
+      );
+      expect(
+        texts.some((t) =>
+          t.startsWith('site/config/site.yaml: allow_config_edits'),
+        ),
+      ).toBe(true);
+    } finally {
+      await writeFile(path, original);
+    }
+  });
+
   it('does not write to the console', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);

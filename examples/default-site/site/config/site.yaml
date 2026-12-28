@@ -144,3 +144,12 @@ images:
   # original is scaled to 2400x1600; a 4000x6000 portrait to 1600x2400.
   # Sources smaller than this are never enlarged.
   # max_dimension: 2400
+
+# --- Configuration changes ------------------------------------------------
+
+# Whether Obscura's tools may change the files in site/config/ for you.
+# Today that is the sidecar editor (npm run sidecar) unlisting and listing
+# galleries in galleries.yaml; it keeps backups in site/config/.backups/.
+# Set to false to keep every tool's hands off site/config/. Any value other
+# than true or false counts as false. Default: true.
+# allow_config_edits: false

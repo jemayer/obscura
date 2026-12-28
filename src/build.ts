@@ -78,7 +78,10 @@ export async function build(
     'config',
     async () => {
       const loaded = await loadSiteConfigWithNotices(projectDir);
-      for (const message of imageConfigWarnings(loaded.config.images)) {
+      for (const message of [
+        ...loaded.warnings,
+        ...imageConfigWarnings(loaded.config.images),
+      ]) {
         emit({ type: 'message', message });
       }
       const galleries = await loadGalleryConfigWithWarnings(projectDir);

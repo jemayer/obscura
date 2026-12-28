@@ -99,6 +99,11 @@ export interface SiteConfig {
   readonly hero_image?: string | undefined;
   /** Optional custom navigation menu items */
   readonly navigation?: readonly NavItem[] | undefined;
+  /**
+   * Whether tools may change anything below site/config/ (ADR-022).
+   * Default true; false when allow_config_edits is false or unreadable.
+   */
+  readonly allow_config_edits: boolean;
 }
 
 // ---------------------------------------------------------------------------

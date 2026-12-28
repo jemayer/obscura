@@ -46,6 +46,7 @@ The pipeline never prints: `build()` reports progress as events (`src/build-even
 - **Beans tickets (optional)** — open work is tracked as Markdown files in `.beans/` ([beans](https://github.com/hmans/beans)); `beans list --ready` lists what is ready to start. If a change has a ticket, append its ID to the commit message (`[obscura-xxxx]`) and commit the ticket update with the code.
 - **ADRs** — architectural decisions are in `docs/adr/`. Write an ADR before implementing a significant technical choice.
 - **Test coverage mandatory** — a feature is not done until its tests pass (Vitest).
+- **Config is protected** — code that creates, changes or deletes anything below `site/config/` must go through `src/config-edit.ts`, which checks `allow_config_edits` in `site.yaml` (ADR-022). Only `init`, `migrate` and `recover` are exempt.
 
 ## Directory Layout
 

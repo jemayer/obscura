@@ -92,6 +92,7 @@ All site-wide settings live in `site/config/site.yaml`. Here is a complete refer
 | `images.breakpoints` | number[] | yes | `[400, 800, 1200, 2400]` | Responsive image widths to generate |
 | `images.webp_quality` | number | yes | `85` | WebP compression quality (1–100) |
 | `images.max_dimension` | number | yes | `2400` | Cap on the longest side of any generated variant |
+| `allow_config_edits` | boolean | no | `true` | Whether Obscura's tools may change files below `site/config/`, such as the sidecar editor unlisting a gallery. `false`, or any value other than `true` or `false`, keeps every tool's hands off. See [Protecting your configuration](#protecting-your-configuration) |
 
 ### Minimal example
 
@@ -352,6 +353,27 @@ Things to know:
 - **A tag or location without a page** is shown on the photo page without a link.
 - **A gallery whose photos are all hidden** shows an empty gallery page and "0 photos" on the overview.
 - New sidecars don't get the field. Add it by hand, or use the [sidecar editor](sidecar-editor.md#hidden-photos): **h** in its photo list hides or shows a photo.
+- Galleries can be unlisted by hand in `galleries.yaml`, or with **h** in the sidecar editor's [gallery question](sidecar-editor.md#choosing-galleries).
+
+## Protecting Your Configuration
+
+Some tools can change your configuration for you: so far, the [sidecar editor](sidecar-editor.md#choosing-galleries) unlists and lists galleries in `galleries.yaml`. One setting in `site.yaml` decides whether any tool may do that:
+
+```yaml
+allow_config_edits: false
+```
+
+| `allow_config_edits` | Tools may change `site/config/` |
+|---|---|
+| left out, or `true` | Yes (the default) |
+| `false` | No |
+| anything else: `no`, `"false"` in quotes, `0`, an empty `allow_config_edits:` | No, and the build, `npm run dev`, `npm run validate` and the sidecar editor warn |
+
+- **It covers everything below `site/config/`:** `site.yaml`, `galleries.yaml`, the backups (below), and anything Obscura may keep there in future. Every tool that changes something there respects it, now and in later versions.
+- **Exceptions:** `npm run init`, `npm run migrate` and `npm run recover` only create a configuration where there is none yet, so the setting doesn't exist for them.
+- **Unlike `listed`, an unreadable value means no.** A typo in a setting meant to protect your files should never let a tool write them.
+- **What tools change keeps your text:** comments, order and other settings stay as they are.
+- **Backups:** before a tool first changes a file in a session, it copies it to `site/config/.backups/`, e.g. `galleries-20261228-163012.yaml` (date and time). The 7 newest backups of each file are kept, older ones deleted; nothing else in that folder is touched. To restore one, copy it back over the file. If your site is in git, you may want to add `site/config/.backups/` to your `.gitignore`.
 
 ## Blog Posts
 

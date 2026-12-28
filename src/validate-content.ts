@@ -3,7 +3,7 @@ import { listedValueWarning } from './hidden-photos.js';
 import {
   isDefaultGalleryConfig,
   loadGalleryConfigWithWarnings,
-  loadSiteConfig,
+  loadSiteConfigWithNotices,
 } from './config.js';
 import { galleryFolderWarnings } from './gallery-folders.js';
 import { validateAllGalleryFormats } from './image-validation.js';
@@ -34,7 +34,9 @@ export async function validateContent(
   let galleryConfig;
 
   try {
-    siteConfig = await loadSiteConfig(projectDir);
+    const loaded = await loadSiteConfigWithNotices(projectDir);
+    siteConfig = loaded.config;
+    warnings.push(...loaded.warnings);
     out.log('  ✓ site.yaml');
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : 'unknown error';
