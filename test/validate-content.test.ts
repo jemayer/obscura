@@ -107,7 +107,7 @@ describe('validateContent', () => {
     expect(lines).toContainEqual({
       stream: 'warn',
       text: [
-        '⚠ site/content/photos/test-gallery/test-photo.yaml: unknown value "false" for listed, so the photo counts as listed (true).',
+        '⚠ site/content/photos/test-gallery/test-photo.yaml: listed "false" counts as true.',
         '  Write listed: true or listed: false, without quotes.',
       ].join('\n'),
     });
@@ -128,7 +128,7 @@ describe('validateContent', () => {
     expect(lines).toContainEqual({
       stream: 'warn',
       text: [
-        '⚠ site/config/galleries.yaml: unknown value "false" for listed in gallery "post-assets", so it counts as listed (true).',
+        '⚠ site/config/galleries.yaml: listed "false" in gallery "post-assets" counts as true.',
         '  Write listed: true or listed: false, without quotes.',
       ].join('\n'),
     });
@@ -146,8 +146,8 @@ describe('validateContent', () => {
     expect(lines).toContainEqual({
       stream: 'warn',
       text: [
-        '⚠ site/config/site.yaml: unknown value "0" for allow_config_edits, so it counts as false: tools won\'t change your configuration.',
-        '  Write allow_config_edits: true to allow changes, or false to forbid them, without quotes.',
+        '⚠ site/config/site.yaml: allow_config_edits "0" counts as false.',
+        '  Configuration changes are off. Write true to allow them.',
       ].join('\n'),
     });
   });

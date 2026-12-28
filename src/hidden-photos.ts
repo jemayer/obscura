@@ -13,7 +13,7 @@ export function listedValueWarning(
 ): Message {
   return {
     kind: 'warning',
-    text: `${sidecarPath}: unknown value "${valueText(value)}" for listed, so the photo counts as listed (true).`,
+    text: `${sidecarPath}: listed "${valueText(value)}" counts as true.`,
     details: [LISTED_DETAIL],
   };
 }
@@ -25,7 +25,7 @@ export function galleryListedValueWarning(
 ): Message {
   return {
     kind: 'warning',
-    text: `site/config/galleries.yaml: unknown value "${valueText(value)}" for listed in gallery "${slug}", so it counts as listed (true).`,
+    text: `site/config/galleries.yaml: listed "${valueText(value)}" in gallery "${slug}" counts as true.`,
     details: [LISTED_DETAIL],
   };
 }

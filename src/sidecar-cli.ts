@@ -5,7 +5,7 @@ import {
   loadGalleryConfigWithWarnings,
   loadSiteConfigWithNotices,
 } from './config.js';
-import { createGalleryToggle, editorWarnings } from './config-edit.js';
+import { createGalleryToggle } from './config-edit.js';
 import { createPlainReporter } from './reporters/plain.js';
 import { generateSidecars } from './sidecar.js';
 import {
@@ -135,7 +135,7 @@ async function main(): Promise<void> {
         preview,
         write: writeSidecarEdits,
         galleryToggle,
-        startupWarnings: editorWarnings(galleryWarnings, galleryToggle),
+        startupWarnings: [...loadedSite.warnings, ...galleryWarnings],
       };
       if (mode === 'plain') return runPlainEditor(shared);
       const cellRatio = await queryCellRatio(process.stdin, process.stdout);

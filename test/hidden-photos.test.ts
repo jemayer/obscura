@@ -24,7 +24,7 @@ describe('listed values', () => {
         listedValueWarning('site/content/photos/berlin/dsc01.yaml', 'no'),
       ),
     ).toBe(
-      '⚠ site/content/photos/berlin/dsc01.yaml: unknown value "no" for listed, so the photo counts as listed (true).\n' +
+      '⚠ site/content/photos/berlin/dsc01.yaml: listed "no" counts as true.\n' +
         '  Write listed: true or listed: false, without quotes.',
     );
   });

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import type { Message } from '../src/messages.js';
+import { warningLines } from '../src/tui/warnings-block.js';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -873,6 +875,43 @@ describe('wrapWords', () => {
       'site/config/.backups/',
       'b',
     ]);
+  });
+});
+
+describe('warningLines', () => {
+  const W = (text: string, details: string[] = []): Message => ({
+    kind: 'warning',
+    text,
+    details,
+  });
+
+  it('puts the icon before each warning and indents its details', () => {
+    expect(warningLines([W('Bad value.', ['Fix it.'])], 40, 10)).toEqual([
+      '⚠ Bad value.',
+      '  Fix it.',
+    ]);
+  });
+
+  it('wraps long lines under the text, not under the icon', () => {
+    expect(warningLines([W('aaaa bbbb cccc')], 11, 10)).toEqual([
+      '⚠ aaaa bbbb',
+      '  cccc',
+    ]);
+  });
+
+  it('shows whole warnings only and counts the rest', () => {
+    expect(
+      warningLines([W('One.', ['a']), W('Two.', ['b']), W('Three.')], 80, 3),
+    ).toEqual([
+      '⚠ One.',
+      '  a',
+      '… 2 more warnings: enlarge the window, or run npm run validate.',
+    ]);
+  });
+
+  it('is empty when not even one warning fits', () => {
+    expect(warningLines([W('One.', ['a']), W('Two.')], 80, 1)).toEqual([]);
+    expect(warningLines([], 80, 10)).toEqual([]);
   });
 });
 

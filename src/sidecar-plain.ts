@@ -269,10 +269,10 @@ export async function runPlainEditor(
       : {}),
   });
 
-  const warnings =
-    props.startupWarnings ??
-    (toggle?.startupWarning === undefined ? [] : [toggle.startupWarning]);
-  for (const warning of warnings) p.log.warn(warning);
+  // Like the build: the text, then its details indented below it
+  for (const warning of props.startupWarnings ?? []) {
+    p.log.warn([warning.text, ...(warning.details ?? [])].join('\n'));
+  }
   let slugs: readonly string[] = preselected;
   if (slugs.length === 0) {
     if (galleries.length === 1) slugs = galleries.map((g) => g.slug);

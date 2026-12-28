@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { Message } from '../src/messages.js';
 import type { Instance } from 'ink';
 import { SidecarApp, type SidecarAppProps } from '../src/tui/sidecar-app.js';
 import type {
@@ -601,7 +602,6 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
     return {
       calls,
       blocked: undefined,
-      startupWarning: undefined,
       setListed: (slug, listed) => {
         calls.push([slug, listed]);
         if (fail) return Promise.reject(fail);
@@ -697,15 +697,6 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
     expect(toggle.calls).toEqual([]);
   });
 
-  it('shows the startup warning until the first key', async () => {
-    const h = await picker(
-      fakeToggle({ startupWarning: 'Setting unreadable.' }),
-    );
-    expect(h.frame()).toContain('Setting unreadable.');
-    await press(h.stdin, KEYS.down);
-    expect(h.frame()).not.toContain('Setting unreadable.');
-  });
-
   it('keeps the state when coming back with g', async () => {
     const h = await picker(fakeToggle());
     await press(h.stdin, KEYS.down, 'h');
@@ -729,117 +720,111 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
     });
   });
 
-  it('shows the startup warning on the edit screen without a gallery question (review finding)', async () => {
-    const h = await start(PHOTOS, {
-      galleryToggle: fakeToggle({ startupWarning: 'Setting unreadable.' }),
-    });
-    expect(h.frame()).toMatch(/1 of 3/u);
-    expect(h.frame()).toContain('Setting unreadable.');
-  });
+  const GALLERY_WARNING: Message = {
+    kind: 'warning',
+    text: 'site/config/galleries.yaml: listed "x" in gallery "street" counts as true.',
+    details: ['Write listed: true or listed: false, without quotes.'],
+  };
+  const SITE_WARNING: Message = {
+    kind: 'warning',
+    text: 'site/config/site.yaml: allow_config_edits "no" counts as false.',
+    details: ['Configuration changes are off. Write true to allow them.'],
+  };
 
-  it('shows warnings about galleries.yaml at the start, wrapped in the picker', async () => {
+  /** The lines after the frame's last line (╰…╯ or the key bar). */
+  function below(frame: string): string[] {
+    const lines = frame.split('\n');
+    const at = lines.findIndex((l) => l.startsWith('⚠ '));
+    return at < 0 ? [] : lines.slice(at - 1);
+  }
+
+  it('shows start-up warnings below the gallery question, like the build', async () => {
     const h = await start(PHOTOS, {
       galleries: ENTRIES,
       preselected: [],
       galleryToggle: fakeToggle(),
-      startupWarnings: [
-        'site/config/galleries.yaml: unknown value "x" for listed in gallery "street", so it counts as listed (true).',
-      ],
+      startupWarnings: [GALLERY_WARNING, SITE_WARNING],
     });
-    const words = h
-      .frame()
-      .split('\n')
-      .map((l) => l.replace(/^\s*│\s*|\s*│\s*$/gu, ''))
-      .join(' ');
-    expect(words).toContain(
-      'in gallery "street", so it counts as listed (true).',
-    );
+    const frame = h.frame();
+    expect(frame.split('\n').length).toBeLessThanOrEqual(40);
+    expect(below(frame).map((l) => l.trimEnd())).toEqual([
+      '',
+      '⚠ site/config/galleries.yaml: listed "x" in gallery "street" counts as true.',
+      '  Write listed: true or listed: false, without quotes.',
+      '⚠ site/config/site.yaml: allow_config_edits "no" counts as false.',
+      '  Configuration changes are off. Write true to allow them.',
+    ]);
+    expect(row(frame, 'Street')).toContain('Street');
+  });
+
+  it('keeps the warnings while you move through the galleries', async () => {
+    const h = await start(PHOTOS, {
+      galleries: ENTRIES,
+      preselected: [],
+      galleryToggle: fakeToggle(),
+      startupWarnings: [GALLERY_WARNING],
+    });
     await press(h.stdin, KEYS.down);
-    expect(h.frame()).not.toContain('counts as listed');
+    expect(h.frame()).toContain('⚠ site/config/galleries.yaml');
   });
 
-  it('puts each startup warning on its own line in the picker', async () => {
-    const h = await start(PHOTOS, {
-      galleries: ENTRIES,
-      preselected: [],
-      galleryToggle: fakeToggle(),
-      startupWarnings: ['First warning.', 'Second warning.'],
-    });
-    const lines = h.frame().split('\n');
-    const at = lines.findIndex((l) => l.includes('First warning.'));
-    expect(lines[at]).not.toContain('Second warning.');
-    expect(lines[at + 1]).toContain('Second warning.');
+  it('shows start-up warnings below the edit screen', async () => {
+    const h = await start(PHOTOS, { startupWarnings: [SITE_WARNING] });
+    const frame = h.frame();
+    expect(frame).toMatch(/1 of 3/u);
+    expect(frame.split('\n').length).toBeLessThanOrEqual(40);
+    expect(
+      below(frame)
+        .slice(1)
+        .map((l) => l.trimEnd()),
+    ).toEqual([
+      '⚠ site/config/site.yaml: allow_config_edits "no" counts as false.',
+      '  Configuration changes are off. Write true to allow them.',
+    ]);
   });
 
-  it('wraps a long warning on the edit screen onto two lines at 80×24', async () => {
+  it('counts the warnings in the status line when there is no room below', async () => {
     const h = await start(
       PHOTOS,
-      {
-        startupWarnings: [
-          'site/config/galleries.yaml: unknown value "x" for listed in gallery "street", so it counts as listed (true).',
-        ],
-      },
+      { startupWarnings: [GALLERY_WARNING, SITE_WARNING] },
       [80, 24],
     );
-    const lines = h.frame().split('\n');
-    expect(lines.length).toBeLessThanOrEqual(24);
-    const at = lines.findIndex((l) => l.includes('site/config/galleries.yaml'));
-    expect(at).toBeGreaterThan(0);
+    const frame = h.frame();
+    expect(frame.split('\n').length).toBeLessThanOrEqual(24);
+    expect(frame).not.toContain('⚠ site/config');
     // The right-hand column only: the photo list takes the first 30.
-    const right = (l: string | undefined): string => (l ?? '').slice(30);
-    const text = `${right(lines[at])} ${right(lines[at + 1])}`.replace(
-      /\s+/gu,
-      ' ',
+    const right = frame
+      .split('\n')
+      .map((l) => l.slice(31).trim())
+      .join(' ');
+    expect(right).toContain(
+      '⚠ 2 warnings: enlarge the window to see them, or run npm run validate.',
     );
-    // About 48 columns: the gallery and the rule fit, the rest is cut.
-    expect(text).toContain('for listed in gallery "street"');
-    expect(text).toMatch(/…$/u);
-    expect(h.frame()).toContain('1 of 3');
   });
 
-  it('shows the whole warning on two lines in a wider window', async () => {
+  it('shows what fits and counts the rest', async () => {
     const h = await start(
       PHOTOS,
-      {
-        startupWarnings: [
-          'site/config/galleries.yaml: unknown value "x" for listed in gallery "street", so it counts as listed (true).',
-        ],
-      },
-      [120, 40],
+      { startupWarnings: [GALLERY_WARNING, SITE_WARNING] },
+      [80, 28],
     );
-    const lines = h.frame().split('\n');
-    const at = lines.findIndex((l) => l.includes('site/config/galleries.yaml'));
-    const text = `${lines[at] ?? ''} ${lines[at + 1] ?? ''}`.replace(
-      /\s+/gu,
-      ' ',
-    );
-    expect(text).toContain('so it counts as listed (true).');
-    expect(text).not.toContain('…');
-  });
-
-  it('puts each startup warning on its own line on the edit screen', async () => {
-    const h = await start(PHOTOS, {
-      startupWarnings: ['First warning.', 'Second warning.'],
-    });
-    const lines = h.frame().split('\n');
-    const at = lines.findIndex((l) => l.includes('First warning.'));
-    expect(lines[at]).not.toContain('Second warning.');
-    expect(lines[at + 1]).toContain('Second warning.');
-  });
-
-  it('shows warnings about galleries.yaml on the edit screen without a gallery question', async () => {
-    const h = await start(PHOTOS, {
-      startupWarnings: ['Gallery value unreadable.'],
-    });
-    expect(h.frame()).toMatch(/1 of 3/u);
-    expect(h.frame()).toContain('Gallery value unreadable.');
+    const frame = h.frame();
+    expect(frame.split('\n').length).toBeLessThanOrEqual(28);
+    expect(
+      below(frame)
+        .slice(1)
+        .map((l) => l.trimEnd()),
+    ).toEqual([
+      '⚠ site/config/galleries.yaml: listed "x" in gallery "street" counts as true.',
+      '  Write listed: true or listed: false, without quotes.',
+      '… 1 more warning: enlarge the window, or run npm run validate.',
+    ]);
   });
 
   it('waits for a running toggle before it exits (review finding)', async () => {
     const calls: [string, boolean][] = [];
     const slow: GalleryToggle = {
       blocked: undefined,
-      startupWarning: undefined,
       setListed: (slug, listed) => {
         calls.push([slug, listed]);
         return new Promise((done) =>

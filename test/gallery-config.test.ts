@@ -62,11 +62,11 @@ describe('listed in galleries.yaml', () => {
       await project(YAML),
     );
     expect(warnings.map(renderMessage)).toEqual([
-      '⚠ site/config/galleries.yaml: unknown value "" for listed in gallery "empty", so it counts as listed (true).\n' +
+      '⚠ site/config/galleries.yaml: listed "" in gallery "empty" counts as true.\n' +
         '  Write listed: true or listed: false, without quotes.',
-      '⚠ site/config/galleries.yaml: unknown value "0" for listed in gallery "zero", so it counts as listed (true).\n' +
+      '⚠ site/config/galleries.yaml: listed "0" in gallery "zero" counts as true.\n' +
         '  Write listed: true or listed: false, without quotes.',
-      '⚠ site/config/galleries.yaml: unknown value "false" for listed in gallery "quoted", so it counts as listed (true).\n' +
+      '⚠ site/config/galleries.yaml: listed "false" in gallery "quoted" counts as true.\n' +
         '  Write listed: true or listed: false, without quotes.',
     ]);
   });

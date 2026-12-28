@@ -58,10 +58,8 @@ export function allowConfigEditsValue(siteYaml: unknown): unknown {
 export function allowConfigEditsWarning(value: string): Message {
   return {
     kind: 'warning',
-    text: `site/config/site.yaml: unknown value "${value}" for allow_config_edits, so it counts as false: tools won't change your configuration.`,
-    details: [
-      'Write allow_config_edits: true to allow changes, or false to forbid them, without quotes.',
-    ],
+    text: `site/config/site.yaml: allow_config_edits "${value}" counts as false.`,
+    details: ['Configuration changes are off. Write true to allow them.'],
   };
 }
 
@@ -252,8 +250,6 @@ export async function setGalleryListed(
 export interface GalleryToggle {
   /** Status text why h can't toggle; undefined when it can. */
   readonly blocked: string | undefined;
-  /** Shown when the editor starts: the unreadable-setting text, else undefined. */
-  readonly startupWarning: string | undefined;
   /**
    * Backs galleries.yaml up once per session, then writes. Resolves true
    * when this call made the backup. Rejects when blocked.
@@ -264,7 +260,7 @@ export interface GalleryToggle {
 const OFF_TEXT =
   'Changing galleries.yaml is turned off (allow_config_edits in site.yaml).';
 function unreadableText(value: string): string {
-  return `Unknown value "${value}" for allow_config_edits in site.yaml: configuration changes are off.\nSet it to true to allow them.`;
+  return `allow_config_edits in site.yaml is "${value}": configuration changes are off.`;
 }
 const NO_LIST_TEXT = 'galleries.yaml has no galleries list to change.';
 
@@ -296,7 +292,6 @@ export function createGalleryToggle(options: {
   let backedUp = false;
   return {
     blocked,
-    startupWarning: setting === 'unreadable' ? unreadable : undefined,
     setListed: async (slug, listed) => {
       // The guard: nothing below site/config/ is written while blocked.
       if (blocked !== undefined) throw new Error(blocked);
@@ -309,19 +304,4 @@ export function createGalleryToggle(options: {
       return first;
     },
   };
-}
-
-/**
- * What the sidecar editor shows when it starts: each unreadable `listed` in
- * galleries.yaml (the gallery stays listed; h fixes it), then an unreadable
- * allow_config_edits.
- */
-export function editorWarnings(
-  galleryWarnings: readonly Message[],
-  toggle: GalleryToggle,
-): readonly string[] {
-  return [
-    ...galleryWarnings.map((m) => m.text),
-    ...(toggle.startupWarning === undefined ? [] : [toggle.startupWarning]),
-  ];
 }

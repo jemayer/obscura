@@ -175,7 +175,6 @@ describe('gallery questions (obscura-qtes)', () => {
   ]);
   const toggle = (blocked?: string): GalleryToggle => ({
     blocked,
-    startupWarning: undefined,
     setListed: () => Promise.resolve(false),
   });
 

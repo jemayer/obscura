@@ -136,7 +136,7 @@ describe('build events', () => {
         e.type === 'message' ? [e.message.text] : [],
       );
       expect(texts).toContain(
-        'site/config/site.yaml: unknown value "false" for allow_config_edits, so it counts as false: tools won\'t change your configuration.',
+        'site/config/site.yaml: allow_config_edits "false" counts as false.',
       );
     } finally {
       await writeFile(path, original);
