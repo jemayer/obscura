@@ -1,3 +1,4 @@
+import type { GalleryEntry, SiteConfig } from '../types.js';
 import type { RecoveryWarning } from './types.js';
 
 export interface ReportInput {
@@ -25,6 +26,26 @@ const CATEGORY_TITLES: Readonly<Record<RecoveryWarning['category'], string>> = {
   sitemap: 'Sitemap',
 };
 
+/**
+ * Settings recovery never restores. A site on the defaults looks the same
+ * without them, so every report lists them. Keep in step with docs/cli.md.
+ */
+const UNRECOVERED_SITE_SETTINGS: readonly (keyof SiteConfig)[] = [
+  'recent_shots_count',
+  'gallery_default_layout',
+  'photo_display_fields',
+  'lightbox_display_fields',
+  'images',
+  'allow_config_edits',
+];
+const UNRECOVERED_GALLERY_SETTINGS: readonly (keyof GalleryEntry)[] = [
+  'layout',
+];
+
+function codeList(names: readonly string[]): string {
+  return names.map((name) => `\`${name}\``).join(', ');
+}
+
 export function formatReport(input: ReportInput): string {
   const lines: string[] = [];
   lines.push('# Recovery Report');
@@ -46,14 +67,23 @@ export function formatReport(input: ReportInput): string {
   lines.push(`- Pages: ${String(input.counts.pages)}`);
   lines.push('');
   lines.push(
-    "Hidden photos (`listed: false`) are recovered only when a post, page, the homepage or `hero_image` links to them; others can't be found.",
+    "Hidden photos (`listed: false`) are recovered only when a photo shortcode in a post, page, gallery text or the homepage text shows them, or when they are the `hero_image`; an ordinary link isn't enough, and others can't be found.",
   );
+  lines.push('');
+  lines.push('## Check by hand');
+  lines.push('');
+  lines.push(
+    "Recovery doesn't restore these settings. If you had changed them, set them again; until then, the defaults apply.",
+  );
+  lines.push('');
+  lines.push(`- \`site.yaml\`: ${codeList(UNRECOVERED_SITE_SETTINGS)}`);
+  lines.push(`- \`galleries.yaml\`: ${codeList(UNRECOVERED_GALLERY_SETTINGS)}`);
   lines.push('');
 
   if (input.warnings.length === 0) {
     lines.push('## Issues');
     lines.push('');
-    lines.push('_None. Everything detected was extracted._');
+    lines.push('_No other problems found._');
     lines.push('');
     return lines.join('\n');
   }

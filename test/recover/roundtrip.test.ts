@@ -205,6 +205,11 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
         expect(recovered.warnings).toEqual([]);
         galleries.push(recovered.entry);
       }
+      // Its index.md is shown instead of the description, which comes back
+      // all the same (obscura-fl96)
+      expect(galleries.find((g) => g.slug === 'test-gallery')).toMatchObject({
+        description: 'A gallery for testing',
+      });
       expect(galleries.find((g) => g.slug === 'post-assets')).toMatchObject({
         title: 'Post Assets',
         listed: false,

@@ -39,7 +39,7 @@ describe('formatReport', () => {
     expect(report).toContain('sample/sample-03');
   });
 
-  it('reports "None" when there are no warnings', () => {
+  it('lists the settings to check by hand, even without warnings', () => {
     const report = formatReport({
       sourceUrl: 'https://example.com',
       identifiedTheme: 'editorial',
@@ -48,7 +48,20 @@ describe('formatReport', () => {
       counts: { galleries: 0, photos: 0, posts: 0, pages: 0 },
       warnings: [],
     });
-    expect(report).toContain('None.');
+    for (const setting of [
+      'recent_shots_count',
+      'gallery_default_layout',
+      'photo_display_fields',
+      'lightbox_display_fields',
+      'images',
+      'allow_config_edits',
+      'layout',
+    ]) {
+      expect(report).toContain(`\`${setting}\``);
+    }
+    expect(report).toContain('## Check by hand');
+    expect(report).toContain('_No other problems found._');
+    expect(report).not.toContain('Everything detected was extracted');
   });
 });
 
@@ -74,7 +87,7 @@ describe('formatReport: hidden photos', () => {
       warnings: [],
     });
     expect(report).toContain(
-      "- Pages: 0\n\nHidden photos (`listed: false`) are recovered only when a post, page, the homepage or `hero_image` links to them; others can't be found.\n",
+      "- Pages: 0\n\nHidden photos (`listed: false`) are recovered only when a photo shortcode in a post, page, gallery text or the homepage text shows them, or when they are the `hero_image`; an ordinary link isn't enough, and others can't be found.\n",
     );
   });
 });

@@ -342,7 +342,7 @@ Declare the site's language on every page and in the feed, so browsers hyphenate
 |---|---|
 | every page | `meta[name="generator"]`, `meta[name="description"]`, `meta[property="og:url"]`, `title`, `header .site-title`, `header .site-title a`, `.site-title__separator`, `.site-title__subtitle`, `nav.site-nav > a[href]`, `footer .site-credit`, `footer .social-links a[href]` |
 | homepage | `img.hero__image`, `.hero__subtitle`, `section.homepage-intro` |
-| gallery index and gallery | `.gallery`, `.gallery-content`, `.page-subtitle`, `h1`, `a` |
+| gallery index and gallery | `.gallery`, `.gallery-content`, `.page-subtitle`, `meta[property="og:description"]` (the gallery's description, also when `.page-subtitle` isn't shown), `h1`, `a` |
 | photo page | `.photo-detail__title`, `.photo-detail__image img`, `.photo-detail__caption`, `.photo-meta__label`, `.photo-meta__value`, `a.tag`, `time`, `.photo-detail[data-listed="false"]` (on a hidden photo's page) |
 | blog post | `article`, `h1`, `time`, `.post-body`, `.post-list__tags .tag` |
 | simple page | `main.page, main`, `h1`, `.page-body` |
