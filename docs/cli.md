@@ -180,7 +180,7 @@ Fast content validation without image processing. Checks:
 - All image formats are supported
 - Photo folders and `galleries.yaml` line up (warns, like the build, about a folder without an entry, an entry without a folder, or names that differ only in case)
 - Every sidecar has its photo (warns, like the build, about those left behind by a renamed or deleted photo)
-- Photos are loadable; photos with missing EXIF data are listed, relative to the project
+- Every photo is an image. It reads only the start of each file, so a photo that is cut off, for example by an interrupted copy, is found by the build instead. Photos with missing EXIF data are listed, relative to the project
 - `listed` in sidecars and `galleries.yaml` is `true` or `false` (warns, like the build, about any other value: the photo or gallery stays listed)
 - Slug uniqueness holds
 - Photo shortcodes in posts, pages, the homepage text and gallery texts reference valid photos
@@ -211,6 +211,7 @@ Formats source files with Prettier. `npm run format:check` only reports files th
 | Error                         | Cause                                                                           | Fix                                                        |
 | ----------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------- |
 | `Unsupported image format`    | An image Obscura can't read in a gallery folder (HEIC, RAW, GIF, …)             | Export it as JPEG, PNG, TIFF or WebP, or move it elsewhere |
+| `Can't read photo …`          | The photo named is damaged or only partly copied                                | Export or copy it again, or take it out of the folder      |
 | `Photo not found: "slug"`     | Shortcode references a photo that doesn't exist                                 | Check the slug in the file named, and the gallery name     |
 | `Ambiguous photo slug "slug"` | Same filename in multiple galleries                                             | Use the full `gallery/photo` form                          |
 | `Duplicate photo slug`        | Two files with the same name in one gallery                                     | Rename one of the files                                    |

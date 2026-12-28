@@ -242,6 +242,21 @@ describe('validateContent', () => {
     );
   });
 
+  it('fails on photos that are no images and names each (obscura-bory)', async () => {
+    const dir = await site();
+    const photos = 'site/content/photos/test-gallery';
+    await writeFile(resolve(dir, photos, 'junk.jpg'), 'junk');
+    await writeFile(resolve(dir, photos, 'hidden.jpg'), '');
+    await writeFile(resolve(dir, photos, 'hidden.yaml'), 'listed: false\n');
+    const { valid, screen } = await run(dir);
+    expect(valid).toBe(false);
+    for (const name of ['junk.jpg', 'hidden.jpg']) {
+      expect(screen).toContain(
+        `  ✗ photo files: Can't read photo ${photos}/${name}.`,
+      );
+    }
+  });
+
   it('warns about gallery fields without effect (obscura-06x4)', async () => {
     const dir = await site();
     await writeFile(

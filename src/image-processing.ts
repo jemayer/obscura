@@ -1,6 +1,7 @@
 import { mkdir, rm } from 'node:fs/promises';
 import { resolve, basename } from 'node:path';
 import sharp from 'sharp';
+import { UnreadablePhotoError } from './image-validation.js';
 import type { ImageConfig, ImageVariant } from './types.js';
 import { slugifyFilename } from './slugs.js';
 import type { Message } from './messages.js';
@@ -94,12 +95,39 @@ export interface ProcessPhotoResult {
   readonly thumbnailPath: string;
 }
 
+/** Throws an UnreadablePhotoError for a photo that can't be decoded. */
 export async function processPhoto(
   sourcePath: string,
   gallerySlug: string,
   distDir: string,
   config: ImageConfig,
   onWarning: (message: Message) => void = () => undefined,
+): Promise<ProcessPhotoResult> {
+  try {
+    return await writeImages(
+      sourcePath,
+      gallerySlug,
+      distDir,
+      config,
+      onWarning,
+    );
+  } catch (error: unknown) {
+    // Is it the photo, or something else, such as a full disk?
+    try {
+      await sharp(sourcePath).stats();
+    } catch (cause: unknown) {
+      throw new UnreadablePhotoError(sourcePath, cause);
+    }
+    throw error;
+  }
+}
+
+async function writeImages(
+  sourcePath: string,
+  gallerySlug: string,
+  distDir: string,
+  config: ImageConfig,
+  onWarning: (message: Message) => void,
 ): Promise<ProcessPhotoResult> {
   const outDir = outputDir(distDir, gallerySlug);
   await ensureDir(outDir);

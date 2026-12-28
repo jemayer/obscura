@@ -1,5 +1,7 @@
 import { readdir } from 'node:fs/promises';
 import { resolve, extname } from 'node:path';
+import sharp from 'sharp';
+import { ErrorWithDetails } from './messages.js';
 
 const SUPPORTED_EXTENSIONS = new Set([
   '.jpg',
@@ -20,6 +22,40 @@ export class UnsupportedImageFormatError extends Error {
     this.name = 'UnsupportedImageFormatError';
     this.filePath = filePath;
   }
+}
+
+/** A photo sharp can't decode. sharp's own errors don't name the file. */
+export class UnreadablePhotoError extends ErrorWithDetails {
+  constructor(filePath: string, cause: unknown) {
+    const reason = cause instanceof Error ? cause.message : String(cause);
+    super(
+      `Can't read photo ${filePath}.`,
+      [
+        `Reason: ${reason.split('\n')[0] ?? ''}`,
+        'The file may be damaged or only partly copied. Export or copy it again, or take it out of the folder.',
+      ],
+      { cause },
+    );
+    this.name = 'UnreadablePhotoError';
+  }
+}
+
+/**
+ * Photos that are no images at all. Reads only the start of each file, so
+ * it is fast, but a photo that is cut off passes; the build finds that one.
+ */
+export async function findUnreadablePhotos(
+  paths: readonly string[],
+): Promise<readonly UnreadablePhotoError[]> {
+  const unreadable: UnreadablePhotoError[] = [];
+  for (const path of paths) {
+    try {
+      await sharp(path).metadata();
+    } catch (error: unknown) {
+      unreadable.push(new UnreadablePhotoError(path, error));
+    }
+  }
+  return unreadable;
 }
 
 /**

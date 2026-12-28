@@ -1,6 +1,13 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { basename, resolve } from 'node:path';
-import { mkdir, rm, readdir, access } from 'node:fs/promises';
+import {
+  mkdir,
+  rm,
+  readdir,
+  access,
+  readFile,
+  writeFile,
+} from 'node:fs/promises';
 import sharp from 'sharp';
 import { processPhoto } from '../src/image-processing.js';
 import { renderMessage } from '../src/messages.js';
@@ -55,6 +62,45 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await rm(WORK_DIR, { recursive: true, force: true });
+});
+
+describe('processPhoto — damaged photos (obscura-bory)', () => {
+  it('names a file that is not an image', async () => {
+    const path = resolve(SRC_DIR, 'junk.jpg');
+    await writeFile(path, 'junk');
+    await expect(
+      processPhoto(path, 'gallery', DIST_DIR, CONFIG),
+    ).rejects.toMatchObject({
+      message: `Can't read photo ${path}.`,
+      details: [
+        'Reason: Input file contains unsupported image format',
+        'The file may be damaged or only partly copied. Export or copy it again, or take it out of the folder.',
+      ],
+    });
+  });
+
+  it('names a photo that is only partly copied', async () => {
+    const whole = await readFile(await makeSource('whole', 1600, 1200));
+    const path = resolve(SRC_DIR, 'half.jpg');
+    await writeFile(path, whole.subarray(0, whole.length / 2));
+    await expect(
+      processPhoto(path, 'gallery', DIST_DIR, CONFIG),
+    ).rejects.toThrow(`Can't read photo ${path}.`);
+  });
+
+  it('does not blame the photo when the images cannot be written', async () => {
+    const source = await makeSource('fine', 800, 600);
+    // A folder where the image should go
+    await mkdir(resolve(DIST_DIR, 'assets/images/gallery'), {
+      recursive: true,
+    });
+    const blocked = resolve(DIST_DIR, 'assets/images/gallery/fine-400w.webp');
+    await mkdir(blocked);
+    await expect(
+      processPhoto(source, 'gallery', DIST_DIR, CONFIG),
+    ).rejects.not.toThrow(/Can't read photo/);
+    await rm(blocked, { recursive: true });
+  });
 });
 
 describe('processPhoto — variant generation', () => {

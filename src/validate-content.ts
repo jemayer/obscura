@@ -1,5 +1,5 @@
 import { relative, resolve } from 'node:path';
-import { listedValueWarning } from './hidden-photos.js';
+import { everyPhoto, listedValueWarning } from './hidden-photos.js';
 import {
   isDefaultGalleryConfig,
   loadGalleryConfigWithWarnings,
@@ -7,7 +7,10 @@ import {
 } from './config.js';
 import { galleryFolderWarnings } from './gallery-folders.js';
 import { orphanedSidecarWarnings } from './orphaned-sidecars.js';
-import { validateAllGalleryFormats } from './image-validation.js';
+import {
+  findUnreadablePhotos,
+  validateAllGalleryFormats,
+} from './image-validation.js';
 import { loadGalleries } from './gallery.js';
 import {
   loadAllBlogPosts,
@@ -34,7 +37,7 @@ import type { BlogPost, Page } from './types.js';
 /**
  * Content validation — fast check without image processing.
  * Validates: config, theme existence, image formats, photo folders against
- * galleries.yaml, EXIF/sidecars, sidecars without a photo, slug uniqueness, shortcode references,
+ * galleries.yaml, photo files, EXIF/sidecars, sidecars without a photo, slug uniqueness, shortcode references,
  * file names of posts and pages, menu links, hero image.
  * Returns whether the content is valid; warnings don't make it invalid.
  */
@@ -127,6 +130,7 @@ export async function validateContent(
   let slugIndex: SlugIndex | undefined;
   try {
     const {
+      galleries,
       slugIndex: index,
       warnings: galleryWarnings,
       listedWarnings,
@@ -141,6 +145,12 @@ export async function validateContent(
     for (const { path, value } of listedWarnings) {
       warnings.push(listedValueWarning(relative(projectDir, path), value));
     }
+    const photos = galleries.flatMap((g) => everyPhoto(g));
+    const unreadable = await findUnreadablePhotos(
+      photos.map((p) => p.sourcePath),
+    );
+    for (const error of unreadable) fail('photo files', error);
+    if (unreadable.length === 0) out.log('  ✓ photo files');
   } catch (error: unknown) {
     fail('galleries', error);
   }
