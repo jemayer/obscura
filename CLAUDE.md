@@ -23,6 +23,7 @@ The site commands (`build`, `dev`, `sidecar`, `validate`, `recover`) are describ
 
 ## Conventions
 
+- **The build is one sequence in `src/build.ts`**, with numbered steps: config → validation → sidecars → galleries → posts and pages → images → rendering. Read it before changing a stage or adding one.
 - **TypeScript strict, no `any`, ever.** ES modules with `.js` extensions in imports.
 - **Readonly types** — data flows forward through the pipeline, never mutated in place. `src/types.ts` is the contract between the stages.
 - **The pipeline never prints.** `build()` reports events (`src/build-events.ts`), and reporters show them. User-facing messages are `Message` objects (`src/messages.ts`); the four kinds and when to use them are in CONTRIBUTING.md, "Build Output".
