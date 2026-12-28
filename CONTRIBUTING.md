@@ -8,6 +8,8 @@ Thanks for wanting to make Obscura better! Bug reports, fixes, and improvements 
 - **Bigger changes** (new features, new dependencies, changes to how the build pipeline or content model works) — please [open an issue](https://github.com/jemayer/obscura/issues) first so we can agree on the approach before you invest the time.
 - **One topic per pull request.** Unrelated changes (e.g. a bug fix plus a reformat of other files) are much harder to review — split them up.
 
+**Built something with Obscura? Show us!** A link in an [issue](https://github.com/jemayer/obscura/issues/new?title=My%20site%3A%20) is welcome too, no code needed.
+
 ## Setup
 
 You'll need [Node.js](https://nodejs.org/) 22 or later.

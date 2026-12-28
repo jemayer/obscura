@@ -63,9 +63,13 @@ If your site is still online, clone and install Obscura as above, skip `init`, a
 - **[Product Requirements](docs/product/PRD.md)** — what Obscura is for, and what it deliberately leaves out
 - **[Changelog](CHANGELOG.md)** — what's new, and what to do when you update
 
+## Show Us Your Site
+
+Built something with Obscura? Show us! We're really curious what people do with it: [open an issue](https://github.com/jemayer/obscura/issues/new?title=My%20site%3A%20) with a link, and tell us a bit about it if you like.
+
 ## Contributing
 
-Questions, bugs and ideas are welcome in the [issues](https://github.com/jemayer/obscura/issues), and so are pull requests: see **[CONTRIBUTING.md](CONTRIBUTING.md)**. Built something with Obscura? Show us!
+Questions, bugs and ideas are welcome in the [issues](https://github.com/jemayer/obscura/issues), and so are pull requests: see **[CONTRIBUTING.md](CONTRIBUTING.md)**.
 
 ## License
 
