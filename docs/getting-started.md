@@ -22,7 +22,7 @@ This creates `site/` with two sample galleries, an empty one for blog photos (`p
 
 > **Replace the example photos before you publish.** All pictures in the example content are © Jens Comiotto-Mayer, all rights reserved, and only there to show what's possible. Remove them or replace them with your own before your site goes online ([details](../examples/default-site/PHOTOS-LICENSE.md)).
 
-If you prefer to start from scratch, create `site/config/site.yaml` and `site/config/galleries.yaml` yourself: the build needs both files. See [Configuration](./configuration.md) and [Gallery Configuration](./content-model.md#gallery-configuration).
+`npm run init` only works while `site/` is empty or doesn't exist, so it never overwrites anything of yours. If you prefer to start from scratch, skip it and create `site/config/site.yaml` and `site/config/galleries.yaml` yourself: the build needs both files. See [Configuration](./configuration.md) and [Gallery Configuration](./content-model.md#gallery-configuration).
 
 ## 3. Add Your Content
 

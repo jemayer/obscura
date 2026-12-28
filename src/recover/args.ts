@@ -1,5 +1,3 @@
-import { existsSync } from 'node:fs';
-import { readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { ErrorWithDetails } from '../messages.js';
 
@@ -32,11 +30,4 @@ export function parseRecoverArgs(argv: readonly string[]): RecoverArgs {
     throw new ErrorWithDetails('The address of the site is missing.', [USAGE]);
   }
   return { url, targetDir: resolve(targetDir ?? process.cwd()) };
-}
-
-/** Whether there is no site in the folder yet that recovery would mix with. */
-export async function targetIsEmpty(targetDir: string): Promise<boolean> {
-  const sitePath = resolve(targetDir, 'site');
-  if (!existsSync(sitePath)) return true;
-  return (await readdir(sitePath)).length === 0;
 }

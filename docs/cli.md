@@ -4,7 +4,7 @@
 
 ### `npm run init`
 
-Copies the example site into `site/`: configuration, sample galleries, posts and pages. It stops without changing anything if `site/config/site.yaml` already exists.
+Copies the example site into `site/`: configuration, sample galleries, posts and pages. If `site/` already has something in it, it stops without changing anything: move `site/` away to start with the example site, or keep it and add what is missing yourself.
 
 ### `npm run build`
 

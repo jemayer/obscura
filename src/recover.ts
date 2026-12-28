@@ -34,7 +34,8 @@ import type { RecoveryWarning } from './recover/types.js';
 import type { GalleryEntry, PhotoMetadata } from './types.js';
 import { MessageLayout, type Message } from './messages.js';
 import { failureMessage, printLines } from './reporters/plain.js';
-import { parseRecoverArgs, targetIsEmpty } from './recover/args.js';
+import { parseRecoverArgs } from './recover/args.js';
+import { siteIsEmpty } from './site-folder.js';
 import {
   identifiedMessage,
   linkedPhotosMessage,
@@ -56,7 +57,7 @@ async function main(): Promise<void> {
   layout.other('\n');
   show({ kind: 'status', text: `Target: ${args.targetDir}` });
 
-  if (!(await targetIsEmpty(args.targetDir))) {
+  if (!(await siteIsEmpty(args.targetDir))) {
     show(targetNotEmptyMessage());
     process.exitCode = 1;
     return;
