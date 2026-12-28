@@ -7,6 +7,7 @@ import type {
   SidecarSnapshot,
 } from '../src/sidecar-edit.js';
 import type { GalleryEntry } from '../src/types.js';
+import type { GalleryToggle } from '../src/config-edit.js';
 import { renderSized, type SizedRender } from './helpers/ink-render.js';
 import { KEYS, press, settle, type } from './helpers/tui-keys.js';
 
@@ -37,8 +38,11 @@ const COMPLETE = {
   tags: ['street'],
 };
 
-const GALLERY = (slug: string): GalleryEntry =>
-  ({ slug, title: slug.toUpperCase() }) as GalleryEntry;
+const GALLERY = (slug: string): GalleryEntry => ({
+  slug,
+  title: slug.toUpperCase(),
+  listed: true,
+});
 
 let mounted: Instance | undefined;
 afterEach(() => {
@@ -579,5 +583,184 @@ describe('SidecarApp', () => {
     await press(h.stdin, 'q');
     await settle(60);
     expect(h.onExit).toHaveBeenCalledWith({ changed: false, failed: [] });
+  });
+});
+
+describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
+  const ENTRIES: GalleryEntry[] = [
+    { slug: 'land', title: 'Land', listed: true },
+    { slug: 'street', title: 'Street', listed: true },
+  ];
+
+  function fakeToggle(
+    over: Partial<GalleryToggle> = {},
+    fail?: Error,
+  ): GalleryToggle & { calls: [string, boolean][] } {
+    const calls: [string, boolean][] = [];
+    let first = true;
+    return {
+      calls,
+      blocked: undefined,
+      startupWarning: undefined,
+      setListed: (slug, listed) => {
+        calls.push([slug, listed]);
+        if (fail) return Promise.reject(fail);
+        const made = first;
+        first = false;
+        return Promise.resolve(made);
+      },
+      ...over,
+    };
+  }
+
+  const picker = (
+    toggle: GalleryToggle,
+    galleries: readonly GalleryEntry[] = ENTRIES,
+  ): Promise<Harness> =>
+    start(PHOTOS, { galleries, preselected: [], galleryToggle: toggle });
+
+  const row = (frame: string, name: string): string =>
+    frame.split('\n').find((l) => l.includes(name)) ?? '';
+
+  it('unlists with h, says so with the backup, and lists again', async () => {
+    const toggle = fakeToggle();
+    const h = await picker(toggle);
+    expect(h.frame()).toContain('h hide/show');
+    await press(h.stdin, KEYS.down, 'h');
+    await settle(60);
+    expect(toggle.calls).toEqual([['street', false]]);
+    expect(h.frame()).toContain(
+      'Unlisted Street: no longer on the gallery overview. · backup in site/config/.backups/',
+    );
+    expect(row(h.frame(), 'Street')).toContain('⊘');
+    await press(h.stdin, 'h');
+    await settle(60);
+    expect(toggle.calls).toEqual([
+      ['street', false],
+      ['street', true],
+    ]);
+    expect(h.frame()).toContain('Listed Street again.');
+    expect(h.frame()).not.toContain('backup in');
+    expect(row(h.frame(), 'Street')).not.toContain('⊘');
+  });
+
+  it('writes the opposite of what it shows', async () => {
+    const toggle = fakeToggle();
+    const h = await picker(toggle, [
+      { slug: 'land', title: 'Land', listed: true },
+      { slug: 'street', title: 'Street', listed: false },
+    ]);
+    await press(h.stdin, KEYS.down, 'h');
+    await settle(60);
+    expect(toggle.calls).toEqual([['street', true]]);
+  });
+
+  it('reports a failed write and keeps the marker', async () => {
+    const toggle = fakeToggle({}, new Error('disk full'));
+    const h = await picker(toggle);
+    await press(h.stdin, KEYS.down, 'h');
+    await settle(60);
+    expect(h.frame()).toContain('Could not change galleries.yaml: disk full');
+    expect(row(h.frame(), 'Street')).not.toContain('⊘');
+  });
+
+  it('explains why h is off and writes nothing', async () => {
+    const toggle = fakeToggle({ blocked: 'Changing galleries.yaml is off.' });
+    const h = await picker(toggle);
+    expect(h.frame()).not.toContain('hide/show');
+    await press(h.stdin, 'h');
+    expect(h.frame()).toContain('Changing galleries.yaml is off.');
+    expect(toggle.calls).toEqual([]);
+  });
+
+  it('asks for one gallery on "All galleries"', async () => {
+    const toggle = fakeToggle();
+    const h = await picker(toggle);
+    await press(h.stdin, KEYS.down, KEYS.down, 'h');
+    expect(h.frame()).toContain('Choose one gallery to hide or show it.');
+    expect(toggle.calls).toEqual([]);
+  });
+
+  it('shows the startup warning until the first key', async () => {
+    const h = await picker(
+      fakeToggle({ startupWarning: 'Setting unreadable.' }),
+    );
+    expect(h.frame()).toContain('Setting unreadable.');
+    await press(h.stdin, KEYS.down);
+    expect(h.frame()).not.toContain('Setting unreadable.');
+  });
+
+  it('keeps the state when coming back with g', async () => {
+    const h = await picker(fakeToggle());
+    await press(h.stdin, KEYS.down, 'h');
+    await settle(60);
+    await press(h.stdin, KEYS.up, KEYS.enter);
+    await settle(60);
+    await press(h.stdin, 'g');
+    expect(row(h.frame(), 'Street')).toContain('⊘');
+  });
+
+  it('reports net gallery changes when it exits', async () => {
+    const h = await picker(fakeToggle());
+    await press(h.stdin, KEYS.down, 'h');
+    await settle(60);
+    await press(h.stdin, 'q');
+    await settle(60);
+    expect(h.onExit).toHaveBeenCalledWith({
+      changed: false,
+      failed: [],
+      galleries: [{ title: 'Street', listed: false }],
+    });
+  });
+
+  it('shows the startup warning on the edit screen without a gallery question (review finding)', async () => {
+    const h = await start(PHOTOS, {
+      galleryToggle: fakeToggle({ startupWarning: 'Setting unreadable.' }),
+    });
+    expect(h.frame()).toMatch(/1 of 3/u);
+    expect(h.frame()).toContain('Setting unreadable.');
+  });
+
+  it('waits for a running toggle before it exits (review finding)', async () => {
+    const calls: [string, boolean][] = [];
+    const slow: GalleryToggle = {
+      blocked: undefined,
+      startupWarning: undefined,
+      setListed: (slug, listed) => {
+        calls.push([slug, listed]);
+        return new Promise((done) =>
+          setTimeout(() => {
+            done(true);
+          }, 150),
+        );
+      },
+    };
+    const h = await picker(slow);
+    h.stdin.write(KEYS.down);
+    await settle(10);
+    h.stdin.write('h');
+    h.stdin.write('q');
+    await settle(400);
+    expect(calls).toEqual([['street', false]]);
+    expect(h.onExit).toHaveBeenCalledWith({
+      changed: false,
+      failed: [],
+      galleries: [{ title: 'Street', listed: false }],
+    });
+  });
+
+  it('reports no gallery change after toggling twice', async () => {
+    const h = await picker(fakeToggle());
+    await press(h.stdin, KEYS.down, 'h');
+    await settle(60);
+    await press(h.stdin, 'h');
+    await settle(60);
+    await press(h.stdin, 'q');
+    await settle(60);
+    expect(h.onExit).toHaveBeenCalledWith({
+      changed: false,
+      failed: [],
+      galleries: [],
+    });
   });
 });

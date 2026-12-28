@@ -77,7 +77,24 @@ describe('sidecar filters', () => {
       target('street', { tags: [] }),
       target('land'),
     ]);
-    expect(counts.get('street')).toEqual({ photos: 3, incomplete: 2 });
-    expect(counts.get('land')).toEqual({ photos: 1, incomplete: 0 });
+    expect(counts.get('street')).toEqual({
+      photos: 3,
+      incomplete: 2,
+      hidden: 0,
+    });
+    expect(counts.get('land')).toEqual({ photos: 1, incomplete: 0, hidden: 0 });
+  });
+
+  it('counts hidden photos per gallery', () => {
+    const counts = galleryCounts([
+      target('street', { listed: false }),
+      target('street'),
+      target('street', { listed: false, title: '' }),
+    ]);
+    expect(counts.get('street')).toEqual({
+      photos: 3,
+      incomplete: 1,
+      hidden: 2,
+    });
   });
 });

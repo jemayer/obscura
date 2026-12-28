@@ -23,6 +23,7 @@ import {
 } from '../terminal/capabilities.js';
 import { KITTY_DELETE_ALL } from '../terminal/image.js';
 import type { GalleryEntry } from '../types.js';
+import type { GalleryToggle } from '../config-edit.js';
 import type { Navigate } from './field-types.js';
 import {
   FILTER_LABELS,
@@ -64,7 +65,15 @@ export interface SidecarAppProps {
   readonly write: WriteFn;
   /** Writes escape sequences to the terminal outside Ink (images). */
   readonly writeRaw: (data: string) => void;
+  /** h in the gallery question (obscura-qtes); absent: no toggling. */
+  readonly galleryToggle?: GalleryToggle;
   readonly onExit: (result: EditorResult) => void;
+}
+
+/** A gallery whose `listed` the session changed, net of toggling back. */
+export interface GalleryChange {
+  readonly title: string;
+  readonly listed: boolean;
 }
 
 /** A sidecar whose changes could not be written. */
@@ -79,6 +88,34 @@ export interface EditorResult {
   readonly changed: boolean;
   /** Sidecars still unsaved at the end, because writing them failed. */
   readonly failed: readonly SaveFailure[];
+  /** Galleries unlisted or listed again; only with a gallery toggle. */
+  readonly galleries?: readonly GalleryChange[];
+}
+
+/** The state of each slug's first entry, as setGalleryListed changes it. */
+export function listedBySlug(
+  galleries: readonly GalleryEntry[],
+): ReadonlyMap<string, boolean> {
+  const map = new Map<string, boolean>();
+  for (const g of galleries) if (!map.has(g.slug)) map.set(g.slug, g.listed);
+  return map;
+}
+
+/** Net changes between two states, in gallery order. */
+export function galleryChanges(
+  galleries: readonly GalleryEntry[],
+  before: ReadonlyMap<string, boolean>,
+): readonly GalleryChange[] {
+  const now = listedBySlug(galleries);
+  const seen = new Set<string>();
+  return galleries.flatMap((g) => {
+    if (seen.has(g.slug)) return [];
+    seen.add(g.slug);
+    const listed = now.get(g.slug);
+    return listed === undefined || listed === before.get(g.slug)
+      ? []
+      : [{ title: g.title, listed }];
+  });
 }
 
 type Focus =
@@ -125,9 +162,55 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
     cellRatio,
     write,
     writeRaw,
+    galleryToggle,
     onExit,
   } = props;
   const { exit } = useApp();
+
+  // -- Galleries: unlisting from the gallery question (obscura-qtes) --
+  const [galleryList, setGalleryList] = useState(galleries);
+  const galleriesRef = useRef(galleries);
+  const listedAtStart = useRef(listedBySlug(galleries));
+  const toggles = useRef<Promise<void>>(Promise.resolve());
+  const startupWarning = galleryToggle?.startupWarning;
+  const [pickerStatus, setPickerStatus] = useState(startupWarning ?? '');
+
+  const toggleGallery = (slugs: readonly string[]): void => {
+    if (!galleryToggle) return;
+    if (galleryToggle.blocked !== undefined) {
+      setPickerStatus(galleryToggle.blocked);
+      return;
+    }
+    const [slug] = slugs;
+    if (slugs.length !== 1 || slug === undefined) {
+      setPickerStatus('Choose one gallery to hide or show it.');
+      return;
+    }
+    // Queued, so quick presses each see the state the one before wrote.
+    toggles.current = toggles.current.then(async () => {
+      const entry = galleriesRef.current.find((g) => g.slug === slug);
+      if (!entry) return;
+      const listed = !entry.listed;
+      try {
+        const backup = await galleryToggle.setListed(slug, listed);
+        const next = galleriesRef.current.map((g) =>
+          g.slug === slug ? { ...g, listed } : g,
+        );
+        galleriesRef.current = next;
+        setGalleryList(next);
+        const done = listed
+          ? `Listed ${entry.title} again.`
+          : `Unlisted ${entry.title}: no longer on the gallery overview.`;
+        setPickerStatus(
+          backup ? `${done} · backup in site/config/.backups/` : done,
+        );
+      } catch (error: unknown) {
+        setPickerStatus(
+          `Could not change galleries.yaml: ${error instanceof Error ? error.message : String(error)}`,
+        );
+      }
+    });
+  };
   const { columns, rows } = useWindowSize();
 
   const needsPicker = preselected.length === 0 && galleries.length > 1;
@@ -162,7 +245,10 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
   const [order, setOrder] = useState<readonly number[]>([]);
   const [cursor, setCursor] = useState(0);
   const [focus, setFocus] = useState<Focus>('list');
-  const [status, setStatus] = useState('');
+  // Without a gallery question, the edit screen shows the startup warning.
+  const [status, setStatus] = useState(
+    needsPicker ? '' : (startupWarning ?? ''),
+  );
 
   const enqueue = (job: () => Promise<void>): Promise<void> => {
     queue.current = queue.current.then(job).catch((error: unknown) => {
@@ -285,6 +371,8 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
         return Promise.all(pending.map((i) => saveIndex(i)));
       })
       .then(() => queue.current)
+      // A gallery toggle still being written belongs in the result too.
+      .then(() => toggles.current)
       .then(() => {
         if (preview === 'kitty') writeRaw(KITTY_DELETE_ALL);
         const state = sessionRef.current;
@@ -292,6 +380,14 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
           changed:
             changedBefore.current || (state ? hasNetChanges(state) : false),
           failed: [...failures.current.values()],
+          ...(galleryToggle
+            ? {
+                galleries: galleryChanges(
+                  galleriesRef.current,
+                  listedAtStart.current,
+                ),
+              }
+            : {}),
         });
         exit();
       });
@@ -462,8 +558,20 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
         justifyContent="center"
       >
         <GalleryPicker
-          galleries={galleries}
+          galleries={galleryList}
           counts={galleryCounts(everyTarget)}
+          {...(galleryToggle
+            ? {
+                onToggle: toggleGallery,
+                showToggleKey: galleryToggle.blocked === undefined,
+              }
+            : {})}
+          status={pickerStatus}
+          onInput={() => {
+            if (startupWarning !== undefined) {
+              setPickerStatus((s) => (s === startupWarning ? '' : s));
+            }
+          }}
           onPick={(slugs) => {
             setChosen(slugs);
             setPhase('loading');
@@ -505,7 +613,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
   });
   const galleryLabel =
     chosen.length === 1
-      ? (galleries.find((g) => g.slug === chosen[0])?.title ?? chosen[0])
+      ? (galleryList.find((g) => g.slug === chosen[0])?.title ?? chosen[0])
       : 'all galleries';
   // Right column minus the fields' left padding.
   const fieldWidth = rightWidth - 1;

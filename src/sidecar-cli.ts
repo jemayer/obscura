@@ -1,6 +1,11 @@
 import { resolve } from 'node:path';
 import { build } from './build.js';
-import { loadGalleryConfig, loadSiteConfig } from './config.js';
+import {
+  isDefaultGalleryConfig,
+  loadGalleryConfig,
+  loadSiteConfigWithNotices,
+} from './config.js';
+import { createGalleryToggle } from './config-edit.js';
 import { createPlainReporter } from './reporters/plain.js';
 import { generateSidecars } from './sidecar.js';
 import {
@@ -46,10 +51,10 @@ async function main(): Promise<void> {
     return;
   }
 
-  let siteConfig;
+  let loadedSite;
   let galleryConfig;
   try {
-    siteConfig = await loadSiteConfig(projectDir);
+    loadedSite = await loadSiteConfigWithNotices(projectDir);
     galleryConfig = await loadGalleryConfig(projectDir);
   } catch (error: unknown) {
     console.error(
@@ -58,7 +63,14 @@ async function main(): Promise<void> {
     process.exitCode = 1;
     return;
   }
+  const siteConfig = loadedSite.config;
   const galleries = galleryConfig.galleries;
+  // h in the gallery question, guarded by allow_config_edits (ADR-022).
+  const galleryToggle = createGalleryToggle({
+    projectDir,
+    setting: loadedSite.configEdits,
+    hasGalleryList: !isDefaultGalleryConfig(galleryConfig),
+  });
   if (galleries.length === 0) {
     console.error('✗ No galleries found in site/config/galleries.yaml.');
     process.exitCode = 1;
@@ -119,6 +131,7 @@ async function main(): Promise<void> {
         defaultLicense: siteConfig.license,
         preview,
         write: writeSidecarEdits,
+        galleryToggle,
       };
       if (mode === 'plain') return runPlainEditor(shared);
       const cellRatio = await queryCellRatio(process.stdin, process.stdout);

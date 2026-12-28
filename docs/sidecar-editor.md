@@ -65,23 +65,37 @@ The editor needs at least 80×24 characters. If you make the window smaller, it 
 With more than one gallery, the editor first asks which one to edit:
 
 ```
-╭───────────────────────────────────────────────────────────────╮
-│                                                               │
-│  Which galleries?                                             │
-│  Incomplete: title, location, caption or tags still missing.  │
-│                                                               │
-│  ▸ Street          48 photos   ████████░░  12 incomplete      │
-│    Landscapes       6 photos   ██████████  complete           │
-│    Post Assets      0 photos   empty                          │
-│  ───────────────────────────────────────────────────────────  │
-│    All galleries   54 photos   ████████░░  12 incomplete      │
-│                                                               │
-│  ↑↓ choose · Enter start · q quit                             │
-│                                                               │
-╰───────────────────────────────────────────────────────────────╯
+╭────────────────────────────────────────────────────────────────────────╮
+│                                                                        │
+│  Which galleries?                                                      │
+│  Incomplete: title, location, caption or tags still missing.           │
+│                                                                        │
+│  ▸ Street            48 photos   ████████░░  12 incomplete             │
+│    Landscapes         6 photos   ██████████  complete · 2 hidden       │
+│    Post Assets     ⊘  0 photos   empty                                 │
+│  ────────────────────────────────────────────────────────────────────  │
+│    All galleries     54 photos   ████████░░  12 incomplete · 2 hidden  │
+│                                                                        │
+│   ↑↓ choose · Enter start · h hide/show · q quit                       │
+│                                                                        │
+╰────────────────────────────────────────────────────────────────────────╯
 ```
 
-The bar shows how much of each gallery is complete. **g** in the photo list brings this question back (your changes are saved first). To skip it, name the gallery when you start: `npm run sidecar -- --gallery street`, repeatable for several galleries.
+The bar shows how much of each gallery is complete, and how many of its photos are [hidden](#hidden-photos). **g** in the photo list brings this question back (your changes are saved first). To skip it, name the gallery when you start: `npm run sidecar -- --gallery street`, repeatable for several galleries.
+
+### Unlisting galleries
+
+An [unlisted gallery](content-model.md#unlisted-galleries-and-hidden-photos) (`listed: false` in `galleries.yaml`) is marked `⊘` and dimmed. **h** unlists the gallery under the cursor, or lists it again, and says so below the list:
+
+```
+Unlisted Post Assets: no longer on the gallery overview. · backup in site/config/.backups/
+```
+
+- The change is written to `site/config/galleries.yaml` at once: `listed: false` to unlist, the key removed to list again. Comments, order and the other settings in the file stay as they are. Press **h** again to undo.
+- Before the first change in a session, the editor copies `galleries.yaml` to `site/config/.backups/`; the 7 newest copies are kept. See [Protecting your configuration](content-model.md#protecting-your-configuration).
+- `allow_config_edits: false` in `site.yaml` turns this off: the markers still show, but **h** only says why. The same happens when `galleries.yaml` has no `galleries:` list.
+- With `--build`, unlisting or listing a gallery counts as a change, so the site is rebuilt afterwards.
+- With only one gallery, or with `--gallery`, there is no gallery question, so no **h** either: edit `galleries.yaml` by hand.
 
 ## Finding the work: filters
 
@@ -241,7 +255,7 @@ On a terminal smaller than 80×24, with `TERM=dumb`, or with `--plain`, the edit
 └
 ```
 
-It starts by asking which gallery (unless there's only one or you named it with `--gallery`) and which photos to edit, with counts (`Missing caption (9)`); `--filter` with anything but `all` skips that question. Each change is saved right away. The location prompt suggests existing locations and offers what you typed as the first choice; the tag prompt lets you pick existing tags and then add new ones, comma-separated. **Hide photo** (or **Show photo** for a hidden one) saves at once.
+It starts by asking which gallery (unless there's only one or you named it with `--gallery`) and which photos to edit, with counts (`Missing caption (9)`); `--filter` with anything but `all` skips that question. Each change is saved right away. The location prompt suggests existing locations and offers what you typed as the first choice; the tag prompt lets you pick existing tags and then add new ones, comma-separated. **Hide photo** (or **Show photo** for a hidden one) saves at once. In the gallery question, unlisted galleries are marked `⊘ unlisted`, and **Hide or show a gallery…** at the end unlists or lists one, as **h** does in the full-screen editor.
 
 ## Options
 
@@ -284,7 +298,7 @@ npm run sidecar -- [options]
 
 **Fields:** see [Editing fields](#editing-fields); PgUp PgDn go to the same field on the previous / next photo. **Tags** add: ← select tag, Backspace/Delete remove it, comma add as typed. **License** adds: ←/→ switch, Enter type custom text. **Listed** adds: Space, ←/→ switch.
 
-**Gallery question:** ↑↓ choose, Enter start, q or Esc quit.
+**Gallery question:** ↑↓ choose, Enter start, h hide / show the gallery ([unlisting galleries](#unlisting-galleries)), q or Esc quit.
 
 ## Troubleshooting
 

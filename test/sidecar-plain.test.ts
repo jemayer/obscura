@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import { cp, mkdtemp, readdir, rm } from 'node:fs/promises';
+import { join, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
 import {
+  galleryQuestionOptions,
+  toggleQuestionOptions,
   plainMenuOptions,
   locationOptions,
   savePhoto,
@@ -14,6 +19,13 @@ import {
 import { buildPool } from '../src/suggestions.js';
 import { slugifyLocation } from '../src/slugs.js';
 import type { SidecarEditTarget } from '../src/sidecar-edit.js';
+import type { GalleryEntry } from '../src/types.js';
+import { createGalleryToggle, type GalleryToggle } from '../src/config-edit.js';
+import {
+  isDefaultGalleryConfig,
+  loadGalleryConfig,
+  loadSiteConfigWithNotices,
+} from '../src/config.js';
 
 const t = (name: string, title = ''): SidecarEditTarget => ({
   photoPath: `/p/${name}.jpg`,
@@ -149,5 +161,89 @@ describe('plainOrder', () => {
     expect(plainOrder(state, 'all', 'name')).toEqual([1, 2, 0]);
     expect(plainOrder(state, 'title', 'name')).toEqual([1]);
     expect(plainOrder(state, 'all', 'title')).toEqual([2, 0, 1]);
+  });
+});
+
+describe('gallery questions (obscura-qtes)', () => {
+  const GALLERIES: GalleryEntry[] = [
+    { slug: 'street', title: 'Street', listed: true },
+    { slug: 'post-assets', title: 'Post Assets', listed: false },
+  ];
+  const COUNTS = new Map([
+    ['street', 48],
+    ['post-assets', 7],
+  ]);
+  const toggle = (blocked?: string): GalleryToggle => ({
+    blocked,
+    startupWarning: undefined,
+    setListed: () => Promise.resolve(false),
+  });
+
+  it('marks unlisted galleries in the hint', () => {
+    const options = galleryQuestionOptions(GALLERIES, COUNTS, 55, undefined);
+    expect(options.find((o) => o.value === 'street')?.hint).toBe('48 photos');
+    expect(options.find((o) => o.value === 'post-assets')?.hint).toBe(
+      '⊘ unlisted · 7 photos',
+    );
+    expect(options.at(-1)).toEqual({
+      value: '*',
+      label: 'All galleries',
+      hint: '55 photos',
+    });
+  });
+
+  it('offers the toggle last, only when it may be used', () => {
+    expect(
+      galleryQuestionOptions(GALLERIES, COUNTS, 55, toggle()).at(-1),
+    ).toEqual({ value: '#toggle', label: 'Hide or show a gallery…' });
+    for (const t of [undefined, toggle('off')]) {
+      expect(
+        galleryQuestionOptions(GALLERIES, COUNTS, 55, t).map((o) => o.value),
+      ).not.toContain('#toggle');
+    }
+  });
+
+  it('says listed or unlisted in the toggle question', () => {
+    expect(toggleQuestionOptions(GALLERIES, COUNTS)).toEqual([
+      { value: 'street', label: 'Street', hint: 'listed · 48 photos' },
+      {
+        value: 'post-assets',
+        label: 'Post Assets',
+        hint: 'unlisted · 7 photos',
+      },
+    ]);
+  });
+});
+
+describe('createGalleryToggle on a copy of the example site', () => {
+  it('unlists post-assets in galleries.yaml and backs it up', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'obscura-plain-toggle-'));
+    try {
+      await cp(
+        resolve(import.meta.dirname, '..', 'examples', 'default-site', 'site'),
+        resolve(dir, 'site'),
+        { recursive: true },
+      );
+      const config = await loadGalleryConfig(dir);
+      const site = await loadSiteConfigWithNotices(dir);
+      const t = createGalleryToggle({
+        projectDir: dir,
+        setting: site.configEdits,
+        hasGalleryList: !isDefaultGalleryConfig(config),
+      });
+      expect(t.blocked).toBeUndefined();
+      const before = config.galleries.find((g) => g.slug === 'post-assets');
+      expect(before).toBeDefined();
+      await t.setListed('post-assets', !(before?.listed ?? true));
+      const after = (await loadGalleryConfig(dir)).galleries.find(
+        (g) => g.slug === 'post-assets',
+      );
+      expect(after?.listed).toBe(!(before?.listed ?? true));
+      expect(
+        await readdir(resolve(dir, 'site', 'config', '.backups')),
+      ).toHaveLength(1);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 });

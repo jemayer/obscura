@@ -686,8 +686,11 @@ describe('photo counts', () => {
   });
 
   describe('GalleryPicker', () => {
-    const gallery = (slug: string, title: string): GalleryEntry =>
-      ({ slug, title }) as GalleryEntry;
+    const gallery = (slug: string, title: string): GalleryEntry => ({
+      slug,
+      title,
+      listed: true,
+    });
     const picker = (): string =>
       render(
         <GalleryPicker
@@ -698,8 +701,8 @@ describe('photo counts', () => {
           ]}
           counts={
             new Map([
-              ['street', { photos: 48, incomplete: 12 }],
-              ['land', { photos: 6, incomplete: 0 }],
+              ['street', { photos: 48, incomplete: 12, hidden: 0 }],
+              ['land', { photos: 6, incomplete: 0, hidden: 0 }],
             ])
           }
           onPick={() => undefined}
@@ -729,6 +732,89 @@ describe('photo counts', () => {
       expect(row(out, 'Landscapes')).toMatch(/6 photos +█{10} +complete/u);
       expect(row(out, 'Post Assets')).toMatch(/0 photos +empty/u);
       expect(row(out, 'All galleries')).toMatch(/54 photos .*12 incomplete/u);
+    });
+
+    describe('unlisted galleries and hidden photos', () => {
+      const entries: GalleryEntry[] = [
+        { slug: 'street', title: 'Street', listed: true },
+        { slug: 'post-assets', title: 'Post Assets', listed: false },
+        { slug: 'land', title: 'Landscapes', listed: true },
+      ];
+      const counts = new Map([
+        ['street', { photos: 48, incomplete: 12, hidden: 0 }],
+        ['post-assets', { photos: 7, incomplete: 0, hidden: 0 }],
+        ['land', { photos: 6, incomplete: 0, hidden: 2 }],
+      ]);
+      const draw = (
+        props: Partial<React.ComponentProps<typeof GalleryPicker>> = {},
+      ) =>
+        render(
+          <GalleryPicker
+            galleries={entries}
+            counts={counts}
+            onPick={() => undefined}
+            onCancel={() => undefined}
+            {...props}
+          />,
+        );
+
+      it('marks unlisted galleries in a column of their own', () => {
+        const out = draw().lastFrame() ?? '';
+        const rows = [
+          'Street',
+          'Post Assets',
+          'Landscapes',
+          'All galleries',
+        ].map((name) => row(out, name));
+        expect(rows[1]).toContain('⊘');
+        expect(rows[0]).not.toContain('⊘');
+        expect(rows[3]).not.toContain('⊘');
+        expect(new Set(rows.map((r) => r.search(/photos?/u))).size).toBe(1);
+        expect(new Set(rows.map((r) => r.search(/[A-Z]/u))).size).toBe(1);
+        const marker = rows[1]?.indexOf('⊘') ?? -1;
+        expect(marker).toBeGreaterThan(rows[1]?.indexOf('Post Assets') ?? 0);
+        expect(marker).toBeLessThan(rows[1]?.search(/\d+ photos/u) ?? 0);
+      });
+
+      it('counts hidden photos per gallery and in total', () => {
+        const out = draw().lastFrame() ?? '';
+        expect(row(out, 'Landscapes')).toMatch(/complete · 2 hidden\s*│?$/u);
+        expect(row(out, 'Street')).not.toContain('hidden');
+        expect(row(out, 'All galleries')).toMatch(/· 2 hidden/u);
+      });
+
+      it('calls onToggle with the selected gallery on h', async () => {
+        const onToggle = vi.fn();
+        const r = draw({ onToggle });
+        await press(r.stdin, KEYS.down, 'h');
+        expect(onToggle).toHaveBeenCalledWith(['post-assets']);
+        await press(r.stdin, KEYS.down, KEYS.down, 'h');
+        expect(onToggle).toHaveBeenLastCalledWith([
+          'street',
+          'post-assets',
+          'land',
+        ]);
+      });
+
+      it('shows the h key only when asked to', () => {
+        expect(draw({ showToggleKey: true }).lastFrame()).toContain(
+          'hide/show',
+        );
+        expect(draw().lastFrame()).not.toContain('hide/show');
+      });
+
+      it('shows a status line', () => {
+        expect(draw({ status: 'Listed Street again.' }).lastFrame()).toContain(
+          'Listed Street again.',
+        );
+      });
+
+      it('reports every key to onInput', async () => {
+        const onInput = vi.fn();
+        const r = draw({ onInput });
+        await press(r.stdin, KEYS.down);
+        expect(onInput).toHaveBeenCalledTimes(1);
+      });
     });
   });
 });

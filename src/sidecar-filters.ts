@@ -65,18 +65,25 @@ export function matchesFilter(
 export interface GalleryCount {
   readonly photos: number;
   readonly incomplete: number;
+  /** Photos with `listed: false` (obscura-qtes). */
+  readonly hidden: number;
 }
 
-/** Photos and incomplete photos per gallery slug. */
+/** Photos, incomplete and hidden photos per gallery slug. */
 export function galleryCounts(
   targets: readonly SidecarEditTarget[],
 ): ReadonlyMap<string, GalleryCount> {
   const counts = new Map<string, GalleryCount>();
   for (const t of targets) {
-    const c = counts.get(t.gallerySlug) ?? { photos: 0, incomplete: 0 };
+    const c = counts.get(t.gallerySlug) ?? {
+      photos: 0,
+      incomplete: 0,
+      hidden: 0,
+    };
     counts.set(t.gallerySlug, {
       photos: c.photos + 1,
       incomplete: c.incomplete + (isIncomplete(t.currentValues) ? 1 : 0),
+      hidden: c.hidden + (t.currentValues.listed === false ? 1 : 0),
     });
   }
   return counts;
