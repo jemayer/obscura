@@ -5,7 +5,7 @@ status: completed
 type: task
 priority: normal
 created_at: 2026-12-28T19:07:35Z
-updated_at: 2026-12-28T19:09:15Z
+updated_at: 2026-12-28T19:27:26Z
 ---
 
 Found by comparing all current docs with the code on 2026-12-28.
@@ -28,3 +28,5 @@ File names of posts and pages are not turned into slugs like photo names: that w
 ## Summary of Changes
 
 All eight corrected. The allow_config_edits exception is also in the PRD and the starter site.yaml. recover --force was tried on a scratch site: it replaced a configuration with allow_config_edits: false and left no backup. Docs only, no behaviour changed.
+
+**Correction:** the example for an unsupported image format shows the path from the project folder again. That the message prints an absolute path is a bug in the code, fixed separately.

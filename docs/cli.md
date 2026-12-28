@@ -82,7 +82,7 @@ A file whose EXIF data can't be read at all is listed as `corrupt EXIF`. A photo
 **On error** (hard errors abort the build):
 
 ```
-✗ Build failed: Unsupported image format: /Users/jane/my-portfolio/site/content/photos/mono/sketch.psd. Please export to JPEG, PNG, TIFF, or WebP.
+✗ Build failed: Unsupported image format: site/content/photos/mono/sketch.psd. Please export to JPEG, PNG, TIFF, or WebP.
 ```
 
 ### `npm run build:clean`
