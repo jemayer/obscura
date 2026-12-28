@@ -5,7 +5,7 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-28T02:26:19Z
-updated_at: 2026-12-28T02:44:57Z
+updated_at: 2026-12-28T02:51:19Z
 ---
 
 Since obscura-cgf1, `listed: false` in a sidecar hides a photo from every list (its page is still built). The sidecar editor can't show or change it yet. Maintainer's choices (2026-12-28): option C with a short marker, and a wider list when there's room.
@@ -39,4 +39,4 @@ Since obscura-cgf1, `listed: false` in a sidecar hides a photo from every list (
 - Filter `hidden photos` (last stop on f, `--filter hidden`), in both editors.
 - Step-by-step editor: Hide photo / Show photo, saved at once.
 - Docs: sidecar-editor.md (Hidden photos section, screen, marks, filters, keys), content-model.md, cli.md.
-- Tests: 1086 pass. Not done: the README screenshot doesn't show the Listed row yet.
+- Tests: 1086 pass. New README screenshot (docs/assets/sidecar.webp) with the Listed row and the h key.
