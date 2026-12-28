@@ -10,6 +10,7 @@ import {
   portInUseMessage,
   resolveDevRequest,
 } from './dev-server.js';
+import { createRebuildQueue } from './rebuild-queue.js';
 import { failureMessage } from './reporters/plain.js';
 import { createDevReporter } from './reporters/dev.js';
 
@@ -94,8 +95,6 @@ async function main(): Promise<void> {
   }
 
   // Watch for changes
-  let rebuilding = false;
-
   const watcher = chokidar.watch(
     [
       resolve(projectDir, 'site', 'content'),
@@ -110,21 +109,18 @@ async function main(): Promise<void> {
     },
   );
 
-  const rebuild = async (changedPath: string): Promise<void> => {
-    if (rebuilding) return;
-    rebuilding = true;
+  const changed = createRebuildQueue(async (changedPath) => {
     reporter.changed(changedPath);
     try {
       reporter.finish(await build(projectDir, { onEvent }), true);
     } catch (error: unknown) {
       reporter.fail(error, true);
     }
-    rebuilding = false;
-  };
+  });
 
-  watcher.on('change', (path) => void rebuild(path));
-  watcher.on('add', (path) => void rebuild(path));
-  watcher.on('unlink', (path) => void rebuild(path));
+  watcher.on('change', changed);
+  watcher.on('add', changed);
+  watcher.on('unlink', changed);
 
   reporter.log(`⦿ Serving at http://localhost:${String(port)}/`);
   reporter.log('  Watching for changes… (Ctrl+C to stop)\n');
