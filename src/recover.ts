@@ -12,6 +12,7 @@ import { parseHomepage } from './recover/parse-site.js';
 import {
   parseGalleryPage,
   parseGalleryIndex,
+  parseGalleryOverviewContent,
   parseGalleryContent,
 } from './recover/parse-gallery.js';
 import { parsePhotoPage } from './recover/parse-photo.js';
@@ -22,6 +23,7 @@ import {
   writeSiteConfig,
   writeGalleriesConfig,
   writeGalleryIndexContent,
+  writeGalleryOverviewContent,
   writeSidecar,
   writePost,
   writePage,
@@ -30,6 +32,16 @@ import { formatReport, unlistedGalleryWarning } from './recover/report.js';
 import { hoistCommonFields } from './recover/hoist.js';
 import type { RecoveryWarning } from './recover/types.js';
 import type { GalleryEntry, PhotoMetadata } from './types.js';
+import { MessageLayout, type Message } from './messages.js';
+import { failureMessage, printLines } from './reporters/plain.js';
+import {
+  identifiedMessage,
+  linkedPhotosMessage,
+  recoveredLine,
+  reportMessage,
+  sitemapMessage,
+  targetNotEmptyMessage,
+} from './recover/output.js';
 
 interface CliArgs {
   readonly url: string;
@@ -59,17 +71,22 @@ async function targetIsEmpty(targetDir: string): Promise<boolean> {
   return entries.length === 0;
 }
 
+// One layout for the whole run, so the output is spaced like a build's
+const layout = new MessageLayout();
+const show = (message: Message): void => {
+  printLines(console, layout.lines(message));
+};
+
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
-  console.log(`Obscura — recovering ${args.url}`);
-  console.log(`Target:   ${args.targetDir}`);
+  console.log(`Obscura — recovering ${args.url}…\n`);
+  layout.other('\n');
+  show({ kind: 'status', text: `Target: ${args.targetDir}` });
 
   if (!args.force && !(await targetIsEmpty(args.targetDir))) {
-    console.error(
-      'Error: site/ already exists and is non-empty in the target directory.',
-    );
-    console.error('Pass --force to overwrite.');
-    process.exit(1);
+    show(targetNotEmptyMessage());
+    process.exitCode = 1;
+    return;
   }
 
   const allWarnings: RecoveryWarning[] = [];
@@ -77,9 +94,7 @@ async function main(): Promise<void> {
   const landingHtml = await fetchText(args.url);
   const identity = identifyFromHtml(landingHtml);
   allWarnings.push(...identity.warnings);
-  console.log(
-    `  Identified Obscura ${identity.version ?? '(unknown)'} / theme=${identity.theme}`,
-  );
+  show(identifiedMessage(identity.version, identity.theme));
 
   const homepageParse = parseHomepage(landingHtml, identity.theme);
   allWarnings.push(...homepageParse.warnings);
@@ -95,8 +110,13 @@ async function main(): Promise<void> {
 
   const sitemapXml = await fetchText(`${baseUrl}/sitemap.xml`);
   const urls = categoriseSitemap(sitemapXml, baseUrl);
-  console.log(
-    `  Sitemap: ${String(urls.galleries.length)} galleries, ${String(urls.photos.length)} photos, ${String(urls.posts.length)} posts, ${String(urls.pages.length)} pages`,
+  show(
+    sitemapMessage({
+      galleries: urls.galleries.length,
+      photos: urls.photos.length,
+      posts: urls.posts.length,
+      pages: urls.pages.length,
+    }),
   );
 
   // Posts and pages first: the photo pages they link to are recovered too.
@@ -131,14 +151,22 @@ async function main(): Promise<void> {
     heroImage: siteConfig.hero_image,
   });
   if (photoUrls.length > urls.photos.length) {
-    console.log(
-      `  Linked from posts, pages and the homepage: ${String(photoUrls.length - urls.photos.length)} more photos`,
-    );
+    show(linkedPhotosMessage(photoUrls.length - urls.photos.length));
   }
 
-  const listedSlugs = urls.galleryIndex
-    ? parseGalleryIndex(await fetchText(urls.galleryIndex), baseUrl)
+  const galleryIndexHtml = urls.galleryIndex
+    ? await fetchText(urls.galleryIndex)
+    : undefined;
+  const listedSlugs = galleryIndexHtml
+    ? parseGalleryIndex(galleryIndexHtml, baseUrl)
     : new Set<string>();
+  // The gallery overview's own text (site/content/photos/index.md)
+  const overview = galleryIndexHtml
+    ? parseGalleryOverviewContent(galleryIndexHtml)
+    : null;
+  if (overview !== null) {
+    await writeGalleryOverviewContent(args.targetDir, overview);
+  }
 
   const galleries: GalleryEntry[] = [];
   const parsedSlugs = new Set<string>();
@@ -298,22 +326,24 @@ async function main(): Promise<void> {
     'utf-8',
   );
 
-  console.log(
-    `\n✓ Recovered ${String(galleries.length)} galleries, ${String(photoCount)} photos, ${String(postCount)} posts, ${String(pageCount)} pages`,
+  show(
+    reportMessage(
+      allWarnings.length,
+      resolve(args.targetDir, 'recovery-report.md'),
+    ),
   );
-  console.log(`  Report: ${resolve(args.targetDir, 'recovery-report.md')}`);
-  if (allWarnings.length > 0) {
-    console.log(
-      `  ${String(allWarnings.length)} warnings — see report for details.`,
-    );
-  }
+  printLines(console, layout.gap());
+  console.log(
+    recoveredLine({
+      galleries: galleries.length,
+      photos: photoCount,
+      posts: postCount,
+      pages: pageCount,
+    }),
+  );
 }
 
 void main().catch((err: unknown) => {
-  if (err instanceof Error) {
-    console.error(`\n✗ Recovery failed: ${err.message}`);
-  } else {
-    console.error('\n✗ Recovery failed with an unknown error');
-  }
+  show(failureMessage(err, 'Recovery failed'));
   process.exitCode = 1;
 });

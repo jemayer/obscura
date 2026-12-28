@@ -57,7 +57,7 @@ New code should fit into one of these categories. Never fail silently: if data i
 
 ### Build Output
 
-Messages in the build output come in four kinds, and each one looks the same wherever it appears (`npm run build`, the live view, `npm run dev`, `npm run validate`):
+Messages in the build output come in four kinds, and each one looks the same wherever it appears (`npm run build`, the live view, `npm run dev`, `npm run validate`, `npm run recover`):
 
 | Kind | Looks like | Use it when | Example (first line) |
 |---|---|---|---|

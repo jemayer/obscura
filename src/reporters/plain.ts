@@ -71,12 +71,18 @@ export function failureMessage(error: unknown, text = 'Build failed'): Message {
   if (!(error instanceof Error)) {
     return { kind: 'error', text: `${text} with an unknown error` };
   }
+  // A cause may carry only a code (fetch: ECONNREFUSED), or nothing at all
+  const cause =
+    error.cause instanceof Error
+      ? error.cause.message ||
+        ('code' in error.cause && typeof error.cause.code === 'string'
+          ? error.cause.code
+          : '')
+      : '';
   return {
     kind: 'error',
     text: `${text}: ${error.message}`,
-    ...(error.cause instanceof Error
-      ? { details: [`Caused by: ${error.cause.message}`] }
-      : {}),
+    ...(cause === '' ? {} : { details: [`Caused by: ${cause}`] }),
   };
 }
 

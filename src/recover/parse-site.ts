@@ -1,4 +1,5 @@
 import * as cheerio from 'cheerio';
+import { isSocialPlatform } from '../config.js';
 import { DEFAULT_LANGUAGE, checkLanguage } from '../language.js';
 import type { NavItem, SocialPlatform } from '../types.js';
 import type {
@@ -195,8 +196,22 @@ export function parseHomepage(
   }[] = [];
   $('footer .social-links a[href]').each((_, el) => {
     const href = $(el).attr('href') ?? '';
-    const platform = detectSocialPlatform(href);
-    if (platform) socialLinks.push({ platform, url: href });
+    // Themes name the platform in the label; the domain is the fallback for
+    // older builds. Bluesky, Mastodon and Pixelfed run on many servers.
+    const label = ($(el).attr('aria-label') ?? '').trim().toLowerCase();
+    const platform = isSocialPlatform(label)
+      ? label
+      : detectSocialPlatform(href);
+    if (platform) {
+      socialLinks.push({ platform, url: href });
+    } else {
+      warnings.push({
+        category: 'site',
+        subject: href,
+        message:
+          'social link skipped: its platform is unknown; add it to social_links in site.yaml by hand',
+      });
+    }
   });
 
   // Language: <html lang>, unless it is the default. A tag the build would

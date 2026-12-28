@@ -91,6 +91,26 @@ export function parseGalleryContent(html: string): {
 }
 
 /**
+ * The gallery overview's own text (site/content/photos/index.md), from
+ * <div class="gallery-index-content"> on /photography/, as Markdown. Null when
+ * the overview has none, or the text can't be converted.
+ */
+export function parseGalleryOverviewContent(html: string): string | null {
+  const $ = cheerio.load(html);
+  const section = $('.gallery-index-content').first();
+  if (section.length === 0) return null;
+  rewritePhotoCards(section, $);
+  try {
+    const markdown = postProcessShortcodes(
+      turndown.turndown(section.html() ?? '').trim(),
+    );
+    return markdown.length > 0 ? markdown : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Parse /photography/ to discover which gallery slugs are listed.
  * Any gallery whose detail page exists but isn't linked from here is `listed: false`.
  */

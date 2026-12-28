@@ -5,6 +5,7 @@ import {
   parseGalleryPage,
   parseGalleryIndex,
   parseGalleryContent,
+  parseGalleryOverviewContent,
 } from '../../src/recover/parse-gallery.js';
 
 const fixture = (name: string): string =>
@@ -62,5 +63,25 @@ describe('parseGalleryContent', () => {
     const html = fixture('gallery-sample.html');
     const result = parseGalleryContent(html);
     expect(result).toBeNull();
+  });
+});
+
+describe('parseGalleryOverviewContent', () => {
+  // The gallery overview's own text, site/content/photos/index.md
+  // (obscura-9327)
+  it('returns the overview text as Markdown', () => {
+    const html =
+      '<main><h1>Galleries</h1><div class="gallery-index-content page-body">' +
+      '<blockquote><p>»Nothing is original.« – Jim Jarmusch</p></blockquote>' +
+      '</div></main>';
+    expect(parseGalleryOverviewContent(html)).toBe(
+      '> »Nothing is original.« – Jim Jarmusch',
+    );
+  });
+
+  it('returns null when the overview has no text of its own', () => {
+    expect(
+      parseGalleryOverviewContent('<main><h1>Galleries</h1></main>'),
+    ).toBeNull();
   });
 });

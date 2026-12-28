@@ -79,6 +79,11 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
     subPathSite = await buildFixtureWithTheme(theme, {
       siteYaml: { base_url: `${BASE_URL}/sub/`, language: 'de-CH' },
       prepare: async (workDir) => {
+        // The gallery overview's own text, which recovery reads back
+        await writeFile(
+          resolve(workDir, 'site/content/photos/index.md'),
+          'Steal from anywhere.\n',
+        );
         const sidecar = resolve(
           workDir,
           'site/content/photos/test-gallery/test-photo.yaml',
@@ -292,6 +297,13 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
     it('on the homepage', async () => {
       const $ = await load(site.distDir, 'index.html');
       expect($('img.hero__image').length).toBe(1);
+    });
+
+    it('on the gallery overview, for its own text', async () => {
+      const $ = await load(subPathSite.distDir, 'photography/index.html');
+      expect($('.gallery-index-content').text().trim()).toBe(
+        'Steal from anywhere.',
+      );
     });
 
     it('on a gallery page', async () => {

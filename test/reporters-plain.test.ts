@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createPlainReporter } from '../src/reporters/plain.js';
+import { createPlainReporter, failureMessage } from '../src/reporters/plain.js';
 import { prunedImagesMessage } from '../src/image-prune.js';
 import { exifSummaryMessage } from '../src/exif.js';
 import { renderMessage } from '../src/messages.js';
@@ -216,5 +216,26 @@ describe('plain build reporter', () => {
       { stream: 'error', text: '' },
       { stream: 'error', text: '✗ Build failed with an unknown error' },
     ]);
+  });
+});
+
+describe('failureMessage', () => {
+  // fetch() fails with a cause that has no message, only a code
+  it('names the code of a cause without a message', () => {
+    const cause = Object.assign(new AggregateError([], ''), {
+      code: 'ECONNREFUSED',
+    });
+    expect(
+      renderMessage(
+        failureMessage(new Error('fetch failed', { cause }), 'Recovery failed'),
+      ),
+    ).toBe('✗ Recovery failed: fetch failed\n  Caused by: ECONNREFUSED');
+  });
+
+  it('leaves out a cause that has neither message nor code', () => {
+    const error = new Error('fetch failed', { cause: new Error('') });
+    expect(renderMessage(failureMessage(error))).toBe(
+      '✗ Build failed: fetch failed',
+    );
   });
 });
