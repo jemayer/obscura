@@ -5,7 +5,7 @@ status: todo
 type: bug
 priority: normal
 created_at: 2026-12-28T15:51:00Z
-updated_at: 2026-12-28T15:51:00Z
+updated_at: 2026-12-28T15:54:46Z
 ---
 
 Posts resolve shortcodes through the slug index and fail the build on unknown or ambiguous ones. Elsewhere they do not:
@@ -20,3 +20,5 @@ The docs promise a build error. Found in the documentation review (obscura-4n29,
 - [ ] Gallery texts: render shortcodes, with the same check
 - [ ] `validate` reports both
 - [ ] Tests, and the shortcode section in the docs
+
+**Docs:** when this is fixed, update "Photo Shortcode" in `docs/content-model.md`, `validate` in `docs/cli.md` and the error table in the PRD.

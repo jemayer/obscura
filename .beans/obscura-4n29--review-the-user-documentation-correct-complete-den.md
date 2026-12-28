@@ -5,7 +5,7 @@ status: in-progress
 type: task
 priority: normal
 created_at: 2026-12-28T15:33:43Z
-updated_at: 2026-12-28T15:51:12Z
+updated_at: 2026-12-28T15:54:46Z
 ---
 
 Analysis first, no doc changes. Findings go into this ticket; the maintainer then picks what to do, split into a few PRs (factual errors first).
@@ -28,24 +28,24 @@ How: read the docs in scope next to the code, followed the Quick Start in a scra
 
 ### A. Wrong or outdated
 
-- [ ] **A1 (1)** `docs/deployment.md`, GitHub Actions workflow: Node 20, but Obscura needs 22+. The deploy job lacks the `github-pages` environment that `actions/deploy-pages` asks for, and the action versions are old (`checkout` v4, now v7; `upload-pages-artifact` v3, now v5; `deploy-pages` v4, now v5). It also has to say that photos are gitignored, so Git LFS needs a `.gitignore` change.
-- [ ] **A2 (1)** `docs/deployment.md`, GitHub Pages: `npx gh-pages` pushes to `origin`. After the plain clone from the README, that is `jemayer/obscura`, where users can't push. Needs an own repository as remote. It also never says to set `base_url` to `https://USER.github.io/REPO/`; without it links and images break in the sub-path. `--cname` for a custom domain is worth a line.
-- [ ] **A3 (1)** `docs/getting-started.md` "A Note on Photos and Git" and ADR-011: "the build will warn about sidecars that reference missing images". It doesn't (obscura-iuef). Fix the code or drop the sentence.
-- [ ] **A4 (1)** `docs/cli.md`, `recover` claims more than it does: gallery `layout` is lost (obscura-72c6), image breakpoints are never recovered (no code for it), and a gallery's `description` is lost when it has an `index.md`. Also lost, and not listed under "What it does not extract": `recent_shots_count`, `gallery_default_layout`, `photo_display_fields`, `lightbox_display_fields`, `images`. None of this appears in `recovery-report.md`. Sites that use the defaults look the same after recovery, so it is easy to miss.
-- [ ] **A5 (1)** `docs/content-model.md`, Photo Shortcode, and PRD "Error Handling": "a non-existent slug causes a build error" holds for posts only. In a page the photo silently disappears (HTML comment); in a gallery's `index.md` the shortcode shows up as raw text. See F2.
-- [ ] **A6 (2)** `docs/getting-started.md` step 2: `init` creates "a sample gallery, pages, and a blog post"; it is two galleries plus `post-assets` and four posts. "You can skip this step" isn't true as written: without `site.yaml` and `galleries.yaml` the build fails.
-- [ ] **A7 (2)** `docs/content-model.md`, Site Configuration: the "Required" column says "yes" for settings that all have defaults. Nothing in `site.yaml` is required; an empty config builds.
-- [ ] **A8 (2)** `docs/content-model.md`, Blog frontmatter: `tags` is marked required; it is optional.
-- [ ] **A9 (2)** `docs/content-model.md`, Gallery Content: a gallery's `index.md` is shown "between the title/description and the photo grid"; in all themes it replaces the description.
-- [ ] **A10 (2)** PRD: video files are "a hard build error" (they are ignored); photo cards show "location, camera, date" (no date).
-- [ ] **A11 (3)** `docs/cli.md`: sample output lacks the `→ ` before "Image cache" and "Removed"; `npm run lint` covers tests and themes too, not only `src/`.
-- [ ] **A12 (3)** `docs/getting-started.md`, Project Structure: `themes/` lists only `editorial`. The YAML example has unquoted texts, against our own advice in the content model.
-- [ ] **A13 (3)** `docs/content-model.md`: `gallery_default_layout` and `layout` have no effect in Newspaper; only that theme's README says so.
+- [x] **A1 (1)** `docs/deployment.md`, GitHub Actions workflow: Node 20, but Obscura needs 22+. The deploy job lacks the `github-pages` environment that `actions/deploy-pages` asks for, and the action versions are old (`checkout` v4, now v7; `upload-pages-artifact` v3, now v5; `deploy-pages` v4, now v5). It also has to say that photos are gitignored, so Git LFS needs a `.gitignore` change.
+- [x] **A2 (1)** `docs/deployment.md`, GitHub Pages: `npx gh-pages` pushes to `origin`. After the plain clone from the README, that is `jemayer/obscura`, where users can't push. Needs an own repository as remote. It also never says to set `base_url` to `https://USER.github.io/REPO/`; without it links and images break in the sub-path. `--cname` for a custom domain is worth a line.
+- [x] **A3 (1)** `docs/getting-started.md` "A Note on Photos and Git" and ADR-011: "the build will warn about sidecars that reference missing images". It doesn't (obscura-iuef). Fix the code or drop the sentence.
+- [x] **A4 (1)** `docs/cli.md`, `recover` claims more than it does: gallery `layout` is lost (obscura-72c6), image breakpoints are never recovered (no code for it), and a gallery's `description` is lost when it has an `index.md`. Also lost, and not listed under "What it does not extract": `recent_shots_count`, `gallery_default_layout`, `photo_display_fields`, `lightbox_display_fields`, `images`. None of this appears in `recovery-report.md`. Sites that use the defaults look the same after recovery, so it is easy to miss.
+- [x] **A5 (1)** `docs/content-model.md`, Photo Shortcode, and PRD "Error Handling": "a non-existent slug causes a build error" holds for posts only. In a page the photo silently disappears (HTML comment); in a gallery's `index.md` the shortcode shows up as raw text. See F2.
+- [x] **A6 (2)** `docs/getting-started.md` step 2: `init` creates "a sample gallery, pages, and a blog post"; it is two galleries plus `post-assets` and four posts. "You can skip this step" isn't true as written: without `site.yaml` and `galleries.yaml` the build fails.
+- [x] **A7 (2)** `docs/content-model.md`, Site Configuration: the "Required" column says "yes" for settings that all have defaults. Nothing in `site.yaml` is required; an empty config builds.
+- [x] **A8 (2)** `docs/content-model.md`, Blog frontmatter: `tags` is marked required; it is optional.
+- [x] **A9 (2)** `docs/content-model.md`, Gallery Content: a gallery's `index.md` is shown "between the title/description and the photo grid"; in all themes it replaces the description.
+- [x] **A10 (2)** PRD: video files are "a hard build error" (they are ignored); photo cards show "location, camera, date" (no date).
+- [x] **A11 (3)** `docs/cli.md`: sample output lacks the `→ ` before "Image cache" and "Removed"; `npm run lint` covers tests and themes too, not only `src/`.
+- [x] **A12 (3)** `docs/getting-started.md`, Project Structure: `themes/` lists only `editorial`. The YAML example has unquoted texts, against our own advice in the content model.
+- [x] **A13 (3)** `docs/content-model.md`: `gallery_default_layout` and `layout` have no effect in Newspaper; only that theme's README says so.
 
 ### B. Missing
 
-- [ ] **B1 (1)** Homepage text: `site/content/pages/index.md` is a feature of every theme, but the content model doesn't mention it.
-- [ ] **B2 (1)** Portrait photos that rely on the EXIF orientation tag (straight from a phone or camera) come out sideways (obscura-211s). Needs a fix, or a known-limitations note until then.
+- [x] **B1 (1)** Homepage text: `site/content/pages/index.md` is a feature of every theme, but the content model doesn't mention it.
+- [x] **B2 (1)** Portrait photos that rely on the EXIF orientation tag (straight from a phone or camera) come out sideways (obscura-211s). Needs a fix, or a known-limitations note until then.
 - [ ] **B3 (2)** Photo order: galleries sort newest first by date. The only mention is an aside in the sidecar editor guide.
 - [ ] **B4 (2)** Which Markdown works: no tables, strikethrough, footnotes or bare links; raw HTML works.
 - [ ] **B5 (2)** Privacy: GPS coordinates go into the sidecars but never onto the site. Sidecars can be committed, and a GitHub fork of a public repo is public. "Fork Instead of Clone" should say so.
@@ -53,7 +53,7 @@ How: read the docs in scope next to the code, followed the Quick Start in a scra
 - [ ] **B7 (2)** `docs/theming.md`: missing filters `slugifylocation` (used in its own example), `licenselabel`, `licenseurl`; missing global `nav_items`, which every theme needs; per-page variables only as "refer to the editorial theme". Issue #82 shows users look for exactly this.
 - [ ] **B8 (2)** `docs/cli.md`: `init`, `migrate`, `format:check`, `test:watch` missing.
 - [ ] **B9 (2)** Common Errors: missing config or `galleries.yaml`, YAML colon error, `page:` not found in the navigation, missing packages, port in use.
-- [ ] **B10 (2)** Supported systems (macOS, Linux, Windows): nowhere stated. Only the maintainer can say what was tried; CI runs Linux only.
+- [x] **B10 (2)** Supported systems (macOS, Linux, Windows): nowhere stated. Only the maintainer can say what was tried; CI runs Linux only.
 - [ ] **B11 (3)** `.gitignore` only covers lower-case extensions: on Linux, `IMG.JPG` is not ignored.
 
 ADRs: no decision seems to be missing. ADR-011 is contradicted by the code (A3).
@@ -106,7 +106,7 @@ ADRs: no decision seems to be missing. ADR-011 is contradicted by the code (A3).
 
 ### I. Example site
 
-- [ ] **I1 (1)** `contact.md` ships the maintainer's address (jens@obscura.md) into every new site. Use a placeholder.
+- [x] **I1 (1)** `contact.md` ships the maintainer's address (jens@obscura.md) into every new site. Use a placeholder.
 - [ ] **I2 (3)** The homepage intro and title advertise Obscura; fine for a demo, but nothing says "replace this text".
 
 ### J. Links, wording, GitHub
@@ -146,3 +146,7 @@ Only in the PRD, so it stays (or gets a new home first): vision, target user, go
 - F3: obscura-06x4
 - A4 (recovery report, description): obscura-fl96
 - F4: obscura-ga14
+
+## Done: facts (2026-12-28)
+
+A1-A13, B1, B2 (as a known limitation), B10 and I1. The docs describe today's behaviour; the fixes in obscura-iuef, obscura-211s, obscura-xrzq, obscura-72c6 and obscura-fl96 have to update them again. Systems: used on macOS, CachyOS and Omarchy; Windows untested. The gh-pages command was tested against a local repository, the Actions workflow only for valid YAML.

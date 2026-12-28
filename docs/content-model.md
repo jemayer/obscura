@@ -50,7 +50,7 @@ Use `npm run sidecar` to fill in missing fields interactively with terminal imag
 You can add a markdown file to include formatted text on gallery pages. No frontmatter is needed — titles and metadata come from `galleries.yaml`.
 
 - **`site/content/photos/index.md`** — displayed on the gallery index page (`/photography/`), below the heading and above the gallery cards.
-- **`site/content/photos/<gallery>/index.md`** — displayed on an individual gallery page, between the title/description and the photo grid.
+- **`site/content/photos/<gallery>/index.md`** — displayed on an individual gallery page, above the photo grid. It takes the place of the gallery's `description` there.
 
 ```
 site/content/photos/street/
@@ -66,33 +66,35 @@ This is useful for longer introductions, photographer's notes, or contextual inf
 
 JPEG (`.jpg`, `.jpeg`), PNG (`.png`), TIFF (`.tif`, `.tiff`), WebP (`.webp`).
 
-Other image formats in a gallery folder cause a build error with a hint to export: HEIC/HEIF, AVIF, GIF, Photoshop files and camera RAW files (`.dng`, `.cr2`, `.nef`, `.arw`, …). Everything else is ignored: the sidecars and `index.md`, hidden files like `.DS_Store`, and files your system or editor leaves behind, like `Thumbs.db`, `desktop.ini` or Lightroom's `.xmp` files.
+Other image formats in a gallery folder cause a build error with a hint to export: HEIC/HEIF, AVIF, GIF, Photoshop files and camera RAW files (`.dng`, `.cr2`, `.nef`, `.arw`, …). Everything else is ignored: videos, the sidecars and `index.md`, hidden files like `.DS_Store`, and files your system or editor leaves behind, like `Thumbs.db`, `desktop.ini` or Lightroom's `.xmp` files.
+
+**Upright photos straight from a phone or camera** may come out sideways. Such files often store the picture lying on its side, with a note to turn it (the EXIF orientation), which Obscura doesn't read yet. Exports from Lightroom, Capture One or darktable are normally turned already. If a photo lies on its side, export it again from your photo editor.
 
 ## Site Configuration
 
-All site-wide settings live in `site/config/site.yaml`. Here is a complete reference of every field:
+All site-wide settings live in `site/config/site.yaml`. The file must exist, but every setting is optional; you will want to set at least `base_url` and `title`. Here is a complete reference of every field:
 
-| Field | Type | Required | Default | Description |
-|-------|------|----------|---------|-------------|
-| `base_url` | string | yes | `http://localhost:3000` | Public URL of your site (used for absolute links, RSS, sitemap) |
-| `title` | string | yes | `My Photography` | Site title — shown in the header, hero, browser tab, and footer copyright |
-| `subtitle` | string | no | — | Optional tagline displayed below the title on the homepage hero and as "Title - Subtitle" in the nav bar and browser title |
-| `description` | string | no | — | Short site description for OpenGraph/SEO meta tags (not displayed on the page) |
-| `language` | string | no | `en` | Language of your texts, as a language tag such as `en`, `de` or `de-CH`. Pages declare it (`<html lang>`), so browsers hyphenate and screen readers pronounce your text correctly; the RSS feed declares it too. Without it, each build says it falls back to `en`. A malformed tag such as `de_DE` or a language that doesn't exist such as `xx` or `de-XX` stops the build. It doesn't translate the theme's own labels or the month names in dates |
-| `theme` | string | yes | `editorial` | Theme to use: built-in `editorial`, `kiezkicker` or `newspaper`, or a custom theme (looks in `site/themes/` first, then `themes/`) |
-| `recent_shots_count` | number | yes | `12` | Number of photos shown in the "Recent Shots" section on the homepage |
-| `license` | string | yes | `all-rights-reserved` | Default license for all photos. Options: `all-rights-reserved`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `CC-BY-NC-4.0`, `CC-BY-NC-SA-4.0`, `CC-BY-ND-4.0`, `CC-BY-NC-ND-4.0`, `CC0-1.0`, or any custom text |
-| `default_photographer` | string | no | — | Default photographer name for all photos (can be overridden per-photo in sidecar YAML) |
-| `hero_image` | string | no | auto-detected | Homepage hero image as `gallery-slug/photo-slug` or `gallery-slug/file-name.jpg`. If omitted, the first landscape photo from recent shots is used |
-| `gallery_default_layout` | string | yes | `masonry` | Default gallery layout: `masonry` (variable-height tiles) or `grid` (uniform cells). Individual galleries can override this in `galleries.yaml` |
-| `photo_display_fields` | string[] | no | all fields | Which metadata fields to show on photo detail pages |
-| `lightbox_display_fields` | string[] | no | all fields | Which metadata fields to show in the lightbox overlay |
-| `social_links` | object[] | no | `[]` | Social media links displayed in the footer |
-| `navigation` | object[] | no | default menu | Custom navigation menu items |
-| `images.breakpoints` | number[] | yes | `[400, 800, 1200, 2400]` | Responsive image widths to generate |
-| `images.webp_quality` | number | yes | `85` | WebP compression quality (1–100) |
-| `images.max_dimension` | number | yes | `2400` | Cap on the longest side of any generated variant |
-| `allow_config_edits` | boolean | no | `true` | Whether Obscura's tools may change files below `site/config/`, such as the sidecar editor unlisting a gallery. `false`, or any value other than `true` or `false`, keeps every tool's hands off. See [Protecting your configuration](#protecting-your-configuration) |
+| Field | Type | Default | Description |
+|-------|------|---------|-------------|
+| `base_url` | string | `http://localhost:3000` | Public URL of your site (used for absolute links, RSS, sitemap) |
+| `title` | string | `My Photography` | Site title — shown in the header, hero, browser tab, and footer copyright |
+| `subtitle` | string | — | Optional tagline displayed below the title on the homepage hero and as "Title - Subtitle" in the nav bar and browser title |
+| `description` | string | — | Short site description for OpenGraph/SEO meta tags (not displayed on the page) |
+| `language` | string | `en` | Language of your texts, as a language tag such as `en`, `de` or `de-CH`. Pages declare it (`<html lang>`), so browsers hyphenate and screen readers pronounce your text correctly; the RSS feed declares it too. Without it, each build says it falls back to `en`. A malformed tag such as `de_DE` or a language that doesn't exist such as `xx` or `de-XX` stops the build. It doesn't translate the theme's own labels or the month names in dates |
+| `theme` | string | `editorial` | Theme to use: built-in `editorial`, `kiezkicker` or `newspaper`, or a custom theme (looks in `site/themes/` first, then `themes/`) |
+| `recent_shots_count` | number | `12` | Number of photos shown in the "Recent Shots" section on the homepage |
+| `license` | string | `all-rights-reserved` | Default license for all photos. Options: `all-rights-reserved`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `CC-BY-NC-4.0`, `CC-BY-NC-SA-4.0`, `CC-BY-ND-4.0`, `CC-BY-NC-ND-4.0`, `CC0-1.0`, or any custom text |
+| `default_photographer` | string | — | Default photographer name for all photos (can be overridden per-photo in sidecar YAML) |
+| `hero_image` | string | auto-detected | Homepage hero image as `gallery-slug/photo-slug` or `gallery-slug/file-name.jpg`. If omitted, the first landscape photo from recent shots is used |
+| `gallery_default_layout` | string | `masonry` | Default gallery layout: `masonry` (variable-height tiles) or `grid` (uniform cells). Individual galleries can override this in `galleries.yaml`. Newspaper ignores it: it prints [picture spreads](../themes/newspaper/README.md#picture-spreads) |
+| `photo_display_fields` | string[] | all fields | Which metadata fields to show on photo detail pages |
+| `lightbox_display_fields` | string[] | all fields | Which metadata fields to show in the lightbox overlay |
+| `social_links` | object[] | `[]` | Social media links displayed in the footer |
+| `navigation` | object[] | default menu | Custom navigation menu items |
+| `images.breakpoints` | number[] | `[400, 800, 1200, 2400]` | Responsive image widths to generate |
+| `images.webp_quality` | number | `85` | WebP compression quality (1–100) |
+| `images.max_dimension` | number | `2400` | Cap on the longest side of any generated variant |
+| `allow_config_edits` | boolean | `true` | Whether Obscura's tools may change files below `site/config/`, such as the sidecar editor unlisting a gallery. `false`, or any value other than `true` or `false`, keeps every tool's hands off. See [Protecting your configuration](#protecting-your-configuration) |
 
 ### Minimal example
 
@@ -313,7 +315,7 @@ galleries:
 - **title**, **description**: put them in double quotes. Without them, a colon stops the build and a `#` cuts off the rest of the line.
 - **slug**: URL-safe identifier, must match the folder name under `site/content/photos/`
 - **listed**: Set to `false` for a gallery that should be reachable only by its link (useful for photos used only in blog posts). Its page is built, but it isn't on the gallery index or in `sitemap.xml`, and its photos aren't among the homepage's recent shots. Its photos are still on tag and location pages. To hide single photos instead, use `listed: false` in their sidecars. See [Unlisted galleries and hidden photos](#unlisted-galleries-and-hidden-photos).
-- **layout**: Display layout — `grid` (uniform cells) or `masonry` (variable-height tiles). Optional; overrides the site-wide `gallery_default_layout` setting.
+- **layout**: Display layout — `grid` (uniform cells) or `masonry` (variable-height tiles). Optional; overrides the site-wide `gallery_default_layout` setting. No effect in the Newspaper theme.
 
 A gallery needs both: a folder under `site/content/photos/` and an entry here. When they don't line up, the build warns and carries on: for a folder with photos but no entry (it isn't built), for a folder and a slug that differ only in case (fine on macOS and Windows, an empty gallery on Linux), and for an entry without a folder.
 
@@ -331,7 +333,7 @@ A gallery needs both: a folder under `site/content/photos/` and an entry here. W
 | Tag and location pages | Its photos are shown | Left out; a tag or location only hidden photos have gets no page |
 | Photo shortcodes in posts and pages | Work | Work |
 | `sitemap.xml` | Gallery page left out; its photos listed | Left out |
-| `npm run recover` | Recovered, with title, description and layout, from its page | Recovered if a post, page, the homepage or `hero_image` links to it; `listed: false` is restored |
+| `npm run recover` | Recovered, with title and description, from its page | Recovered if a post, page, the homepage or `hero_image` links to it; `listed: false` is restored |
 
 Hiding a photo:
 
@@ -396,12 +398,12 @@ summary: A short description for the blog index
 |----------|----------|----------|---------------------------------------|
 | `title`   | string   | yes      | Post title                            |
 | `date`    | date     | yes      | Publication date, `YYYY-MM-DD` — shown as written in any timezone |
-| `tags`    | string[] | yes      | Tags (can be empty `[]`)              |
+| `tags`    | string[] | no       | Tags                                  |
 | `summary` | string   | no       | Shown on blog index and RSS feed      |
 
 ### Photo Shortcode
 
-Reference photos from any gallery inside your posts:
+Reference photos from any gallery inside your posts and [pages](#pages):
 
 ```markdown
 Check out this photo from Berlin:
@@ -417,7 +419,9 @@ The shortcode renders as a styled photo card with the image and metadata.
 
 **File names work too.** Instead of the slug you can write the photo's file name as it is in the folder, in any case and with or without its extension: `{{< photo "street/IMG_1234.jpg" >}}` and `{{< photo "street/img-1234" >}}` show the same photo. The same goes for `hero_image` in `site.yaml`.
 
-**Bare slugs** work only when the photo name is unique across all galleries. If the same filename exists in multiple galleries, you must use the full `gallery/photo` form. An ambiguous or non-existent slug causes a build error.
+**Bare slugs** work only when the photo name is unique across all galleries. If the same filename exists in multiple galleries, you must use the full `gallery/photo` form. In a post, an ambiguous or non-existent slug causes a build error.
+
+**Check pages yourself.** In a page or the [homepage text](#homepage-text), a photo that doesn't exist is left out without an error, and an ambiguous slug shows the first match. In a gallery's `index.md`, shortcodes don't work: they appear as plain text.
 
 ### How Names Become URLs
 
@@ -459,3 +463,7 @@ title: About
 | `title` | string | yes      | Page title  |
 
 The rest of the file is Markdown content rendered within the site layout.
+
+### Homepage Text
+
+`site/content/pages/index.md` is special: it isn't a page of its own. Its text appears on the homepage, as an introduction in Editorial and Kiezkicker and as a note "From the editor" in Newspaper. The file is optional, and so is its frontmatter; a `title` there isn't shown.

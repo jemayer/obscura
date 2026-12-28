@@ -31,24 +31,32 @@ This is as straightforward as deployment gets: no platform accounts, no CLI tool
 
 ## GitHub Pages
 
-A good free option if your code already lives on GitHub.
+A good free option if you have a GitHub account. You need a repository of your own to publish to: create an empty one on GitHub, e.g. `my-portfolio`.
 
-```bash
-npm run build
-npx gh-pages -d dist
-```
+1. Set `base_url` in `site/config/site.yaml` to the address the site will have, including the repository name. Without it, links and images don't work:
 
-The `gh-pages` package pushes your `dist/` folder to a `gh-pages` branch. Go to your repository settings, enable Pages, set the source to the `gh-pages` branch, and your site is live at `https://YOUR-USERNAME.github.io/obscura/`.
+   ```yaml
+   base_url: https://YOUR-USERNAME.github.io/my-portfolio
+   ```
 
-To redeploy after changes:
+2. Build, and push `dist/` to the `gh-pages` branch of that repository:
 
-```bash
-npm run build && npx gh-pages -d dist
-```
+   ```bash
+   npm run build
+   npx gh-pages -d dist --repo https://github.com/YOUR-USERNAME/my-portfolio.git
+   ```
+
+3. In the repository's settings, open **Pages** and choose the `gh-pages` branch as the source.
+
+Without `--repo`, `gh-pages` pushes to the `origin` of your project folder. After a plain clone that is Obscura's own repository, where you can't push. If you work in a [fork](getting-started.md#optional-fork-instead-of-clone), `origin` is yours and you can leave `--repo` out.
+
+With a [custom domain](#custom-domain), set `base_url` to that domain and add `--cname www.your-domain.com`: every deploy replaces the branch, including the file that holds the domain.
+
+To redeploy after changes, repeat step 2.
 
 ### GitHub Actions (Requires Photos in CI)
 
-If you want fully automated deploys on every push, the CI runner needs access to your photos. This requires extra setup (e.g., Git LFS, or a sync step from cloud storage).
+If you want fully automated deploys on every push, `site/` must be committed and the CI runner needs access to your photos. This requires extra setup: a sync step from cloud storage, or Git LFS. For LFS, also remove the photo patterns (`site/content/photos/**/*.jpg` and so on) from `.gitignore`; otherwise the photos are never committed.
 
 If you have that set up, create `.github/workflows/deploy.yml`:
 
@@ -60,15 +68,12 @@ on:
     branches: [main]
 
 jobs:
-  build-and-deploy:
+  build:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      pages: write
-      id-token: write
-
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           lfs: true  # if using Git LFS for photos
 
@@ -76,19 +81,30 @@ jobs:
       # - name: Sync photos from cloud storage
       #   run: aws s3 sync s3://my-photos site/content/photos/
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
 
       - run: npm ci
       - run: npm run build
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
-      - uses: actions/deploy-pages@v4
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v5
+        id: deployment
 ```
 
 Enable GitHub Pages in your repository settings and set the source to "GitHub Actions".

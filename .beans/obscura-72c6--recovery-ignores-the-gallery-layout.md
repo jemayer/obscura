@@ -5,7 +5,7 @@ status: todo
 type: bug
 priority: low
 created_at: 2026-12-18T23:14:02Z
-updated_at: 2026-12-18T23:14:02Z
+updated_at: 2026-12-28T15:54:46Z
 ---
 
 `npm run recover` never recovers a gallery's layout (grid or masonry).
@@ -17,3 +17,5 @@ Found during the Kiezkicker theme work (obscura-fbhy).
 - [ ] Read `data-default-layout` from `.gallery-grid` (keep the old classes as a fallback)
 - [ ] Round-trip test: a gallery with `layout: masonry` is recovered as masonry, for every built-in theme
 - [ ] Add `.gallery-grid[data-default-layout]` to the recovery hooks table in `docs/theming.md`
+
+**Docs:** when this is fixed, update what `recover` does and doesn't restore in `docs/cli.md`.

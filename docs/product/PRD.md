@@ -116,7 +116,7 @@ summary: "A walk through Kreuzberg on a rainy November afternoon."
 
 The `summary` field is optional and used for the RSS feed. If omitted, the feed uses a truncated version of the post body.
 
-**Photo shortcodes:** Blog posts can reference photos using the syntax `{{< photo "gallery-slug/photo-slug" >}}`; the photo's file name works too. This renders as a styled card showing the photo with its metadata (location, camera, date). A post may contain any number of photo references. The relationship between posts and photos is many-to-many.
+**Photo shortcodes:** Blog posts can reference photos using the syntax `{{< photo "gallery-slug/photo-slug" >}}`; the photo's file name works too. This renders as a styled card showing the photo with its title, location and camera. A post may contain any number of photo references. The relationship between posts and photos is many-to-many.
 
 ### Pages
 
@@ -154,7 +154,7 @@ The output path is derived from the filename: `site/content/pages/about.md` prod
 
 ## Image Pipeline
 
-**Supported input formats:** JPEG, PNG, TIFF, WebP. Any other format (RAW, video, etc.) is a hard build error with a clear message instructing the user to export to a supported format first.
+**Supported input formats:** JPEG, PNG, TIFF, WebP. Any other image format (RAW, HEIC, Photoshop, etc.) is a hard build error with a clear message instructing the user to export to a supported format first. Files that aren't images, videos included, are ignored.
 
 **Processing** is handled by sharp. At build time, Obscura:
 
@@ -199,6 +199,7 @@ The active theme is set in `site/config/site.yaml`.
 |---|---|
 | `{{< photo >}}` shortcode references a non-existent photo | **Hard error** — build fails |
 | Ambiguous shortcode slug (matches photos in multiple galleries) | **Hard error** — build fails |
+| The same two in a page or a gallery's `index.md` | Meant to be the same; not implemented yet (`obscura-xrzq`) |
 | Unsupported image file format in a gallery directory | **Hard error** — build fails with a message to export to a supported format |
 | A gallery folder without an entry in `galleries.yaml`, or the other way round | **Warning** — build succeeds |
 | `listed` or `allow_config_edits` is neither `true` nor `false` | **Warning** — build succeeds; `listed` counts as `true`, `allow_config_edits` as `false` |

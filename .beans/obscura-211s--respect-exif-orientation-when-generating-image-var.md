@@ -5,7 +5,7 @@ status: todo
 type: bug
 priority: normal
 created_at: 2026-10-07T18:38:02Z
-updated_at: 2026-12-21T21:28:50Z
+updated_at: 2026-12-28T15:54:46Z
 ---
 
 `processPhoto()` (src/image-processing.ts) never auto-orients. Sharp only applies the EXIF orientation tag when asked, and the WebP outputs drop the tag. A JPEG whose pixels are stored landscape with orientation 6 (should display 400x600) comes out as 400x267, i.e. sideways. `effectiveSize()` also uses the unrotated `metadata.width/height`, so a tagged portrait photo gets the wrong size cap and breakpoint selection.
@@ -33,3 +33,5 @@ Found while validating an external code review (qwen3.6), 2026-10-07.
 Leaning towards option 2. Undecided; the maintainer wants to think about it.
 
 **Check first:** whether auto-orienting changes the output for photos tagged orientation 1 (e.g. byte-identical WebP or not). If the output is identical, option 2 treats orientation 1 like no tag. If it differs, photos tagged 1 must regenerate as well, and option 2 keys on any orientation tag, not just ≠ 1.
+
+**Docs:** when this is fixed, remove the note about upright photos in `docs/content-model.md`, "Supported Image Formats".
