@@ -1,6 +1,6 @@
 # Kiezkicker: blog overview as a contents page, quieter section headings
 
-Status: draft, 2026-12-19. Ticket: see the commit.
+Status: implemented (#27), 2026-12-19. Ticket: see the commit.
 
 ## Why
 

@@ -1,6 +1,6 @@
 # Kiezkicker on phones: quiet zine, contact-sheet galleries
 
-Status: draft for approval · 2026-12-19 · branch `feat/kiezkicker-mobile`
+Status: implemented (#30) · 2026-12-19 · branch `feat/kiezkicker-mobile`
 
 ## Why
 

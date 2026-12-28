@@ -1,6 +1,6 @@
 # Kiezkicker: photos in posts and pages as taped prints
 
-Status: draft, 2026-12-19.
+Status: implemented (#27), 2026-12-19.
 
 ## Why
 

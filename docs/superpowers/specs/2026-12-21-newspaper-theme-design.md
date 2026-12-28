@@ -1,7 +1,7 @@
 # Newspaper Theme — Design Spec
 
 - **Date:** 2026-12-21
-- **Status:** Draft
+- **Status:** Implemented (#39)
 - **Ticket:** `obscura-uor3`
 - **Mockups:** private artifact page "Newspaper theme: first ideas"
   (maintainer only, linked in the ticket), rounds 1–4. Where the mockups and
