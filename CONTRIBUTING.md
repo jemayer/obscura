@@ -44,7 +44,7 @@ GitHub Actions runs the same four checks on every pull request, on Node 22, 24, 
 - **Readonly data.** Interfaces use `readonly` properties; data flows forward through the pipeline and is never mutated in place.
 - **Formatting is Prettier's job** — single quotes, trailing commas, 80 columns (see `.prettierrc`). Don't hand-format, and don't reformat code you didn't otherwise change.
 - **Match the surrounding code** in naming, comment density, and structure.
-- **Core types live in `src/types.ts`.** They're the contract between pipeline stages — change them deliberately. See `CLAUDE.md` for an overview of the build pipeline.
+- **Core types live in `src/types.ts`.** They're the contract between pipeline stages — change them deliberately. The steps of a build are listed in [`docs/cli.md`](docs/cli.md#npm-run-build).
 
 ### Error Policy
 
@@ -116,7 +116,7 @@ Docs are part of the change, not a follow-up. If your pull request changes behav
 
 ### Architecture Decision Records
 
-Significant technical choices — a new dependency, a new pipeline stage, a change in how data is interpreted — are recorded as ADRs in [`docs/adr/`](docs/adr/). If your change makes such a choice, add a **new** ADR (next free number, same structure as the existing ones) rather than rewriting an old one. If it supersedes an earlier decision, say so in both. When in doubt, ask in the issue.
+Significant technical choices — a new dependency, a new pipeline stage, a change in how data is interpreted — are recorded as ADRs in [`docs/adr/`](docs/adr/README.md). If your change makes such a choice, add a **new** ADR (next free number, same structure as the existing ones) rather than rewriting an old one, and a line for it in the [index](docs/adr/README.md). If it supersedes an earlier decision, say so in both. A decision that only gets extended can take a dated addendum at its end instead. When in doubt, ask in the issue.
 
 ## Using AI Coding Agents
 
@@ -129,7 +129,7 @@ Obscura is built with AI coding agents, and you're welcome to use them too. The 
 - **Write issues and comments yourself.** Report only what you've confirmed.
 - **Respect licenses.** Don't contribute code an agent reproduced from an incompatibly licensed source.
 
-[`CLAUDE.md`](CLAUDE.md) gives agents an overview of the pipeline and conventions. It's plain Markdown, so any tool can use it, and fixes to it are welcome.
+[`CLAUDE.md`](CLAUDE.md) gives agents the checks to run and the conventions they can't read from the code. It's plain Markdown, so any tool can use it, and fixes to it are welcome.
 
 ## Tickets (Optional)
 
@@ -144,13 +144,12 @@ beans show obscura-4z74 # one ticket in full
 
 If your pull request implements a ticket, append its ID to the commit message (`feat(theme): gallery cover images [obscura-51m3]`) and update the ticket in the same commit. Both are optional. Ticket IDs in older commits may refer to tickets that were never published.
 
-To have Claude Code work with the tickets, add the beans hooks to your personal, gitignored `.claude/settings.local.json`:
+To have Claude Code work with the tickets, add the beans hook to your personal, gitignored `.claude/settings.local.json`:
 
 ```json
 {
   "hooks": {
-    "SessionStart": [{ "hooks": [{ "type": "command", "command": "beans prime" }] }],
-    "PreCompact": [{ "hooks": [{ "type": "command", "command": "beans prime" }] }]
+    "SessionStart": [{ "hooks": [{ "type": "command", "command": "beans prime" }] }]
   }
 }
 ```
