@@ -296,11 +296,11 @@ export async function build(
     engine.env.addGlobal('has_logo_light', existsSync(logoLightSrc));
     engine.env.addGlobal('has_logo_dark', existsSync(logoDarkSrc));
 
-    // -- Build tag pages --
-    const tags = buildTagPages(galleriesWithImages);
-
-    // -- Build location pages --
-    const locations = buildLocationPages(galleriesWithImages);
+    // -- Tag and location pages: listed galleries only. An unlisted photo is
+    // reachable by its link, but turns up in no overview (obscura-1ccc) --
+    const listed = galleriesWithImages.filter((g) => g.listed);
+    const tags = buildTagPages(listed);
+    const locations = buildLocationPages(listed);
 
     // -- Warn about outdated photo slugs and spellings sharing a page (ADR-019) --
     if (siteConfig.hero_image !== undefined) {
@@ -313,7 +313,8 @@ export async function build(
       }
     }
     warnings.push(...slugIndex.outdatedSlugWarnings());
-    const builtPhotos = galleriesWithImages.flatMap((g) => g.photos);
+    // Only listed photos get tag and location pages, so only they can share one
+    const builtPhotos = listed.flatMap((g) => g.photos);
     for (const [kind, values] of [
       ['Tags', builtPhotos.flatMap((p) => p.metadata.tags)],
       [

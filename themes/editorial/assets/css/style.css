@@ -1121,6 +1121,12 @@ a.tag:hover {
   color: var(--color-text);
 }
 
+/* A tag without a page (only on photos of unlisted galleries): the muted
+   tag colour above, without the link's hover */
+.tag--no-page {
+  cursor: default;
+}
+
 /* --------------------------------------------------------------------------
    Homepage — Hero
    -------------------------------------------------------------------------- */

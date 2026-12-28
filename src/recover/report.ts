@@ -71,3 +71,17 @@ export function formatReport(input: ReportInput): string {
   }
   return lines.join('\n');
 }
+
+/**
+ * The warning for a gallery found only through its photos: an unlisted one.
+ * Its photos aren't in the sitemap, so only the linked ones were recovered.
+ */
+export function unlistedGalleryWarning(slug: string): RecoveryWarning {
+  return {
+    category: 'gallery',
+    subject: slug,
+    message:
+      'unlisted gallery (no index page); title derived from slug, no description/layout available. ' +
+      'Only the photos linked from posts, pages or the homepage (or set as hero_image) were recovered; the gallery may have had more.',
+  };
+}

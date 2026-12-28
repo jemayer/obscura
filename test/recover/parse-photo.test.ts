@@ -46,6 +46,19 @@ describe('parsePhotoPage', () => {
     expect(result.warnings).toHaveLength(0);
   });
 
+  it('reads tags and the location that have no page', () => {
+    // Photos of unlisted galleries: tags and the location without a page
+    // aren't links (obscura-1ccc)
+    const result = parsePhotoPage(
+      fixture('photo-unlinked.html'),
+      'https://example.com/photography/sample/sample-01/',
+    );
+    expect(result.value.metadata).toMatchObject({
+      location: 'Secret Place',
+      tags: ['monochrome', 'private-client', 'people'],
+    });
+  });
+
   it('emits only the title when no other metadata is present', () => {
     const html = fixture('photo-minimal.html');
     const result = parsePhotoPage(

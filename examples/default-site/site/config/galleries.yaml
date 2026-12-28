@@ -17,9 +17,10 @@
 #   description  A sentence or two below the title (optional). For longer
 #                text, put an index.md file in the gallery's folder.
 #   listed       true: shown on the Photography page, and its photos appear in
-#                Recent Shots. false: left out of both. An unlisted gallery is
-#                still published and reachable by its URL: it is not private,
-#                just not linked. Default: true.
+#                Recent Shots, on tag and location pages and in the sitemap.
+#                false: left out of all of them. An unlisted gallery is still
+#                published and reachable by its URL: it is not private, just
+#                not linked. Default: true.
 #   layout       masonry or grid (optional). Overrides gallery_default_layout
 #                from site.yaml for this gallery only.
 #

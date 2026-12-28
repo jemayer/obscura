@@ -5,6 +5,7 @@
  * renders through the default theme stays in test/ (see ADR-020).
  */
 import { describe, it, expect, afterAll } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { createRenderingEngine } from '../../../src/rendering.js';
@@ -181,5 +182,17 @@ describe('the layout script', () => {
     expect(() => {
       runInNewContext(script ?? '', browser);
     }).not.toThrow();
+  });
+});
+
+describe('tags without a page', () => {
+  it('look like the other tags at rest, without a hover', () => {
+    const css = readFileSync(
+      resolve(import.meta.dirname, '../assets/css/style.css'),
+      'utf8',
+    );
+    // A plain .tag already has the muted tag colour; only the link hovers
+    expect(css).toMatch(/\.tag--no-page\s*\{[^}]*cursor:\s*default/u);
+    expect(css).not.toMatch(/\.tag--no-page[^{]*:hover/u);
   });
 });

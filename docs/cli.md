@@ -151,7 +151,9 @@ Reconstruct an editable Obscura project from a deployed site's URL. Use this whe
 - Per-photo image: the largest variant offered by the upstream `<img srcset>` (typically the 2400 px WebP)
 - Blog posts and pages: frontmatter + HTML-to-Markdown body, with photo references restored to `{{< photo "gallery/slug" >}}` shortcodes
 
-**What it does not extract** (not recoverable from published HTML): GPS coordinates, EXIF data not displayed by the theme, the original full-resolution photos.
+**What it does not extract** (not recoverable from published HTML): GPS coordinates, EXIF data not displayed by the theme, the original full-resolution photos, and photos of unlisted galleries that no post or page links to.
+
+**Unlisted galleries:** their photos aren't in the sitemap. Recovery finds the ones that a post, page or the homepage embeds, and the configured `hero_image`, and recovers their gallery with the slug as its title (noted in `recovery-report.md`).
 
 **Identification:** Recovery requires the `<meta name="generator">` tag every Obscura theme emits. The richer `data-theme` / `data-version` attributes are used when present; older builds fall back to `theme=editorial` and the current Obscura version, with the assumptions noted in `recovery-report.md`. Recovery fails fast if the tag is missing or `/sitemap.xml` is unavailable.
 

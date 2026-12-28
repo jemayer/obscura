@@ -7,6 +7,7 @@ import {
   categoriseSitemap,
   gallerySlugsFromPhotoUrls,
 } from './recover/sitemap.js';
+import { photoUrlsToRecover } from './recover/photo-shortcodes.js';
 import { parseHomepage } from './recover/parse-site.js';
 import {
   parseGalleryPage,
@@ -25,7 +26,7 @@ import {
   writePost,
   writePage,
 } from './recover/write.js';
-import { formatReport } from './recover/report.js';
+import { formatReport, unlistedGalleryWarning } from './recover/report.js';
 import { hoistCommonFields } from './recover/hoist.js';
 import type { RecoveryWarning } from './recover/types.js';
 import type { GalleryEntry, PhotoMetadata } from './types.js';
@@ -98,6 +99,43 @@ async function main(): Promise<void> {
     `  Sitemap: ${String(urls.galleries.length)} galleries, ${String(urls.photos.length)} photos, ${String(urls.posts.length)} posts, ${String(urls.pages.length)} pages`,
   );
 
+  // Posts and pages first: the photo pages they link to are recovered too.
+  // Photos of unlisted galleries aren't in the sitemap (obscura-1ccc), so a
+  // linked one is found this way; one linked from nowhere can't be.
+  const fetchAll = async (
+    list: readonly string[],
+    category: 'post' | 'page',
+  ): Promise<Map<string, string>> => {
+    const fetched = new Map<string, string>();
+    for (const url of list) {
+      try {
+        fetched.set(url, await fetchText(url));
+      } catch (e) {
+        allWarnings.push({
+          category,
+          subject: url,
+          message: `failed to fetch: ${e instanceof Error ? e.message : String(e)}`,
+        });
+      }
+    }
+    return fetched;
+  };
+  const postHtml = await fetchAll(urls.posts, 'post');
+  const pageHtml = await fetchAll(urls.pages, 'page');
+  // The homepage resolves against base_url, like the sitemap's URLs, even
+  // when recovery started from another origin (www., http://)
+  const photoUrls = photoUrlsToRecover({
+    baseUrl,
+    sitemapPhotos: urls.photos,
+    pages: [[`${baseUrl}/`, landingHtml], ...postHtml, ...pageHtml],
+    heroImage: siteConfig.hero_image,
+  });
+  if (photoUrls.length > urls.photos.length) {
+    console.log(
+      `  Linked from posts, pages and the homepage: ${String(photoUrls.length - urls.photos.length)} more photos`,
+    );
+  }
+
   const listedSlugs = urls.galleryIndex
     ? parseGalleryIndex(await fetchText(urls.galleryIndex), baseUrl)
     : new Set<string>();
@@ -130,19 +168,15 @@ async function main(): Promise<void> {
     }
   }
 
-  // Discover unlisted galleries: Obscura's sitemap emits no index URL for
-  // listed:false galleries, only their photo URLs. Synthesize entries so the
-  // build pipeline loads their photos into the slug index.
-  const allGallerySlugs = gallerySlugsFromPhotoUrls(urls.photos, baseUrl);
+  // Discover unlisted galleries: the sitemap has no index URL for
+  // listed:false galleries; their photos come from the links in posts and
+  // pages. Synthesize entries so the build pipeline loads their photos into
+  // the slug index.
+  const allGallerySlugs = gallerySlugsFromPhotoUrls(photoUrls, baseUrl);
   for (const slug of allGallerySlugs) {
     if (parsedSlugs.has(slug)) continue;
     galleries.push({ slug, title: slug, listed: false });
-    allWarnings.push({
-      category: 'gallery',
-      subject: slug,
-      message:
-        'unlisted gallery (no index page in sitemap); title derived from slug, no description/layout available',
-    });
+    allWarnings.push(unlistedGalleryWarning(slug));
   }
 
   // Photo pass 1: parse, download images, buffer metadata for the hoist pass.
@@ -152,7 +186,7 @@ async function main(): Promise<void> {
     readonly metadata: Partial<PhotoMetadata>;
   }
   const photoBuffer: PhotoBuffer[] = [];
-  for (const url of urls.photos) {
+  for (const url of photoUrls) {
     try {
       const html = await fetchText(url);
       const parsed = parsePhotoPage(html, url);
@@ -210,9 +244,8 @@ async function main(): Promise<void> {
   }
 
   let postCount = 0;
-  for (const url of urls.posts) {
+  for (const [url, html] of postHtml) {
     try {
-      const html = await fetchText(url);
       const parsed = parseBlogPost(html, url);
       allWarnings.push(...parsed.warnings);
       await writePost(args.targetDir, parsed.value);
@@ -221,15 +254,14 @@ async function main(): Promise<void> {
       allWarnings.push({
         category: 'post',
         subject: url,
-        message: `failed to fetch/parse: ${e instanceof Error ? e.message : String(e)}`,
+        message: `failed to parse: ${e instanceof Error ? e.message : String(e)}`,
       });
     }
   }
 
   let pageCount = 0;
-  for (const url of urls.pages) {
+  for (const [url, html] of pageHtml) {
     try {
-      const html = await fetchText(url);
       const parsed = parsePage(html, url);
       allWarnings.push(...parsed.warnings);
       await writePage(args.targetDir, parsed.value);
@@ -238,7 +270,7 @@ async function main(): Promise<void> {
       allWarnings.push({
         category: 'page',
         subject: url,
-        message: `failed to fetch/parse: ${e instanceof Error ? e.message : String(e)}`,
+        message: `failed to parse: ${e instanceof Error ? e.message : String(e)}`,
       });
     }
   }
