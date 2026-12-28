@@ -6,7 +6,8 @@ import {
   loadSiteConfigWithNotices,
 } from './config.js';
 import { createGalleryToggle } from './config-edit.js';
-import { createPlainReporter } from './reporters/plain.js';
+import { renderMessage } from './messages.js';
+import { createPlainReporter, failureMessage } from './reporters/plain.js';
 import { generateSidecars } from './sidecar.js';
 import {
   scanGallery,
@@ -60,7 +61,7 @@ async function main(): Promise<void> {
       await loadGalleryConfigWithWarnings(projectDir));
   } catch (error: unknown) {
     console.error(
-      `✗ Could not load the site config: ${error instanceof Error ? error.message : String(error)}`,
+      renderMessage(failureMessage(error, 'Could not load the site config')),
     );
     process.exitCode = 1;
     return;

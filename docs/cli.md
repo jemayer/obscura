@@ -201,12 +201,10 @@ Formats source files with Prettier. `npm run format:check` only reports files th
 | `Duplicate photo slug`        | Two files with the same name in one gallery                                     | Rename one of the files                                    |
 | `Theme "X" not found`         | Theme name in `site.yaml` doesn't match a folder in `site/themes/` or `themes/` | Check the `theme` setting                                  |
 | `Config file not found: …/site.yaml` | There is no site yet, or the command runs in the wrong folder            | Run `npm run init`, or create the file                     |
-| `ENOENT: no such file or directory, open '…/galleries.yaml'` | `site/config/galleries.yaml` is missing          | Create it: see [Gallery Configuration](content-model.md#gallery-configuration) |
-| `Nested mappings are not allowed in compact mappings` | A text with a colon and no quotes, in the configuration a sidecar, or a post's or page's frontmatter | Put the text in double quotes: `title: "Berlin: Mitte"` |
+| `Config file not found: …/galleries.yaml` | `site/config/galleries.yaml` is missing                          | Create it: see [Gallery Configuration](content-model.md#gallery-configuration) |
+| `Nested mappings are not allowed in compact mappings` | A text with a colon and no quotes, in the file and line named | Put the text in double quotes: `title: "Berlin: Mitte"` |
 | `1 sidecar can't be read.`     | A YAML error in a photo's sidecar, or a file without fields or read permission  | Fix the file: the message names each one, with line and reason |
 | `Invalid frontmatter in …`    | A post without `title` or `date`, or a page without `title`                     | Add the missing field at the top of the file               |
 | `Navigation error: page "X" not found` | `page:X` in `navigation`, but no `site/content/pages/X.md`             | Correct the name; the message lists the pages there are    |
 | `Dependencies are not installed`, `Some dependencies are missing` | Packages are missing, often after an update | Run `npm install`                                          |
 | `Port 3000 is already in use` | Another `npm run dev`, or another program, uses the port                        | Use the server already running, or stop it                 |
-
-For a sidecar, the "Nested mappings" message names the file. Elsewhere it gives only line and column: `npm run validate` shows whether it is `site.yaml`, `galleries.yaml`, a post or a page.

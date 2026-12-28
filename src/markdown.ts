@@ -5,7 +5,6 @@ import remarkParse from 'remark-parse';
 import remarkFrontmatter from 'remark-frontmatter';
 import remarkRehype from 'remark-rehype';
 import rehypeStringify from 'rehype-stringify';
-import { parse as parseYaml } from 'yaml';
 import type { Root, Element } from 'hast';
 import { visit } from 'unist-util-visit';
 import type {
@@ -16,6 +15,7 @@ import type {
 } from './types.js';
 import type { SlugIndex } from './slugs.js';
 import { parseContentDate } from './dates.js';
+import { parseYamlFile } from './yaml-errors.js';
 
 // ---------------------------------------------------------------------------
 // Shortcode parsing
@@ -63,6 +63,16 @@ interface RawBlogFrontmatter {
   summary?: string;
 }
 
+/** `folder` is where the file lies in site/content/, for the error message. */
+function parseFrontmatter(
+  raw: string,
+  folder: 'posts' | 'pages',
+  filePath: string,
+): unknown {
+  // One line before the frontmatter: the opening ---
+  return parseYamlFile(raw, `site/content/${folder}/${basename(filePath)}`, 1);
+}
+
 function isRawFrontmatter(value: unknown): value is RawBlogFrontmatter {
   return typeof value === 'object' && value !== null;
 }
@@ -71,7 +81,7 @@ function parseBlogFrontmatter(
   raw: string,
   filePath: string,
 ): BlogPostFrontmatter {
-  const parsed: unknown = parseYaml(raw);
+  const parsed: unknown = parseFrontmatter(raw, 'posts', filePath);
   if (!isRawFrontmatter(parsed) || !parsed.title || !parsed.date) {
     throw new Error(
       `Invalid frontmatter in ${filePath}: title and date are required`,
@@ -105,7 +115,7 @@ function isRawPageFrontmatter(value: unknown): value is RawPageFrontmatter {
 }
 
 function parsePageFrontmatter(raw: string, filePath: string): PageFrontmatter {
-  const parsed: unknown = parseYaml(raw);
+  const parsed: unknown = parseFrontmatter(raw, 'pages', filePath);
   if (!isRawPageFrontmatter(parsed) || !parsed.title) {
     throw new Error(`Invalid frontmatter in ${filePath}: title is required`);
   }

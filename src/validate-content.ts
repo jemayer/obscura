@@ -11,8 +11,7 @@ import { validateAllGalleryFormats } from './image-validation.js';
 import { loadGalleries } from './gallery.js';
 import { loadAllBlogPosts, loadAllPages } from './markdown.js';
 import { exifListMessage } from './exif.js';
-import { UnreadableSidecarsError } from './metadata.js';
-import { MessageLayout, type Message } from './messages.js';
+import { ErrorWithDetails, MessageLayout, type Message } from './messages.js';
 import { printLines, type TextOutput } from './reporters/plain.js';
 import type { SlugIndex } from './slugs.js';
 import { loadTheme } from './theme.js';
@@ -28,7 +27,15 @@ export async function validateContent(
   out: TextOutput = console,
 ): Promise<boolean> {
   const warnings: Message[] = [];
-  let hasErrors = false;
+  const failed: string[] = [];
+  const fail = (label: string, error: unknown): void => {
+    const msg = error instanceof Error ? error.message : 'unknown error';
+    const details = error instanceof ErrorWithDetails ? error.details : [];
+    out.error(
+      [`  ✗ ${label}: ${msg}`, ...details.map((d) => `    ${d}`)].join('\n'),
+    );
+    failed.push(label);
+  };
 
   out.log('Obscura — validating content…\n');
 
@@ -42,9 +49,7 @@ export async function validateContent(
     warnings.push(...loaded.warnings);
     out.log('  ✓ site.yaml');
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : 'unknown error';
-    out.error(`  ✗ site.yaml: ${msg}`);
-    hasErrors = true;
+    fail('site.yaml', error);
   }
 
   try {
@@ -53,9 +58,7 @@ export async function validateContent(
     warnings.push(...loaded.warnings);
     out.log('  ✓ galleries.yaml');
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : 'unknown error';
-    out.error(`  ✗ galleries.yaml: ${msg}`);
-    hasErrors = true;
+    fail('galleries.yaml', error);
   }
 
   if (!siteConfig || !galleryConfig) {
@@ -76,9 +79,7 @@ export async function validateContent(
     await loadTheme([userThemesDir, builtinThemesDir], siteConfig.theme);
     out.log(`  ✓ theme "${siteConfig.theme}"`);
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : 'unknown error';
-    out.error(`  ✗ theme: ${msg}`);
-    hasErrors = true;
+    fail('theme', error);
   }
 
   // -- 3. Image format validation --
@@ -89,9 +90,7 @@ export async function validateContent(
     await validateAllGalleryFormats(photosDir, gallerySlugs);
     out.log('  ✓ image formats');
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : 'unknown error';
-    out.error(`  ✗ image formats: ${msg}`);
-    hasErrors = true;
+    fail('image formats', error);
   }
 
   // -- 3b. Folders and galleries.yaml entries that don't line up (warn) --
@@ -123,13 +122,7 @@ export async function validateContent(
       warnings.push(listedValueWarning(relative(projectDir, path), value));
     }
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : 'unknown error';
-    const details =
-      error instanceof UnreadableSidecarsError ? error.details : [];
-    out.error(
-      [`  ✗ galleries: ${msg}`, ...details.map((d) => `    ${d}`)].join('\n'),
-    );
-    hasErrors = true;
+    fail('galleries', error);
   }
 
   // -- 5. Blog posts (shortcode resolution) --
@@ -143,9 +136,7 @@ export async function validateContent(
       out.error('  ✗ blog posts: not checked, fix the galleries first');
     }
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : 'unknown error';
-    out.error(`  ✗ blog posts: ${msg}`);
-    hasErrors = true;
+    fail('blog posts', error);
   }
 
   // -- 6. Pages --
@@ -154,9 +145,7 @@ export async function validateContent(
     const pages = await loadAllPages(pagesDir, '');
     out.log(`  ✓ pages (${String(pages.length)})`);
   } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : 'unknown error';
-    out.error(`  ✗ pages: ${msg}`);
-    hasErrors = true;
+    fail('pages', error);
   }
 
   // -- Summary --
@@ -164,7 +153,7 @@ export async function validateContent(
   const layout = new MessageLayout();
   for (const w of warnings) printLines(out, layout.lines(w));
 
-  if (hasErrors) {
+  if (failed.length > 0) {
     printLines(
       out,
       layout.lines({ kind: 'error', text: 'Validation failed.' }),

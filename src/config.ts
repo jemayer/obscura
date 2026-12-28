@@ -1,7 +1,6 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { parse as parseYaml } from 'yaml';
 import type {
   SiteConfig,
   GalleryConfig,
@@ -15,8 +14,9 @@ import type {
 } from './types.js';
 import { ALL_DISPLAY_FIELDS, EXIF_SUB_FIELDS } from './types.js';
 import { DEFAULT_LANGUAGE, checkLanguage } from './language.js';
-import { valueText, type Message } from './messages.js';
+import { ErrorWithDetails, valueText, type Message } from './messages.js';
 import { parseListed } from './metadata.js';
+import { parseYamlFile } from './yaml-errors.js';
 import { galleryListedValueWarning } from './hidden-photos.js';
 import {
   allowConfigEditsValue,
@@ -314,9 +314,15 @@ export function imageConfigWarnings(config: ImageConfig): readonly Message[] {
   ];
 }
 
-async function loadYamlFile(filePath: string): Promise<unknown> {
-  const content = await readFile(filePath, 'utf-8');
-  return parseYaml(content) as unknown;
+/** `path` is the file relative to the project, as errors show it. */
+async function loadYamlFile(
+  projectRoot: string,
+  path: string,
+): Promise<unknown> {
+  return parseYamlFile(
+    await readFile(resolve(projectRoot, path), 'utf-8'),
+    path,
+  );
 }
 
 function isSiteConfig(value: unknown): value is RawSiteConfig {
@@ -368,7 +374,7 @@ export async function loadSiteConfigWithNotices(
     );
   }
 
-  const raw = await loadYamlFile(filePath);
+  const raw = await loadYamlFile(projectRoot, 'site/config/site.yaml');
   const configEdits = parseAllowConfigEdits(raw);
   const configEditsValue = valueText(allowConfigEditsValue(raw));
   const warnings =
@@ -448,8 +454,16 @@ export async function loadGalleryConfig(
 export async function loadGalleryConfigWithWarnings(
   projectRoot: string,
 ): Promise<{ config: GalleryConfig; warnings: Message[] }> {
-  const filePath = resolve(projectRoot, 'site', 'config', 'galleries.yaml');
-  const raw = await loadYamlFile(filePath);
+  const path = 'site/config/galleries.yaml';
+  if (!existsSync(resolve(projectRoot, path))) {
+    throw new ErrorWithDetails(`Config file not found: ${path}`, [
+      'Create it with an entry for each folder in site/content/photos/, for example:',
+      '  galleries:',
+      '    - slug: street',
+      '      title: "Street Photography"',
+    ]);
+  }
+  const raw = await loadYamlFile(projectRoot, path);
 
   if (!isGalleryConfig(raw) || !Array.isArray(raw.galleries)) {
     return { config: DEFAULT_GALLERY_CONFIG, warnings: [] };

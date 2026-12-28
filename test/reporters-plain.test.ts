@@ -4,6 +4,7 @@ import { prunedImagesMessage } from '../src/image-prune.js';
 import { exifSummaryMessage } from '../src/exif.js';
 import { renderMessage } from '../src/messages.js';
 import { UnreadableSidecarsError } from '../src/metadata.js';
+import { parseYamlFile } from '../src/yaml-errors.js';
 import type { BuildResult } from '../src/build.js';
 import type { BuildEvent } from '../src/build-events.js';
 
@@ -228,6 +229,28 @@ describe('failureMessage', () => {
     ]);
     expect(renderMessage(failureMessage(error))).toBe(
       "✗ Build failed: 2 sidecars can't be read.\n  a.yaml, line 3: Bad\n  b.yaml: Worse",
+    );
+  });
+
+  it('hints at double quotes only for a colon', () => {
+    const shown = (yaml: string): string => {
+      try {
+        parseYamlFile(yaml, 'site/config/site.yaml');
+      } catch (error: unknown) {
+        return renderMessage(failureMessage(error));
+      }
+      return 'no error';
+    };
+    expect(shown('title: Berlin: Mitte')).toBe(
+      '✗ Build failed: site/config/site.yaml, line 1: Nested mappings are not allowed in compact mappings\n' +
+        '  Put a text with a colon in double quotes: title: "Berlin: Mitte"',
+    );
+    expect(shown('a: 1\na: 2')).toBe(
+      '✗ Build failed: site/config/site.yaml, line 2: Map keys must be unique',
+    );
+    // No position from the parser: the file alone
+    expect(shown('title: *x')).toBe(
+      '✗ Build failed: site/config/site.yaml: Unresolved alias (the anchor must be set before the alias): x',
     );
   });
 
