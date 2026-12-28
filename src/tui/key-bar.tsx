@@ -11,6 +11,7 @@ const HINTS = {
     { key: 'Tab', action: 'fields' },
     { key: 'u', action: 'undo' },
     { key: 'p', action: 'copy previous' },
+    { key: 'h', action: 'hide/show' },
     { key: 'f', action: 'filter' },
     { key: 's', action: 'sort' },
     { key: 'n', action: 'names' },

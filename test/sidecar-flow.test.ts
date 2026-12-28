@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  SIDECAR_USAGE,
   parseSidecarArgs,
   runSidecarFlow,
   type SidecarFlowDeps,
@@ -48,6 +49,11 @@ describe('parseSidecarArgs', () => {
       filter: 'caption',
       sort: 'name',
     });
+  });
+
+  it('accepts --filter hidden, and the usage names it', () => {
+    expect(parseSidecarArgs(['--filter', 'hidden']).filter).toBe('hidden');
+    expect(SIDECAR_USAGE).toContain('tags, hidden or all (default)');
   });
 
   it('accepts --filter incomplete', () => {

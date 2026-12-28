@@ -22,7 +22,7 @@ export const SIDECAR_USAGE = `Usage: npm run sidecar -- [options]
   --clean              with --build: start with a clean build
   --plain              step-by-step editor instead of the full-screen one
   --gallery <slug>     edit this gallery (repeatable); default: ask
-  --filter <filter>    incomplete, title, location, caption, tags or all (default)
+  --filter <filter>    incomplete, title, location, caption, tags, hidden or all (default)
   --sort <order>       name (default), newest, oldest or title
   --preview=<kind>     kitty, iterm, truecolor, 256 or none (default: detected)
   --no-preview         same as --preview=none`;

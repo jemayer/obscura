@@ -5,6 +5,7 @@ import { writeFile } from 'node:fs/promises';
 import { isPhotoFile, sidecarPathForPhoto } from './sidecar.js';
 import { tidyCamera, tidyLens } from './camera-names.js';
 import { formatIsoDay, parseContentDate } from './dates.js';
+import { parseListed } from './metadata.js';
 
 export type EditableField = 'title' | 'location' | 'caption' | 'tags';
 
@@ -14,6 +15,13 @@ export interface SidecarSnapshot {
   readonly caption: string;
   readonly tags: readonly string[];
   readonly license?: string;
+  /** `listed: false`: the photo is hidden (obscura-cgf1). */
+  readonly listed?: false;
+  /**
+   * A `listed` the build can't read (`"false"`, empty, a number), as YAML
+   * text; the photo is listed. Any change to listed replaces it.
+   */
+  readonly listedUnreadable?: string;
   readonly photographer?: string;
   readonly camera?: string;
   readonly date?: Date;
@@ -39,6 +47,13 @@ export interface SidecarEdits {
   readonly tags?: readonly string[];
   /** `null` removes the key, so the photo falls back to the site license. */
   readonly license?: string | null;
+  /** `false` writes `listed: false`; `true` removes the key. */
+  readonly listed?: boolean;
+}
+
+/** A value `parseListed` can't read, written the way YAML would show it. */
+function unreadableText(value: unknown): string {
+  return value === null ? '' : JSON.stringify(value);
 }
 
 function asString(value: unknown): string {
@@ -62,6 +77,7 @@ export function loadSidecarSnapshot(content: string): SidecarSnapshot {
   const date = parseContentDate(data['date']);
 
   const license = asString(data['license']);
+  const listed = parseListed(data['listed']);
   const photographer = asString(data['photographer']);
   const base = {
     title: asString(data['title']),
@@ -69,6 +85,10 @@ export function loadSidecarSnapshot(content: string): SidecarSnapshot {
     caption: asString(data['caption']),
     tags: asStringArray(data['tags']),
     ...(license ? { license } : {}),
+    ...(listed === false ? { listed } : {}),
+    ...(listed === 'invalid'
+      ? { listedUnreadable: unreadableText(data['listed']) }
+      : {}),
     ...(photographer ? { photographer } : {}),
   };
 
@@ -153,6 +173,11 @@ export async function writeSidecarEdits(
     doc.delete('license');
   } else if (edits.license !== undefined) {
     doc.set('license', edits.license);
+  }
+  if (edits.listed === false) {
+    doc.set('listed', false);
+  } else if (edits.listed === true) {
+    doc.delete('listed');
   }
 
   await writeFile(sidecarPath, doc.toString(), 'utf-8');

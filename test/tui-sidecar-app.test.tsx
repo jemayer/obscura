@@ -130,6 +130,87 @@ describe('SidecarApp', () => {
     ]);
   });
 
+  it('h hides the photo, saved when moving on, and marks it', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, 'h');
+    expect(h.frame()).toContain('Hid alpha.jpg');
+    expect(h.frame()).toMatch(/alpha\.jpg +⊘ ●/u);
+    await press(h.stdin, KEYS.down);
+    expect(h.writes).toEqual([['/p/alpha.yaml', { listed: false }]]);
+  });
+
+  it('fits 80×24 with the Listed field and a hidden photo marked', async () => {
+    const h = await start(
+      [target('alpha', { listed: false }), target('beta')],
+      {},
+      [80, 24],
+    );
+    const lines = h.frame().split('\n');
+    expect(lines.length).toBeLessThanOrEqual(24);
+    for (const line of lines) expect(line.length).toBeLessThanOrEqual(80);
+    expect(h.frame()).toMatch(/Listed +no/u);
+    expect(h.frame()).toMatch(/alpha\.jpg +⊘│/u);
+    expect(h.frame()).toContain('h hide/show');
+  });
+
+  it('at 80×24, the Listed field stays on screen with suggestions open', async () => {
+    const places = ['Hamburg', 'Hanover', 'Halle', 'Hagen', 'Hamm', 'Hanau'];
+    const targets = [
+      target('alpha', { listed: false }),
+      ...places.map((p, i) =>
+        target(`p${String(i)}`, { location: `${p}, Germany` }),
+      ),
+    ];
+    const h = await start(targets, {}, [80, 24]);
+    await press(h.stdin, KEYS.tab, KEYS.tab);
+    await type(h.stdin, 'H');
+    const lines = h.frame().split('\n');
+    expect(lines.length).toBeLessThanOrEqual(24);
+    expect(h.frame()).toMatch(/Listed +no/u);
+  });
+
+  it('notes an unreadable listed only while no change to it is pending', async () => {
+    const h = await start([target('odd', { listedUnreadable: '"false"' })]);
+    const NOTE = `listed: "false" isn't read`;
+    expect(h.frame()).toContain(NOTE);
+    await press(h.stdin, 'h');
+    expect(h.frame()).not.toContain(NOTE);
+    await press(h.stdin, 'h');
+    // Shown again, but the fix (removing the key) is still pending.
+    expect(h.frame()).not.toContain(NOTE);
+    await press(h.stdin, 'u');
+    expect(h.frame()).toContain(NOTE);
+  });
+
+  it('h twice changes nothing; the second says the photo is shown again', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, 'h', 'h');
+    expect(h.frame()).toContain('Showing alpha.jpg again');
+    await press(h.stdin, KEYS.down);
+    expect(h.writes).toEqual([]);
+  });
+
+  it('u after a saved hide shows the photo again', async () => {
+    const h = await start(PHOTOS);
+    await press(h.stdin, 'h', KEYS.down, 'u');
+    expect(h.writes.at(-1)).toEqual(['/p/alpha.yaml', { listed: true }]);
+    expect(h.frame()).not.toContain('⊘');
+  });
+
+  it('h does nothing when no photo matches the filter', async () => {
+    const h = await start(PHOTOS, { initialFilter: 'hidden' });
+    await press(h.stdin, 'h', 'q');
+    expect(h.writes).toEqual([]);
+  });
+
+  it('the Listed field comes after License; Space toggles it', async () => {
+    const h = await start([target('solo', { listed: false })]);
+    expect(h.frame()).toMatch(/Listed +no/u);
+    await press(h.stdin, KEYS.tab, KEYS.tab, KEYS.tab, KEYS.tab, KEYS.tab);
+    await press(h.stdin, KEYS.tab, ' ', KEYS.escape, 'q');
+    expect(h.writes).toEqual([['/p/solo.yaml', { listed: true }]]);
+  });
+
   it('f goes to incomplete photos first, then to each missing field', async () => {
     const h = await start(PHOTOS);
     expect(h.frame()).toMatch(/all photos +3/u);
@@ -142,6 +223,8 @@ describe('SidecarApp', () => {
     await press(h.stdin, KEYS.escape, KEYS.down);
     expect(h.frame()).toMatch(/2 of 2/u); // alpha still listed
     await press(h.stdin, 'f', 'f', 'f', 'f');
+    expect(h.frame()).toMatch(/hidden photos +0 of 3/u);
+    await press(h.stdin, 'f');
     expect(h.frame()).toMatch(/all photos +3/u);
   });
 

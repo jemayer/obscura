@@ -8,6 +8,8 @@ export interface PhotoListProps {
   readonly targets: readonly SidecarEditTarget[];
   readonly selected: number;
   readonly marks: readonly PhotoMark[];
+  /** Hidden photos (`listed: false`), parallel to `marks`: dimmed, ⊘. */
+  readonly hidden?: readonly boolean[];
   /** Rows available for the list itself. */
   readonly height: number;
   readonly filterLabel: string;
@@ -17,6 +19,14 @@ export interface PhotoListProps {
   readonly width?: number;
   /** File names instead of titles (the `n` key). */
   readonly showFilenames?: boolean;
+}
+
+/**
+ * The photo list's width for a window `columns` wide: a third of it, at
+ * least 30 (as on an 80-column terminal), at most 44 (obscura-ss7b).
+ */
+export function listWidth(columns: number): number {
+  return Math.min(44, Math.max(30, Math.floor(columns / 3)));
 }
 
 type Row =
@@ -52,6 +62,7 @@ export function PhotoList({
   filterLabel,
   total,
   focused,
+  hidden = [],
   width = 30,
   showFilenames = false,
 }: PhotoListProps): React.JSX.Element {
@@ -83,9 +94,10 @@ export function PhotoList({
           }
           const t = targets[row.index];
           const mark = marks[row.index] ?? 'missing';
+          const isHidden = hidden[row.index] === true;
           const labelWidth = Math.max(
             1,
-            width - 4 - (mark === 'pending' ? 2 : 0),
+            width - 4 - (mark === 'pending' ? 2 : 0) - (isHidden ? 2 : 0),
           );
           const label = showFilenames
             ? shortenMiddle(t?.filename ?? '', labelWidth)
@@ -102,10 +114,15 @@ export function PhotoList({
               </Text>
               {/* Exact width: inside the border, minus mark and ●. */}
               <Box width={labelWidth} flexShrink={0}>
-                <Text inverse={isSelected} wrap="truncate">
+                <Text
+                  inverse={isSelected}
+                  dimColor={isHidden && !isSelected}
+                  wrap="truncate"
+                >
                   {label}
                 </Text>
               </Box>
+              {isHidden ? <Text dimColor> ⊘</Text> : null}
               {mark === 'pending' ? <Text color="yellow"> ●</Text> : null}
             </Box>
           );

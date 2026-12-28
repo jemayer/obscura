@@ -48,6 +48,7 @@ export type PlainAction =
   | 'caption'
   | 'tags'
   | 'license'
+  | 'listed'
   | 'next'
   | 'previous'
   | 'jump'
@@ -86,6 +87,9 @@ export function plainMenuOptions(
         label: 'Edit license',
         hint: values.license ?? 'site default',
       },
+      values.listed
+        ? { value: 'listed', label: 'Hide photo', hint: 'listed' }
+        : { value: 'listed', label: 'Show photo', hint: 'hidden' },
     );
   }
   if (cursor < order.length - 1) {
@@ -398,6 +402,9 @@ export async function runPlainEditor(
         await save({ tags: next });
         break;
       }
+      case 'listed':
+        await save({ listed: !values.listed });
+        break;
       case 'license': {
         const picked = await p.select({
           message: 'License',

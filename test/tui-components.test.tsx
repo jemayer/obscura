@@ -4,7 +4,8 @@ import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { render } from 'ink-testing-library';
-import { PhotoList } from '../src/tui/photo-list.js';
+import { PhotoList, listWidth } from '../src/tui/photo-list.js';
+import { ListedField } from '../src/tui/listed-field.js';
 import { GalleryPicker } from '../src/tui/gallery-picker.js';
 import { KNOWN_LICENSE_TYPES, type GalleryEntry } from '../src/types.js';
 import { Preview } from '../src/tui/preview.js';
@@ -612,6 +613,7 @@ describe('KeyBar', () => {
       'Tab',
       'u',
       'p',
+      'h',
       'f',
       's',
       'n',
@@ -728,5 +730,97 @@ describe('photo counts', () => {
       expect(row(out, 'Post Assets')).toMatch(/0 photos +empty/u);
       expect(row(out, 'All galleries')).toMatch(/54 photos .*12 incomplete/u);
     });
+  });
+});
+
+describe('ListedField', () => {
+  function Controlled({
+    initial,
+    unreadable,
+    onChange,
+  }: {
+    readonly initial: boolean;
+    readonly unreadable?: string;
+    readonly onChange: (value: boolean) => void;
+  }): React.JSX.Element {
+    const [value, setValue] = useState(initial);
+    return (
+      <ListedField
+        value={value}
+        {...(unreadable === undefined ? {} : { unreadable })}
+        focused
+        onChange={(next) => {
+          setValue(next);
+          onChange(next);
+        }}
+        onNavigate={() => undefined}
+      />
+    );
+  }
+
+  it('shows yes for a listed photo; Space hides it, → shows it again', async () => {
+    const onChange = vi.fn();
+    const { stdin, lastFrame } = render(
+      <Controlled initial onChange={onChange} />,
+    );
+    await settle();
+    expect(lastFrame()).toMatch(/Listed +◂ yes ▸/u);
+    await press(stdin, ' ');
+    expect(onChange).toHaveBeenLastCalledWith(false);
+    expect(lastFrame()).toContain('◂ no ▸');
+    await press(stdin, KEYS.right);
+    expect(onChange).toHaveBeenLastCalledWith(true);
+  });
+
+  it('notes a value it cannot read', async () => {
+    const { lastFrame } = render(
+      <Controlled initial unreadable={'"false"'} onChange={() => undefined} />,
+    );
+    await settle();
+    expect(lastFrame()).toContain(
+      `listed: "false" isn't read; any change fixes it`,
+    );
+  });
+
+  it('names an empty value', () => {
+    const { lastFrame } = render(
+      <ListedField
+        value
+        unreadable=""
+        focused={false}
+        onChange={() => undefined}
+        onNavigate={() => undefined}
+      />,
+    );
+    expect(lastFrame()).toContain('listed: with no value');
+  });
+});
+
+describe('PhotoList: hidden photos', () => {
+  it('marks a hidden photo with ⊘, before ●, within the width', () => {
+    const { lastFrame } = render(
+      <PhotoList
+        targets={[
+          target('a', 'g', 'Alpha'),
+          target('b', 'g', 'A very long title that will not fit at all'),
+        ]}
+        selected={0}
+        marks={['missing', 'pending']}
+        hidden={[false, true]}
+        height={5}
+        filterLabel="all photos"
+        focused
+      />,
+    );
+    const lines = (lastFrame() ?? '').split('\n');
+    expect(lines[1]).not.toContain('⊘');
+    expect(lines[2]).toMatch(/ ⊘ ●│$/u);
+    for (const line of lines) expect(line.length).toBeLessThanOrEqual(30);
+  });
+
+  it('grows with the window: a third of it, from 30 to 44 columns', () => {
+    expect(listWidth(80)).toBe(30);
+    expect(listWidth(120)).toBe(40);
+    expect(listWidth(200)).toBe(44);
   });
 });

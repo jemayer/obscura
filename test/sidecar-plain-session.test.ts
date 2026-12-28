@@ -127,6 +127,20 @@ describe('plain sidecar editor session', () => {
     expect(said.at(-1)).toBe('outro: Done. Your changes are saved.');
   });
 
+  it('hides a photo at once, without another question', async () => {
+    const writes: [string, SidecarEdits][] = [];
+    script.push('sea', 'all', 'listed', 'quit');
+
+    const result = await run((path, edits) => {
+      writes.push([path, edits]);
+      return Promise.resolve();
+    });
+
+    expect(writes).toEqual([['/p/sea/gamma.yaml', { listed: false }]]);
+    expect(said).toContain('success: Saved gamma.jpg');
+    expect(result).toEqual({ changed: true, failed: [] });
+  });
+
   it('reports nothing changed when the only edit is undone', async () => {
     const writes: [string, SidecarEdits][] = [];
     script.push('sea', 'all', 'title', 'Ferry', 'undo', 'quit');
