@@ -207,6 +207,40 @@ describe('validateContent', () => {
     );
   });
 
+  /** The test site with more settings in site.yaml. */
+  const siteWith = async (yaml: string): Promise<string> => {
+    const dir = await site();
+    const path = resolve(dir, 'site/config/site.yaml');
+    await writeFile(path, `${await readFile(path, 'utf8')}\n${yaml}`);
+    return dir;
+  };
+
+  it('warns about settings without effect, like the build', async () => {
+    const { valid, screen } = await run(
+      await siteWith(
+        'recent_shot_count: 5\nhero_image: test-gallery/nope\nnavigation:\n  - label: Pics\n    url: photografy\n',
+      ),
+    );
+    expect(valid).toBe(true);
+    for (const line of [
+      '⚠ site/config/site.yaml: unknown setting "recent_shot_count" has no effect.',
+      '⚠ site/config/site.yaml: hero_image can\'t be used. Photo not found: "test-gallery/nope"',
+      '⚠ site/config/site.yaml: menu entry "Pics" links to "photografy", which is neither a section nor a page.',
+    ]) {
+      expect(screen).toContain(line);
+    }
+  });
+
+  it('fails on a menu link to a missing page, like the build', async () => {
+    const { valid, screen } = await run(
+      await siteWith('navigation:\n  - label: FAQ\n    url: page:faq\n'),
+    );
+    expect(valid).toBe(false);
+    expect(screen).toContain(
+      '  ✗ navigation: Navigation error: page "faq" not found. Referenced in nav item "FAQ" (url: "page:faq"). Available pages: about',
+    );
+  });
+
   it('warns about a gallery entry without a folder', async () => {
     const dir = await site();
     await writeFile(

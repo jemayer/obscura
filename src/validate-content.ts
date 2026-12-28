@@ -16,6 +16,8 @@ import {
   loadHomepageContent,
 } from './markdown.js';
 import { fileNameWarnings } from './content-file-names.js';
+import { heroImageWarnings } from './config-warnings.js';
+import { navigationWarnings, resolveNavigation } from './navigation.js';
 import { exifListMessage } from './exif.js';
 import {
   ErrorWithDetails,
@@ -33,7 +35,7 @@ import type { BlogPost, Page } from './types.js';
  * Content validation — fast check without image processing.
  * Validates: config, theme existence, image formats, photo folders against
  * galleries.yaml, EXIF/sidecars, sidecars without a photo, slug uniqueness, shortcode references,
- * file names of posts and pages.
+ * file names of posts and pages, menu links, hero image.
  * Returns whether the content is valid; warnings don't make it invalid.
  */
 export async function validateContent(
@@ -143,6 +145,11 @@ export async function validateContent(
     fail('galleries', error);
   }
 
+  // -- 4a. Hero image (warn) --
+  if (slugIndex) {
+    warnings.push(...heroImageWarnings(siteConfig.hero_image, slugIndex));
+  }
+
   // -- 4b. Gallery texts (shortcode resolution) --
   // Shortcodes can only be checked against the loaded galleries
   if (slugIndex) {
@@ -186,6 +193,19 @@ export async function validateContent(
     }
   } catch (error: unknown) {
     fail('pages', error);
+  }
+
+  // -- 6a. Links in the menu --
+  if (slugIndex && !failed.includes('pages')) {
+    try {
+      resolveNavigation(siteConfig, pages);
+      warnings.push(...navigationWarnings(siteConfig, pages));
+      out.log('  ✓ navigation');
+    } catch (error: unknown) {
+      fail('navigation', error);
+    }
+  } else {
+    out.error('  ✗ navigation: not checked, fix the pages first');
   }
 
   // -- 6b. File names that make awkward URLs or clash with a section (warn) --

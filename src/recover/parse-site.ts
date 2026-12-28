@@ -57,9 +57,7 @@ function parseNavigation(
 }
 
 function navUrlFromHref(href: string, basePath: string): string | null {
-  if (href.startsWith('http://') || href.startsWith('https://')) {
-    return href;
-  }
+  if (/^(?:https?:\/\/|mailto:|tel:)/iu.test(href)) return href;
   if (!href.startsWith('/')) return null;
   const path =
     basePath && href.startsWith(basePath) ? href.slice(basePath.length) : href;

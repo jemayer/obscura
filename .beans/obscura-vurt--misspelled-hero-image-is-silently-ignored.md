@@ -1,11 +1,11 @@
 ---
 # obscura-vurt
 title: Misspelled hero_image is silently ignored
-status: todo
+status: completed
 type: bug
 priority: low
 created_at: 2026-12-11T19:43:59Z
-updated_at: 2026-12-28T21:28:24Z
+updated_at: 2026-12-28T22:01:21Z
 ---
 
 Found during the test-suite review, 2026-12-11.
@@ -21,8 +21,12 @@ Note: since obscura-tg22, `build.ts` already calls `slugIndex.resolve(siteConfig
 
 ## Todo
 - [x] Decide the behaviour: warn and fall back
-- [ ] Implement in `src/build.ts` (the try/catch around `slugIndex.resolve(hero_image)`)
-- [ ] Test: unknown hero_image produces the decided warning/error
-- [ ] Docs: `hero_image` in `docs/configuration.md`, "Hero Image"
+- [x] Implement in `src/build.ts` (the try/catch around `slugIndex.resolve(hero_image)`)
+- [x] Test: unknown hero_image produces the decided warning/error
+- [x] Docs: `hero_image` in `docs/configuration.md`, "Hero Image"
 
 **Decision (maintainer, 2026-12-28):** a warning; the automatic hero image is used as before.
+
+## Summary of Changes
+
+The build and `validate` warn when `hero_image` names no photo or several (`heroImageWarnings()` in `src/config-warnings.ts`), or is a number. The automatic hero image is used as before.

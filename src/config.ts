@@ -12,7 +12,12 @@ import type {
   SocialPlatform,
   NavItem,
 } from './types.js';
-import { ALL_DISPLAY_FIELDS, EXIF_SUB_FIELDS } from './types.js';
+import {
+  ALL_DISPLAY_FIELDS,
+  EXIF_SUB_FIELDS,
+  SOCIAL_PLATFORMS,
+} from './types.js';
+import { siteConfigWarnings } from './config-warnings.js';
 import { DEFAULT_LANGUAGE, checkLanguage } from './language.js';
 import { ErrorWithDetails, valueText, type Message } from './messages.js';
 import { parseListed } from './metadata.js';
@@ -35,17 +40,7 @@ const DEFAULT_LICENSE = 'all-rights-reserved';
 
 const DEFAULT_GALLERY_LAYOUT: GalleryLayout = 'masonry';
 
-const VALID_SOCIAL_PLATFORMS: readonly string[] = [
-  '500px',
-  'bluesky',
-  'flickr',
-  'github',
-  'instagram',
-  'mastodon',
-  'pixelfed',
-  'glass',
-  'obscura',
-];
+const VALID_SOCIAL_PLATFORMS: readonly string[] = SOCIAL_PLATFORMS;
 
 /** Whether `value` names a social platform Obscura has an icon for. */
 export function isSocialPlatform(value: string): value is SocialPlatform {
@@ -169,7 +164,8 @@ export function extractBasePath(baseUrl: string): string {
 
 /**
  * Parse and validate social links from config.
- * Silently drops entries with unrecognised platforms or missing URLs.
+ * Drops entries with unrecognised platforms or missing URLs;
+ * siteConfigWarnings() tells the user.
  */
 export function parseSocialLinks(
   raw: RawSocialLink[] | undefined,
@@ -338,7 +334,7 @@ export interface LoadedSiteConfig {
   readonly config: SiteConfig;
   /** Informational lines for the build output, e.g. a defaulted language. */
   readonly notices: readonly Message[];
-  /** Warnings about values that were not understood. */
+  /** Warnings about names and values that were not understood. */
   readonly warnings: readonly Message[];
   /** allow_config_edits as understood, for tools that explain why it's off. */
   readonly configEdits: ConfigEditsSetting;
@@ -377,10 +373,12 @@ export async function loadSiteConfigWithNotices(
   const raw = await loadYamlFile(projectRoot, 'site/config/site.yaml');
   const configEdits = parseAllowConfigEdits(raw);
   const configEditsValue = valueText(allowConfigEditsValue(raw));
-  const warnings =
-    configEdits === 'unreadable'
+  const warnings = [
+    ...(configEdits === 'unreadable'
       ? [allowConfigEditsWarning(configEditsValue)]
-      : [];
+      : []),
+    ...siteConfigWarnings(raw),
+  ];
 
   if (!isSiteConfig(raw)) {
     return {
