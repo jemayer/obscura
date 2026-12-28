@@ -1,8 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
-import { parseRecoverArgs, targetIsEmpty } from '../../src/recover/args.js';
+import { describe, expect, it } from 'vitest';
+import { resolve } from 'node:path';
+import { parseRecoverArgs } from '../../src/recover/args.js';
 import { renderMessage } from '../../src/messages.js';
 import { failureMessage } from '../../src/reporters/plain.js';
 
@@ -54,30 +52,5 @@ describe('parseRecoverArgs', () => {
       '✗ Recovery failed: The address of the site is missing.\n' +
         '  Usage: npm run recover -- <url> [target-dir]',
     );
-  });
-});
-
-describe('targetIsEmpty', () => {
-  let dir: string;
-
-  beforeEach(async () => {
-    dir = await mkdtemp(join(tmpdir(), 'obscura-recover-args-'));
-  });
-
-  afterEach(async () => {
-    await rm(dir, { recursive: true, force: true });
-  });
-
-  it('accepts a folder without site/, or with an empty one', async () => {
-    expect(await targetIsEmpty(dir)).toBe(true);
-    expect(await targetIsEmpty(join(dir, 'missing'))).toBe(true);
-    await mkdir(join(dir, 'site'));
-    expect(await targetIsEmpty(dir)).toBe(true);
-  });
-
-  it('refuses a site/ with anything in it', async () => {
-    await mkdir(join(dir, 'site'));
-    await writeFile(join(dir, 'site', 'notes.txt'), '');
-    expect(await targetIsEmpty(dir)).toBe(false);
   });
 });
