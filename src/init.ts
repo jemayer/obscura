@@ -38,7 +38,10 @@ async function main(): Promise<void> {
   console.log('  1. npm run build     — build the site with example content');
   console.log('  2. npm run dev       — preview at http://localhost:3000');
   console.log('  3. Edit site/config/site.yaml to set your site title and URL');
-  console.log('  4. Replace the sample gallery with your own photos');
+  console.log('  4. Replace the sample galleries with your own photos');
+  console.log(
+    '  5. Replace the texts in site/content/pages/ (index.md is the homepage)',
+  );
   console.log('');
 }
 
