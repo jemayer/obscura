@@ -1,6 +1,6 @@
 # The Sidecar Editor
 
-`npm run sidecar` is a terminal editor for the metadata your camera doesn't know: **title, location, caption, tags and license**. It shows your photos one by one with a preview, suggests what your other photos already use, and saves as you go.
+`npm run sidecar` is a terminal editor for the metadata your camera doesn't know: **title, location, caption, tags and license**, and whether a photo is [hidden](#hidden-photos). It shows your photos one by one with a preview, suggests what your other photos already use, and saves as you go.
 
 Everything it edits lives in the sidecar YAML file next to each photo (`site/content/photos/street/morning-light.yaml` for `morning-light.jpg`). You can still edit those files by hand; the editor changes only the keys you edit and leaves comments and key order as they are.
 
@@ -28,7 +28,7 @@ In the editor: **↑↓** move between photos, **Tab** goes into the fields, **E
  obscura · sidecar          Sample Gallery · 3 of 24 · by file name · undo: 2
 ╭────────────────────────────╮╭──────────────────────────────────────────────╮
 │✓ Dune Morning              ││                                              │
-│✓ Salt Flats                ││               [ photo preview ]              │
+│✓ Salt Flats               ⊘││               [ photo preview ]              │
 │· ridge-at-dusk.jpg        ●││                                              │
 │· tidepool.jpg              │╰──────────────────────────────────────────────╯
 │· coastal-fog.jpg           │ ridge-at-dusk.jpg · FUJIFILM X-T5 · 2026-09-14 · 2…
@@ -36,11 +36,12 @@ In the editor: **↑↓** move between photos, **Tab** goes into the fields, **E
 │                            │ Location  Dolomites
 │                            │ Caption   ▏
 │                            │ Tags      mountains  light
-│all photos                24│ License   site default (© All Rights Reserved)
+│                            │ License   site default (© All Rights Reserved)
+│all photos                24│ Listed    yes
 ╰────────────────────────────╯
- Saved salt-flats.jpg
- ↑↓ photo · Tab fields · u undo · p copy previous · f filter · s sort · n names
- g galleries · q quit
+ Hid salt-flats.jpg
+ ↑↓ photo · Tab fields · u undo · p copy previous · h hide/show · f filter
+ s sort · n names · g galleries · q quit
 ```
 
 - **Header:** the gallery of the current photo, its position in the list (`3 of 24`), the [sort order](#sorting), and how many changes you can undo.
@@ -48,10 +49,12 @@ In the editor: **↑↓** move between photos, **Tab** goes into the fields, **E
   - `✓` title, location, caption and tags are all filled in
   - `·` at least one of them is missing
   - `●` changes on this photo that aren't saved yet
+  - `⊘` the photo is [hidden](#hidden-photos); its name is dimmed
   - The bottom line names the filter and how many photos it shows (`missing caption   9 of 24`).
+  - The list takes a third of a wide window (up to 44 characters), so long titles have more room; at 80 characters it is 30 wide.
 - **Preview** (right): the photo, in the right proportions (see [Photo previews](#photo-previews)).
 - **Info line:** the file name, then camera, date, lens, focal length, aperture, shutter speed; read-only. When the window is narrow, the end is cut off, never the file name.
-- **Fields:** title, location, caption, tags, license. The field you're in is highlighted.
+- **Fields:** title, location, caption, tags, license, listed. The field you're in is highlighted.
 - **Status line:** what just happened: `Saved …`, `Using the existing spelling “Hamburg, Germany”`, `Could not save …`, `Undid the change to …`.
 - **Key bar:** the keys that work right now, keys in colour. It changes when you're in a field or in the tags, and wraps onto a second line when the window is narrow.
 
@@ -87,8 +90,9 @@ The bar shows how much of each gallery is complete. **g** in the photo list brin
 1. **all photos**
 2. **incomplete**: title, location, caption or tags missing
 3. **missing title**, **missing location**, **missing caption**, **missing tags**
+4. **hidden photos**: the photos with `listed: false`
 
-A photo you just completed stays in the list until you switch the filter, so it doesn't disappear under your cursor. To start with a filter: `--filter incomplete` (or `title`, `location`, `caption`, `tags`).
+A photo you just completed stays in the list until you switch the filter, so it doesn't disappear under your cursor. To start with a filter: `--filter incomplete` (or `title`, `location`, `caption`, `tags`, `hidden`).
 
 ## Sorting
 
@@ -120,7 +124,7 @@ The info line under the preview always starts with the file name of the photo yo
 | **Tab** / **Shift-Tab** | next / previous field, keeping exactly what you typed |
 | **↓** / **↑** | next / previous field; while a suggestion list is open, through the list |
 | **PgDn** / **PgUp** | the same field on the next / previous photo; the photo you leave is saved, a tag you started typing is kept |
-| **←** / **→** | inside the field: the text cursor, on into the tags, or the license options |
+| **←** / **→** | inside the field: the text cursor, on into the tags, the license options, or listed yes/no |
 | **Enter** | take the highlighted suggestion and go on; with none highlighted, keep what you typed |
 | **Esc** | close the suggestion list, or back to the photo list |
 
@@ -171,6 +175,19 @@ License   ◂ site default (© All Rights Reserved) ▸
 - **site default** removes the license from the sidecar, so the license in `site.yaml` applies.
 - On **custom text…** (or an existing custom license), **Enter** starts typing and **Enter** again keeps the text. **Esc** stops typing without changing anything.
 
+### Hidden photos
+
+```
+Listed    ◂ no ▸
+```
+
+A photo with `listed: false` in its sidecar is [hidden](content-model.md#unlisted-galleries-and-hidden-photos): it isn't in its gallery, on tag and location pages or in the sitemap, but its page is still built. **Space**, **←** or **→** in the Listed field switch between *yes* and *no*. Faster, for several photos in a row: **h** in the photo list hides or shows the current photo (↓ h ↓ h …).
+
+- Hiding writes `listed: false`; showing removes the key. The change is saved like any other when you move on, and **u** undoes it.
+- Hidden photos are marked `⊘` in the list; the **hidden photos** [filter](#finding-the-work-filters) shows all of them.
+- A `listed` the build can't read, such as `listed: "false"` in quotes, shows as *yes* with a note, because the photo stays listed. Any change in the field writes a correct value.
+- **p** doesn't copy whether a photo is hidden, and *incomplete* still means title, location, caption or tags missing: a hidden photo's page is public.
+
 ## Series of photos
 
 When several photos share a place and topic:
@@ -215,6 +232,7 @@ On a terminal smaller than 80×24, with `TERM=dumb`, or with `--plain`, the edit
 │  ○ Edit caption       —
 │  ○ Edit tags          mountains, light
 │  ○ Edit license       site default
+│  ○ Hide photo         listed
 │  ○ Next photo
 │  ○ Previous photo
 │  ○ Jump to photo…
@@ -223,7 +241,7 @@ On a terminal smaller than 80×24, with `TERM=dumb`, or with `--plain`, the edit
 └
 ```
 
-It starts by asking which gallery (unless there's only one or you named it with `--gallery`) and which photos to edit, with counts (`Missing caption (9)`); `--filter` with anything but `all` skips that question. Each change is saved right away. The location prompt suggests existing locations and offers what you typed as the first choice; the tag prompt lets you pick existing tags and then add new ones, comma-separated.
+It starts by asking which gallery (unless there's only one or you named it with `--gallery`) and which photos to edit, with counts (`Missing caption (9)`); `--filter` with anything but `all` skips that question. Each change is saved right away. The location prompt suggests existing locations and offers what you typed as the first choice; the tag prompt lets you pick existing tags and then add new ones, comma-separated. **Hide photo** (or **Show photo** for a hidden one) saves at once.
 
 ## Options
 
@@ -234,7 +252,7 @@ npm run sidecar -- [options]
   --clean              with --build: start with a clean build
   --plain              step-by-step editor instead of the full-screen one
   --gallery <slug>     edit this gallery (repeatable); default: ask
-  --filter <filter>    incomplete, title, location, caption, tags or all (default)
+  --filter <filter>    incomplete, title, location, caption, tags, hidden or all (default)
   --sort <order>       name (default), newest, oldest or title
   --preview=<kind>     kitty, iterm, truecolor, 256 or none (default: detected)
   --no-preview         same as --preview=none
@@ -256,6 +274,7 @@ npm run sidecar -- [options]
 | Tab, Enter | into the fields |
 | u | undo the last change |
 | p | copy location and tags from the photo above |
+| h | hide / show the photo |
 | f | next filter |
 | s | next sort order |
 | n | file names / titles in the list |
@@ -263,7 +282,7 @@ npm run sidecar -- [options]
 | q, Esc | save and quit |
 | Ctrl+C | save and quit, from anywhere |
 
-**Fields:** see [Editing fields](#editing-fields); PgUp PgDn go to the same field on the previous / next photo. **Tags** add: ← select tag, Backspace/Delete remove it, comma add as typed. **License** adds: ←/→ switch, Enter type custom text.
+**Fields:** see [Editing fields](#editing-fields); PgUp PgDn go to the same field on the previous / next photo. **Tags** add: ← select tag, Backspace/Delete remove it, comma add as typed. **License** adds: ←/→ switch, Enter type custom text. **Listed** adds: Space, ←/→ switch.
 
 **Gallery question:** ↑↓ choose, Enter start, q or Esc quit.
 

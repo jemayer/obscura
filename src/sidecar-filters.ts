@@ -1,7 +1,7 @@
 import type { EditableField, SidecarEditTarget } from './sidecar-edit.js';
 
 /** Which photos the sidecar editor lists. */
-export type SidecarFilter = EditableField | 'all' | 'incomplete';
+export type SidecarFilter = EditableField | 'all' | 'incomplete' | 'hidden';
 
 /** The order `f` steps through. */
 export const SIDECAR_FILTERS: readonly SidecarFilter[] = [
@@ -11,6 +11,7 @@ export const SIDECAR_FILTERS: readonly SidecarFilter[] = [
   'location',
   'caption',
   'tags',
+  'hidden',
 ];
 
 export const FILTER_LABELS: Readonly<Record<SidecarFilter, string>> = {
@@ -20,6 +21,7 @@ export const FILTER_LABELS: Readonly<Record<SidecarFilter, string>> = {
   location: 'missing location',
   caption: 'missing caption',
   tags: 'missing tags',
+  hidden: 'hidden photos',
 };
 
 /** The fields a filter can look at. */
@@ -28,6 +30,8 @@ export interface FilterValues {
   readonly location: string;
   readonly caption: string;
   readonly tags: readonly string[];
+  /** False for a hidden photo; absent counts as listed. */
+  readonly listed?: boolean;
 }
 
 /** Title, location, caption or tags still empty. */
@@ -51,6 +55,8 @@ export function matchesFilter(
       return isIncomplete(values);
     case 'tags':
       return values.tags.length === 0;
+    case 'hidden':
+      return values.listed === false;
     default:
       return values[filter] === '';
   }

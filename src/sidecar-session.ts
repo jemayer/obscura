@@ -16,6 +16,8 @@ export interface FieldValues {
   readonly caption: string;
   readonly tags: readonly string[];
   readonly license: string | undefined;
+  /** False for a hidden photo (`listed: false`). */
+  readonly listed: boolean;
 }
 
 export interface UndoEntry {
@@ -45,6 +47,7 @@ const FIELDS: readonly Field[] = [
   'caption',
   'tags',
   'license',
+  'listed',
 ];
 
 function valuesOf(snapshot: SidecarSnapshot): FieldValues {
@@ -54,6 +57,7 @@ function valuesOf(snapshot: SidecarSnapshot): FieldValues {
     caption: snapshot.caption,
     tags: snapshot.tags,
     license: snapshot.license,
+    listed: snapshot.listed !== false,
   };
 }
 
@@ -81,15 +85,23 @@ function withEdits(values: FieldValues, edits: SidecarEdits): FieldValues {
     tags: edits.tags ?? values.tags,
     license:
       edits.license === null ? undefined : (edits.license ?? values.license),
+    listed: edits.listed ?? values.listed,
   };
 }
 
 type MutableEdits = { -readonly [K in keyof SidecarEdits]: SidecarEdits[K] };
 
-/** Only the keys of `edits` whose value differs from `values`. */
-function changedEdits(values: FieldValues, edits: SidecarEdits): SidecarEdits {
+/**
+ * Only the keys of `edits` whose value differs from `values`. A listed edit
+ * always counts when the file holds a value the build can't read.
+ */
+function changedEdits(
+  values: FieldValues,
+  edits: SidecarEdits,
+  listedUnreadable = false,
+): SidecarEdits {
   const result: MutableEdits = {};
-  const { title, location, caption, tags, license } = edits;
+  const { title, location, caption, tags, license, listed } = edits;
   if (title !== undefined && title !== values.title) result.title = title;
   if (location !== undefined && location !== values.location) {
     result.location = location;
@@ -100,6 +112,9 @@ function changedEdits(values: FieldValues, edits: SidecarEdits): SidecarEdits {
   if (tags !== undefined && !sameValue(tags, values.tags)) result.tags = tags;
   if (license !== undefined && !sameValue(license, values.license)) {
     result.license = license;
+  }
+  if (listed !== undefined && (listed !== values.listed || listedUnreadable)) {
+    result.listed = listed;
   }
   return result;
 }
@@ -112,6 +127,7 @@ function previousFor(values: FieldValues, edits: SidecarEdits): SidecarEdits {
   if (edits.caption !== undefined) result.caption = values.caption;
   if (edits.tags !== undefined) result.tags = values.tags;
   if (edits.license !== undefined) result.license = values.license ?? null;
+  if (edits.listed !== undefined) result.listed = values.listed;
   return result;
 }
 
@@ -125,6 +141,8 @@ function withSaved(
     const next = withEdits(valuesOf(t.currentValues), edits);
     const rest = { ...t.currentValues };
     delete rest.license;
+    delete rest.listed;
+    if (edits.listed !== undefined) delete rest.listedUnreadable;
     return {
       ...t,
       currentValues: {
@@ -134,6 +152,7 @@ function withSaved(
         caption: next.caption,
         tags: next.tags,
         ...(next.license !== undefined ? { license: next.license } : {}),
+        ...(next.listed ? {} : { listed: false as const }),
       },
     };
   });
@@ -188,8 +207,11 @@ export function discardPending(
 export function hasPending(state: SessionState, index: number): boolean {
   const pending = state.pending.get(index);
   if (!pending) return false;
-  const saved = valuesOf(targetAt(state, index).currentValues);
-  return Object.keys(changedEdits(saved, pending)).length > 0;
+  const current = targetAt(state, index).currentValues;
+  const unreadable = current.listedUnreadable !== undefined;
+  return (
+    Object.keys(changedEdits(valuesOf(current), pending, unreadable)).length > 0
+  );
 }
 
 /**
@@ -206,7 +228,11 @@ export async function saveEdits(
   if (!pending) return state;
   const target = targetAt(state, index);
   const saved = valuesOf(target.currentValues);
-  const edits = changedEdits(saved, pending);
+  const edits = changedEdits(
+    saved,
+    pending,
+    target.currentValues.listedUnreadable !== undefined,
+  );
   if (Object.keys(edits).length === 0) return { ...state, pending: cleared };
 
   await write(target.sidecarPath, edits);

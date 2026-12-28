@@ -49,6 +49,21 @@ describe('plainMenuOptions', () => {
     expect(values(1, saved)).toContain('undo');
   });
 
+  it('offers to hide a listed photo and to show a hidden one', () => {
+    const entry = (state: typeof SESSION) =>
+      plainMenuOptions(state, ORDER, 0).find((o) => o.value === 'listed');
+    expect(entry(SESSION)).toEqual({
+      value: 'listed',
+      label: 'Hide photo',
+      hint: 'listed',
+    });
+    expect(entry(setPending(SESSION, 0, { listed: false }))).toEqual({
+      value: 'listed',
+      label: 'Show photo',
+      hint: 'hidden',
+    });
+  });
+
   it('shows current values as hints', () => {
     const options = plainMenuOptions(SESSION, ORDER, 0);
     expect(options.find((o) => o.value === 'title')?.hint).toBe('Alpha');
@@ -123,6 +138,7 @@ describe('filterOptions', () => {
       'Missing location (3)',
       'Missing caption (3)',
       'Missing tags (0)',
+      'Hidden photos (0)',
     ]);
   });
 });

@@ -65,6 +65,7 @@ describe('sidecar session', () => {
       caption: 'Rain',
       tags: ['street'],
       license: undefined,
+      listed: true,
     });
     expect(hasPending(s, 0)).toBe(true);
     expect(hasPending(discardPending(s, 0), 0)).toBe(false);
@@ -115,6 +116,50 @@ describe('sidecar session', () => {
     expect(undone?.state.undo).toEqual([]);
   });
 
+  it('hides a photo; undo shows it again and removes the key', async () => {
+    const { writes, write } = recorder();
+    let s = setPending(createSession(targets), 0, { listed: false });
+    expect(fieldValues(s, 0).listed).toBe(false);
+    s = await saveEdits(s, 0, write);
+    expect(writes).toEqual([['/g/a.yaml', { listed: false }]]);
+    expect(s.targets[0]?.currentValues.listed).toBe(false);
+    const undone = await undoLast(s, write);
+    expect(writes.at(-1)).toEqual(['/g/a.yaml', { listed: true }]);
+    expect(undone?.state.targets[0]?.currentValues.listed).toBeUndefined();
+    expect(undone && fieldValues(undone.state, 0).listed).toBe(true);
+  });
+
+  it('hiding and showing again before saving changes nothing', () => {
+    let s = setPending(createSession(targets), 0, { listed: false });
+    s = setPending(s, 0, { listed: true });
+    expect(hasPending(s, 0)).toBe(false);
+  });
+
+  it('fixing an unreadable listed value forgets it', async () => {
+    const { write } = recorder();
+    const s0 = createSession([target('c', { listedUnreadable: '"false"' })]);
+    expect(fieldValues(s0, 0).listed).toBe(true);
+    let s = setPending(s0, 0, { listed: false });
+    s = setPending(s, 0, { listed: true });
+    // Back to "listed", but the file still holds the unreadable value.
+    expect(hasPending(s, 0)).toBe(true);
+    s = await saveEdits(s, 0, write);
+    expect(s.targets[0]?.currentValues.listedUnreadable).toBeUndefined();
+  });
+
+  it('a hidden photo can still be complete', () => {
+    expect(
+      isComplete({
+        title: 'T',
+        location: 'L',
+        caption: 'C',
+        tags: ['t'],
+        license: undefined,
+        listed: false,
+      }),
+    ).toBe(true);
+  });
+
   it('undoLast discards pending edits on that photo first, without writing', async () => {
     const { writes, write } = recorder();
     let s = setPending(createSession(targets), 0, { caption: 'one' });
@@ -155,6 +200,7 @@ describe('sidecar session', () => {
       caption: 'c',
       tags: ['x'],
       license: undefined,
+      listed: true,
     };
     expect(isComplete(v)).toBe(true);
     expect(isComplete({ ...v, tags: [] })).toBe(false);

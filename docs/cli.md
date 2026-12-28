@@ -114,7 +114,7 @@ You can also pass the flag directly: `npm run dev -- --clean`.
 
 ### `npm run sidecar`
 
-Terminal editor for the metadata in your sidecar YAML files (title, location, caption, tags, license), with a preview of each photo, suggestions from your other photos, automatic saving and undo. A full-screen editor on terminals of at least 80×24, a step-by-step one elsewhere or with `--plain`.
+Terminal editor for the metadata in your sidecar YAML files (title, location, caption, tags, license, and whether a photo is hidden), with a preview of each photo, suggestions from your other photos, automatic saving and undo. A full-screen editor on terminals of at least 80×24, a step-by-step one elsewhere or with `--plain`.
 
 **The [Sidecar Editor guide](sidecar-editor.md) explains the screen, every key, previews and troubleshooting.**
 
@@ -125,7 +125,7 @@ npm run sidecar -- [options]
   --clean              with --build: start with a clean build
   --plain              step-by-step editor instead of the full-screen one
   --gallery <slug>     edit this gallery (repeatable); default: ask
-  --filter <filter>    incomplete, title, location, caption, tags or all (default)
+  --filter <filter>    incomplete, title, location, caption, tags, hidden or all (default)
   --sort <order>       name (default), newest, oldest or title
   --preview=<kind>     kitty, iterm, truecolor, 256 or none (default: detected)
   --no-preview         same as --preview=none

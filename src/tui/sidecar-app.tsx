@@ -40,7 +40,8 @@ import {
 import { GalleryPicker } from './gallery-picker.js';
 import { KeyBar, keyBarLines } from './key-bar.js';
 import { LicenseField } from './license-field.js';
-import { PhotoList, type PhotoMark } from './photo-list.js';
+import { ListedField } from './listed-field.js';
+import { PhotoList, listWidth, type PhotoMark } from './photo-list.js';
 import { Preview } from './preview.js';
 import { TagField } from './tag-field.js';
 import { TextField } from './text-field.js';
@@ -80,20 +81,21 @@ export interface EditorResult {
   readonly failed: readonly SaveFailure[];
 }
 
-type Focus = 'list' | 'title' | 'location' | 'caption' | 'tags' | 'license';
+type Focus =
+  'list' | 'title' | 'location' | 'caption' | 'tags' | 'license' | 'listed';
 const FIELD_ORDER: readonly Focus[] = [
   'title',
   'location',
   'caption',
   'tags',
   'license',
+  'listed',
 ];
 
 type Filter = SidecarFilter;
 
-const LIST_WIDTH = 30;
 /** Rows under the preview: EXIF line, fields, suggestions, hint, status. */
-const FIELDS_RESERVE = 15;
+const FIELDS_RESERVE = 16;
 
 function visibleOrder(
   state: SessionState,
@@ -339,6 +341,16 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
     setStatus('Copied location and tags from the previous photo');
   };
 
+  /** `h`: hide or show the current photo, saved like any field edit. */
+  const toggleListed = (): void => {
+    const state = sessionRef.current;
+    if (!state || current === undefined) return;
+    const listed = !fieldValues(state, current).listed;
+    setSession(setPending(state, current, { listed }));
+    const name = state.targets[current]?.filename ?? '';
+    setStatus(listed ? `Showing ${name} again` : `Hid ${name}`);
+  };
+
   const cycleFilter = (): void => {
     void saveIndex(current).then(() => {
       const state = sessionRef.current;
@@ -412,6 +424,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
         if (current !== undefined) setFocus('title');
       } else if (input === 'u') undo();
       else if (input === 'p') copyPrevious();
+      else if (input === 'h') toggleListed();
       else if (input === 'f') cycleFilter();
       else if (input === 's') cycleSort();
       else if (input === 'n') setShowFilenames((shown) => !shown);
@@ -465,7 +478,8 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
     return <Text dimColor> Loading photos…</Text>;
   }
 
-  const rightWidth = columns - LIST_WIDTH;
+  const listColumns = listWidth(columns);
+  const rightWidth = columns - listColumns;
   // The same room for the key bar in every context, so the preview keeps
   // its size when you move into a field.
   const keyRows = Math.max(
@@ -521,11 +535,12 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
           })}
           selected={cursor}
           marks={order.map((i) => marks[i] ?? 'missing')}
+          hidden={order.map((i) => !fieldValues(session, i).listed)}
           height={bodyRows - 3}
           filterLabel={FILTER_LABELS[filter]}
           total={session.targets.length}
           focused={focus === 'list'}
-          width={LIST_WIDTH}
+          width={listColumns}
           showFilenames={showFilenames}
         />
         <Box flexDirection="column" width={rightWidth}>
@@ -538,7 +553,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
                   box={previewBox}
                   cellRatio={cellRatio}
                   imageId={1000 + (current ?? 0)}
-                  origin={{ x: LIST_WIDTH + 1, y: 2 }}
+                  origin={{ x: listColumns + 1, y: 2 }}
                   writeRaw={writeRaw}
                 />
               </Box>
@@ -605,6 +620,19 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
                   focused={focus === 'license'}
                   onChange={(license) => {
                     edit({ license });
+                  }}
+                  onNavigate={navigate}
+                />
+                <ListedField
+                  key={`listed-${String(current)}`}
+                  value={values.listed}
+                  {...(target.currentValues.listedUnreadable === undefined ||
+                  session.pending.get(current ?? -1)?.listed !== undefined
+                    ? {}
+                    : { unreadable: target.currentValues.listedUnreadable })}
+                  focused={focus === 'listed'}
+                  onChange={(listed) => {
+                    edit({ listed });
                   }}
                   onNavigate={navigate}
                 />

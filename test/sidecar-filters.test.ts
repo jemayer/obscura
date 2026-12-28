@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  FILTER_LABELS,
   SIDECAR_FILTERS,
   galleryCounts,
   isIncomplete,
@@ -13,6 +14,7 @@ const values = (over: Partial<Record<string, unknown>> = {}) => ({
   caption: 'C',
   tags: ['t'],
   license: undefined,
+  listed: true,
   ...over,
 });
 
@@ -42,6 +44,7 @@ describe('sidecar filters', () => {
       'location',
       'caption',
       'tags',
+      'hidden',
     ]);
   });
 
@@ -59,6 +62,12 @@ describe('sidecar filters', () => {
     expect(matchesFilter(noTitle, 'caption')).toBe(false);
     expect(matchesFilter(values(), 'incomplete')).toBe(false);
     expect(matchesFilter(values({ tags: [] }), 'tags')).toBe(true);
+  });
+
+  it('hidden photos: only listed: false, labelled for the list', () => {
+    expect(FILTER_LABELS.hidden).toBe('hidden photos');
+    expect(matchesFilter(values({ listed: false }), 'hidden')).toBe(true);
+    expect(matchesFilter(values(), 'hidden')).toBe(false);
   });
 
   it('counts photos and incomplete photos per gallery', () => {
