@@ -1,0 +1,25 @@
+name: Question about your site or theme
+description: You want to do something with your site or a theme and don't know how.
+labels: [question]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to do?
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What have you tried?
+      description: Settings, templates or CSS you changed, and the docs you looked at. If something in them was unclear, tell us, so we can improve it.
+  - type: input
+    id: theme
+    attributes:
+      label: Theme
+      description: editorial, kiezkicker, newspaper or your own.
+  - type: input
+    id: link
+    attributes:
+      label: Link to your site
+      description: If it's online.

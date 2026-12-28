@@ -1,0 +1,44 @@
+name: Bug
+description: Something in Obscura doesn't work, or not as the docs say.
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: And what did you expect instead? Screenshots help if it's about how a page looks.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we see it ourselves?
+      description: The command you ran or the page you opened, and the settings, sidecar or text involved. Sidecars can contain the GPS position of a photo; remove it before you paste one.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Terminal output
+      description: If a command failed or warned, paste everything it printed.
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Obscura version
+      description: Every `npm run` command prints it in its first lines, e.g. `obscura@0.5.0`.
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System
+      description: Operating system and Node.js version (`node --version`). For the sidecar editor also your terminal, for a page your browser.
+      placeholder: macOS 27, Node.js 24.1.0, Ghostty
+    validations:
+      required: true
+  - type: input
+    id: theme
+    attributes:
+      label: Theme
+      description: editorial, kiezkicker, newspaper or your own, if it matters.

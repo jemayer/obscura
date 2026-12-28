@@ -18,11 +18,12 @@
 base_url: https://example.com
 
 # Your site's name: shown in the header, the homepage hero, the browser tab
-# and the copyright line in the footer.
+# and the copyright line in the footer. Example text: replace it with your own.
 title: "Obscura"
 
 # Optional subtitle — displayed below the title on the homepage hero and
-# after the title in the navigation bar (separated by a dash).
+# after the title in the navigation bar (separated by a dash). Example text:
+# replace it, or remove the line.
 subtitle: "A Static Site Generator for Photographers only"
 
 # Short site description — used in OpenGraph previews when sharing your homepage.

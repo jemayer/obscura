@@ -68,6 +68,10 @@ using a shortcode:
 
 The welcome post created by `npm run init` has a working example you can use as a starting point.
 
+### Homepage and Pages
+
+The example texts talk about Obscura, not about you. Replace them in `site/content/pages/`: `index.md` is the text on the homepage (delete the file if you don't want one), `about.md` and `contact.md` are the pages in the menu. The title and subtitle are in `site/config/site.yaml`.
+
 ## 4. Fill In Your Metadata
 
 The sidecar editor shows your photos one by one, with a preview, so you can add title, location, caption and tags: the things your camera doesn't know.

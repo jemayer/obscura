@@ -1,11 +1,11 @@
 ---
 # obscura-4n29
 title: 'Review the user documentation: correct, complete, dense, inviting'
-status: in-progress
+status: completed
 type: task
 priority: normal
 created_at: 2026-12-28T15:33:43Z
-updated_at: 2026-12-28T16:40:41Z
+updated_at: 2026-12-28T16:59:05Z
 ---
 
 Analysis first, no doc changes. Findings go into this ticket; the maintainer then picks what to do, split into a few PRs (factual errors first).
@@ -85,10 +85,10 @@ ADRs: no decision seems to be missing. ADR-011 is contradicted by the code (A3).
 
 ### F. Bugs found on the way (own tickets)
 
-- [ ] **F1 (1)** A sidecar with broken YAML is silently ignored: `build` and `validate` report nothing and the photo loses its title, caption and tags. Contradicts "never pass silently".
-- [ ] **F2 (1)** Unknown shortcodes in pages vanish silently; shortcodes in gallery `index.md` aren't rendered (A5).
-- [ ] **F3 (2)** Silently ignored in `site.yaml`: misspelled setting names, layout and display-field values, social platforms. (`hero_image`: obscura-vurt.) `validate` also misses a broken `page:` link that fails the build.
-- [ ] **F4 (3)** `logo-light.svg` / `logo-dark.svg` are copied into every site, but no theme uses them. Remove or bring back.
+- [x] **F1 (1)** (moved to obscura-fqlw) A sidecar with broken YAML is silently ignored: `build` and `validate` report nothing and the photo loses its title, caption and tags. Contradicts "never pass silently".
+- [x] **F2 (1)** (moved to obscura-xrzq) Unknown shortcodes in pages vanish silently; shortcodes in gallery `index.md` aren't rendered (A5).
+- [x] **F3 (2)** (moved to obscura-06x4) Silently ignored in `site.yaml`: misspelled setting names, layout and display-field values, social platforms. (`hero_image`: obscura-vurt.) `validate` also misses a broken `page:` link that fails the build.
+- [x] **F4 (3)** (moved to obscura-ga14) `logo-light.svg` / `logo-dark.svg` are copied into every site, but no theme uses them. Remove or bring back.
 
 ### G. Screenshots
 
@@ -107,14 +107,14 @@ ADRs: no decision seems to be missing. ADR-011 is contradicted by the code (A3).
 ### I. Example site
 
 - [x] **I1 (1)** `contact.md` ships the maintainer's address (jens@obscura.md) into every new site. Use a placeholder.
-- [ ] **I2 (3)** The homepage intro and title advertise Obscura; fine for a demo, but nothing says "replace this text".
+- [x] **I2 (3)** The homepage intro and title advertise Obscura; fine for a demo, but nothing says "replace this text".
 
 ### J. Links, wording, GitHub
 
 - Internal links, anchors and external links: all fine. One relative link in an example post works on the site, not on GitHub; leave it.
 - [x] **J1 (3)** README link texts and alt texts are fine; Newspaper's README has a weaker alt text than the theming guide.
-- [ ] **J2 (2)** GitHub: website and topics empty, no social preview, no issue templates (bug, theme or site question).
-- [ ] **J3 (3)** `docs/superpowers/` (37 plans and specs) sits between the user docs. Suggestion: leave it, and add `docs/README.md` as an index of the user docs.
+- [x] **J2 (2)** GitHub: website and topics empty, no social preview, no issue templates (bug, theme or site question).
+- [x] **J3 (3)** `docs/superpowers/` (37 plans and specs) sits between the user docs. Suggestion: leave it, and add `docs/README.md` as an index of the user docs.
 
 ### Not checked
 
@@ -199,3 +199,13 @@ C1-C7, D1-D5, E1-E3. New: `docs/configuration.md` (all of `site.yaml`) and `docs
 Checked by script: every inline code term and number of the old texts is still in the new ones (except values in dropped examples), and all relative links and anchors resolve.
 
 **Still open in this ticket:** I2, J2 (issue templates), J3 (`docs/README.md`). F1-F4 have their own tickets.
+
+## Done: rest (2026-12-28)
+
+I2: the example homepage text says that it is example text and where to replace it, as do the comments in `site.yaml`, the end of `npm run init` and Getting Started ("Homepage and Pages"). J2: issue forms for bugs and for questions; blank issues stay on, for ideas and the "Show Us Your Site" links. J3: `docs/README.md` is the index; `docs/superpowers/` stays, described there as a record that isn't updated.
+
+After the merge, check on GitHub: both forms appear at issues/new/choose, and the "Show Us Your Site" link still opens an empty issue with the title "My site: ".
+
+## Summary of Changes
+
+The user docs were checked against the code and corrected, gaps filled, repetitions removed, site settings and updating split into files of their own, and the README rebuilt around the themes and live demos (PRs #96 to #99, and this last one). The bugs found on the way are not fixed here: obscura-fqlw, obscura-xrzq, obscura-06x4, obscura-fl96, obscura-ga14, obscura-99jx.
