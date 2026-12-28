@@ -1,11 +1,11 @@
 ---
 # obscura-qtes
 title: 'Sidecar editor: show and toggle unlisted galleries in the gallery question'
-status: in-progress
+status: completed
 type: feature
 priority: normal
 created_at: 2026-12-28T08:20:56Z
-updated_at: 2026-12-28T08:36:50Z
+updated_at: 2026-12-28T10:18:18Z
 ---
 
 The sidecar editor's gallery question ("Which galleries?") shows unlisted galleries and toggles them, writing `listed` in `galleries.yaml`. Follows the photo toggle from obscura-ss7b.
@@ -51,3 +51,11 @@ The sidecar editor's gallery question ("Which galleries?") shows unlisted galler
 - [x] Plain editor
 - [x] Docs: sidecar-editor.md, content-model.md, example site.yaml, README screenshot if the picker shows
 - [x] Tests
+
+## Summary of Changes
+
+- The sidecar editor's gallery question shows unlisted galleries (dimmed, ⊘ marker column, `· N hidden` counts) and hides or shows them with **h**; the step-by-step editor has the same action.
+- `galleries.yaml` is changed at text level (only the `listed` line), checked by re-parsing before it is written, and backed up once per session to `site/config/.backups/` (7 copies).
+- New `allow_config_edits` in `site.yaml` (default true) guards every change below `site/config/` through `src/config-edit.ts` (ADR-022); `init`, `migrate` and `recover` are exempt; an unknown value counts as false and warns.
+- Start-up warnings show below the editor in the build's style; the edit screen's status line has two rows; shorter warning texts in build, validate and editor.
+- Deferred: pruning failure blocks the write; raw writers exported without the guard; plain outro says "Nothing changed." when only a gallery changed; plain editor doesn't explain the no-list case.
