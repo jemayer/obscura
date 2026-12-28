@@ -36,6 +36,8 @@ The other file in `site/config/`, `galleries.yaml`, lists your galleries: see [G
 | `images.max_dimension` | number | `2400` | [Longest side](#image-sizing) of any generated image |
 | `allow_config_edits` | boolean | `true` | Whether [tools may change](#protecting-your-configuration) files below `site/config/` |
 
+**Check the spelling.** A misspelled setting name (`recent_shot_count`), an unknown `gallery_default_layout` or an unknown name in the display fields has no effect, and neither the build nor `npm run validate` warns about it. If a setting doesn't seem to work, compare it with this table.
+
 ## Language
 
 `language` is the language of your texts, as a language tag such as `en`, `de` or `de-CH`. Pages declare it (`<html lang>`), so browsers hyphenate and screen readers pronounce your text correctly; the RSS feed declares it too. It doesn't translate the theme's own labels or the month names in dates.
@@ -228,6 +230,6 @@ allow_config_edits: false
 What that means in practice:
 
 - **It covers everything below `site/config/`:** `site.yaml`, `galleries.yaml`, the backups (below), and anything Obscura may keep there in future. Every tool that changes something there respects it, now and in later versions.
-- **Exceptions:** `npm run init`, `npm run migrate` and `npm run recover` only create a configuration where there is none yet, so the setting doesn't exist for them.
+- **Exceptions:** `npm run init`, `npm run migrate` and `npm run recover` create a configuration where there is none yet, so there is no setting to respect. **`npm run recover` with `--force` goes further:** it replaces an existing `site.yaml` and `galleries.yaml`, even with `allow_config_edits: false`, and makes no backup.
 - **What tools change keeps your text:** comments, order and other settings stay as they are.
 - **Backups:** before a tool first changes a file in a session, it copies it to `site/config/.backups/`, e.g. `galleries-20261228-163012.yaml` (date and time). The 7 newest backups of each file are kept, older ones deleted; nothing else in that folder is touched. To restore one, copy it back over the file. If your site is in git, you may want to add `site/config/.backups/` to your `.gitignore`.

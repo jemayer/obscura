@@ -61,3 +61,14 @@ Users who do not want a generator marker in their public HTML can override `base
 - **Cheap version negotiation.** Future recovery-tool versions can switch parsing strategies based on `data-version`.
 - **Tiny HTML footprint.** A single `<meta>` tag per page; no measurable impact.
 - **One-time template change.** All built-in themes' `base.html` and a small addition to the rendering pipeline (expose `obscura_version`). Custom themes that extend a built-in `base.html` inherit the change; standalone custom themes need to add the attributes themselves to get the richer recovery path — but they still benefit from the existing identity-only fallback.
+
+## Addendum (2026-12-28): Themes don't inherit templates
+
+Two statements above don't hold, because only the active theme's `templates/`
+folder is searched and themes never inherit from each other:
+
+- **User opt-out:** a `base.html` alone in `site/themes/<theme>/` isn't enough,
+  the build fails. Copy the whole theme, then remove the tag in the copy.
+- **Custom themes** never get template changes from a built-in theme. Each one
+  has to emit the tag itself, as described in
+  [Theming](../theming.md#generator-tag).

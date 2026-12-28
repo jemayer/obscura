@@ -62,3 +62,10 @@ folder added there in future.
 - Sites kept in git get a `site/config/.backups/` folder after the first
   change; the docs suggest adding it to `.gitignore`.
 - The build never writes below `site/config/` and needs no change.
+
+## Addendum (2026-12-28): `recover --force`
+
+"They only create a configuration where none exists yet" has one exception:
+`npm run recover -- <url> --force` replaces an existing `site.yaml` and
+`galleries.yaml`. It doesn't read `allow_config_edits` and makes no backup; the
+flag is the user's explicit consent. The user docs say so.
