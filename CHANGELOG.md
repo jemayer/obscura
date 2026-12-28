@@ -7,7 +7,7 @@ Hide single photos, give unlisted galleries a page of their own, and switch both
 ### Upgrading from 0.4.2
 
 - No new dependencies and no clean build needed: pull, `npm install`, then `npm run build`. Images are taken from the cache, and your sidecar files are not changed. Checked on a real site with 319 photos: apart from the build time, only the theme's CSS and gallery script changed, plus one new page for its unlisted gallery.
-- **An unlisted gallery (`listed: false` in `galleries.yaml`) now gets its own page** at `/photography/<slug>/`. It isn't on the gallery overview or in the sitemap, and nothing links to it, but like the photo pages it is public. Its photos stay on tag and location pages and in the sitemap, as in 0.4.2.
+- **An unlisted gallery (`listed: false` in `galleries.yaml`) now gets its own page** at `/photography/<slug>/`. It isn't on the gallery overview or in the sitemap, and nothing links to it, but like the photo pages it is public. As in 0.4.2, its photos are on tag and location pages and in the sitemap, but not among the homepage's recent shots.
 - **Only `listed: false` unlists or hides.** Any other value (`"false"` in quotes, `no`, `0`, an empty `listed:`) now makes the build and `npm run validate` warn, and the gallery or photo stays listed. Until now, `listed: 0` in `galleries.yaml` unlisted a gallery without a warning.
 - New warnings may show up on the first build: photo folders without an entry in `galleries.yaml`, entries without a folder, and names that differ only in case.
 - Using a custom theme? See [For theme authors](#for-theme-authors).
