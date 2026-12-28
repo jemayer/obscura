@@ -5,7 +5,7 @@ status: in-progress
 type: task
 priority: normal
 created_at: 2026-12-28T15:33:43Z
-updated_at: 2026-12-28T15:39:53Z
+updated_at: 2026-12-28T15:46:54Z
 ---
 
 Analysis first, no doc changes. Findings go into this ticket; the maintainer then picks what to do, split into a few PRs (factual errors first).
@@ -31,7 +31,7 @@ How: read the docs in scope next to the code, followed the Quick Start in a scra
 - [ ] **A1 (1)** `docs/deployment.md`, GitHub Actions workflow: Node 20, but Obscura needs 22+. The deploy job lacks the `github-pages` environment that `actions/deploy-pages` asks for, and the action versions are old (`checkout` v4, now v7; `upload-pages-artifact` v3, now v5; `deploy-pages` v4, now v5). It also has to say that photos are gitignored, so Git LFS needs a `.gitignore` change.
 - [ ] **A2 (1)** `docs/deployment.md`, GitHub Pages: `npx gh-pages` pushes to `origin`. After the plain clone from the README, that is `jemayer/obscura`, where users can't push. Needs an own repository as remote. It also never says to set `base_url` to `https://USER.github.io/REPO/`; without it links and images break in the sub-path. `--cname` for a custom domain is worth a line.
 - [ ] **A3 (1)** `docs/getting-started.md` "A Note on Photos and Git" and ADR-011: "the build will warn about sidecars that reference missing images". It doesn't (obscura-iuef). Fix the code or drop the sentence.
-- [ ] **A4 (1)** `docs/cli.md`, `recover` claims more than it does: gallery `layout` is lost (obscura-72c6), image breakpoints are never recovered (no code for it), and a gallery's `description` is lost when it has an `index.md`. None of this appears in `recovery-report.md`.
+- [ ] **A4 (1)** `docs/cli.md`, `recover` claims more than it does: gallery `layout` is lost (obscura-72c6), image breakpoints are never recovered (no code for it), and a gallery's `description` is lost when it has an `index.md`. Also lost, and not listed under "What it does not extract": `recent_shots_count`, `gallery_default_layout`, `photo_display_fields`, `lightbox_display_fields`, `images`. None of this appears in `recovery-report.md`. Sites that use the defaults look the same after recovery, so it is easy to miss.
 - [ ] **A5 (1)** `docs/content-model.md`, Photo Shortcode, and PRD "Error Handling": "a non-existent slug causes a build error" holds for posts only. In a page the photo silently disappears (HTML comment); in a gallery's `index.md` the shortcode shows up as raw text. See F2.
 - [ ] **A6 (2)** `docs/getting-started.md` step 2: `init` creates "a sample gallery, pages, and a blog post"; it is two galleries plus `post-assets` and four posts. "You can skip this step" isn't true as written: without `site.yaml` and `galleries.yaml` the build fails.
 - [ ] **A7 (2)** `docs/content-model.md`, Site Configuration: the "Required" column says "yes" for settings that all have defaults. Nothing in `site.yaml` is required; an empty config builds.
