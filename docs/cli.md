@@ -104,7 +104,7 @@ Starts a local development server with file watching:
 - Builds the site (with image caching)
 - Serves `dist/` at http://localhost:3000
 - Watches `site/content/`, `site/config/`, `site/themes/`, and `themes/` for changes
-- Rebuilds automatically on file changes
+- Rebuilds automatically on file changes; changes during a rebuild are combined into one more right after it
 
 Press `Ctrl+C` to stop.
 
