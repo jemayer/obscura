@@ -164,10 +164,10 @@ export async function build(
         siteConfig.default_photographer ?? '',
       );
       exifWarnings.push(...loaded.warnings);
-      for (const path of loaded.listedWarnings) {
+      for (const { path, value } of loaded.listedWarnings) {
         emit({
           type: 'message',
-          message: listedValueWarning(relative(projectDir, path)),
+          message: listedValueWarning(relative(projectDir, path), value),
         });
       }
 

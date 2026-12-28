@@ -95,7 +95,7 @@ describe('hidden photos', () => {
 
   it('names the sidecar whose listed it cannot read', async () => {
     const { listedWarnings } = await loadGalleries(photosDir, HIDDEN_ENTRIES);
-    expect([...listedWarnings].sort()).toEqual([
+    expect(listedWarnings.map((w) => w.path).sort()).toEqual([
       resolve(photosDir, 'mixed', 'c.yaml'),
       resolve(photosDir, 'mixed', 'd.yaml'),
     ]);

@@ -743,7 +743,7 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
       preselected: [],
       galleryToggle: fakeToggle(),
       startupWarnings: [
-        'site/config/galleries.yaml: listed must be true or false for gallery "street", so it stays listed.',
+        'site/config/galleries.yaml: unknown value "x" for listed in gallery "street", so it counts as listed (true).',
       ],
     });
     const words = h
@@ -751,9 +751,11 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
       .split('\n')
       .map((l) => l.replace(/^\s*│\s*|\s*│\s*$/gu, ''))
       .join(' ');
-    expect(words).toContain('for gallery "street", so it stays listed.');
+    expect(words).toContain(
+      'in gallery "street", so it counts as listed (true).',
+    );
     await press(h.stdin, KEYS.down);
-    expect(h.frame()).not.toContain('stays listed');
+    expect(h.frame()).not.toContain('counts as listed');
   });
 
   it('puts each startup warning on its own line in the picker', async () => {
@@ -774,7 +776,7 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
       PHOTOS,
       {
         startupWarnings: [
-          'site/config/galleries.yaml: listed must be true or false for gallery "street", so it stays listed.',
+          'site/config/galleries.yaml: unknown value "x" for listed in gallery "street", so it counts as listed (true).',
         ],
       },
       [80, 24],
@@ -790,7 +792,7 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
       ' ',
     );
     // About 48 columns: the gallery and the rule fit, the rest is cut.
-    expect(text).toContain('must be true or false for gallery "street"');
+    expect(text).toContain('for listed in gallery "street"');
     expect(text).toMatch(/…$/u);
     expect(h.frame()).toContain('1 of 3');
   });
@@ -800,7 +802,7 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
       PHOTOS,
       {
         startupWarnings: [
-          'site/config/galleries.yaml: listed must be true or false for gallery "street", so it stays listed.',
+          'site/config/galleries.yaml: unknown value "x" for listed in gallery "street", so it counts as listed (true).',
         ],
       },
       [120, 40],
@@ -811,7 +813,7 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
       /\s+/gu,
       ' ',
     );
-    expect(text).toContain('so it stays listed.');
+    expect(text).toContain('so it counts as listed (true).');
     expect(text).not.toContain('…');
   });
 

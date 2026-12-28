@@ -71,6 +71,7 @@ async function main(): Promise<void> {
   const galleryToggle = createGalleryToggle({
     projectDir,
     setting: loadedSite.configEdits,
+    settingValue: loadedSite.configEditsValue,
     hasGalleryList: !isDefaultGalleryConfig(galleryConfig),
   });
   if (galleries.length === 0) {

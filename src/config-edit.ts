@@ -38,12 +38,30 @@ export function parseAllowConfigEdits(siteYaml: unknown): ConfigEditsSetting {
   return 'unreadable';
 }
 
-/** site.yaml's allow_config_edits isn't true or false. */
-export function allowConfigEditsWarning(): Message {
+/**
+ * What the warning quotes: allow_config_edits as written, or the whole
+ * site.yaml when it isn't a mapping.
+ */
+export function allowConfigEditsValue(siteYaml: unknown): unknown {
+  if (
+    typeof siteYaml === 'object' &&
+    siteYaml !== null &&
+    !Array.isArray(siteYaml) &&
+    'allow_config_edits' in siteYaml
+  ) {
+    return siteYaml.allow_config_edits;
+  }
+  return siteYaml;
+}
+
+/** site.yaml's allow_config_edits isn't true or false; `value` as quoted. */
+export function allowConfigEditsWarning(value: string): Message {
   return {
     kind: 'warning',
-    text: "site/config/site.yaml: allow_config_edits must be true or false, so tools won't change your configuration.",
-    details: ['Write allow_config_edits: true or false, without quotes.'],
+    text: `site/config/site.yaml: unknown value "${value}" for allow_config_edits, so it counts as false: tools won't change your configuration.`,
+    details: [
+      'Write allow_config_edits: true to allow changes, or false to forbid them, without quotes.',
+    ],
   };
 }
 
@@ -245,27 +263,32 @@ export interface GalleryToggle {
 
 const OFF_TEXT =
   'Changing galleries.yaml is turned off (allow_config_edits in site.yaml).';
-const UNREADABLE_TEXT =
-  'allow_config_edits in site.yaml must be true or false.\nUntil then, configuration changes are off.';
+function unreadableText(value: string): string {
+  return `Unknown value "${value}" for allow_config_edits in site.yaml: configuration changes are off.\nSet it to true to allow them.`;
+}
 const NO_LIST_TEXT = 'galleries.yaml has no galleries list to change.';
 
 export function createGalleryToggle(options: {
   readonly projectDir: string;
   readonly setting: ConfigEditsSetting;
+  /** allow_config_edits as written, quoted when it is unreadable. */
+  readonly settingValue?: string;
   readonly hasGalleryList: boolean;
   readonly now?: () => Date;
 }): GalleryToggle {
   const {
     projectDir,
     setting,
+    settingValue = '',
     hasGalleryList,
     now = () => new Date(),
   } = options;
+  const unreadable = unreadableText(settingValue);
   const blocked =
     setting === 'off'
       ? OFF_TEXT
       : setting === 'unreadable'
-        ? UNREADABLE_TEXT
+        ? unreadable
         : hasGalleryList
           ? undefined
           : NO_LIST_TEXT;
@@ -273,7 +296,7 @@ export function createGalleryToggle(options: {
   let backedUp = false;
   return {
     blocked,
-    startupWarning: setting === 'unreadable' ? UNREADABLE_TEXT : undefined,
+    startupWarning: setting === 'unreadable' ? unreadable : undefined,
     setListed: async (slug, listed) => {
       // The guard: nothing below site/config/ is written while blocked.
       if (blocked !== undefined) throw new Error(blocked);

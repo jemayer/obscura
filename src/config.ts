@@ -15,10 +15,11 @@ import type {
 } from './types.js';
 import { ALL_DISPLAY_FIELDS, EXIF_SUB_FIELDS } from './types.js';
 import { DEFAULT_LANGUAGE, checkLanguage } from './language.js';
-import type { Message } from './messages.js';
+import { valueText, type Message } from './messages.js';
 import { parseListed } from './metadata.js';
 import { galleryListedValueWarning } from './hidden-photos.js';
 import {
+  allowConfigEditsValue,
   allowConfigEditsWarning,
   parseAllowConfigEdits,
   type ConfigEditsSetting,
@@ -333,8 +334,10 @@ export interface LoadedSiteConfig {
   readonly notices: readonly Message[];
   /** Warnings about values that were not understood. */
   readonly warnings: readonly Message[];
-  /** allow_config_edits as written, for tools that explain why it's off. */
+  /** allow_config_edits as understood, for tools that explain why it's off. */
   readonly configEdits: ConfigEditsSetting;
+  /** allow_config_edits as written, quoted in warnings (see valueText). */
+  readonly configEditsValue: string;
 }
 
 export async function loadSiteConfig(projectRoot: string): Promise<SiteConfig> {
@@ -367,8 +370,11 @@ export async function loadSiteConfigWithNotices(
 
   const raw = await loadYamlFile(filePath);
   const configEdits = parseAllowConfigEdits(raw);
+  const configEditsValue = valueText(allowConfigEditsValue(raw));
   const warnings =
-    configEdits === 'unreadable' ? [allowConfigEditsWarning()] : [];
+    configEdits === 'unreadable'
+      ? [allowConfigEditsWarning(configEditsValue)]
+      : [];
 
   if (!isSiteConfig(raw)) {
     return {
@@ -379,6 +385,7 @@ export async function loadSiteConfigWithNotices(
       notices: [LANGUAGE_NOTICE],
       warnings,
       configEdits,
+      configEditsValue,
     };
   }
 
@@ -425,7 +432,7 @@ export async function loadSiteConfigWithNotices(
     images: parseImageConfig(raw.images),
     allow_config_edits: configEdits === 'on',
   };
-  return { config, notices, warnings, configEdits };
+  return { config, notices, warnings, configEdits, configEditsValue };
 }
 
 export async function loadGalleryConfig(
@@ -453,7 +460,7 @@ export async function loadGalleryConfigWithWarnings(
     (g: RawGalleryEntry): GalleryEntry => {
       const listed = parseListed(g.listed);
       if (listed === 'invalid') {
-        warnings.push(galleryListedValueWarning(g.slug));
+        warnings.push(galleryListedValueWarning(g.slug, g.listed));
       }
       const entry: GalleryEntry = {
         slug: g.slug,

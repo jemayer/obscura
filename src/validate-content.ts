@@ -111,8 +111,8 @@ export async function validateContent(
     const exif = exifListMessage(galleryWarnings, projectDir);
     if (exif) warnings.push(exif);
     // Like the build: a listed value it can't read keeps the photo listed
-    for (const path of listedWarnings) {
-      warnings.push(listedValueWarning(relative(projectDir, path)));
+    for (const { path, value } of listedWarnings) {
+      warnings.push(listedValueWarning(relative(projectDir, path), value));
     }
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : 'unknown error';

@@ -72,9 +72,9 @@ describe('parseAllowConfigEdits', () => {
 
 describe('allowConfigEditsWarning', () => {
   it('says the value must be a boolean and that edits are off', () => {
-    expect(renderMessage(allowConfigEditsWarning())).toBe(
-      "⚠ site/config/site.yaml: allow_config_edits must be true or false, so tools won't change your configuration.\n" +
-        '  Write allow_config_edits: true or false, without quotes.',
+    expect(renderMessage(allowConfigEditsWarning('no'))).toBe(
+      '⚠ site/config/site.yaml: unknown value "no" for allow_config_edits, so it counts as false: tools won\'t change your configuration.\n' +
+        '  Write allow_config_edits: true to allow changes, or false to forbid them, without quotes.',
     );
   });
 });
@@ -87,7 +87,8 @@ describe('loadSiteConfigWithNotices: allow_config_edits', () => {
     const loaded = await loadSiteConfigWithNotices(dir);
     expect(loaded.config.allow_config_edits).toBe(false);
     expect(loaded.configEdits).toBe('unreadable');
-    expect(loaded.warnings).toContainEqual(allowConfigEditsWarning());
+    expect(loaded.warnings).toContainEqual(allowConfigEditsWarning('no'));
+    expect(loaded.configEditsValue).toBe('no');
   });
 
   it('turns edits off and warns when site.yaml is a list', async () => {
@@ -95,7 +96,7 @@ describe('loadSiteConfigWithNotices: allow_config_edits', () => {
     const loaded = await loadSiteConfigWithNotices(dir);
     expect(loaded.config.allow_config_edits).toBe(false);
     expect(loaded.configEdits).toBe('unreadable');
-    expect(loaded.warnings).toContainEqual(allowConfigEditsWarning());
+    expect(loaded.warnings).toHaveLength(1);
   });
 
   it('keeps edits on for an empty site.yaml', async () => {
@@ -268,7 +269,7 @@ describe('createGalleryToggle', () => {
   const OFF_TEXT =
     'Changing galleries.yaml is turned off (allow_config_edits in site.yaml).';
   const UNREADABLE_TEXT =
-    'allow_config_edits in site.yaml must be true or false.\nUntil then, configuration changes are off.';
+    'Unknown value "no" for allow_config_edits in site.yaml: configuration changes are off.\nSet it to true to allow them.';
 
   it('backs up once per session, then writes', async () => {
     const { dir, path } = await galleriesProject();
@@ -308,6 +309,7 @@ describe('createGalleryToggle', () => {
     const toggle = createGalleryToggle({
       projectDir: dir,
       setting: 'unreadable',
+      settingValue: 'no',
       hasGalleryList: true,
     });
     expect(toggle.blocked).toBe(UNREADABLE_TEXT);
@@ -452,13 +454,14 @@ describe('editorWarnings', () => {
     const toggle = createGalleryToggle({
       projectDir: '/nowhere',
       setting: 'unreadable',
+      settingValue: 'no',
       hasGalleryList: true,
     });
     expect(
-      editorWarnings([galleryListedValueWarning('street')], toggle),
+      editorWarnings([galleryListedValueWarning('street', 'x')], toggle),
     ).toEqual([
-      'site/config/galleries.yaml: listed must be true or false for gallery "street", so it stays listed.',
-      'allow_config_edits in site.yaml must be true or false.\nUntil then, configuration changes are off.',
+      'site/config/galleries.yaml: unknown value "x" for listed in gallery "street", so it counts as listed (true).',
+      'Unknown value "no" for allow_config_edits in site.yaml: configuration changes are off.\nSet it to true to allow them.',
     ]);
   });
 

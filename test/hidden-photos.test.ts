@@ -21,11 +21,11 @@ describe('listed values', () => {
   it('words the warning for a listed value it cannot read', () => {
     expect(
       renderMessage(
-        listedValueWarning('site/content/photos/berlin/dsc01.yaml'),
+        listedValueWarning('site/content/photos/berlin/dsc01.yaml', 'no'),
       ),
     ).toBe(
-      '⚠ site/content/photos/berlin/dsc01.yaml: listed must be true or false, so the photo stays listed.\n' +
-        '  Write listed: false, without quotes, to hide the photo.',
+      '⚠ site/content/photos/berlin/dsc01.yaml: unknown value "no" for listed, so the photo counts as listed (true).\n' +
+        '  Write listed: true or listed: false, without quotes.',
     );
   });
 });
@@ -251,10 +251,10 @@ describe('hidden photos in special places', () => {
       },
     });
     expect(messages).toContain(
-      renderMessage(listedValueWarning(HIDDEN_SIDECAR)),
+      renderMessage(listedValueWarning(HIDDEN_SIDECAR, 'false')),
     );
     expect(messages).toContain(
-      renderMessage(galleryListedValueWarning('post-assets')),
+      renderMessage(galleryListedValueWarning('post-assets', 'false')),
     );
     expect(await read(site, 'photography/test-gallery/index.html')).toContain(
       'hidden-photo/',

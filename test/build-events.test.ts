@@ -135,11 +135,9 @@ describe('build events', () => {
       const texts = events.flatMap((e) =>
         e.type === 'message' ? [e.message.text] : [],
       );
-      expect(
-        texts.some((t) =>
-          t.startsWith('site/config/site.yaml: allow_config_edits'),
-        ),
-      ).toBe(true);
+      expect(texts).toContain(
+        'site/config/site.yaml: unknown value "false" for allow_config_edits, so it counts as false: tools won\'t change your configuration.',
+      );
     } finally {
       await writeFile(path, original);
     }
