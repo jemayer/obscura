@@ -5,7 +5,7 @@ status: in-progress
 type: task
 priority: normal
 created_at: 2026-12-28T15:33:43Z
-updated_at: 2026-12-28T15:46:54Z
+updated_at: 2026-12-28T15:51:12Z
 ---
 
 Analysis first, no doc changes. Findings go into this ticket; the maintainer then picks what to do, split into a few PRs (factual errors first).
@@ -63,9 +63,9 @@ ADRs: no decision seems to be missing. ADR-011 is contradicted by the code (A3).
 - [ ] **C1 (2)** Sidecar options: identical block in `cli.md` and `sidecar-editor.md`. Keep it in the guide.
 - [ ] **C2 (2)** Unlisted/hidden: explained in full in the content model, again in its Gallery Configuration, the PRD, the sidecar guide and `cli.md`. Keep the table, link from the rest.
 - [ ] **C3 (2)** "`site/` is yours, updates don't touch it": five times in Getting Started alone, plus README. Project tree in both README and Getting Started.
-- [ ] **C4 (2)** PRD repeats the content model (sidecar template, shortcodes, galleries), the CLI list, the error table and CONTRIBUTING's testing rules. Cut to vision, goals, non-goals, principles, routes, future.
+- [ ] **C4 (2)** PRD repeats the content model (sidecar template, shortcodes, galleries), the CLI list, the error table and CONTRIBUTING's testing rules. Shorten only under the rule "Agents read these docs too" below: replace what another doc says in full by a link, keep what only the PRD says.
 - [ ] **C5 (2)** Recovery: README explains details that `cli.md` has too. Two sentences and a link are enough.
-- [ ] **C6 (3)** CONTRIBUTING, Build Output: each example appears in the table and again below.
+- [ ] **C6 (3)** CONTRIBUTING, Build Output: each example appears in the table and again below. Only the double example may go; the kinds, their format and when to use them stay.
 - [ ] **C7 (3)** Copying a theme is explained in the theming guide and in two theme READMEs; `images:` appears three times in the content model.
 
 ### D. Denser
@@ -126,3 +126,23 @@ The sidecar editor wasn't operated by hand (options, filters, sort orders, keys 
 2. **README and screenshots:** H1–H5, G1, C5, J2
 3. **Structure:** C, D, E, and B3–B9 while the files are open
 4. **Bugs:** F1–F4 as separate tickets
+
+## Agents read these docs too (maintainer, 2026-12-28)
+
+Shortening must not lose information an AI agent needs. For every section that is cut or moved (C, D, E):
+
+1. **Move, don't delete.** Before a passage goes, check that its target says the same: every rule, default, limit, exception and reason. If not, add it there first.
+2. **Leave a link** where the passage was.
+3. **Reasons count as information.** "Why" and "deliberately not" often exist only once, mostly in the PRD.
+4. **Keep the names agent files point to**, or update the pointers in the same PR. `CLAUDE.md` names: PRD "Design Principles", CONTRIBUTING "Build Output" and "Error Policy", theming "Rules Every Theme Must Follow", `docs/cli.md`, `docs/adr/README.md`. `src/messages.ts` names CONTRIBUTING "Build Output"; the release skill names `docs/releasing.md`.
+5. **The PR lists each removed passage** and where its content is now.
+
+Only in the PRD, so it stays (or gets a new home first): vision, target user, goals, non-goals, design principles, the idea behind `post-assets`, no slug field in sidecars, posts and photos as many-to-many, the route table, "originals are never copied to `dist/`", the lightbox's "View details" link, the mandatory test coverage list, future epics.
+
+## Tickets for the bugs
+
+- F1: obscura-fqlw
+- F2: obscura-xrzq
+- F3: obscura-06x4
+- A4 (recovery report, description): obscura-fl96
+- F4: obscura-ga14
