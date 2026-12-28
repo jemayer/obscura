@@ -40,6 +40,8 @@ Most static site generators are built for developers, and you have to talk them 
 - **Browse by place and topic.** Every tag and location of your photos gets its own page, across all galleries.
 - **Quick to work with.** Only new and changed photos are processed again, and the preview rebuilds as you edit.
 
+**Under the hood:** TypeScript on Node.js. [sharp](https://sharp.pixelplumbing.com/) turns your photos into WebP images in [several widths](docs/content-model.md#site-configuration--image-sizing), [PhotoSwipe](https://photoswipe.com/) is the full-screen viewer with keyboard and swipe navigation, and the blog has an RSS feed. The finished site is static HTML and CSS with a little JavaScript: no framework, no backend.
+
 ## The Sidecar Editor
 
 Your camera knows the shutter speed. It doesn't know where you were, what happened, or what the photo means. `npm run sidecar` is where you add that: a full-screen terminal editor that shows each photo next to its title, location, caption and tags.

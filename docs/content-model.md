@@ -415,7 +415,7 @@ Or use a bare slug (if the photo name is unique across all galleries):
 {{< photo "morning-light" >}}
 ```
 
-The shortcode renders as a styled photo card with the image and metadata.
+The shortcode renders as a styled photo card with the image, its title, location and camera. The photo's own page links back to every post that shows it.
 
 **File names work too.** Instead of the slug you can write the photo's file name as it is in the folder, in any case and with or without its extension: `{{< photo "street/IMG_1234.jpg" >}}` and `{{< photo "street/img-1234" >}}` show the same photo. The same goes for `hero_image` in `site.yaml`.
 

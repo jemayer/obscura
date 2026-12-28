@@ -245,10 +245,10 @@ Declares all galleries with their metadata and listing visibility.
 | Language | TypeScript (strict mode — no `any`) |
 | Package manager | npm |
 | Templating | Nunjucks |
-| Image processing | sharp |
+| Image processing | [sharp](https://sharp.pixelplumbing.com/) |
 | EXIF reading | exifr |
 | Markdown | unified / remark |
-| Lightbox | PhotoSwipe |
+| Lightbox | [PhotoSwipe](https://photoswipe.com/) |
 | Terminal interface | Ink |
 | Testing | Vitest |
 
