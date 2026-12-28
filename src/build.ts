@@ -28,6 +28,7 @@ import { processAllPhotosWithCache } from './image-cache.js';
 import { mergeExifWarnings, type ExifWarning } from './exif.js';
 import { loadTheme, copyThemeAssets } from './theme.js';
 import { copyPhotoSwipeAssets } from './photoswipe.js';
+import { resolveNavigation } from './navigation.js';
 import { createRenderingEngine, renderAll } from './rendering.js';
 import type { BuildContext, Gallery, Photo } from './types.js';
 import { findSlugCollisions, slugCollisionWarning } from './slugs.js';
@@ -63,6 +64,23 @@ export interface BuildOptions {
   readonly clean?: boolean;
   /** Receives progress events; the build itself never prints (ADR-021). */
   readonly onEvent?: BuildEventSink;
+}
+
+/**
+ * Empty dist/ except for assets/images/, which the image cache relies on and
+ * pruneOrphanedImages() tidies.
+ */
+async function clearAllButImages(distDir: string): Promise<void> {
+  const clear = async (dir: string, keep: string): Promise<void> => {
+    if (!existsSync(dir)) return;
+    for (const entry of await readdir(dir)) {
+      if (entry === keep) continue;
+      await rm(resolve(dir, entry), { recursive: true, force: true });
+    }
+  };
+  await clear(distDir, 'assets');
+  await clear(resolve(distDir, 'assets'), 'images');
+  await mkdir(resolve(distDir, 'assets', 'images'), { recursive: true });
 }
 
 export async function build(
@@ -106,34 +124,15 @@ export async function build(
   const distDir = resolve(projectDir, 'dist');
   const gallerySlugs = galleryConfig.galleries.map((g) => g.slug);
 
-  await stage(emit, 'validate', async () => {
-    // -- 3. Clean dist --
-    if (options.clean) {
-      // Full wipe: remove dist/ and .cache/ entirely
-      await rm(distDir, { recursive: true, force: true });
-      await rm(resolve(projectDir, '.cache'), { recursive: true, force: true });
-      await mkdir(distDir, { recursive: true });
-    } else {
-      // Incremental: preserve dist/assets/images/ for cache hits
-      const imagesDir = resolve(distDir, 'assets', 'images');
-      try {
-        const entries = await readdir(distDir);
-        for (const entry of entries) {
-          if (entry === 'assets') continue;
-          await rm(resolve(distDir, entry), { recursive: true, force: true });
-        }
-        // Clean non-image assets (theme, vendor) but keep images/
-        const assetsDir = resolve(distDir, 'assets');
-        const assetEntries = await readdir(assetsDir);
-        for (const entry of assetEntries) {
-          if (entry === 'images') continue;
-          await rm(resolve(assetsDir, entry), { recursive: true, force: true });
-        }
-      } catch {
-        // dist/ doesn't exist yet — that's fine
-      }
-      await mkdir(imagesDir, { recursive: true });
-    }
+  const theme = await stage(emit, 'validate', async () => {
+    // -- 3. Load the theme --
+    // Early, like every check: nothing in dist/ is touched until the content
+    // is known to be good, so a failed build keeps the last site
+    // (obscura-f9m9).
+    const loadedTheme = await loadTheme(
+      [userThemesDir, builtinThemesDir],
+      siteConfig.theme,
+    );
 
     // -- 4. Validate image formats (hard error on unsupported) --
     await validateAllGalleryFormats(photosDir, gallerySlugs);
@@ -147,6 +146,7 @@ export async function build(
       },
     );
     for (const message of folderWarnings) emit({ type: 'message', message });
+    return loadedTheme;
   });
 
   // -- 5. Generate sidecars for photos without them --
@@ -230,6 +230,8 @@ export async function build(
       for (const message of fileNameWarnings(posts, loaded)) {
         emit({ type: 'message', message });
       }
+      // -- 8c. Links in the menu (hard error on a missing page) --
+      resolveNavigation(siteConfig, loaded);
       return {
         pages: loaded,
         homepageContent: await loadHomepageContent(
@@ -246,6 +248,15 @@ export async function build(
     emit,
     'images',
     async () => {
+      // -- 9b. Clean build: wipe dist/ and .cache/ --
+      if (options.clean) {
+        await rm(distDir, { recursive: true, force: true });
+        await rm(resolve(projectDir, '.cache'), {
+          recursive: true,
+          force: true,
+        });
+      }
+
       // -- 10. Process images (resize, WebP, thumbnails, with cache) --
       const allPhotos = galleriesWithContent.flatMap((g) =>
         everyPhoto(g).map((p) => ({
@@ -287,13 +298,10 @@ export async function build(
   const logoLightSrc = resolve(contentImagesDir, 'logo-light.svg');
   const logoDarkSrc = resolve(contentImagesDir, 'logo-dark.svg');
 
-  const theme = await stage(emit, 'assets', async () => {
-    // -- 12. Load theme and copy assets --
-    const loadedTheme = await loadTheme(
-      [userThemesDir, builtinThemesDir],
-      siteConfig.theme,
-    );
-    await copyThemeAssets(loadedTheme, distDir);
+  await stage(emit, 'assets', async () => {
+    // -- 12. Replace the last build's pages and assets --
+    await clearAllButImages(distDir);
+    await copyThemeAssets(theme, distDir);
     await copyPhotoSwipeAssets(distDir);
 
     // -- 12b. Copy user logo files if present --
@@ -308,7 +316,6 @@ export async function build(
         await cp(logoDarkSrc, resolve(logoDestDir, 'logo-dark.svg'));
       }
     }
-    return loadedTheme;
   });
 
   // -- 12c. Remove images no current photo produced --

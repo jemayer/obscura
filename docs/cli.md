@@ -10,12 +10,12 @@ Copies the example site into `site/`: configuration, sample galleries, posts and
 
 Runs the build pipeline with incremental image caching:
 
-1. Loads configuration (`site/config/site.yaml`, `site/config/galleries.yaml`)
+1. Loads configuration (`site/config/site.yaml`, `site/config/galleries.yaml`) and the theme
 2. Validates image formats
 3. Generates sidecar YAML for photos without them
 4. Reads EXIF data and merges with sidecars
 5. Loads gallery texts and blog posts, and checks their photo shortcodes
-6. Loads pages and the homepage text, and checks theirs
+6. Loads pages and the homepage text, and checks theirs, and the `page:` links in the menu
 7. Processes images (resize, WebP conversion, thumbnails) — **skips unchanged photos via cache**
 8. Removes images in `dist/assets/images/` that no current photo produces (deleted, renamed or moved photos, removed galleries) and lists them
 9. Renders all templates
@@ -87,9 +87,11 @@ A file whose EXIF data can't be read at all is listed as `corrupt EXIF`. A photo
 ✗ Build failed: Unsupported image format: site/content/photos/mono/sketch.psd. Please export to JPEG, PNG, TIFF, or WebP.
 ```
 
+Most errors, such as a wrong photo shortcode, an unsupported image or a missing page in the menu, are found before the pages in `dist/` are replaced: the last good site stays there, and `npm run dev` keeps showing it. Two can still leave `dist/` incomplete: an error in a custom theme's template, and, with `--clean`, a photo that can't be processed. So deploy only after a successful build: [`npm run build && …`](deployment.md#the-one-thing-to-know-first).
+
 ### `npm run build:clean`
 
-Same as `npm run build`, but wipes `dist/` and `.cache/` entirely before building. All images are re-processed from scratch. Use this when you suspect cache inconsistencies or want a guaranteed-fresh output.
+Same as `npm run build`, but wipes `dist/` and `.cache/` entirely, once your content has passed the checks. All images are re-processed from scratch. Use this when you suspect cache inconsistencies or want a guaranteed-fresh output.
 
 ```
 Obscura — clean build…
