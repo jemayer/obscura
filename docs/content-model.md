@@ -146,6 +146,8 @@ galleries:
 
 A gallery needs both: a folder under `site/content/photos/` and an entry here. When they don't line up, the build warns and carries on: for a folder with photos but no entry (it isn't built), for a folder and a slug that differ only in case (fine on macOS and Windows, an empty gallery on Linux), and for an entry without a folder.
 
+The build and `npm run validate` also warn about a field that doesn't exist (`listd`), which has no effect, and about an unknown `layout`, which falls back to `gallery_default_layout`.
+
 ## Unlisted Galleries and Hidden Photos
 
 `listed: false` takes a gallery or a photo out of the site's lists. Its page is still built, and anyone with the link can open it. What disappears depends on where you write it:

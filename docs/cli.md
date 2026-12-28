@@ -58,7 +58,7 @@ Obscura — building site…
 ✓ Built 42 pages, 28 photos in 210ms
 ```
 
-Other warnings ([settings in `site.yaml`](configuration.md#all-settings) that have no effect, such as a misspelled name, menu links that lead nowhere, a [`hero_image`](configuration.md#hero-image) that no photo has, two tag spellings that share a URL, outdated photo addresses, image settings, photo folders that don't match `galleries.yaml`, sidecars without a photo, [file names of posts and pages](content-model.md#file-names-of-posts-and-pages) that make awkward addresses, [pages named like a section](content-model.md#pages), a `listed` in a sidecar or `galleries.yaml` that isn't `true` or `false`) are rare and each needs fixing, so they are always shown in full. Every warning starts with `⚠`, says what to do on its second line, and is set apart by an empty line:
+Other warnings (settings in [`site.yaml`](configuration.md#all-settings) and [`galleries.yaml`](content-model.md#gallery-configuration) that have no effect, such as a misspelled name, menu links that lead nowhere, a [`hero_image`](configuration.md#hero-image) that no photo has, two tag spellings that share a URL, outdated photo addresses, image settings, photo folders that don't match `galleries.yaml`, sidecars without a photo, [file names of posts and pages](content-model.md#file-names-of-posts-and-pages) that make awkward addresses, [pages named like a section](content-model.md#pages), a `listed` in a sidecar or `galleries.yaml` that isn't `true` or `false`) are rare and each needs fixing, so they are always shown in full. Every warning starts with `⚠`, says what to do on its second line, and is set apart by an empty line:
 
 ```
 ⚠ Tags "black & white" and "black-white" have the same URL and are shown on one page.
@@ -174,7 +174,7 @@ Only for sites from early versions of Obscura that have `config/` and `content/`
 
 Fast content validation without image processing. Checks:
 
-- Config files parse correctly (warns, like the build, about misspelled setting names, unknown names in lists and incomplete entries in `site.yaml`)
+- Config files parse correctly (warns, like the build, about misspelled setting names, unknown names in lists and incomplete entries in `site.yaml`, and unknown fields and layouts in `galleries.yaml`)
 - `hero_image` names a photo (warns, like the build, if it doesn't)
 - Theme exists and has a valid manifest
 - All image formats are supported

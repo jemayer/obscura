@@ -17,7 +17,7 @@ import {
   EXIF_SUB_FIELDS,
   SOCIAL_PLATFORMS,
 } from './types.js';
-import { siteConfigWarnings } from './config-warnings.js';
+import { galleryEntryWarnings, siteConfigWarnings } from './config-warnings.js';
 import { DEFAULT_LANGUAGE, checkLanguage } from './language.js';
 import { ErrorWithDetails, valueText, type Message } from './messages.js';
 import { parseListed } from './metadata.js';
@@ -142,7 +142,7 @@ interface RawGalleryEntry {
   title: string;
   description?: string;
   listed?: unknown;
-  layout?: GalleryLayout;
+  layout?: unknown;
 }
 
 interface RawGalleryConfig {
@@ -448,6 +448,7 @@ export async function loadGalleryConfig(
 /**
  * galleries.yaml, and a warning for each `listed` that isn't true or false:
  * only false unlists a gallery, as in a photo's sidecar (obscura-cgf1).
+ * Also for unknown fields and layouts (obscura-06x4).
  */
 export async function loadGalleryConfigWithWarnings(
   projectRoot: string,
@@ -474,11 +475,13 @@ export async function loadGalleryConfigWithWarnings(
       if (listed === 'invalid') {
         warnings.push(galleryListedValueWarning(g.slug, g.listed));
       }
+      warnings.push(...galleryEntryWarnings(g));
       const entry: GalleryEntry = {
         slug: g.slug,
         title: g.title,
         listed: listed !== false,
-        layout: g.layout,
+        layout:
+          g.layout === 'grid' || g.layout === 'masonry' ? g.layout : undefined,
       };
       if (g.description !== undefined) {
         return { ...entry, description: g.description };

@@ -5,7 +5,7 @@ status: completed
 type: bug
 priority: low
 created_at: 2026-12-28T15:51:00Z
-updated_at: 2026-12-28T22:01:21Z
+updated_at: 2026-12-28T22:07:13Z
 ---
 
 These have no effect and give no warning, in `build` or `validate`:
@@ -32,3 +32,5 @@ Found in the documentation review (obscura-4n29, F3).
 ## Summary of Changes
 
 `src/config-warnings.ts` warns about unknown setting names (with a suggestion), an unknown `gallery_default_layout`, unknown display fields, settings that should be a list, and incomplete or unknown entries in `navigation` and `social_links`. The warnings are part of loading the config, so the build, `dev`, `validate` and the sidecar editor all show them. `navigationWarnings()` reports words that are neither a section nor a page; `validate` now checks the menu like the build. `mailto:` and `tel:` links are used as written, and `recover` keeps them.
+
+Also in `galleries.yaml`: unknown fields (`listd: false` left a gallery listed) and an unknown `layout`, which now falls back to `gallery_default_layout` (`galleryEntryWarnings()`).

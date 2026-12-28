@@ -3,17 +3,19 @@ import type { SlugIndex } from './slugs.js';
 import {
   ALL_DISPLAY_FIELDS,
   SOCIAL_PLATFORMS,
+  type GalleryEntry,
   type ImageConfig,
   type SiteConfig,
 } from './types.js';
 
 /**
- * Warnings about settings in site.yaml that have no effect as written:
+ * Warnings about settings in site.yaml and galleries.yaml without effect:
  * misspelled names, unknown values, incomplete entries (obscura-06x4).
  * config.ts falls back to a default for each; here the user is told.
  */
 
 const FILE = 'site/config/site.yaml';
+const GALLERIES_FILE = 'site/config/galleries.yaml';
 
 /** Every setting. Typed, so a new one in SiteConfig can't be forgotten. */
 const SETTINGS: Readonly<Record<Exclude<keyof SiteConfig, 'base_path'>, true>> =
@@ -43,14 +45,22 @@ const IMAGE_SETTINGS: Readonly<Record<keyof ImageConfig, true>> = {
   max_dimension: true,
 };
 
+const GALLERY_FIELDS: Readonly<Record<keyof GalleryEntry, true>> = {
+  slug: true,
+  title: true,
+  description: true,
+  listed: true,
+  layout: true,
+};
+
 type Mapping = Readonly<Record<string, unknown>>;
 
 function isMapping(value: unknown): value is Mapping {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function warning(text: string, detail: string): Message {
-  return { kind: 'warning', text: `${FILE}: ${text}`, details: [detail] };
+function warning(text: string, detail: string, file = FILE): Message {
+  return { kind: 'warning', text: `${file}: ${text}`, details: [detail] };
 }
 
 /** Typing mistakes between two words (Levenshtein distance). */
@@ -72,6 +82,11 @@ function distance(a: string, b: string): number {
   return row[b.length] ?? 0;
 }
 
+/** The known name a misspelled one was probably meant to be. */
+function closest(name: string, known: readonly string[]): string | undefined {
+  return known.find((k) => distance(name, k) <= 2);
+}
+
 function unknownSettings(
   settings: Mapping,
   known: readonly string[],
@@ -80,7 +95,7 @@ function unknownSettings(
   return Object.keys(settings)
     .filter((name) => !known.includes(name))
     .map((name) => {
-      const meant = known.find((k) => distance(name, k) <= 2);
+      const meant = closest(name, known);
       return warning(
         `unknown setting "${prefix}${name}" has no effect.`,
         meant === undefined
@@ -90,9 +105,13 @@ function unknownSettings(
     });
 }
 
+function isUnknownLayout(value: unknown): boolean {
+  if (value === undefined || value === null) return false;
+  return value !== 'masonry' && value !== 'grid';
+}
+
 function layoutWarnings(value: unknown): Message[] {
-  if (value === undefined || value === null) return [];
-  if (value === 'masonry' || value === 'grid') return [];
+  if (!isUnknownLayout(value)) return [];
   return [
     warning(
       `gallery_default_layout "${valueText(value)}" is unknown, masonry is used.`,
@@ -224,6 +243,37 @@ export function siteConfigWarnings(raw: unknown): readonly Message[] {
     ...displayFieldWarnings(raw, 'lightbox_display_fields'),
     ...menuWarnings(raw),
     ...socialLinkWarnings(raw),
+  ];
+}
+
+/** `raw` is one entry of galleries.yaml as parsed. */
+export function galleryEntryWarnings(raw: unknown): readonly Message[] {
+  if (!isMapping(raw)) return [];
+  const known = Object.keys(GALLERY_FIELDS);
+  const where = `in gallery "${valueText(raw['slug'])}"`;
+  const layout = raw['layout'];
+  return [
+    ...Object.keys(raw)
+      .filter((name) => !known.includes(name))
+      .map((name) => {
+        const meant = closest(name, known);
+        return warning(
+          `unknown field "${name}" ${where} has no effect.`,
+          meant === undefined
+            ? `Known fields: ${known.join(', ')}.`
+            : `Did you mean "${meant}"?`,
+          GALLERIES_FILE,
+        );
+      }),
+    ...(isUnknownLayout(layout)
+      ? [
+          warning(
+            `layout "${valueText(layout)}" ${where} is unknown, the default layout is used.`,
+            'Write masonry or grid.',
+            GALLERIES_FILE,
+          ),
+        ]
+      : []),
   ];
 }
 

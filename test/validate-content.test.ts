@@ -12,6 +12,7 @@ import {
 } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import sharp from 'sharp';
+import { loadGalleryConfig } from '../src/config.js';
 import { validateContent } from '../src/validate-content.js';
 
 // npm run validate: the content checks, without image processing.
@@ -239,6 +240,40 @@ describe('validateContent', () => {
     expect(screen).toContain(
       '  ✗ navigation: Navigation error: page "faq" not found. Referenced in nav item "FAQ" (url: "page:faq"). Available pages: about',
     );
+  });
+
+  it('warns about gallery fields without effect (obscura-06x4)', async () => {
+    const dir = await site();
+    await writeFile(
+      resolve(dir, 'site/config/galleries.yaml'),
+      [
+        'galleries:',
+        '  - slug: test-gallery',
+        '    title: T',
+        '    description: D',
+        '    layout: gird',
+        '  - slug: post-assets',
+        '    title: P',
+        '    layout: grid',
+        '    listd: false',
+        '    order: 1',
+      ].join('\n'),
+    );
+    const { valid, lines } = await run(dir);
+    expect(valid).toBe(true);
+    const warnings = lines.flatMap((l) =>
+      l.text.startsWith('⚠') ? [l.text] : [],
+    );
+    expect(warnings.filter((t) => t.includes('galleries.yaml:'))).toEqual([
+      '⚠ site/config/galleries.yaml: layout "gird" in gallery "test-gallery" is unknown, the default layout is used.\n' +
+        '  Write masonry or grid.',
+      '⚠ site/config/galleries.yaml: unknown field "listd" in gallery "post-assets" has no effect.\n' +
+        '  Did you mean "listed"?',
+      '⚠ site/config/galleries.yaml: unknown field "order" in gallery "post-assets" has no effect.\n' +
+        '  Known fields: slug, title, description, listed, layout.',
+    ]);
+    const { galleries } = await loadGalleryConfig(dir);
+    expect(galleries.map((g) => g.layout)).toEqual([undefined, 'grid']);
   });
 
   it('warns about a gallery entry without a folder', async () => {
