@@ -1,7 +1,7 @@
 import { mkdir, rm } from 'node:fs/promises';
 import { resolve, basename } from 'node:path';
 import sharp from 'sharp';
-import type { ImageConfig, ImageVariant, Photo } from './types.js';
+import type { ImageConfig, ImageVariant } from './types.js';
 import { slugifyFilename } from './slugs.js';
 import type { Message } from './messages.js';
 
@@ -178,31 +178,4 @@ export async function processPhoto(
     .toFile(thumbPath);
 
   return { variants, thumbnailPath: thumbnailWebPath };
-}
-
-export async function processAllPhotos(
-  galleries: readonly Photo[][],
-  gallerySlugs: readonly string[],
-  distDir: string,
-  config: ImageConfig,
-): Promise<Map<string, ProcessPhotoResult>> {
-  const results = new Map<string, ProcessPhotoResult>();
-
-  for (let i = 0; i < galleries.length; i++) {
-    const photos = galleries[i];
-    const gallerySlug = gallerySlugs[i];
-    if (!photos || !gallerySlug) continue;
-
-    for (const photo of photos) {
-      const result = await processPhoto(
-        photo.sourcePath,
-        gallerySlug,
-        distDir,
-        config,
-      );
-      results.set(photo.slug, result);
-    }
-  }
-
-  return results;
 }

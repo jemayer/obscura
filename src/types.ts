@@ -306,8 +306,6 @@ export interface LocationPage {
 export interface CrossReferenceGraph {
   /** Map from photo slug to the slugs of posts that reference it */
   readonly photoToPostSlugs: ReadonlyMap<string, readonly string[]>;
-  /** Map from post slug to the slugs of photos it references */
-  readonly postToPhotoSlugs: ReadonlyMap<string, readonly string[]>;
 }
 
 // ---------------------------------------------------------------------------
