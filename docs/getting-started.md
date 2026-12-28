@@ -18,7 +18,9 @@ That gives you the Obscura engine, the built-in themes, and the example content.
 npm run init
 ```
 
-This creates `site/` with two sample galleries, an empty one for blog photos (`post-assets`), a few blog posts, and pages. Everything under `site/` is yours — edit freely.
+This creates `site/` with two sample galleries, an empty one for blog photos (`post-assets`), a few blog posts, and pages. Everything under `site/` is yours to edit, except for the example photos:
+
+> **Replace the example photos before you publish.** All pictures in the example content are © Jens Comiotto-Mayer, all rights reserved, and only there to show what's possible. Remove them or replace them with your own before your site goes online ([details](../examples/default-site/PHOTOS-LICENSE.md)).
 
 If you prefer to start from scratch, create `site/config/site.yaml` and `site/config/galleries.yaml` yourself: the build needs both files. The [Content Model Reference](./content-model.md#site-configuration) describes them.
 
