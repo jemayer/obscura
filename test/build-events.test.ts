@@ -143,6 +143,22 @@ describe('build events', () => {
     }
   });
 
+  it('emits a warning for a post file name that makes an awkward URL', async () => {
+    const path = resolve(siteDir, 'site', 'content', 'posts', 'Mein Post.md');
+    await writeFile(path, '---\ntitle: T\ndate: 2026-01-01\n---\n');
+    try {
+      const { events } = await collect();
+      const texts = events.flatMap((e) =>
+        e.type === 'message' ? [e.message.text] : [],
+      );
+      expect(texts).toContain(
+        '1 file name makes an awkward or broken web address:',
+      );
+    } finally {
+      await rm(path);
+    }
+  });
+
   it('does not write to the console', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => undefined);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);

@@ -20,6 +20,7 @@ import {
   loadHomepageContent,
   loadGalleryContent,
 } from './markdown.js';
+import { fileNameWarnings } from './content-file-names.js';
 import { buildCrossReferenceGraph } from './crossref.js';
 import { buildTagPages } from './tags.js';
 import { buildLocationPages } from './locations.js';
@@ -219,15 +220,26 @@ export async function build(
   const { pages, homepageContent, crossReferences } = await stage(
     emit,
     'pages',
-    async () => ({
-      pages: await loadAllPages(pagesDir, slugIndex, siteConfig.base_path),
-      homepageContent: await loadHomepageContent(
+    async () => {
+      const loaded = await loadAllPages(
         pagesDir,
         slugIndex,
         siteConfig.base_path,
-      ),
-      crossReferences: buildCrossReferenceGraph(posts),
-    }),
+      );
+      // -- 8b. File names that make awkward URLs (warn) --
+      for (const message of fileNameWarnings(posts, loaded)) {
+        emit({ type: 'message', message });
+      }
+      return {
+        pages: loaded,
+        homepageContent: await loadHomepageContent(
+          pagesDir,
+          slugIndex,
+          siteConfig.base_path,
+        ),
+        crossReferences: buildCrossReferenceGraph(posts),
+      };
+    },
   );
 
   const { imageResults, galleriesWithImages } = await stage(

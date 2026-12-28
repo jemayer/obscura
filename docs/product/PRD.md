@@ -156,6 +156,7 @@ The active theme is set in `site/config/site.yaml`.
 | A sidecar that can't be read, for example because of a YAML error | **Hard error** — build fails and names every such file |
 | A sidecar without a photo of the same name | **Warning** — build succeeds |
 | A gallery folder without an entry in `galleries.yaml`, or the other way round | **Warning** — build succeeds |
+| A post's or page's file name with spaces, umlauts or the like, which goes into the URL as it is | **Warning** — build succeeds and suggests a better name |
 | `listed` or `allow_config_edits` is neither `true` nor `false` | **Warning** — build succeeds; `listed` counts as `true`, `allow_config_edits` as `false` |
 | Missing or corrupt EXIF data | **Warning** — build succeeds. The build sums the affected photos up; `--with-warnings` and `npm run validate` list each file and what it lacks |
 
