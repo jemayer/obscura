@@ -1,5 +1,90 @@
 # Changelog
 
+## 0.6.0 — 2026-12-28
+
+Better guardrails: typos, broken files and dead menu links no longer pass silently, a failed build keeps your last good site, and `init` and `recover` never overwrite an existing one. Plus galleries you can hide in the sidecar editor, and error messages that name the file and say what to do.
+
+### Upgrading from 0.5.0
+
+- No new dependencies and no clean build needed: pull, `npm install`, then `npm run validate` and `npm run build`. Checked on a real site with 319 photos, in all three themes: apart from the build time and the version number, only the theme's `style.css` changed. Images are taken from the cache, and your content is not touched.
+- **A site that built until now can stop with an error**, if it contains a mistake that used to pass silently. `npm run validate` finds both of these:
+  - a sidecar that can't be read, for example because of a colon in a title without quotes
+  - a photo shortcode for a photo that doesn't exist, or whose name exists in several galleries, in a page, the homepage text or a gallery text. Until now, only posts were checked.
+- **`npm run validate` is stricter:** it now also fails on a menu link to a missing page, and on photo files that aren't images. The build already did.
+- New warnings may show up on the first build: see [Better guardrails](#better-guardrails).
+- `npm run recover` no longer accepts `--force`. Move `site/` away, or recover into another folder.
+- The page count is two lower than before, because `feed.xml` and `sitemap.xml` no longer count as pages.
+- Using a custom theme? See [For theme authors](#for-theme-authors).
+
+### Better guardrails
+
+**Problems no longer pass silently.** The build, `npm run dev` and `npm run validate` now warn about:
+
+- **Typos in `site.yaml` and `galleries.yaml`:** misspelled settings, unknown values, and menu entries or social links with something missing
+
+  ```
+  ⚠ site/config/site.yaml: unknown setting "recent_shot_count" has no effect.
+    Did you mean "recent_shots_count"?
+  ```
+
+- **A `hero_image`** that no photo has, or that fits several
+- **Menu entries** that lead to neither a section nor a page
+- **Sidecars without a photo**, usually left behind when a photo was renamed
+- **File names of posts and pages** that make awkward or broken addresses, such as `Mein Post.md`, with a better one suggested
+- **Pages named like a section**, such as `blog.md`, which replace its overview
+
+A sidecar that can't be read now stops the build. Until now it was treated as if it weren't there: the photo lost its title, tags and license, and a photo hidden with `listed: false` became visible.
+
+**Your site and files are safer.**
+
+- **A failed build keeps the last good site** in `dist/`, so deploying by mistake doesn't take your site offline. There are two exceptions: an error inside a theme's template, and, with `--clean`, a photo that can't be processed. See [`npm run build`](docs/cli.md#npm-run-build).
+- **`npm run init` stops** when `site/` already has something in it. Until now it checked only for `site.yaml`, and could overwrite your other files.
+- **`npm run recover` never overwrites** an existing site, and refuses options it doesn't know.
+- **New setting `allow_config_edits`:** `false` keeps Obscura's tools from changing anything in `site/config/`. See [Protecting Your Configuration](docs/configuration.md#protecting-your-configuration).
+
+### Sidecar editor
+
+- **Hide and show whole galleries:** press **h** in the list of galleries at the start. The editor changes only the gallery's `listed` line in `galleries.yaml`, and makes a backup before the first change. The step-by-step editor has *Hide or show a gallery…*. See [Unlisting galleries](docs/sidecar-editor.md#unlisting-galleries).
+- **A clearer list of galleries:** unlisted ones are dimmed and marked `⊘`, hidden photos are counted, and the columns line up, also in narrow windows.
+- **Warnings about your configuration** show below the editor when it starts.
+
+### Messages
+
+- **Errors name the file**, with a path from your project folder, and for YAML mistakes in `site.yaml`, `galleries.yaml`, sidecars, posts and pages also the line. A damaged or half-copied photo is named too:
+
+  ```
+  ✗ Build failed: Can't read photo site/content/photos/street/half.jpg.
+    Reason: VipsJpeg: premature end of JPEG image
+    The file may be damaged or only partly copied. Export or copy it again, or take it out of the folder.
+  ```
+
+- **Colours:** in a terminal, errors are bold and red, warnings bold and yellow, and the line that says a build or validation went well is green. Files, pipes and `NO_COLOR` get plain text.
+
+### Also new
+
+- **Photo shortcodes work in gallery texts**, the `index.md` of a gallery or of the gallery overview. Until now they appeared there as plain text.
+- **`mailto:` and `tel:` links** work in the menu.
+
+### Fixes
+
+- **`npm run dev`** rebuilds once more when files change during a rebuild. Until now it missed them.
+- **Recovery** keeps the description of a gallery that also has an `index.md`, always lists the settings it can't restore, and says what its page count means.
+- **`.gitignore`** also covers original photos with upper-case extensions (`IMG_1234.JPG`) on Linux.
+
+### Documentation
+
+[Configuration](docs/configuration.md) and [Updating](docs/updating.md) are pages of their own now. New: the [order of photos](docs/content-model.md#photo-order), [GPS data](docs/content-model.md#location-data-gps) and a [template reference](docs/theming.md#template-reference).
+
+### For theme authors
+
+- Gallery texts can now contain photo cards (`.photo-card`). If your theme is a copy of a built-in one, take over the new rules for them from its `style.css`: in Editorial and Kiezkicker for `.gallery-content` and `.gallery-index-content`, in Newspaper for `.np-prose`.
+- Recovery reads a gallery's description from `og:description` when the gallery has its own text. Keep that tag in `gallery.html`.
+- `gallery.layout` is now `grid`, `masonry` or not set. An unknown value from `galleries.yaml` no longer reaches the template.
+
+### Known issue: `npm audit`
+
+Unchanged since 0.4.0: `npm audit` reports 5 high-severity findings in `domutils`, a dependency of `cheerio`, used only by `npm run recover`. Building your site is not affected. The fixed `domutils` doesn't work with the latest `cheerio` (1.2.0), so Obscura will update when `cheerio` does.
+
 ## 0.5.0 — 2026-12-28
 
 Hide single photos, by hand or with the sidecar editor, and give unlisted galleries a page of their own. Plus warnings when photo folders and `galleries.yaml` don't match, build output that follows one style throughout, and fixes for recovery, tablets and `npm run dev`.
@@ -10,7 +95,7 @@ Hide single photos, by hand or with the sidecar editor, and give unlisted galler
 - **An unlisted gallery (`listed: false` in `galleries.yaml`) now gets its own page** at `/photography/<slug>/`. It isn't on the gallery overview or in the sitemap, and nothing links to it, but like the photo pages it is public. As in 0.4.2, its photos are on tag and location pages and in the sitemap, but not among the homepage's recent shots.
 - **Only `listed: false` unlists or hides.** Any other value (`"false"` in quotes, `no`, `0`, an empty `listed:`) now makes the build and `npm run validate` warn, and the gallery or photo stays listed. Until now, `listed: 0` in `galleries.yaml` unlisted a gallery without a warning.
 - New warnings may show up on the first build: photo folders without an entry in `galleries.yaml`, entries without a folder, and names that differ only in case.
-- Using a custom theme? See [For theme authors](#for-theme-authors).
+- Using a custom theme? See "For theme authors" below.
 
 ### Hidden photos
 
