@@ -10,8 +10,10 @@ import { validateAllGalleryFormats } from './image-validation.js';
 import { loadGalleries } from './gallery.js';
 import { loadAllBlogPosts, loadAllPages } from './markdown.js';
 import { exifListMessage } from './exif.js';
+import { UnreadableSidecarsError } from './metadata.js';
 import { MessageLayout, type Message } from './messages.js';
 import { printLines, type TextOutput } from './reporters/plain.js';
+import type { SlugIndex } from './slugs.js';
 import { loadTheme } from './theme.js';
 
 /**
@@ -99,14 +101,16 @@ export async function validateContent(
   );
 
   // -- 4. Galleries (EXIF + sidecars + slug uniqueness) --
+  let slugIndex: SlugIndex | undefined;
   try {
     const {
-      slugIndex,
+      slugIndex: index,
       warnings: galleryWarnings,
       listedWarnings,
     } = await loadGalleries(photosDir, galleryConfig.galleries);
+    slugIndex = index;
     out.log(
-      `  ✓ galleries (${String(gallerySlugs.length)} configured, ${String(slugIndex.size)} photos indexed)`,
+      `  ✓ galleries (${String(gallerySlugs.length)} configured, ${String(index.size)} photos indexed)`,
     );
     const exif = exifListMessage(galleryWarnings, projectDir);
     if (exif) warnings.push(exif);
@@ -116,20 +120,24 @@ export async function validateContent(
     }
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : 'unknown error';
-    out.error(`  ✗ galleries: ${msg}`);
+    const details =
+      error instanceof UnreadableSidecarsError ? error.details : [];
+    out.error(
+      [`  ✗ galleries: ${msg}`, ...details.map((d) => `    ${d}`)].join('\n'),
+    );
     hasErrors = true;
   }
 
   // -- 5. Blog posts (shortcode resolution) --
   const postsDir = resolve(projectDir, 'site', 'content', 'posts');
   try {
-    // We need slugIndex for shortcode validation — re-load if galleries succeeded
-    const { slugIndex } = await loadGalleries(
-      photosDir,
-      galleryConfig.galleries,
-    );
-    const posts = await loadAllBlogPosts(postsDir, slugIndex, '');
-    out.log(`  ✓ blog posts (${String(posts.length)})`);
+    if (slugIndex) {
+      const posts = await loadAllBlogPosts(postsDir, slugIndex, '');
+      out.log(`  ✓ blog posts (${String(posts.length)})`);
+    } else {
+      // Shortcodes can only be checked against the loaded galleries
+      out.error('  ✗ blog posts: not checked, fix the galleries first');
+    }
   } catch (error: unknown) {
     const msg = error instanceof Error ? error.message : 'unknown error';
     out.error(`  ✗ blog posts: ${msg}`);

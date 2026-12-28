@@ -2,6 +2,7 @@ import type { BuildReporter } from '../build-events.js';
 import type { BuildResult } from '../build.js';
 import { prunedImagesMessage } from '../image-prune.js';
 import { exifListMessage, exifSummaryMessage } from '../exif.js';
+import { UnreadableSidecarsError } from '../metadata.js';
 import {
   MessageLayout,
   type LayoutLine,
@@ -70,6 +71,13 @@ export function printLines(
 export function failureMessage(error: unknown, text = 'Build failed'): Message {
   if (!(error instanceof Error)) {
     return { kind: 'error', text: `${text} with an unknown error` };
+  }
+  if (error instanceof UnreadableSidecarsError) {
+    return {
+      kind: 'error',
+      text: `${text}: ${error.message}`,
+      details: error.details,
+    };
   }
   // A cause may carry only a code (fetch: ECONNREFUSED), or nothing at all
   const cause =

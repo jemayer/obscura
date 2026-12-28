@@ -4,6 +4,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import sharp from 'sharp';
 import { loadGalleries } from '../src/gallery.js';
+import { UnreadableSidecarsError } from '../src/metadata.js';
 import type { GalleryEntry } from '../src/types.js';
 
 let photosDir: string;
@@ -99,6 +100,67 @@ describe('hidden photos', () => {
       resolve(photosDir, 'mixed', 'c.yaml'),
       resolve(photosDir, 'mixed', 'd.yaml'),
     ]);
+  });
+});
+
+// A broken sidecar used to count as a missing one (obscura-fqlw)
+describe('unreadable sidecars', () => {
+  const load = (slug: string): ReturnType<typeof loadGalleries> =>
+    loadGalleries(photosDir, [{ slug, title: slug, listed: true }]);
+
+  async function detailsOf(slug: string): Promise<readonly string[]> {
+    const error: unknown = await load(slug).catch((e: unknown) => e);
+    if (!(error instanceof UnreadableSidecarsError)) {
+      throw new Error('expected an UnreadableSidecarsError');
+    }
+    return error.details;
+  }
+
+  it('names every broken sidecar with line and reason, in one error', async () => {
+    await addPhoto('broken', 'a.jpg', 'title: Berlin: Mitte\nlisted: false\n');
+    await addPhoto('broken', 'b.jpg', 'title: Fine\n');
+    await addPhoto('broken', 'c.jpg', 'title: C\ntitle: D\n');
+    expect(await detailsOf('broken')).toEqual([
+      'site/content/photos/broken/a.yaml, line 1: Nested mappings are not allowed in compact mappings',
+      'site/content/photos/broken/c.yaml, line 2: Map keys must be unique',
+    ]);
+    await expect(load('broken')).rejects.toThrow("2 sidecars can't be read.");
+  });
+
+  it('reports a YAML error that has no line', async () => {
+    await addPhoto('alias', 'a.jpg', 'title: *x\n');
+    expect(await detailsOf('alias')).toEqual([
+      'site/content/photos/alias/a.yaml: Unresolved alias (the anchor must be set before the alias): x',
+    ]);
+    await expect(load('alias')).rejects.toThrow("1 sidecar can't be read.");
+  });
+
+  it('reports a sidecar that holds no fields', async () => {
+    await addPhoto('shapeless', 'list.jpg', '- title\n');
+    await addPhoto('shapeless', 'text.jpg', 'Just a caption\n');
+    expect(await detailsOf('shapeless')).toEqual([
+      'site/content/photos/shapeless/list.yaml: No fields found, expected lines like "title: …"',
+      'site/content/photos/shapeless/text.yaml: No fields found, expected lines like "title: …"',
+    ]);
+  });
+
+  it('reports a sidecar that cannot be opened', async () => {
+    await addPhoto('folder', 'a.jpg');
+    // A folder instead of a file: fails for every user, unlike chmod 000
+    await mkdir(resolve(photosDir, 'folder', 'a.yaml'));
+    const details = await detailsOf('folder');
+    expect(details).toHaveLength(1);
+    expect(details[0]).toMatch(
+      /^site\/content\/photos\/folder\/a\.yaml: EISDIR/u,
+    );
+  });
+
+  it('accepts a missing, an empty and a comment-only sidecar', async () => {
+    await addPhoto('silent', 'missing.jpg');
+    await addPhoto('silent', 'empty.jpg', '');
+    await addPhoto('silent', 'comment.jpg', '# later\n');
+    const { galleries } = await load('silent');
+    expect(galleries[0]?.photos).toHaveLength(3);
   });
 });
 
