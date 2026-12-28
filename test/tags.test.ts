@@ -60,6 +60,14 @@ describe('buildTagPages', () => {
     expect(pages[0]!.photos).toHaveLength(3);
   });
 
+  it('lists a photo once when it has the same tag in two spellings', () => {
+    const pages = buildTagPages([
+      makeGallery('g', [makePhoto('g/a', ['Berlin', 'berlin'])]),
+    ]);
+    expect(pages.map((p) => p.slug)).toEqual(['berlin']);
+    expect(pages[0]!.photos).toHaveLength(1);
+  });
+
   it('collects photos across galleries and remembers each photo’s gallery', () => {
     const street = makeGallery('street', [makePhoto('street/a', ['bw'])]);
     const travel = makeGallery('travel', [makePhoto('travel/b', ['bw'])]);
