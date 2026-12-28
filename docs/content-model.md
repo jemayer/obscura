@@ -62,6 +62,22 @@ site/content/photos/street/
 
 This is useful for longer introductions, photographer's notes, or contextual information that doesn't fit in the plain-text `description` field.
 
+### Photo Order
+
+Photos are shown newest first: in galleries, on tag and location pages, and in the homepage's recent shots. The first photo of a gallery is also its cover on the gallery overview.
+
+- The `date` in the sidecar counts; if it is empty, the EXIF date does. Photos without either come last.
+- Generated sidecars hold only the day, so photos from the same day are in file name order. To order them yourself, add a time: `date: 2024-06-15 18:30`.
+- There is no setting for another order. To move a photo, change its `date`; the new date is also the one shown on the site.
+
+Galleries appear in the order of `galleries.yaml`.
+
+### Location Data (GPS)
+
+If the camera or phone saved GPS coordinates, the build copies them into the generated sidecar (`gps_lat`, `gps_lon`). They never reach the site: no built-in theme shows them, and the generated images carry no EXIF data at all.
+
+The sidecars themselves are plain text, though. If you commit `site/` to a public repository, anyone can read where each photo was taken, your home included. To prevent that, delete the values or both lines from the sidecar before you commit; the build doesn't add them back.
+
 ### Supported Image Formats
 
 JPEG (`.jpg`, `.jpeg`), PNG (`.png`), TIFF (`.tif`, `.tiff`), WebP (`.webp`).
@@ -398,8 +414,22 @@ summary: A short description for the blog index
 |----------|----------|----------|---------------------------------------|
 | `title`   | string   | yes      | Post title                            |
 | `date`    | date     | yes      | Publication date, `YYYY-MM-DD` — shown as written in any timezone |
-| `tags`    | string[] | no       | Tags                                  |
+| `tags`    | string[] | no       | Tags, shown with the post. See [below](#tags-and-drafts) |
 | `summary` | string   | no       | Shown on blog index and RSS feed      |
+
+### Tags and Drafts
+
+**Tags:** only photo tags get a page under `/tags/`, and it shows photos, not posts. A post's tag links there if a photo has the same tag; otherwise it is plain text.
+
+**No drafts, no scheduling:** every `.md` file in `site/content/posts/` is published with the next build, even with a date in the future; the date only sorts the posts. Keep unfinished posts in a subfolder such as `site/content/posts/drafts/`, which the build doesn't read.
+
+### Markdown
+
+Posts, pages, the homepage text and a gallery's `index.md` are written in standard Markdown ([CommonMark](https://commonmark.org/help/)): headings, bold and italic, links, images, lists, quotes, code and horizontal lines.
+
+- **Not supported:** the extensions known from GitHub, such as tables, `~~strikethrough~~`, footnotes, task lists and bare web addresses as links. Write `<https://example.com>` or `[text](https://example.com)` for a link.
+- **HTML works** and is passed through unchanged, so a table can be written as `<table>`.
+- **Pictures:** only photos in galleries are published; the build doesn't copy other image files from `site/`. Put a picture for a post into a gallery, for example the unlisted `post-assets`, and use the [photo shortcode](#photo-shortcode).
 
 ### Photo Shortcode
 
@@ -462,7 +492,7 @@ title: About
 |--------|--------|----------|-------------|
 | `title` | string | yes      | Page title  |
 
-The rest of the file is Markdown content rendered within the site layout.
+The rest of the file is [Markdown](#markdown), rendered within the site layout.
 
 ### Homepage Text
 

@@ -22,13 +22,16 @@ dist-build/
 # via CI (GitHub Pages, Netlify, etc.) or manage your project as
 # a fork/subtree. If you only build locally, you don't need to
 # put site/ in git at all.
+#
+# Upper and lower case are both listed: cameras write IMG_1234.JPG,
+# and git on Linux tells the two apart.
 # ============================================================
-site/content/photos/**/*.jpg
-site/content/photos/**/*.jpeg
-site/content/photos/**/*.png
-site/content/photos/**/*.tiff
-site/content/photos/**/*.tif
-site/content/photos/**/*.webp
+site/content/photos/**/*.[jJ][pP][gG]
+site/content/photos/**/*.[jJ][pP][eE][gG]
+site/content/photos/**/*.[pP][nN][gG]
+site/content/photos/**/*.[tT][iI][fF][fF]
+site/content/photos/**/*.[tT][iI][fF]
+site/content/photos/**/*.[wW][eE][bB][pP]
 
 # ============================================================
 # OS and editor noise

@@ -5,7 +5,7 @@ status: in-progress
 type: task
 priority: normal
 created_at: 2026-12-28T15:33:43Z
-updated_at: 2026-12-28T16:24:22Z
+updated_at: 2026-12-28T16:40:41Z
 ---
 
 Analysis first, no doc changes. Findings go into this ticket; the maintainer then picks what to do, split into a few PRs (factual errors first).
@@ -46,15 +46,15 @@ How: read the docs in scope next to the code, followed the Quick Start in a scra
 
 - [x] **B1 (1)** Homepage text: `site/content/pages/index.md` is a feature of every theme, but the content model doesn't mention it.
 - [x] **B2 (1)** Portrait photos that rely on the EXIF orientation tag (straight from a phone or camera) come out sideways (obscura-211s). Needs a fix, or a known-limitations note until then.
-- [ ] **B3 (2)** Photo order: galleries sort newest first by date. The only mention is an aside in the sidecar editor guide.
-- [ ] **B4 (2)** Which Markdown works: no tables, strikethrough, footnotes or bare links; raw HTML works.
-- [ ] **B5 (2)** Privacy: GPS coordinates go into the sidecars but never onto the site. Sidecars can be committed, and a GitHub fork of a public repo is public. "Fork Instead of Clone" should say so.
-- [ ] **B6 (2)** Post tags get no tag page of their own, only photo tags do. Posts have no drafts: a future date is published at once.
-- [ ] **B7 (2)** `docs/theming.md`: missing filters `slugifylocation` (used in its own example), `licenselabel`, `licenseurl`; missing global `nav_items`, which every theme needs; per-page variables only as "refer to the editorial theme". Issue #82 shows users look for exactly this.
-- [ ] **B8 (2)** `docs/cli.md`: `init`, `migrate`, `format:check`, `test:watch` missing.
-- [ ] **B9 (2)** Common Errors: missing config or `galleries.yaml`, YAML colon error, `page:` not found in the navigation, missing packages, port in use.
+- [x] **B3 (2)** Photo order: galleries sort newest first by date. The only mention is an aside in the sidecar editor guide.
+- [x] **B4 (2)** Which Markdown works: no tables, strikethrough, footnotes or bare links; raw HTML works.
+- [x] **B5 (2)** Privacy: GPS coordinates go into the sidecars but never onto the site. Sidecars can be committed, and a GitHub fork of a public repo is public. "Fork Instead of Clone" should say so.
+- [x] **B6 (2)** Post tags get no tag page of their own, only photo tags do. Posts have no drafts: a future date is published at once.
+- [x] **B7 (2)** `docs/theming.md`: missing filters `slugifylocation` (used in its own example), `licenselabel`, `licenseurl`; missing global `nav_items`, which every theme needs; per-page variables only as "refer to the editorial theme". Issue #82 shows users look for exactly this.
+- [x] **B8 (2)** `docs/cli.md`: `init`, `migrate`, `format:check`, `test:watch` missing.
+- [x] **B9 (2)** Common Errors: missing config or `galleries.yaml`, YAML colon error, `page:` not found in the navigation, missing packages, port in use.
 - [x] **B10 (2)** Supported systems (macOS, Linux, Windows): nowhere stated. Only the maintainer can say what was tried; CI runs Linux only.
-- [ ] **B11 (3)** `.gitignore` only covers lower-case extensions: on Linux, `IMG.JPG` is not ignored.
+- [x] **B11 (3)** `.gitignore` only covers lower-case extensions: on Linux, `IMG.JPG` is not ignored.
 
 ADRs: no decision seems to be missing. ADR-011 is contradicted by the code (A3).
 
@@ -161,4 +161,14 @@ H1-H5, G1, G2 (homepage screenshot removed), C5, J1. Open from this part: J2 (we
 
 **Checked again (2026-12-28):** every technical detail removed from the README was searched for in the other docs. Two were lost (link to sharp, "no JavaScript frameworks") and are back in the README's "Under the hood". Only in the README and PRD, so mind this when shortening the PRD (C4): sharp and PhotoSwipe as the tools used, keyboard and swipe navigation.
 
-**GitHub page (J2), 2026-12-28:** website and topics are set. Open: social preview image (upload by hand), issue templates.
+**GitHub page (J2), 2026-12-28:** website and topics are set. The social preview image is uploaded and checked. Open: issue templates.
+
+## Done: missing docs (2026-12-28)
+
+B3-B9 and B11. Checked in a scratch copy of the example site: photo order, Markdown extensions, a post dated 2099, the `drafts/` subfolder, EXIF data in the generated images, and every new entry in Common Errors.
+
+**Where it is:** photo order, GPS, tags and drafts, Markdown: `docs/content-model.md`. Public forks: `docs/getting-started.md`. Navigation, variables per template, object fields, filters: `docs/theming.md`. Commands and errors: `docs/cli.md`. `.gitignore` now matches both cases (addendum in ADR-011).
+
+**Moved in `docs/theming.md`:** `galleries` on the homepage and `post_photos` went from "Template Variables" to "Page-Specific Variables".
+
+**Noticed (obscura-99jx):** a missing `galleries.yaml` ends in a raw ENOENT message, and a YAML error doesn't name its file. Common Errors explains both; better messages would make those entries shorter.

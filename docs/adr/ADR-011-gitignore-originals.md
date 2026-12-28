@@ -39,3 +39,9 @@ Everything else under `site/` — sidecar YAML files, Markdown content, config f
 The consequence above, "the build will warn about missing images referenced by
 sidecars", was never implemented: a sidecar without its photo is skipped
 silently. The warning is still wanted and tracked as `obscura-iuef`.
+
+## Addendum (2026-12-28): Extensions in upper case
+
+The patterns above only matched lower-case extensions, so on Linux a camera's
+`IMG_1234.JPG` was not ignored. `.gitignore` now matches both cases
+(`*.[jJ][pP][gG]` and so on).
