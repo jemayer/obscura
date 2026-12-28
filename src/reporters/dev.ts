@@ -1,5 +1,6 @@
 import type { BuildEventSink } from '../build-events.js';
 import type { BuildResult } from '../build.js';
+import { terminalOutput } from '../terminal/output.js';
 import { prunedImagesMessage } from '../image-prune.js';
 import { MessageLayout, projectPaths, type Message } from '../messages.js';
 import {
@@ -27,7 +28,7 @@ export interface DevReporter {
 }
 
 export function createDevReporter(
-  out: TextOutput = console,
+  out: TextOutput = terminalOutput,
   options: WarningOptions = {},
 ): DevReporter {
   // One layout for the whole session, so rebuilds never stack empty lines.

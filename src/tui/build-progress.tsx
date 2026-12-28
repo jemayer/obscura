@@ -8,6 +8,7 @@ import {
   resultMessages,
   summaryLine,
 } from '../reporters/plain.js';
+import { terminalOutput } from '../terminal/output.js';
 import { MessageLayout, type LayoutLine } from '../messages.js';
 
 export interface BuildProgressProps {
@@ -22,7 +23,7 @@ export interface BuildProgressProps {
 interface LogLine {
   readonly key: string;
   readonly text: string;
-  readonly tone: 'info' | 'warn' | 'done' | 'stage';
+  readonly tone: 'info' | 'warn' | 'error' | 'done' | 'stage';
 }
 
 /** Stages that started but haven't ended yet. */
@@ -55,7 +56,11 @@ function logLines(
   const place = (laidOut: readonly LayoutLine[]): void => {
     for (const line of laidOut) {
       const tone =
-        line.kind === 'warning' || line.kind === 'error' ? 'warn' : 'info';
+        line.kind === 'warning'
+          ? 'warn'
+          : line.kind === 'error'
+            ? 'error'
+            : 'info';
       add(line.text === '' ? ' ' : line.text, tone);
     }
   };
@@ -119,6 +124,7 @@ export function BuildProgress({
             <Text
               key={line.key}
               {...(line.tone === 'warn' ? { color: 'yellow' } : {})}
+              {...(line.tone === 'error' ? { color: 'red', bold: true } : {})}
               {...(line.tone === 'done' ? { color: 'green' } : {})}
             >
               {line.text}
@@ -195,7 +201,7 @@ export function createLiveReporter(
     },
     fail: async (error) => {
       await close();
-      await createPlainReporter(console, { projectDir }).fail(error);
+      await createPlainReporter(terminalOutput, { projectDir }).fail(error);
     },
   };
 }

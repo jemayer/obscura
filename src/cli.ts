@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { build } from './build.js';
 import { createPlainReporter } from './reporters/plain.js';
 import { showsLiveProgress } from './terminal/capabilities.js';
+import { terminalOutput } from './terminal/output.js';
 import { createLiveReporter } from './tui/build-progress.js';
 
 async function main(): Promise<void> {
@@ -15,7 +16,7 @@ async function main(): Promise<void> {
     env: process.env,
   })
     ? createLiveReporter(projectDir, { withWarnings })
-    : createPlainReporter(console, { withWarnings, projectDir });
+    : createPlainReporter(terminalOutput, { withWarnings, projectDir });
 
   reporter.start(clean);
   try {

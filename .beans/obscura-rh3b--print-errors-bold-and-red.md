@@ -1,0 +1,20 @@
+---
+# obscura-rh3b
+title: Print errors bold and red
+status: completed
+type: bug
+priority: normal
+created_at: 2026-12-28T22:22:31Z
+updated_at: 2026-12-28T22:24:27Z
+---
+
+In the live view of a build, warnings are yellow, but a failed build prints its error without any formatting. The same goes for the errors of dev, validate, init, migrate, recover and sidecar.
+
+## Todo
+- [x] Errors bold and red in every command, from one place
+- [x] No colour codes in files, pipes and CI logs, or with NO_COLOR
+- [x] Tests and docs
+
+## Summary of Changes
+
+All commands print through `terminalOutput` (`src/terminal/output.ts`), which makes errors bold and red with Node's `styleText`. `scripts/check-deps.js` does the same on its own, because it runs before anything is compiled. Error messages while saving in the plain sidecar flow go through its own log and are unchanged.

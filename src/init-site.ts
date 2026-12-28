@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { MessageLayout } from './messages.js';
 import { printLines, type TextOutput } from './reporters/plain.js';
 import { siteIsEmpty } from './site-folder.js';
+import { terminalOutput } from './terminal/output.js';
 
 /**
  * Copies the example site into site/. Returns whether it did: false when
@@ -11,7 +12,7 @@ import { siteIsEmpty } from './site-folder.js';
  */
 export async function initSite(
   projectDir: string,
-  out: TextOutput = console,
+  out: TextOutput = terminalOutput,
 ): Promise<boolean> {
   const exampleDir = resolve(projectDir, 'examples', 'default-site', 'site');
   const siteTarget = resolve(projectDir, 'site');

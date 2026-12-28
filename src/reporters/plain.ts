@@ -1,5 +1,6 @@
 import type { BuildReporter } from '../build-events.js';
 import type { BuildResult } from '../build.js';
+import { terminalOutput } from '../terminal/output.js';
 import { prunedImagesMessage } from '../image-prune.js';
 import { exifListMessage, exifSummaryMessage } from '../exif.js';
 import {
@@ -109,7 +110,7 @@ export function failureMessage(
  * line. Used when stdout is not a terminal (CI, pipes) and by `sidecar`.
  */
 export function createPlainReporter(
-  out: TextOutput = console,
+  out: TextOutput = terminalOutput,
   options: WarningOptions = {},
 ): BuildReporter {
   const layout = new MessageLayout();

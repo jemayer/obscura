@@ -5,6 +5,7 @@
 // before anything is compiled or installed.
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { styleText } from 'node:util';
 
 const SHOWN = 5;
 
@@ -14,8 +15,13 @@ const names = [
   ...Object.keys(pkg.devDependencies ?? {}),
 ];
 
+/** Bold and red in a terminal, like src/terminal/output.ts. */
+function printError(text) {
+  console.error(styleText(['bold', 'red'], text, { stream: process.stderr }));
+}
+
 if (!existsSync('node_modules')) {
-  console.error('✗ Dependencies are not installed — run `npm install` first.');
+  printError('✗ Dependencies are not installed — run `npm install` first.');
   process.exit(1);
 }
 
@@ -27,7 +33,7 @@ if (missing.length > 0) {
   const shown = missing.slice(0, SHOWN).join(', ');
   const rest = missing.length - SHOWN;
   const list = rest > 0 ? `${shown} and ${String(rest)} more` : shown;
-  console.error(
+  printError(
     `✗ Some dependencies are missing (${list}) — run \`npm install\` first.`,
   );
   process.exit(1);

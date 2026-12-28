@@ -23,6 +23,7 @@ import {
   showsLiveProgress,
   type TerminalInfo,
 } from './terminal/capabilities.js';
+import { terminalOutput } from './terminal/output.js';
 import { createLiveReporter } from './tui/build-progress.js';
 import { runSidecarApp } from './tui/sidecar-app.js';
 
@@ -31,7 +32,9 @@ async function main(): Promise<void> {
   try {
     options = parseSidecarArgs(process.argv.slice(2));
   } catch (error: unknown) {
-    console.error(error instanceof Error ? error.message : String(error));
+    terminalOutput.error(
+      error instanceof Error ? error.message : String(error),
+    );
     process.exitCode = 1;
     return;
   }
@@ -45,7 +48,7 @@ async function main(): Promise<void> {
   };
   const mode = detectUiMode(terminal, options.plain);
   if (mode === 'none') {
-    console.error(
+    terminalOutput.error(
       'npm run sidecar needs an interactive terminal (stdin and stdout must not be redirected).',
     );
     process.exitCode = 1;
@@ -60,7 +63,7 @@ async function main(): Promise<void> {
     ({ config: galleryConfig, warnings: galleryWarnings } =
       await loadGalleryConfigWithWarnings(projectDir));
   } catch (error: unknown) {
-    console.error(
+    terminalOutput.error(
       renderMessage(failureMessage(error, 'Could not load the site config')),
     );
     process.exitCode = 1;
@@ -76,7 +79,7 @@ async function main(): Promise<void> {
     hasGalleryList: !isDefaultGalleryConfig(galleryConfig),
   });
   if (galleries.length === 0) {
-    console.error('✗ No galleries found in site/config/galleries.yaml.');
+    terminalOutput.error('✗ No galleries found in site/config/galleries.yaml.');
     process.exitCode = 1;
     return;
   }
@@ -84,7 +87,7 @@ async function main(): Promise<void> {
     (slug) => !galleries.some((g) => g.slug === slug),
   );
   if (unknown.length > 0) {
-    console.error(
+    terminalOutput.error(
       `✗ No gallery ${unknown.map((s) => `"${s}"`).join(', ')} in galleries.yaml. Known: ${galleries.map((g) => g.slug).join(', ')}.`,
     );
     process.exitCode = 1;
