@@ -81,7 +81,7 @@ function parseBlogFrontmatter(
   raw: string,
   filePath: string,
 ): BlogPostFrontmatter {
-  const parsed: unknown = parseFrontmatter(raw, 'posts', filePath);
+  const parsed = parseFrontmatter(raw, 'posts', filePath);
   if (!isRawFrontmatter(parsed) || !parsed.title || !parsed.date) {
     throw new Error(
       `Invalid frontmatter in ${filePath}: title and date are required`,
@@ -115,7 +115,7 @@ function isRawPageFrontmatter(value: unknown): value is RawPageFrontmatter {
 }
 
 function parsePageFrontmatter(raw: string, filePath: string): PageFrontmatter {
-  const parsed: unknown = parseFrontmatter(raw, 'pages', filePath);
+  const parsed = parseFrontmatter(raw, 'pages', filePath);
   if (!isRawPageFrontmatter(parsed) || !parsed.title) {
     throw new Error(`Invalid frontmatter in ${filePath}: title is required`);
   }

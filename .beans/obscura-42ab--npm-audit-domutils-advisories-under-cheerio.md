@@ -5,7 +5,7 @@ status: todo
 type: bug
 priority: high
 created_at: 2026-12-23T09:18:50Z
-updated_at: 2026-12-23T12:16:24Z
+updated_at: 2026-12-28T22:42:15Z
 ---
 
 ## Problem
@@ -34,3 +34,7 @@ No fix possible with overrides today; tried on a scratch branch off main, revert
 Fix once released: a new cheerio-select (css-select 7, domutils 4), then cheerio. Until then the risk is limited to npm run recover parsing outside HTML (CPU use on deeply nested documents); release notes should say so.
 
 Check: `npm view cheerio-select version` (> 2.1.0) and `npm view cheerio version` (> 1.2.0).
+
+## Checked again (2026-12-28, for 0.6.0)
+
+Unchanged: the latest cheerio is still 1.2.0 and cheerio-select 2.1.0, and every domutils up to 4.0.2 is affected, so there is no fixed 3.x. Goes into the 0.6.0 notes under "Known issue".

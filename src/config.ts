@@ -469,26 +469,24 @@ export async function loadGalleryConfigWithWarnings(
   }
 
   const warnings: Message[] = [];
-  const galleries: GalleryEntry[] = raw.galleries.map(
-    (g: RawGalleryEntry): GalleryEntry => {
-      const listed = parseListed(g.listed);
-      if (listed === 'invalid') {
-        warnings.push(galleryListedValueWarning(g.slug, g.listed));
-      }
-      warnings.push(...galleryEntryWarnings(g));
-      const entry: GalleryEntry = {
-        slug: g.slug,
-        title: g.title,
-        listed: listed !== false,
-        layout:
-          g.layout === 'grid' || g.layout === 'masonry' ? g.layout : undefined,
-      };
-      if (g.description !== undefined) {
-        return { ...entry, description: g.description };
-      }
-      return entry;
-    },
-  );
+  const galleries: GalleryEntry[] = raw.galleries.map((g): GalleryEntry => {
+    const listed = parseListed(g.listed);
+    if (listed === 'invalid') {
+      warnings.push(galleryListedValueWarning(g.slug, g.listed));
+    }
+    warnings.push(...galleryEntryWarnings(g));
+    const entry: GalleryEntry = {
+      slug: g.slug,
+      title: g.title,
+      listed: listed !== false,
+      layout:
+        g.layout === 'grid' || g.layout === 'masonry' ? g.layout : undefined,
+    };
+    if (g.description !== undefined) {
+      return { ...entry, description: g.description };
+    }
+    return entry;
+  });
 
   return { config: { galleries }, warnings };
 }
