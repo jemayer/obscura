@@ -94,7 +94,9 @@ describe('a failed build keeps the last good site', () => {
       at('site/content/photos/test-gallery/broken.jpg'),
       'not a photo',
     );
-    await expect(build(workDir)).rejects.toThrow();
+    await expect(build(workDir)).rejects.toThrow(
+      /Can't read photo .*test-gallery\/broken\.jpg/,
+    );
     expect(missingFiles()).toEqual([]);
   });
 });

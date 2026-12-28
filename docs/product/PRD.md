@@ -155,7 +155,7 @@ The active theme is set in `site/config/site.yaml`.
 | Unsupported image file format in a gallery directory | **Hard error** — build fails with a message to export to a supported format |
 | A sidecar that can't be read, for example because of a YAML error | **Hard error** — build fails and names every such file |
 | Two photos in a gallery whose file names give the same slug (`a.jpg` and `A.png`) | **Hard error** — build fails and names both |
-| A photo that can't be processed, for example because the file is damaged | **Hard error** — build fails |
+| A photo that can't be processed, for example because the file is damaged | **Hard error** — build fails and names the photo |
 | A post without `title` or a valid `date`, a page without `title`, or a YAML error in either | **Hard error** — build fails and names the file |
 | A `page:` link in `navigation` to a page that doesn't exist | **Hard error** — build fails and lists the pages there are |
 | `site.yaml` or `galleries.yaml` is missing or has a YAML error | **Hard error** — build fails |
