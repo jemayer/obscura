@@ -5,7 +5,7 @@ status: todo
 type: bug
 priority: normal
 created_at: 2026-09-26T16:00:18Z
-updated_at: 2026-09-26T16:00:18Z
+updated_at: 2026-12-28T15:54:46Z
 ---
 
 ADR-011 states:
@@ -62,3 +62,5 @@ structure.
 - [ ] Re-read ADR-011's consequences against the implemented behaviour and correct the ADR if the wording still overstates what the build does
 - [ ] Mention the warning in `docs/content-model.md` where sidecars are described
 - [ ] Commit
+
+**Docs:** when this is fixed, update "A Note on Photos and Git" in `docs/getting-started.md` and the addendum in ADR-011.

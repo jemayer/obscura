@@ -33,3 +33,9 @@ Everything else under `site/` — sidecar YAML files, Markdown content, config f
 - Users must manage original images outside of git (local backup, cloud storage, NAS, etc.)
 - A fresh clone requires the user to provide their images before building — the build will warn about missing images referenced by sidecars
 - This is the standard approach for content-heavy static sites and aligns with how tools like Hugo and Gatsby handle large assets
+
+## Addendum (2026-12-28): No warning about missing images yet
+
+The consequence above, "the build will warn about missing images referenced by
+sidecars", was never implemented: a sidecar without its photo is skipped
+silently. The warning is still wanted and tracked as `obscura-iuef`.

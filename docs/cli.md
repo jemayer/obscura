@@ -22,8 +22,8 @@ In a terminal, the build shows its progress live: each step with its duration, a
 Output goes to `dist/`. The image cache manifest is stored in `.cache/image-cache.json` and persists across builds. Previously processed images in `dist/assets/images/` are preserved, so only new or modified photos are re-processed. Images that no current photo produces are deleted, so `dist/` only ever contains what the site uses:
 
 ```
-Image cache: 27/28 photos skipped (unchanged)
-Removed 5 image files no longer used by any photo:
+→ Image cache: 27/28 photos skipped (unchanged)
+→ Removed 5 image files no longer used by any photo:
   - assets/images/sample/sample-06-{400w,800w,1200w,2048w,thumb}.webp
 ```
 
@@ -34,7 +34,7 @@ Removed 5 image files no longer used by any photo:
 ```
 Obscura — building site…
 
-Image cache: 28/28 photos skipped (unchanged)
+→ Image cache: 28/28 photos skipped (unchanged)
 
 ✓ Built 42 pages, 28 photos in 210ms
 ```
@@ -44,7 +44,7 @@ Image cache: 28/28 photos skipped (unchanged)
 ```
 Obscura — building site…
 
-Image cache: 28/28 photos skipped (unchanged)
+→ Image cache: 28/28 photos skipped (unchanged)
 
 ⚠ 3 photos with incomplete EXIF data (missing camera, lens or date).
   List them with: `npm run build -- --with-warnings`.
@@ -145,8 +145,8 @@ Reconstruct an editable Obscura project from a deployed site's URL. Use this whe
 
 **What recovery extracts:**
 
-- `site.yaml`: title, subtitle, description, base URL, theme, language (unless it is the default, English), social links (also on servers of their own, such as Mastodon or Bluesky instances; a link whose platform recovery can't tell is listed in `recovery-report.md`), default photographer, image breakpoints
-- `galleries.yaml`: every gallery's slug, title, description, layout, and listed flag
+- `site.yaml`: title, subtitle, description, base URL, theme, language (unless it is the default, English), social links (also on servers of their own, such as Mastodon or Bluesky instances; a link whose platform recovery can't tell is listed in `recovery-report.md`), default license and photographer (when all photos have the same one), hero image, custom navigation
+- `galleries.yaml`: every gallery's slug, title, description (unless the gallery has its own `index.md`, which is shown instead) and listed flag
 - The text of the gallery overview (`site/content/photos/index.md`) and of each gallery (`site/content/photos/<gallery>/index.md`)
 - Per-photo sidecar YAML: title, caption, date, camera, lens, focal length, aperture, ISO, shutter speed, location, photographer, license, tags, and `listed: false` for hidden photos
 - Per-photo image: the largest variant offered by the upstream `<img srcset>` (typically the 2400 px WebP)
@@ -154,7 +154,12 @@ Reconstruct an editable Obscura project from a deployed site's URL. Use this whe
 
 **What it does not extract** (not recoverable from published HTML): GPS coordinates, EXIF data not displayed by the theme, the original full-resolution photos, and hidden photos (`listed: false` in the sidecar) that no post, page or the homepage links to.
 
-**Unlisted galleries and hidden photos:** an unlisted gallery's photos are in the sitemap, so they are all recovered. Its page isn't, but recovery knows its address from the photos and recovers the gallery's title, description, layout and own text from it, with `listed: false`. Sites built before Obscura 0.5.0 have no page for an unlisted gallery; recovery then uses the slug as its title (noted in `recovery-report.md`). A hidden photo isn't in the sitemap: recovery finds it when a post, page or the homepage embeds it, or when it is the `hero_image`, and writes `listed: false` back into its sidecar. See [Unlisted galleries and hidden photos](./content-model.md#unlisted-galleries-and-hidden-photos).
+**Check these settings yourself:** recovery doesn't restore them, and `recovery-report.md` doesn't mention them. Until you set them again, the defaults apply.
+
+- `site.yaml`: `recent_shots_count`, `gallery_default_layout`, `photo_display_fields`, `lightbox_display_fields`, everything below `images`, `allow_config_edits`
+- `galleries.yaml`: `layout`, and the `description` of galleries with an `index.md`
+
+**Unlisted galleries and hidden photos:** an unlisted gallery's photos are in the sitemap, so they are all recovered. Its page isn't, but recovery knows its address from the photos and recovers the gallery's title, description and own text from it, with `listed: false`. Sites built before Obscura 0.5.0 have no page for an unlisted gallery; recovery then uses the slug as its title (noted in `recovery-report.md`). A hidden photo isn't in the sitemap: recovery finds it when a post, page or the homepage embeds it, or when it is the `hero_image`, and writes `listed: false` back into its sidecar. See [Unlisted galleries and hidden photos](./content-model.md#unlisted-galleries-and-hidden-photos).
 
 **Identification:** Recovery requires the `<meta name="generator">` tag every Obscura theme emits. The richer `data-theme` / `data-version` attributes are used when present; older builds fall back to `theme=editorial` and the current Obscura version, with the assumptions noted in `recovery-report.md`. Recovery fails fast if the tag is missing or `/sitemap.xml` is unavailable.
 
@@ -169,7 +174,7 @@ Fast content validation without image processing. Checks:
 - Photos are loadable; photos with missing EXIF data are listed, relative to the project
 - `listed` in sidecars and `galleries.yaml` is `true` or `false` (warns, like the build, about any other value: the photo or gallery stays listed)
 - Slug uniqueness holds
-- Blog post shortcodes reference valid photos
+- Blog post shortcodes reference valid photos (shortcodes in pages aren't checked)
 - Pages parse correctly
 
 Warnings don't fail the validation; errors do (exit code 1). Useful for quick feedback while writing content.
@@ -184,7 +189,7 @@ Type-checks TypeScript source without compiling.
 
 ### `npm run lint`
 
-Runs ESLint on `src/`.
+Runs ESLint on the source, the tests and the themes' tests.
 
 ### `npm run format`
 

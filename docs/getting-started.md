@@ -1,6 +1,6 @@
 # Getting Started
 
-This guide gets you from zero to a running portfolio in five steps. You'll need [Node.js](https://nodejs.org/) 22 or later and a terminal.
+This guide gets you from zero to a running portfolio in five steps. You'll need [Node.js](https://nodejs.org/) 22 or later and a terminal. Obscura is used and tested on macOS and Linux; on Windows it hasn't been tried yet, so [tell us](https://github.com/jemayer/obscura/issues) how it goes.
 
 ## 1. Clone and Install
 
@@ -10,7 +10,7 @@ cd my-portfolio
 npm install
 ```
 
-That gives you the Obscura engine, the default theme, and the example content. Your site directory is created in the next step — it's not tracked in the repository, so pulling updates later won't touch your files.
+That gives you the Obscura engine, the built-in themes, and the example content. Your site directory is created in the next step — it's not tracked in the repository, so pulling updates later won't touch your files.
 
 ## 2. Initialise the Example Site
 
@@ -18,7 +18,11 @@ That gives you the Obscura engine, the default theme, and the example content. Y
 npm run init
 ```
 
-This creates `site/` with a sample gallery, pages, and a blog post. Everything under `site/` is yours — edit freely. You can skip this step if you prefer to start from scratch.
+This creates `site/` with two sample galleries, an empty one for blog photos (`post-assets`), a few blog posts, and pages. Everything under `site/` is yours to edit, except for the example photos:
+
+> **Replace the example photos before you publish.** All pictures in the example content are © Jens Comiotto-Mayer, all rights reserved, and only there to show what's possible. Remove them or replace them with your own before your site goes online ([details](../examples/default-site/PHOTOS-LICENSE.md)).
+
+If you prefer to start from scratch, create `site/config/site.yaml` and `site/config/galleries.yaml` yourself: the build needs both files. The [Content Model Reference](./content-model.md#site-configuration) describes them.
 
 ## 3. Add Your Content
 
@@ -29,8 +33,8 @@ Create a gallery by adding an entry to `site/config/galleries.yaml`:
 ```yaml
 galleries:
   - slug: street
-    title: Street Photography
-    description: Moments from the city
+    title: "Street Photography"
+    description: "Moments from the city"
     listed: true
 ```
 
@@ -122,8 +126,7 @@ my-portfolio/
 │   │   ├── posts/         #    Blog posts (Markdown)
 │   │   └── pages/         #    Static pages (about, contact, homepage)
 │   └── themes/            #    Your custom themes (override built-in ones)
-├── themes/
-│   └── editorial/         # Built-in default theme (updated by upstream)
+├── themes/                # Built-in themes: editorial (default), kiezkicker, newspaper
 ├── src/                   # Obscura engine (TypeScript)
 ├── dist/                  # Generated site (gitignored)
 └── .cache/                # Build cache (gitignored)
@@ -140,7 +143,7 @@ Original photo files (JPEG, PNG, TIFF, WebP) in `site/content/photos/` are **git
 This means:
 - Your photos live on your local machine (back them up separately — cloud storage, NAS, external drive)
 - A fresh clone of your repo won't have the images until you copy them back into `site/content/photos/`
-- The build will warn about sidecars that reference missing images
+- The build skips sidecars whose photo is missing, without a warning: those photos are simply not on the site. The same happens to the old sidecar when you rename a photo, so rename the `.yaml` file along with it
 
 ## Optional: Fork Instead of Clone
 
