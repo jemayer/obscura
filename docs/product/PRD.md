@@ -154,6 +154,15 @@ The active theme is set in `site/config/site.yaml`.
 | Ambiguous shortcode slug (matches photos in multiple galleries) | **Hard error** — build fails |
 | Unsupported image file format in a gallery directory | **Hard error** — build fails with a message to export to a supported format |
 | A sidecar that can't be read, for example because of a YAML error | **Hard error** — build fails and names every such file |
+| Two photos in a gallery whose file names give the same slug (`a.jpg` and `A.png`) | **Hard error** — build fails and names both |
+| A photo that can't be processed, for example because the file is damaged | **Hard error** — build fails |
+| A post without `title` or a valid `date`, a page without `title`, or a YAML error in either | **Hard error** — build fails and names the file |
+| A `page:` link in `navigation` to a page that doesn't exist | **Hard error** — build fails and lists the pages there are |
+| `site.yaml` or `galleries.yaml` is missing or has a YAML error | **Hard error** — build fails |
+| `theme` names a theme that doesn't exist, or one without a readable `manifest.yaml` | **Hard error** — build fails |
+| `language` is not a language tag, or names no known language | **Hard error** — build fails |
+| `images.max_dimension` is not a positive whole number, or a display fields setting mixes fields to show (`date`) with fields to leave out (`-license`) | **Hard error** — build fails |
+| An error in a theme's template | **Hard error** — build fails; `dist/` can be left incomplete |
 | A sidecar without a photo of the same name | **Warning** — build succeeds |
 | A gallery folder without an entry in `galleries.yaml`, or the other way round | **Warning** — build succeeds |
 | A post's or page's file name with spaces, umlauts or the like, which goes into the URL as it is | **Warning** — build succeeds and suggests a better name |
@@ -162,6 +171,10 @@ The active theme is set in `site/config/site.yaml`.
 | A field in `galleries.yaml` that doesn't exist, or an unknown `layout` | **Warning** — build succeeds; the field has no effect, the default layout applies |
 | `hero_image` names no photo, or several | **Warning** — build succeeds; Obscura picks the photo |
 | `listed` or `allow_config_edits` is neither `true` nor `false` | **Warning** — build succeeds; `listed` counts as `true`, `allow_config_edits` as `false` |
+| `images.max_dimension` is smaller than the smallest breakpoint | **Warning** — build succeeds; photos get a single size |
+| A photo smaller than the smallest breakpoint | **Warning** when the photo is processed — build succeeds; it is served at its own size |
+| Two spellings of a tag or location that share a URL | **Warning** — build succeeds; they share a page |
+| A photo slug from an older version, in a shortcode or `hero_image` | **Warning** — build succeeds; the slug still works for now |
 | Missing or corrupt EXIF data | **Warning** — build succeeds. The build sums the affected photos up; `--with-warnings` and `npm run validate` list each file and what it lacks |
 
 What the messages look like: [CLI Reference](../cli.md#npm-run-build). How new code should decide between the two: [Error Policy](../../CONTRIBUTING.md#error-policy).
