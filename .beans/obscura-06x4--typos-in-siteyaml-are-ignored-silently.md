@@ -5,7 +5,7 @@ status: todo
 type: bug
 priority: low
 created_at: 2026-12-28T15:51:00Z
-updated_at: 2026-12-28T19:09:15Z
+updated_at: 2026-12-28T21:28:24Z
 ---
 
 These have no effect and give no warning, in `build` or `validate`:
@@ -22,6 +22,9 @@ Found in the documentation review (obscura-4n29, F3).
 ## Todo
 - [ ] Warn about each, naming the value and the valid ones
 - [ ] `validate` checks the navigation like the build
+- [ ] `navigation`: warn about an unknown word (`photografy`) only if no page has that name: `url: about` works today
+- [ ] `navigation`: warn about entries without `label` or `url`, which disappear today
+- [ ] `navigation`: use `mailto:` and `tel:` links as written (today `/mailto:…/`)
 - [ ] Tests and docs
 
 **Docs:** when this is fixed, remove the "Check the spelling" paragraph from docs/configuration.md (added in obscura-l5gh).

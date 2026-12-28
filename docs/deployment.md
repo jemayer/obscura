@@ -8,24 +8,21 @@ Your original photos are [gitignored](./adr/ADR-011-gitignore-originals.md) to k
 
 The simplest approach: **build locally, deploy the output.** Run `npm run build` on your machine and push only the `dist/` folder. Every option below follows this pattern.
 
+**Keep the `&&` between building and deploying.** It deploys only if the build succeeded. Most failed builds leave the last good site in `dist/`, but [some](cli.md#npm-run-build) leave it incomplete, and deploying that would take pages off your live site.
+
 ## rsync to Your Own Server
 
 If you have a VPS, a shared host with SSH access, or any machine you can reach over the network, rsync is hard to beat. It compares files on both sides and only transfers what's changed — which matters when your `dist/` folder is hundreds of megabytes but you've only added a few new photos.
 
 ```bash
-npm run build
-rsync -avz --delete dist/ you@yourserver:/var/www/portfolio/
+npm run build && rsync -avz --delete dist/ you@yourserver:/var/www/portfolio/
 ```
 
 The `--delete` flag removes files on the server that no longer exist locally — so if you delete a gallery, rename a photo, or rename a post, the old files don't linger. (Obscura's build removes images of deleted or renamed photos from `dist/`; `--delete` takes care of the server.)
 
 Upload methods that never delete remote files — some FTP clients or object-storage syncs without a delete option — leave old images online. Remove them on the server, or use a sync mode that deletes. The `-avz` flags preserve file attributes, show progress, and compress during transfer.
 
-To redeploy after changes:
-
-```bash
-npm run build && rsync -avz --delete dist/ you@yourserver:/var/www/portfolio/
-```
+To redeploy after changes, run the same command again.
 
 This is as straightforward as deployment gets: no platform accounts, no CLI tools to install, no build minutes to manage. If you can SSH into a server, you can deploy your portfolio.
 
@@ -42,8 +39,7 @@ A good free option if you have a GitHub account. You need a repository of your o
 2. Build, and push `dist/` to the `gh-pages` branch of that repository:
 
    ```bash
-   npm run build
-   npx gh-pages -d dist --repo https://github.com/YOUR-USERNAME/my-portfolio.git
+   npm run build && npx gh-pages -d dist --repo https://github.com/YOUR-USERNAME/my-portfolio.git
    ```
 
 3. In the repository's settings, open **Pages** and choose the `gh-pages` branch as the source.
@@ -114,8 +110,7 @@ Enable GitHub Pages in your repository settings and set the source to "GitHub Ac
 If you'd like a CDN and instant rollbacks:
 
 ```bash
-npm run build
-npx netlify deploy --prod --dir=dist
+npm run build && npx netlify deploy --prod --dir=dist
 ```
 
 The first time, the Netlify CLI will walk you through linking your project. After that, deploys are one command. Netlify gives you HTTPS, a global CDN, and deploy previews — all on the free tier.
@@ -125,8 +120,7 @@ The first time, the Netlify CLI will walk you through linking your project. Afte
 Cloudflare Pages offers fast global distribution and generous free limits:
 
 ```bash
-npm run build
-npx wrangler pages deploy dist
+npm run build && npx wrangler pages deploy dist
 ```
 
 Same pattern — build locally, push the output. Cloudflare handles the rest.
@@ -155,7 +149,6 @@ Once you're set up, publishing new work follows the same rhythm:
 
 1. Add photos to a gallery folder, write or update a blog post
 2. Run `npm run sidecar` to fill in photo metadata
-3. `npm run build`
-4. Deploy with your one-liner of choice
+3. Build and deploy with your one-liner of choice: `npm run build && …`
 
 Build on your machine, push the result, done.
