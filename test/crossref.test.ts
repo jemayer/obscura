@@ -1,9 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import {
-  buildCrossReferenceGraph,
-  getBackLinks,
-  getReferencedPhotos,
-} from '../src/crossref.js';
+import { buildCrossReferenceGraph, getBackLinks } from '../src/crossref.js';
 import type { BlogPost } from '../src/types.js';
 
 function makePost(slug: string, referencedPhotos: readonly string[]): BlogPost {
@@ -26,7 +22,6 @@ describe('buildCrossReferenceGraph', () => {
     const graph = buildCrossReferenceGraph(posts);
 
     expect(getBackLinks(graph, 'mono/rain')).toEqual(['my-post']);
-    expect(getReferencedPhotos(graph, 'my-post')).toEqual(['mono/rain']);
   });
 
   it('handles a post referencing multiple photos', () => {
@@ -35,10 +30,6 @@ describe('buildCrossReferenceGraph', () => {
 
     expect(getBackLinks(graph, 'mono/rain')).toEqual(['city-walk']);
     expect(getBackLinks(graph, 'color/sunset')).toEqual(['city-walk']);
-    expect(getReferencedPhotos(graph, 'city-walk')).toEqual([
-      'mono/rain',
-      'color/sunset',
-    ]);
   });
 
   it('handles multiple posts referencing the same photo', () => {
@@ -58,11 +49,9 @@ describe('buildCrossReferenceGraph', () => {
     expect(getBackLinks(graph, 'color/sunset')).toEqual([]);
   });
 
-  it('returns empty array for post with no photos', () => {
-    const posts = [makePost('text-only', [])];
-    const graph = buildCrossReferenceGraph(posts);
-
-    expect(getReferencedPhotos(graph, 'text-only')).toEqual([]);
+  it('leaves no back-links for a post with no photos', () => {
+    const graph = buildCrossReferenceGraph([makePost('text-only', [])]);
+    expect(graph.photoToPostSlugs.size).toBe(0);
   });
 
   it('handles empty post list', () => {

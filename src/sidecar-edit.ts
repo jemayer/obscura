@@ -8,10 +8,6 @@ import { formatIsoDay, parseContentDate } from './dates.js';
 
 export type EditableField = 'title' | 'location' | 'caption' | 'tags';
 
-export interface SidecarFilter {
-  readonly field: EditableField | 'all';
-}
-
 export interface SidecarSnapshot {
   readonly title: string;
   readonly location: string;
@@ -134,25 +130,6 @@ export async function scanGallery(
   return targets;
 }
 
-export function filterTargets(
-  targets: readonly SidecarEditTarget[],
-  filter: SidecarFilter,
-): readonly SidecarEditTarget[] {
-  if (filter.field === 'all') return targets;
-  return targets.filter((t) => {
-    switch (filter.field) {
-      case 'title':
-        return t.currentValues.title === '';
-      case 'location':
-        return t.currentValues.location === '';
-      case 'caption':
-        return t.currentValues.caption === '';
-      case 'tags':
-        return t.currentValues.tags.length === 0;
-    }
-  });
-}
-
 export async function writeSidecarEdits(
   sidecarPath: string,
   edits: SidecarEdits,
@@ -179,42 +156,6 @@ export async function writeSidecarEdits(
   }
 
   await writeFile(sidecarPath, doc.toString(), 'utf-8');
-}
-
-export function collectAllTags(
-  targets: readonly SidecarEditTarget[],
-): readonly string[] {
-  const seen = new Set<string>();
-  for (const t of targets) {
-    for (const tag of t.currentValues.tags) {
-      seen.add(tag);
-    }
-  }
-  return [...seen].sort();
-}
-
-export function collectAllLocations(
-  targets: readonly SidecarEditTarget[],
-): readonly string[] {
-  const seen = new Set<string>();
-  for (const t of targets) {
-    if (t.currentValues.location !== '') {
-      seen.add(t.currentValues.location);
-    }
-  }
-  return [...seen].sort();
-}
-
-export function countByFilter(
-  targets: readonly SidecarEditTarget[],
-): Record<EditableField | 'all', number> {
-  return {
-    all: targets.length,
-    title: targets.filter((t) => t.currentValues.title === '').length,
-    location: targets.filter((t) => t.currentValues.location === '').length,
-    caption: targets.filter((t) => t.currentValues.caption === '').length,
-    tags: targets.filter((t) => t.currentValues.tags.length === 0).length,
-  };
 }
 
 /** The EXIF line shown above a photo's fields in both sidecar editors. */

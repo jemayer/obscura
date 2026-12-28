@@ -11,7 +11,6 @@ import type {
   TagPage,
   LocationPage,
   BuildContext,
-  CrossReferenceGraph,
 } from './types.js';
 import { LICENSE_LABELS, LICENSE_URLS } from './types.js';
 import {
@@ -36,6 +35,7 @@ import {
   formatRfc822,
 } from './dates.js';
 import { byDateDesc } from './photo-groups.js';
+import { getBackLinks } from './crossref.js';
 
 // ---------------------------------------------------------------------------
 // Nunjucks Environment
@@ -644,7 +644,7 @@ export async function renderAll(
     }
 
     for (const photo of gallery.photos) {
-      const postSlugs = getBackLinkSlugs(crossReferences, photo.slug);
+      const postSlugs = getBackLinks(crossReferences, photo.slug);
       const backLinks = posts.filter((p) => postSlugs.includes(p.slug));
       await renderPhotoPage(engine, photo, gallery, backLinks, distDir);
     }
@@ -690,13 +690,6 @@ export async function renderAll(
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
-
-function getBackLinkSlugs(
-  crossReferences: CrossReferenceGraph,
-  photoSlug: string,
-): readonly string[] {
-  return crossReferences.photoToPostSlugs.get(photoSlug) ?? [];
-}
 
 /**
  * Extract the bare photo slug from a namespaced slug (gallery/photo → photo).

@@ -5,7 +5,7 @@ status: todo
 type: feature
 priority: deferred
 created_at: 2026-10-07T18:38:02Z
-updated_at: 2026-12-11T20:45:24Z
+updated_at: 2026-12-28T01:18:18Z
 ---
 
 Image processing is fully sequential (`src/image-cache.ts:137`, `processPhoto`), and is also capped by Node's libuv threadpool, which defaults to 4 threads and runs all sharp work. Running several photos at once is the single biggest build-speed improvement available.
@@ -39,7 +39,7 @@ Findings:
 - [ ] Concurrency resolver (auto default + env/flag override) with unit tests
 - [ ] Set UV_THREADPOOL_SIZE + sharp.concurrency at CLI startup
 - [ ] Bounded worker pool (not chunked Promise.all batches, which wait for the slowest photo per batch) in `processAllPhotosWithCache`
-- [ ] Delete `processAllPhotos` (src/image-processing.ts:150): dead code, no callers or tests
+- [x] Delete `processAllPhotos` (src/image-processing.ts:150): dead code, no callers or tests (done in obscura-yofz)
 - [ ] Ensure warnings/errors from a failing photo still fail the build cleanly (no unhandled rejections from sibling workers)
 - [ ] Tests: results identical for concurrency 1 vs N; manifest deterministic
 - [ ] Docs: build performance section explaining the default, the override, and the advice below

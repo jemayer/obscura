@@ -3,7 +3,6 @@
   "version": "0.4.2",
   "description": "A purpose-built static site generator for photography portfolio websites.",
   "type": "module",
-  "main": "dist-build/index.js",
   "scripts": {
     "build": "node scripts/check-deps.js && tsc && node dist-build/cli.js",
     "build:clean": "node scripts/check-deps.js && tsc && node dist-build/cli.js --clean",
