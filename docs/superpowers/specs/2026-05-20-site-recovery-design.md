@@ -1,7 +1,7 @@
 # Site Recovery — Design Spec
 
 - **Date:** 2026-05-20
-- **Status:** Draft
+- **Status:** Implemented (`obscura-0kv8`)
 - **Related:** ADR-015 (generator meta marker), beans `obscura-0p2f` (crawl fallback follow-up)
 
 ## Summary

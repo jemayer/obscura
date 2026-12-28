@@ -2,6 +2,10 @@
 
 Ticket: obscura-1ccc. Short design (small change).
 
+Status: implemented (#79), then superseded by
+[hidden photos](2026-12-28-hidden-photos-design.md) (#83): photos of an
+unlisted gallery are on tag and location pages and in the sitemap again.
+
 ## Intent
 
 `listed: false` means "only reachable by a direct link or from a post or page" (maintainer decision, 2026-10-07). Today a photo in an unlisted gallery still shows up on its tag and location pages, on both overview pages and in `sitemap.xml`. When someone hides a gallery, its photos must not turn up in those overviews. When the gallery is listed again, they come back with the next build.

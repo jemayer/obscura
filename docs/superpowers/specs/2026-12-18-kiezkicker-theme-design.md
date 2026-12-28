@@ -1,7 +1,7 @@
 # Kiezkicker Theme — Design Spec
 
 - **Date:** 2026-12-18
-- **Status:** Approved
+- **Status:** Implemented (#27)
 - **Ticket:** `obscura-fbhy` (answers the old draft `comagen-9hw1`, "Ideation for additional themes")
 - **Mockup:** `.superpowers/brainstorm/29931-1797632835/content/zine-v2.html`
   (local only, not committed; approved by the maintainer). It differs from

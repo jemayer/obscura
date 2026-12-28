@@ -1,7 +1,7 @@
 # Sidecar TUI — Design Spec
 
 - **Date:** 2026-12-23
-- **Status:** Draft
+- **Status:** Implemented (#44)
 - **Ticket:** `obscura-lt6v` (child: `obscura-5n0y`, terminal image preview)
 - **Branch:** `feat/sidecar-tui`
 - **Related, separate tickets:** `obscura-4jnd` (location pages lowercase the

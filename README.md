@@ -101,7 +101,7 @@ Recovery requires the upstream site to have been built by Obscura — it identif
 - **[Deployment](docs/deployment.md)** — GitHub Pages, Netlify, Cloudflare Pages, rsync
 - **[CLI Reference](docs/cli.md)** — all commands and flags
 - **[Sidecar Editor](docs/sidecar-editor.md)** — the terminal editor for titles, locations, captions and tags: screen, keys, previews
-- **[Product Requirements](docs/product/PRD.md)** — full spec and design decisions
+- **[Product Requirements](docs/product/PRD.md)** — what Obscura is for, its design principles and what it leaves out
 
 ## Contributing
 
