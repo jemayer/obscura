@@ -60,27 +60,27 @@ ADRs: no decision seems to be missing. ADR-011 is contradicted by the code (A3).
 
 ### C. Redundant: one source of truth each
 
-- [ ] **C1 (2)** Sidecar options: identical block in `cli.md` and `sidecar-editor.md`. Keep it in the guide.
-- [ ] **C2 (2)** Unlisted/hidden: explained in full in the content model, again in its Gallery Configuration, the PRD, the sidecar guide and `cli.md`. Keep the table, link from the rest.
-- [ ] **C3 (2)** "`site/` is yours, updates don't touch it": five times in Getting Started alone, plus README. Project tree in both README and Getting Started.
-- [ ] **C4 (2)** PRD repeats the content model (sidecar template, shortcodes, galleries), the CLI list, the error table and CONTRIBUTING's testing rules. Shorten only under the rule "Agents read these docs too" below: replace what another doc says in full by a link, keep what only the PRD says.
+- [x] **C1 (2)** Sidecar options: identical block in `cli.md` and `sidecar-editor.md`. Keep it in the guide.
+- [x] **C2 (2)** Unlisted/hidden: explained in full in the content model, again in its Gallery Configuration, the PRD, the sidecar guide and `cli.md`. Keep the table, link from the rest.
+- [x] **C3 (2)** "`site/` is yours, updates don't touch it": five times in Getting Started alone, plus README. Project tree in both README and Getting Started.
+- [x] **C4 (2)** PRD repeats the content model (sidecar template, shortcodes, galleries), the CLI list, the error table and CONTRIBUTING's testing rules. Shorten only under the rule "Agents read these docs too" below: replace what another doc says in full by a link, keep what only the PRD says.
 - [x] **C5 (2)** Recovery: README explains details that `cli.md` has too. Two sentences and a link are enough.
-- [ ] **C6 (3)** CONTRIBUTING, Build Output: each example appears in the table and again below. Only the double example may go; the kinds, their format and when to use them stay.
-- [ ] **C7 (3)** Copying a theme is explained in the theming guide and in two theme READMEs; `images:` appears three times in the content model.
+- [x] **C6 (3)** CONTRIBUTING, Build Output: each example appears in the table and again below. Only the double example may go; the kinds, their format and when to use them stay.
+- [x] **C7 (3)** Copying a theme is explained in the theming guide and in two theme READMEs; `images:` appears three times in the content model.
 
 ### D. Denser
 
-- [ ] **D1 (2)** Split `content-model.md` (3,700 words): photos, galleries, posts and pages stay; site settings become `configuration.md`. Today "Protecting Your Configuration" sits between galleries and blog posts.
-- [ ] **D2 (2)** `sidecar-editor.md` (3,300 words): move the key reference up, move edge cases (backup failures, narrow windows) to the end or drop them.
-- [ ] **D3 (2)** `getting-started.md`: move the fork section to the deployment or an "Updating" page; it is as long as the steps.
-- [ ] **D4 (3)** `deployment.md`: Netlify and Cloudflare CI sections say the same thing twice.
-- [ ] **D5 (3)** `theming.md`: separate "use and tweak a theme" from "write a theme".
+- [x] **D1 (2)** Split `content-model.md` (3,700 words): photos, galleries, posts and pages stay; site settings become `configuration.md`. Today "Protecting Your Configuration" sits between galleries and blog posts.
+- [x] **D2 (2)** `sidecar-editor.md` (3,300 words): move the key reference up, move edge cases (backup failures, narrow windows) to the end or drop them.
+- [x] **D3 (2)** `getting-started.md`: move the fork section to the deployment or an "Updating" page; it is as long as the steps.
+- [x] **D4 (3)** `deployment.md`: Netlify and Cloudflare CI sections say the same thing twice.
+- [x] **D5 (3)** `theming.md`: separate "use and tweak a theme" from "write a theme".
 
 ### E. Tables
 
-- [ ] **E1 (2)** Site settings: 5 columns and paragraphs inside cells (`language`, `allow_config_edits`), hard to read on GitHub. Drop "Required" (A7), one short sentence per cell, details below.
-- [ ] **E2 (2)** Unlisted/hidden: useful, but cells hold several sentences. Shorten.
-- [ ] **E3 (3)** Better as a sentence or list: page frontmatter (one row), sort orders (empty header cell), `allow_config_edits` values, release overview.
+- [x] **E1 (2)** Site settings: 5 columns and paragraphs inside cells (`language`, `allow_config_edits`), hard to read on GitHub. Drop "Required" (A7), one short sentence per cell, details below.
+- [x] **E2 (2)** Unlisted/hidden: useful, but cells hold several sentences. Shorten.
+- [x] **E3 (3)** Better as a sentence or list: page frontmatter (one row), sort orders (empty header cell), `allow_config_edits` values, release overview.
 - Fine as they are: sidecar fields, image sizing, name to slug, navigation URLs, template filters, key tables, recovery hooks.
 
 ### F. Bugs found on the way (own tickets)
@@ -172,3 +172,30 @@ B3-B9 and B11. Checked in a scratch copy of the example site: photo order, Markd
 **Moved in `docs/theming.md`:** `galleries` on the homepage and `post_photos` went from "Template Variables" to "Page-Specific Variables".
 
 **Noticed (obscura-99jx):** a missing `galleries.yaml` ends in a raw ENOENT message, and a YAML error doesn't name its file. Common Errors explains both; better messages would make those entries shorter.
+
+## Done: structure and density (2026-12-28)
+
+C1-C7, D1-D5, E1-E3. New: `docs/configuration.md` (all of `site.yaml`) and `docs/updating.md` (updates, fork). `docs/content-model.md` keeps a short "Site Configuration" section, because the changelog and old release notes link to it.
+
+**Removed or moved passages, and where the content is now:**
+
+| Was in | Passage | Now in |
+|---|---|---|
+| content-model | Site settings, image sizing, display fields, navigation, social links, "Protecting Your Configuration" | configuration.md |
+| content-model | "Full example" of `site.yaml` | example site's `site.yaml`, linked from configuration.md |
+| content-model | Long cells of the unlisted/hidden table | list "Things to know" below it |
+| getting-started | Fork section, notes on updating | updating.md |
+| getting-started | Copying a theme | theming.md, "Customising a Built-in Theme" |
+| cli | List of sidecar options, exit codes | sidecar-editor.md, "Options" and "Troubleshooting" |
+| sidecar-editor | Backups of `galleries.yaml` | configuration.md, "Protecting Your Configuration" |
+| sidecar-editor | Edge cases of small windows, failed backups | same guide: "Narrow and short windows", "Troubleshooting" |
+| deployment | Netlify CI and Cloudflare CI | one shared section |
+| PRD | Sidecar template, `galleries.yaml` and frontmatter examples, what `listed: false` does | content-model.md |
+| PRD | Image defaults, extra variant at the source width | configuration.md, "Image Sizing" |
+| PRD | EXIF warning format, list of commands | cli.md |
+| CONTRIBUTING | "Example" column of the message table | the full examples below it |
+| Editorial and Kiezkicker READMEs | Commands for copying the theme | theming.md |
+
+Checked by script: every inline code term and number of the old texts is still in the new ones (except values in dropped examples), and all relative links and anchors resolve.
+
+**Still open in this ticket:** I2, J2 (issue templates), J3 (`docs/README.md`). F1-F4 have their own tickets.

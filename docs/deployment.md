@@ -48,7 +48,7 @@ A good free option if you have a GitHub account. You need a repository of your o
 
 3. In the repository's settings, open **Pages** and choose the `gh-pages` branch as the source.
 
-Without `--repo`, `gh-pages` pushes to the `origin` of your project folder. After a plain clone that is Obscura's own repository, where you can't push. If you work in a [fork](getting-started.md#optional-fork-instead-of-clone), `origin` is yours and you can leave `--repo` out.
+Without `--repo`, `gh-pages` pushes to the `origin` of your project folder. After a plain clone that is Obscura's own repository, where you can't push. If you work in a [fork](updating.md#optional-fork-instead-of-clone), `origin` is yours and you can leave `--repo` out.
 
 With a [custom domain](#custom-domain), set `base_url` to that domain and add `--cname www.your-domain.com`: every deploy replaces the branch, including the file that holds the domain.
 
@@ -120,14 +120,6 @@ npx netlify deploy --prod --dir=dist
 
 The first time, the Netlify CLI will walk you through linking your project. After that, deploys are one command. Netlify gives you HTTPS, a global CDN, and deploy previews — all on the free tier.
 
-### Netlify CI (Requires Photos)
-
-If your photos are available in the build environment:
-
-1. Connect your repository to Netlify
-2. Set the build command to `npm run build`
-3. Set the publish directory to `dist`
-
 ## Cloudflare Pages
 
 Cloudflare Pages offers fast global distribution and generous free limits:
@@ -139,13 +131,13 @@ npx wrangler pages deploy dist
 
 Same pattern — build locally, push the output. Cloudflare handles the rest.
 
-### Cloudflare CI (Requires Photos)
+## Netlify or Cloudflare CI (Requires Photos)
 
-If your photos are available in the build environment:
+Both can also build the site themselves on every push. As with [GitHub Actions](#github-actions-requires-photos-in-ci), `site/` must be committed and your photos must be available in the build environment.
 
-1. Connect your repository to Cloudflare Pages
+1. Connect your repository to Netlify or Cloudflare Pages
 2. Set the build command to `npm run build`
-3. Set the output directory to `dist`
+3. Set the publish directory (Netlify) or output directory (Cloudflare) to `dist`
 
 ## Custom Domain
 

@@ -75,7 +75,7 @@ Other warnings (two tag spellings that share a URL, outdated photo addresses, im
 ✓ Built 42 pages, 28 photos in 1234ms
 ```
 
-A photo drops off the list once its sidecar fills the missing fields, for example `lens:` for a camera that writes no lens into its files.
+A file whose EXIF data can't be read at all is listed as `corrupt EXIF`. A photo drops off the list once its sidecar fills the missing fields, for example `lens:` for a camera that writes no lens into its files.
 
 `npm run validate` always shows the full list.
 
@@ -120,24 +120,11 @@ You can also pass the flag directly: `npm run dev -- --clean`.
 
 Terminal editor for the metadata in your sidecar YAML files (title, location, caption, tags, license, and whether a photo is hidden), with a preview of each photo, suggestions from your other photos, automatic saving and undo. A full-screen editor on terminals of at least 80×24, a step-by-step one elsewhere or with `--plain`.
 
-**The [Sidecar Editor guide](sidecar-editor.md) explains the screen, every key, previews and troubleshooting.**
-
-```
-npm run sidecar -- [options]
-
-  --build              build the site first, rebuild after editing if anything changed
-  --clean              with --build: start with a clean build
-  --plain              step-by-step editor instead of the full-screen one
-  --gallery <slug>     edit this gallery (repeatable); default: ask
-  --filter <filter>    incomplete, title, location, caption, tags, hidden or all (default)
-  --sort <order>       name (default), newest, oldest or title
-  --preview=<kind>     kitty, iterm, truecolor, 256 or none (default: detected)
-  --no-preview         same as --preview=none
-```
+**The [Sidecar Editor guide](sidecar-editor.md) explains the screen, every key, previews and troubleshooting.** All flags (`--build`, `--clean`, `--plain`, `--gallery`, `--filter`, `--sort`, `--preview`, `--no-preview`) are under [Options](sidecar-editor.md#options).
 
 For a new batch of photos: `npm run sidecar -- --build --filter incomplete` builds the site, opens the editor on the photos that still miss something, and rebuilds when you quit if anything changed.
 
-Needs an interactive terminal. Exits with code 1 on an unknown option, a failed build, or a sidecar that couldn't be saved.
+Needs an interactive terminal. When it exits with code 1: see the end of [Troubleshooting](sidecar-editor.md#troubleshooting).
 
 ### `npm run recover -- <url> [target-dir] [--force]`
 

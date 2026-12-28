@@ -4,6 +4,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Obscura is a static site generator for photography portfolio websites, written in TypeScript/Node.js. [`docs/product/PRD.md`](docs/product/PRD.md) says what it is for and what it deliberately isn't; the files in `docs/` describe how it behaves today.
 
+Where to look, and what to update: settings in `site.yaml` in [`docs/configuration.md`](docs/configuration.md); content files and `galleries.yaml` in [`docs/content-model.md`](docs/content-model.md); templates in [`docs/theming.md`](docs/theming.md).
+
 ## Checks
 
 All four must pass before a change is done; CI runs the same ones.

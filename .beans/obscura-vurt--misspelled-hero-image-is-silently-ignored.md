@@ -23,4 +23,4 @@ Note: since obscura-tg22, `build.ts` already calls `slugIndex.resolve(siteConfig
 - [ ] Decide the behaviour
 - [ ] Implement in `src/build.ts` (the try/catch around `slugIndex.resolve(hero_image)`)
 - [ ] Test: unknown hero_image produces the decided warning/error
-- [ ] Docs: `hero_image` row in content-model
+- [ ] Docs: `hero_image` in `docs/configuration.md`, "Hero Image"
