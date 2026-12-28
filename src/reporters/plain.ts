@@ -44,8 +44,16 @@ export function resultMessages(
 
 export interface TextOutput {
   log(line: string): void;
+  /** The line that says a command succeeded; without it, log is used. */
+  success?(line: string): void;
   warn(line: string): void;
   error(line: string): void;
+}
+
+/** The last line of a command that went well. */
+export function printSuccess(out: TextOutput, line: string): void {
+  if (out.success) out.success(line);
+  else out.log(line);
 }
 
 /** Warnings and errors go to their own streams, everything else to log. */
@@ -142,7 +150,7 @@ export function createPlainReporter(
     finish: (result) => {
       for (const message of resultMessages(result, options)) show(message);
       printLines(out, layout.gap());
-      log(summaryLine(result));
+      printSuccess(out, summaryLine(result));
     },
     fail: (error) => {
       show(failureMessage(error, undefined, options.projectDir));

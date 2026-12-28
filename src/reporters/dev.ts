@@ -6,6 +6,7 @@ import { MessageLayout, projectPaths, type Message } from '../messages.js';
 import {
   failureMessage,
   printLines,
+  printSuccess,
   resultMessages,
   type TextOutput,
   type WarningOptions,
@@ -65,11 +66,11 @@ export function createDevReporter(
       printLines(out, layout.gap());
       const pages = String(result.pageCount);
       const ms = String(result.durationMs);
-      log(
-        rebuild
-          ? `✓ Rebuilt ${pages} pages in ${ms}ms`
-          : `✓ Built ${pages} pages in ${ms}ms\n`,
-      );
+      const line = rebuild
+        ? `✓ Rebuilt ${pages} pages in ${ms}ms`
+        : `✓ Built ${pages} pages in ${ms}ms\n`;
+      printSuccess(out, line);
+      layout.other(line);
     },
     fail: (error, rebuild) => {
       show(

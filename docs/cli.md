@@ -87,7 +87,7 @@ A file whose EXIF data can't be read at all is listed as `corrupt EXIF`. A photo
 ✗ Build failed: Unsupported image format: site/content/photos/mono/sketch.psd. Please export to JPEG, PNG, TIFF, or WebP.
 ```
 
-In a terminal, errors are bold and red and warnings bold and yellow, in every command. In files, pipes and CI logs, or with the environment variable `NO_COLOR` set, they have no colour codes.
+In a terminal, errors are bold and red and warnings bold and yellow, in every command; the line that says a build or validation went well is green. In files, pipes and CI logs, or with the environment variable `NO_COLOR` set, they have no colour codes.
 
 Most errors, such as a wrong photo shortcode, an unsupported image or a missing page in the menu, are found before the pages in `dist/` are replaced: the last good site stays there, and `npm run dev` keeps showing it. Two can still leave `dist/` incomplete: an error in a custom theme's template, and, with `--clean`, a photo that can't be processed. So deploy only after a successful build: [`npm run build && …`](deployment.md#the-one-thing-to-know-first).
 
