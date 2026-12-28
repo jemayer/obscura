@@ -32,17 +32,82 @@ function badNames(folder: string, files: readonly Named[]): string[] {
     .map((name) => `- site/content/${folder}/${name}.md${suggestion(name)}`);
 }
 
+interface Section {
+  readonly overview: string;
+  /** When the overview exists and wins; without it, the page always wins. */
+  readonly when?: string;
+}
+
+/** The sections whose overview has the address of a page of that name. */
+const SECTIONS: ReadonlyMap<string, Section> = new Map([
+  ['photography', { overview: 'gallery overview' }],
+  ['blog', { overview: 'blog overview' }],
+  ['tags', { overview: 'tag overview', when: 'a photo has a tag' }],
+  [
+    'locations',
+    { overview: 'location overview', when: 'a photo has a location' },
+  ],
+]);
+
+/**
+ * The section a page collides with. Ignores case: on macOS and Windows,
+ * Blog/ and blog/ are one folder in dist/.
+ */
+function sectionOf(page: Named): Section | undefined {
+  return SECTIONS.get(page.slug.toLowerCase());
+}
+
+/**
+ * Only a warning, because someone may replace an overview on purpose
+ * (obscura-0p11). Pages are rendered after the gallery and blog overviews,
+ * and before those of tags and locations: see renderAll().
+ */
+function sectionWarnings(pages: readonly Named[]): Message[] {
+  return pages.flatMap((page): Message[] => {
+    const section = sectionOf(page);
+    if (section === undefined) return [];
+    const { overview, when } = section;
+    const same = `Page site/content/pages/${page.slug}.md has the same address as the ${overview} (/${page.slug.toLowerCase()}/)`;
+    return [
+      when === undefined
+        ? {
+            kind: 'warning',
+            text: `${same} and replaces it.`,
+            details: [
+              'Rename the page, unless you replace the overview on purpose.',
+            ],
+          }
+        : {
+            kind: 'warning',
+            text: `${same}.`,
+            details: [
+              `Rename the page: it isn't on the site as soon as ${when}.`,
+            ],
+          },
+    ];
+  });
+}
+
 /**
  * Warn about file names of posts and pages with spaces, umlauts and the like.
  * Unlike photo names they aren't turned into slugs, because that would move
- * published pages (ADR-019, addendum). One warning for all, or none.
+ * published pages (ADR-019, addendum). One warning for all, and one for each
+ * page named like a section.
  */
 export function fileNameWarnings(
   posts: readonly Named[],
   pages: readonly Named[],
 ): readonly Message[] {
-  const files = [...badNames('posts', posts), ...badNames('pages', pages)];
-  if (files.length === 0) return [];
+  const files = [
+    ...badNames('posts', posts),
+    ...badNames(
+      'pages',
+      // Blog.md → blog.md would be no better
+      pages.filter((page) => sectionOf(page) === undefined),
+    ),
+  ];
+  const sections = sectionWarnings(pages);
+  if (files.length === 0) return sections;
   return [
     {
       kind: 'warning',
@@ -55,5 +120,6 @@ export function fileNameWarnings(
         'Best rename them before you publish. Renaming changes the address: links to the old one stop working.',
       ],
     },
+    ...sections,
   ];
 }

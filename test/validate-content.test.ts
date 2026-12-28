@@ -195,12 +195,16 @@ describe('validateContent', () => {
       '---\ntitle: T\ndate: 2026-01-01\n---\n',
     );
     await writeFile(resolve(content, 'pages/Über.md'), '---\ntitle: T\n---\n');
+    await writeFile(resolve(content, 'pages/blog.md'), '---\ntitle: T\n---\n');
     const { valid, screen } = await run(dir);
     expect(valid).toBe(true);
     expect(screen).toContain(
       '  - site/content/posts/Mein Post.md → mein-post.md',
     );
     expect(screen).toContain('  - site/content/pages/Über.md → ueber.md');
+    expect(screen).toContain(
+      '⚠ Page site/content/pages/blog.md has the same address as the blog overview (/blog/) and replaces it.',
+    );
   });
 
   it('warns about a gallery entry without a folder', async () => {
