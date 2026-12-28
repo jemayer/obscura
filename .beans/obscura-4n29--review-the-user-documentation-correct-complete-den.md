@@ -5,7 +5,7 @@ status: in-progress
 type: task
 priority: normal
 created_at: 2026-12-28T15:33:43Z
-updated_at: 2026-12-28T16:38:30Z
+updated_at: 2026-12-28T16:40:41Z
 ---
 
 Analysis first, no doc changes. Findings go into this ticket; the maintainer then picks what to do, split into a few PRs (factual errors first).
@@ -171,4 +171,4 @@ B3-B9 and B11. Checked in a scratch copy of the example site: photo order, Markd
 
 **Moved in `docs/theming.md`:** `galleries` on the homepage and `post_photos` went from "Template Variables" to "Page-Specific Variables".
 
-**Noticed, no ticket yet:** a missing `galleries.yaml` ends in a raw ENOENT message, and a YAML error doesn't name its file. Common Errors explains both; better messages would make those entries shorter.
+**Noticed (obscura-99jx):** a missing `galleries.yaml` ends in a raw ENOENT message, and a YAML error doesn't name its file. Common Errors explains both; better messages would make those entries shorter.
