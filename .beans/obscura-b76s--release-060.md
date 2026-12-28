@@ -5,7 +5,7 @@ status: in-progress
 type: task
 priority: normal
 created_at: 2026-12-28T22:39:38Z
-updated_at: 2026-12-28T22:42:15Z
+updated_at: 2026-12-28T22:54:27Z
 ---
 
 Follow docs/releasing.md.
@@ -19,7 +19,7 @@ Follow docs/releasing.md.
 
 ## Todo
 - [x] Dependencies and npm audit (no fix for obscura-42ab yet: known issue)
-- [ ] Version and changelog
-- [ ] Upgrade check on a copy of the real site
+- [x] Version and changelog
+- [x] Upgrade check on a copy of the real site (0.5.0 against main, all three themes: only style.css changed)
 - [ ] Merge, green CI on main
 - [ ] Tag and GitHub release
