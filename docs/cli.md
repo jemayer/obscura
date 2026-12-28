@@ -126,13 +126,14 @@ For a new batch of photos: `npm run sidecar -- --build --filter incomplete` buil
 
 Needs an interactive terminal. When it exits with code 1: see the end of [Troubleshooting](sidecar-editor.md#troubleshooting).
 
-### `npm run recover -- <url> [target-dir] [--force]`
+### `npm run recover -- <url> [target-dir]`
 
 Reconstruct an editable Obscura project from a deployed site's URL. Use this when your local setup is gone but the site is still live.
 
 - `<url>` — landing URL of the live Obscura site (required).
 - `[target-dir]` — defaults to the current directory. The recovered project is written into `target-dir/site/`, and `target-dir/recovery-report.md` lists what couldn't be recovered and what to check by hand.
-- `--force` — proceed even if `target-dir/site/` already exists and is non-empty. Existing files may be overwritten; `site.yaml` and `galleries.yaml` always are, without a backup and even with [`allow_config_edits: false`](configuration.md#protecting-your-configuration). Copy `site/` first if you still need anything in it, or recover into another `target-dir`.
+
+**Recovery never overwrites a site:** if `target-dir/site/` already has something in it, it stops before doing anything. Move `site/` away or recover into another `target-dir`. The same goes for a second try after a recovery that broke off, and if you ran `npm run init` first. (The `--force` option of version 0.5.0 and older is gone.)
 
 **What recovery extracts:**
 
