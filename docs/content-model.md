@@ -194,7 +194,7 @@ Things to know:
 
 Markdown files in `site/content/posts/`. The filename without `.md` becomes the URL: `first-shoot.md` → `/blog/first-shoot/`.
 
-<a id="file-names-of-posts-and-pages"></a>**Use lowercase letters, digits and hyphens in the file names of posts and pages.** Unlike photo names, they go into the URL exactly as they are: `Mein Köln Post.md` becomes `/blog/Mein%20K%C3%B6ln%20Post/`. Renaming a published post or page changes its address.
+<a id="file-names-of-posts-and-pages"></a>**Use only a–z, 0–9 and hyphens in the file names of posts and pages: no spaces, umlauts or accents** (`koeln`, not `Köln`). Unlike photo names, they go into the URL exactly as they are: `Mein Köln Post.md` becomes `/blog/Mein%20K%C3%B6ln%20Post/`. Such addresses work, but they are hard to read and share. Renaming a published post or page changes its address.
 
 ### Frontmatter
 
