@@ -57,6 +57,17 @@ export async function writeGalleryIndexContent(
   await writeText(path, `${markdown}\n`);
 }
 
+/** The gallery overview's own text: site/content/photos/index.md. */
+export async function writeGalleryOverviewContent(
+  targetDir: string,
+  markdown: string,
+): Promise<void> {
+  await writeText(
+    resolve(targetDir, 'site', 'content', 'photos', 'index.md'),
+    `${markdown}\n`,
+  );
+}
+
 export async function writeSidecar(
   targetDir: string,
   gallerySlug: string,
