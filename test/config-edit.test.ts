@@ -15,11 +15,13 @@ import {
   backupConfigFile,
   BACKUP_KEEP,
   createGalleryToggle,
+  editorWarnings,
   parseAllowConfigEdits,
   setGalleryListed,
 } from '../src/config-edit.js';
 import { loadSiteConfigWithNotices } from '../src/config.js';
 import { renderMessage } from '../src/messages.js';
+import { galleryListedValueWarning } from '../src/hidden-photos.js';
 
 // allow_config_edits protects everything below site/config/ (obscura-qtes,
 // ADR-022). Unlike listed, an unreadable value turns edits off.
@@ -442,5 +444,30 @@ describe('setGalleryListed keeps every other byte (review finding)', () => {
     for (const slug of slugs) {
       expect(withoutListed(await after(yaml, slug))).toBe(withoutListed(yaml));
     }
+  });
+});
+
+describe('editorWarnings', () => {
+  it('lists unreadable gallery values, then the unreadable switch', () => {
+    const toggle = createGalleryToggle({
+      projectDir: '/nowhere',
+      setting: 'unreadable',
+      hasGalleryList: true,
+    });
+    expect(
+      editorWarnings([galleryListedValueWarning('street')], toggle),
+    ).toEqual([
+      'site/config/galleries.yaml: listed must be true or false for gallery "street", so it stays listed.',
+      'allow_config_edits in site.yaml must be true or false; until then, configuration changes are off.',
+    ]);
+  });
+
+  it('is empty when nothing is wrong', () => {
+    const toggle = createGalleryToggle({
+      projectDir: '/nowhere',
+      setting: 'on',
+      hasGalleryList: true,
+    });
+    expect(editorWarnings([], toggle)).toEqual([]);
   });
 });

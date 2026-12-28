@@ -629,7 +629,13 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
     await press(h.stdin, KEYS.down, 'h');
     await settle(60);
     expect(toggle.calls).toEqual([['street', false]]);
-    expect(h.frame()).toContain(
+    // The status wraps within the box: compare its words, not its lines.
+    const words = (frame: string): string =>
+      frame
+        .split('\n')
+        .map((l) => l.replace(/^\s*│\s*|\s*│\s*$/gu, ''))
+        .join(' ');
+    expect(words(h.frame())).toContain(
       'Unlisted Street: no longer on the gallery overview. · backup in site/config/.backups/',
     );
     expect(row(h.frame(), 'Street')).toContain('⊘');
@@ -719,6 +725,33 @@ describe('SidecarApp: unlisted galleries (obscura-qtes)', () => {
     });
     expect(h.frame()).toMatch(/1 of 3/u);
     expect(h.frame()).toContain('Setting unreadable.');
+  });
+
+  it('shows warnings about galleries.yaml at the start, wrapped in the picker', async () => {
+    const h = await start(PHOTOS, {
+      galleries: ENTRIES,
+      preselected: [],
+      galleryToggle: fakeToggle(),
+      startupWarnings: [
+        'site/config/galleries.yaml: listed must be true or false for gallery "street", so it stays listed.',
+      ],
+    });
+    const words = h
+      .frame()
+      .split('\n')
+      .map((l) => l.replace(/^\s*│\s*|\s*│\s*$/gu, ''))
+      .join(' ');
+    expect(words).toContain('for gallery "street", so it stays listed.');
+    await press(h.stdin, KEYS.down);
+    expect(h.frame()).not.toContain('stays listed');
+  });
+
+  it('shows warnings about galleries.yaml on the edit screen without a gallery question', async () => {
+    const h = await start(PHOTOS, {
+      startupWarnings: ['Gallery value unreadable.'],
+    });
+    expect(h.frame()).toMatch(/1 of 3/u);
+    expect(h.frame()).toContain('Gallery value unreadable.');
   });
 
   it('waits for a running toggle before it exits (review finding)', async () => {

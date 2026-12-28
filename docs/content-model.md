@@ -349,7 +349,7 @@ Typical uses:
 Things to know:
 
 - **Neither is private.** The pages are public, and anyone with the link can open them; search engines can find them through a post that links to them. Anything that must not be public doesn't belong on the site.
-- **Only `false` hides**, for galleries and photos alike. Leaving the field out or `listed: true` means listed. Any other value, such as an empty `listed:`, `"false"` in quotes, `no` or `0`, makes the build and `npm run validate` warn, and the gallery or photo stays listed.
+- **Only `false` hides**, for galleries and photos alike. Leaving the field out or `listed: true` means listed. Any other value, such as an empty `listed:`, `"false"` in quotes, `no` or `0`, makes the build and `npm run validate` warn (for a gallery, the sidecar editor too), and the gallery or photo stays listed.
 - **A tag or location without a page** is shown on the photo page without a link.
 - **A gallery whose photos are all hidden** shows an empty gallery page and "0 photos" on the overview.
 - New sidecars don't get the field. Add it by hand, or use the [sidecar editor](sidecar-editor.md#hidden-photos): **h** in its photo list hides or shows a photo.

@@ -67,6 +67,11 @@ export interface SidecarAppProps {
   readonly writeRaw: (data: string) => void;
   /** h in the gallery question (obscura-qtes); absent: no toggling. */
   readonly galleryToggle?: GalleryToggle;
+  /**
+   * Shown when the editor starts (see editorWarnings); default: the toggle's
+   * own startup warning.
+   */
+  readonly startupWarnings?: readonly string[];
   readonly onExit: (result: EditorResult) => void;
 }
 
@@ -172,7 +177,12 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
   const galleriesRef = useRef(galleries);
   const listedAtStart = useRef(listedBySlug(galleries));
   const toggles = useRef<Promise<void>>(Promise.resolve());
-  const startupWarning = galleryToggle?.startupWarning;
+  const warnings =
+    props.startupWarnings ??
+    (galleryToggle?.startupWarning === undefined
+      ? []
+      : [galleryToggle.startupWarning]);
+  const startupWarning = warnings.length > 0 ? warnings.join(' ') : undefined;
   const [pickerStatus, setPickerStatus] = useState(startupWarning ?? '');
 
   const toggleGallery = (slugs: readonly string[]): void => {

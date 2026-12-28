@@ -287,3 +287,18 @@ export function createGalleryToggle(options: {
     },
   };
 }
+
+/**
+ * What the sidecar editor shows when it starts: each unreadable `listed` in
+ * galleries.yaml (the gallery stays listed; h fixes it), then an unreadable
+ * allow_config_edits.
+ */
+export function editorWarnings(
+  galleryWarnings: readonly Message[],
+  toggle: GalleryToggle,
+): readonly string[] {
+  return [
+    ...galleryWarnings.map((m) => m.text),
+    ...(toggle.startupWarning === undefined ? [] : [toggle.startupWarning]),
+  ];
+}

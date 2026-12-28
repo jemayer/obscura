@@ -3,10 +3,11 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { Box } from 'ink';
 import { render } from 'ink-testing-library';
 import { PhotoList, listWidth } from '../src/tui/photo-list.js';
 import { ListedField } from '../src/tui/listed-field.js';
-import { GalleryPicker } from '../src/tui/gallery-picker.js';
+import { GalleryPicker, wrapWords } from '../src/tui/gallery-picker.js';
 import { KNOWN_LICENSE_TYPES, type GalleryEntry } from '../src/types.js';
 import { Preview } from '../src/tui/preview.js';
 import { TextField } from '../src/tui/text-field.js';
@@ -803,6 +804,34 @@ describe('photo counts', () => {
         expect(draw().lastFrame()).not.toContain('hide/show');
       });
 
+      it('wraps a long status line instead of widening the box', () => {
+        const width = (frame: string | undefined): number =>
+          Math.max(...(frame ?? '').split('\n').map((l) => l.trimEnd().length));
+        // Centred as in the app, so the box shrinks to its content.
+        const centred = (status?: string): string =>
+          render(
+            <Box width={100} flexDirection="column" alignItems="center">
+              <GalleryPicker
+                galleries={entries}
+                counts={counts}
+                onPick={() => undefined}
+                onCancel={() => undefined}
+                {...(status === undefined ? {} : { status })}
+              />
+            </Box>,
+          ).lastFrame() ?? '';
+        const plain = centred();
+        const status =
+          'Unlisted Post Assets: no longer on the gallery overview. · backup in site/config/.backups/';
+        const withStatus = centred(status);
+        expect(width(withStatus)).toBe(width(plain));
+        const text = withStatus
+          .split('\n')
+          .map((l) => l.replace(/^\s*│\s*|\s*│\s*$/gu, ''))
+          .join(' ');
+        expect(text).toContain('backup in site/config/.backups/');
+      });
+
       it('shows a status line', () => {
         expect(draw({ status: 'Listed Street again.' }).lastFrame()).toContain(
           'Listed Street again.',
@@ -816,6 +845,21 @@ describe('photo counts', () => {
         expect(onInput).toHaveBeenCalledTimes(1);
       });
     });
+  });
+});
+
+describe('wrapWords', () => {
+  it('breaks between words, never starting a line with a space', () => {
+    expect(wrapWords('aa bb cc dd', 5)).toEqual(['aa bb', 'cc dd']);
+    expect(wrapWords('aa bb cc', 6)).toEqual(['aa bb', 'cc']);
+  });
+
+  it('keeps a word longer than the width on a line of its own', () => {
+    expect(wrapWords('a site/config/.backups/ b', 8)).toEqual([
+      'a',
+      'site/config/.backups/',
+      'b',
+    ]);
   });
 });
 

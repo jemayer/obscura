@@ -269,9 +269,10 @@ export async function runPlainEditor(
       : {}),
   });
 
-  if (toggle?.startupWarning !== undefined) {
-    p.log.warn(toggle.startupWarning);
-  }
+  const warnings =
+    props.startupWarnings ??
+    (toggle?.startupWarning === undefined ? [] : [toggle.startupWarning]);
+  for (const warning of warnings) p.log.warn(warning);
   let slugs: readonly string[] = preselected;
   if (slugs.length === 0) {
     if (galleries.length === 1) slugs = galleries.map((g) => g.slug);

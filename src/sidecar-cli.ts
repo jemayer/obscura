@@ -2,10 +2,10 @@ import { resolve } from 'node:path';
 import { build } from './build.js';
 import {
   isDefaultGalleryConfig,
-  loadGalleryConfig,
+  loadGalleryConfigWithWarnings,
   loadSiteConfigWithNotices,
 } from './config.js';
-import { createGalleryToggle } from './config-edit.js';
+import { createGalleryToggle, editorWarnings } from './config-edit.js';
 import { createPlainReporter } from './reporters/plain.js';
 import { generateSidecars } from './sidecar.js';
 import {
@@ -53,9 +53,11 @@ async function main(): Promise<void> {
 
   let loadedSite;
   let galleryConfig;
+  let galleryWarnings;
   try {
     loadedSite = await loadSiteConfigWithNotices(projectDir);
-    galleryConfig = await loadGalleryConfig(projectDir);
+    ({ config: galleryConfig, warnings: galleryWarnings } =
+      await loadGalleryConfigWithWarnings(projectDir));
   } catch (error: unknown) {
     console.error(
       `✗ Could not load the site config: ${error instanceof Error ? error.message : String(error)}`,
@@ -132,6 +134,7 @@ async function main(): Promise<void> {
         preview,
         write: writeSidecarEdits,
         galleryToggle,
+        startupWarnings: editorWarnings(galleryWarnings, galleryToggle),
       };
       if (mode === 'plain') return runPlainEditor(shared);
       const cellRatio = await queryCellRatio(process.stdin, process.stdout);

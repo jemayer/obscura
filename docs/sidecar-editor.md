@@ -94,6 +94,7 @@ Unlisted Post Assets: no longer on the gallery overview. · backup in site/confi
 - The change is written to `site/config/galleries.yaml` at once: `listed: false` to unlist, the key removed to list again. Comments, order and the other settings in the file stay as they are. Press **h** again to undo.
 - Before the first change in a session, the editor copies `galleries.yaml` to `site/config/.backups/`; the 7 newest copies are kept. See [Protecting your configuration](content-model.md#protecting-your-configuration).
 - `allow_config_edits: false` in `site.yaml` turns this off: the markers still show, but **h** only says why. The same happens when `galleries.yaml` has no `galleries:` list.
+- A `listed` in `galleries.yaml` that isn't `true` or `false` (say `listed: 0`) counts as listed, and the editor warns about it when it starts, as the build does. **h** on that gallery writes a correct `listed: false`.
 - With `--build`, unlisting or listing a gallery counts as a change, so the site is rebuilt afterwards.
 - With only one gallery, or with `--gallery`, there is no gallery question, so no **h** either: edit `galleries.yaml` by hand.
 

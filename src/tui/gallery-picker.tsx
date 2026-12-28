@@ -48,6 +48,44 @@ function bar(count: GalleryCount): {
   return { done: '█'.repeat(filled), todo: '░'.repeat(BAR_WIDTH - filled) };
 }
 
+const SUBTITLE = 'Incomplete: title, location, caption or tags still missing.';
+
+/** Lines of at most `width` columns, broken between words. */
+export function wrapWords(text: string, width: number): readonly string[] {
+  const lines: string[] = [];
+  let line = '';
+  for (const word of text.split(' ')) {
+    if (line === '') line = word;
+    else if (line.length + 1 + word.length <= width) line += ` ${word}`;
+    else {
+      lines.push(line);
+      line = word;
+    }
+  }
+  if (line !== '') lines.push(line);
+  return lines;
+}
+
+/** How many columns a row takes, as Row draws it. */
+function rowWidth(
+  option: Option,
+  nameWidth: number,
+  numberWidth: number,
+): number {
+  const { count } = option;
+  const lead = 2 + nameWidth + GAP.length + 1;
+  if (count === undefined) return lead;
+  const photos = 1 + numberWidth + 1 + 'photos'.length + GAP.length;
+  if (count.photos === 0) return lead + photos + 'empty'.length;
+  const status =
+    count.incomplete === 0
+      ? 'complete'.length
+      : `${String(count.incomplete)} incomplete`.length;
+  const hidden =
+    count.hidden > 0 ? ` · ${String(count.hidden)} hidden`.length : 0;
+  return lead + photos + BAR_WIDTH + 2 + status + hidden;
+}
+
 function Row({
   option,
   selected,
@@ -164,6 +202,10 @@ export function GalleryPicker({
     Math.max(...options.map((o) => o.label.length)),
   );
   const numberWidth = String(total?.photos ?? 0).length;
+  const contentWidth = Math.max(
+    SUBTITLE.length,
+    ...options.map((o) => rowWidth(o, nameWidth, numberWidth)),
+  );
   const all = options.length - 1;
   const allOption = options[all];
 
@@ -176,9 +218,7 @@ export function GalleryPicker({
       paddingY={1}
     >
       <Text bold>Which galleries?</Text>
-      <Text dimColor>
-        Incomplete: title, location, caption or tags still missing.
-      </Text>
+      <Text dimColor>{SUBTITLE}</Text>
       <Text> </Text>
       {options.slice(0, all).map((o, i) => (
         <Row
@@ -208,7 +248,10 @@ export function GalleryPicker({
       <Text> </Text>
       {status ? (
         <>
-          <Text>{status}</Text>
+          {/* Wraps within the rows' width: the box never grows for it. */}
+          {wrapWords(status, contentWidth).map((line, i) => (
+            <Text key={i}>{line}</Text>
+          ))}
           <Text> </Text>
         </>
       ) : null}
