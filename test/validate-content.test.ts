@@ -199,6 +199,58 @@ describe('validateContent', () => {
     );
   });
 
+  it('says how to create a missing galleries.yaml', async () => {
+    const dir = await site();
+    await rm(resolve(dir, 'site/config/galleries.yaml'));
+    const { valid, lines } = await run(dir);
+    expect(valid).toBe(false);
+    expect(lines).toContainEqual({
+      stream: 'error',
+      text: [
+        '  ✗ galleries.yaml: Config file not found: site/config/galleries.yaml',
+        '    Create it with an entry for each folder in site/content/photos/, for example:',
+        '      galleries:',
+        '        - slug: street',
+        '          title: "Street Photography"',
+      ].join('\n'),
+    });
+  });
+
+  it.each([
+    ['site/config/site.yaml', 'site.yaml', 'title: Berlin: Mitte\n', 1],
+    [
+      'site/config/galleries.yaml',
+      'galleries.yaml',
+      'galleries:\n  - slug: a\n    title: Berlin: Mitte\n',
+      3,
+    ],
+    [
+      'site/content/posts/broken.md',
+      'blog posts',
+      '---\ndate: 2026-01-01\ntitle: Berlin: Mitte\n---\nText\n',
+      3,
+    ],
+    [
+      'site/content/pages/broken.md',
+      'pages',
+      '---\ntitle: Berlin: Mitte\n---\nText\n',
+      2,
+    ],
+  ])('names file and line of a YAML error in %s', async (...args) => {
+    const [path, label, content, line] = args;
+    const dir = await site();
+    await writeFile(resolve(dir, path), content);
+    const { valid, lines } = await run(dir);
+    expect(valid).toBe(false);
+    expect(lines).toContainEqual({
+      stream: 'error',
+      text: [
+        `  ✗ ${label}: ${path}, line ${String(line)}: Nested mappings are not allowed in compact mappings`,
+        '    Put a text with a colon in double quotes: title: "Berlin: Mitte"',
+      ].join('\n'),
+    });
+  });
+
   it('stops with one error block when the config is broken', async () => {
     const dir = await site();
     await writeFile(resolve(dir, 'site/config/galleries.yaml'), 'galleries: [');

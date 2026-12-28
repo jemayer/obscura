@@ -3,13 +3,10 @@ import { basename, resolve } from 'node:path';
 import type { Gallery, GalleryEntry, Photo } from './types.js';
 import { exifWarningAfterMerge, readExif } from './exif.js';
 import type { ExifWarning } from './exif.js';
-import {
-  loadAndMergeMetadata,
-  UnreadableSidecarsError,
-  type SidecarProblem,
-} from './metadata.js';
+import { loadAndMergeMetadata, UnreadableSidecarsError } from './metadata.js';
 import { isPhotoFile, sidecarPathForPhoto } from './sidecar.js';
 import { SlugIndex } from './slugs.js';
+import type { FileProblem } from './yaml-errors.js';
 
 /** A sidecar with a `listed` that isn't true or false, and that value. */
 export interface ListedWarning {
@@ -18,7 +15,7 @@ export interface ListedWarning {
 }
 
 /** A sidecar that can't be read, its path relative to the project. */
-type UnreadableSidecar = SidecarProblem & { readonly path: string };
+type UnreadableSidecar = FileProblem & { readonly path: string };
 
 export interface LoadGalleriesResult {
   readonly galleries: readonly Gallery[];

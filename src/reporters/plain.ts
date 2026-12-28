@@ -2,8 +2,8 @@ import type { BuildReporter } from '../build-events.js';
 import type { BuildResult } from '../build.js';
 import { prunedImagesMessage } from '../image-prune.js';
 import { exifListMessage, exifSummaryMessage } from '../exif.js';
-import { UnreadableSidecarsError } from '../metadata.js';
 import {
+  ErrorWithDetails,
   MessageLayout,
   type LayoutLine,
   type Message,
@@ -72,7 +72,7 @@ export function failureMessage(error: unknown, text = 'Build failed'): Message {
   if (!(error instanceof Error)) {
     return { kind: 'error', text: `${text} with an unknown error` };
   }
-  if (error instanceof UnreadableSidecarsError) {
+  if (error instanceof ErrorWithDetails) {
     return {
       kind: 'error',
       text: `${text}: ${error.message}`,

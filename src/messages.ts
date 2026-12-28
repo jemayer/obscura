@@ -15,6 +15,21 @@ export interface Message {
   readonly details?: readonly string[];
 }
 
+/** An error whose message goes on with details, shown on their own lines. */
+export class ErrorWithDetails extends Error {
+  readonly details: readonly string[];
+
+  constructor(
+    message: string,
+    details: readonly string[],
+    options?: ErrorOptions,
+  ) {
+    super(message, options);
+    this.name = 'ErrorWithDetails';
+    this.details = details;
+  }
+}
+
 const SYMBOLS: Readonly<Record<MessageKind, string>> = {
   warning: '\u26A0 ',
   notice: 'ℹ ',
