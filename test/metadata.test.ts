@@ -2,7 +2,8 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { existsSync, readdirSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { mergeMetadata, parseListed } from '../src/metadata.js';
+import { mergeMetadata } from '../src/metadata.js';
+import { parseListed } from '../src/sidecar-values.js';
 import type { ExifData } from '../src/types.js';
 import {
   buildFixtureWithTheme,

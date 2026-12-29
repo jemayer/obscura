@@ -5,7 +5,7 @@ import { writeFile } from 'node:fs/promises';
 import { isPhotoFile, sidecarPathForPhoto } from './sidecar.js';
 import { tidyCamera, tidyLens } from './camera-names.js';
 import { formatIsoDay, parseContentDate } from './dates.js';
-import { parseListed } from './metadata.js';
+import { parseListed } from './sidecar-values.js';
 
 export type EditableField = 'title' | 'location' | 'caption' | 'tags';
 

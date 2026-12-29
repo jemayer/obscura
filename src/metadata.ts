@@ -4,6 +4,7 @@ import { parse as parseYaml } from 'yaml';
 import type { ExifData, PhotoMetadata } from './types.js';
 import { sidecarPathForPhoto } from './sidecar.js';
 import { parsePhotoDate } from './dates.js';
+import { parseListed } from './sidecar-values.js';
 import { ErrorWithDetails } from './messages.js';
 import {
   describeProblem,
@@ -103,17 +104,6 @@ function textList(value: unknown): readonly string[] {
 function nonEmpty(value: string | undefined): string | undefined {
   if (value === undefined || value.trim() === '') return undefined;
   return value;
-}
-
-/**
- * `listed` in a sidecar or galleries.yaml: absent means listed, a boolean is
- * read as it is; anything else (empty `listed:`, which YAML reads as null,
- * `"false"`, `no`, which YAML 1.2 reads as text, a number) is `'invalid'`.
- */
-export function parseListed(value: unknown): boolean | 'invalid' {
-  if (value === undefined) return true;
-  if (typeof value === 'boolean') return value;
-  return 'invalid';
 }
 
 export function mergeMetadata(
