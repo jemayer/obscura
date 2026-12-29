@@ -1,4 +1,5 @@
 import type { ImageVariant, Photo } from './types.js';
+import { photoAlt } from './photo-alt.js';
 import { encodeUrlPath } from './slugs.js';
 
 /**
@@ -72,7 +73,6 @@ export function responsiveImg(
   if (!fallback) return '';
 
   const classAttr = cssClass ? ` class="${cssClass}"` : '';
-  const alt = photo.metadata.title || photo.metadata.caption || photo.slug;
 
   return [
     `<img`,
@@ -80,7 +80,7 @@ export function responsiveImg(
     `  ${sizeAttributes(fallback)}`,
     `  srcset="${prefixedSrcset(photo.variants, basePath)}"`,
     `  sizes="${sizes()}"`,
-    `  alt="${escapeHtml(alt)}"`,
+    `  alt="${escapeHtml(photoAlt(photo))}"`,
     `  loading="lazy"`,
     `  decoding="async"`,
     `${classAttr}>`,

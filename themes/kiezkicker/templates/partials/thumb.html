@@ -29,7 +29,7 @@
          style="--kk-ratio: {{ thumb_variant.width }} / {{ thumb_variant.height }}"
          srcset="{{ thumb_photo.variants | srcset }}"
          sizes="(max-width: 63.999em) 50vw, 33vw"
-         alt="{{ thumb_photo.metadata.title or (thumb_photo.slug | bareslug) }}"
+         alt="{{ thumb_photo | photoalt }}"
          loading="lazy" decoding="async">
     {% endif %}
     <span class="kk-thumb__labels">

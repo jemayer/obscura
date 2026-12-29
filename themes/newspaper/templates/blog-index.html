@@ -24,7 +24,7 @@
 <article class="np-lead-story{% if not lead_photo %} np-lead-story--text{% endif %}">
   {% if lead_photo and lead_photo.variants.length %}
   <a class="np-lead-story__photo" href="{{ ('/blog/' + lead.slug + '/') | url }}">
-    <img src="{{ (lead_photo.variants | bestvariant(1600)).path | url }}" srcset="{{ lead_photo.variants | srcset }}" sizes="(max-width: 64em) 100vw, 46em" alt="{{ lead_photo.metadata.title or (lead_photo.slug | bareslug) }}" decoding="async">
+    <img src="{{ (lead_photo.variants | bestvariant(1600)).path | url }}" srcset="{{ lead_photo.variants | srcset }}" sizes="(max-width: 64em) 100vw, 46em" alt="{{ lead_photo | photoalt }}" decoding="async">
   </a>
   {% endif %}
   <div class="np-lead-story__text">

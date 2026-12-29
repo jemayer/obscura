@@ -198,6 +198,7 @@ In `base.html`:
 | `sizes` | Generate sizes attribute | `{{ photo \| sizes }}` |
 | `bestvariant` | Get best variant for width | `{{ variants \| bestvariant(800) }}` |
 | `responsiveimg` | Full `<img>` tag | `{{ photo \| responsiveimg("class") }}` |
+| `photoalt` | Image description of a photo: its title; for "Untitled", place and date are added; without a title, place and date alone, or else the file name | `alt="{{ photo \| photoalt }}"` → "Untitled. Montreal, 24 August 2024" |
 | `graphemes` | Split text into characters, keeping emoji and accents whole | `{% for ch in title \| graphemes %}` |
 | `bareslug` | Extract photo slug from namespaced slug | `{{ photo.slug \| bareslug }}` |
 | `slugifytag` | The URL slug of a tag, as its tag page uses it | `{{ ('/tags/' + (tag \| slugifytag) + '/') \| url }}` |
@@ -312,6 +313,16 @@ Titles, captions and tags come from users, and some are long: a German compound 
 - Grid columns and flex items that hold text may shrink below their longest word: `minmax(0, 1fr)` instead of `1fr`, `min-width: 0` on flex items.
 
 Check a theme with long titles at 320px.
+
+### Image descriptions
+
+Screen readers read out the `alt` text of a photo. Take it from the `photoalt` filter, so every page describes a photo the same way:
+
+```html
+<img src="…" alt="{{ photo | photoalt }}">
+```
+
+If the photo is only decoration, because a link next to it already says the same, use an empty `alt=""`. The built-in themes do this for some covers.
 
 ### Space for photos
 

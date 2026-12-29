@@ -20,6 +20,7 @@ import {
   sizeAttributes,
 } from './responsive.js';
 import {
+  bareSlug,
   encodeUrlPath,
   legacySlugify,
   normalizeReference,
@@ -34,6 +35,7 @@ import {
   formatRfc822,
 } from './dates.js';
 import { truncateWords } from './excerpt.js';
+import { photoAlt } from './photo-alt.js';
 import { byDateDesc } from './photo-groups.js';
 import { getBackLinks } from './crossref.js';
 import { everyPhoto } from './hidden-photos.js';
@@ -154,6 +156,12 @@ export function createRenderingEngine(
     return new nunjucks.runtime.SafeString(
       responsiveImg(photo as Photo, siteConfig.base_path, cssClass),
     );
+  });
+
+  // Image description: <img alt="{{ photo | photoalt }}">
+  env.addFilter('photoalt', (photo: unknown) => {
+    if (!photo || typeof photo !== 'object') return '';
+    return photoAlt(photo as Photo);
   });
 
   // Split text into user-perceived characters, keeping emoji and combining
@@ -692,14 +700,6 @@ export async function renderAll(
 // ---------------------------------------------------------------------------
 
 /**
- * Extract the bare photo slug from a namespaced slug (gallery/photo → photo).
- */
-function bareSlug(namespacedSlug: string): string {
-  const parts = namespacedSlug.split('/');
-  return parts.length > 1 ? parts.slice(1).join('/') : namespacedSlug;
-}
-
-/**
  * Build a lookup map from photo slug (both namespaced and bare) to photo + gallery.
  */
 function buildPhotoIndex(
@@ -805,7 +805,7 @@ function renderPhotoCard(
   const best = bestVariant(photo.variants, 800);
   if (!best) return '';
 
-  const alt = escapeAttr(photo.metadata.title || bareSlug(photo.slug));
+  const alt = escapeAttr(photoAlt(photo));
   const href = encodeUrlPath(
     `${basePath}/photography/${gallery.slug}/${bareSlug(photo.slug)}/`,
   );

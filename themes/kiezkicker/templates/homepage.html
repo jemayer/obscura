@@ -48,7 +48,7 @@
            width="{{ hero_variant.width }}" height="{{ hero_variant.height }}"
            srcset="{{ hero.photo.variants | srcset }}"
            sizes="(max-width: 72rem) 100vw, 72rem"
-           alt="{{ hero.photo.metadata.title or (hero.photo.slug | bareslug) }}"
+           alt="{{ hero.photo | photoalt }}"
            decoding="async">
       {% endif %}
     </a>

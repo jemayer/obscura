@@ -36,7 +36,7 @@
   {%- set v = p.variants | bestvariant(800) %}
   <img src="{{ v.path | url }}" width="{{ v.width }}" height="{{ v.height }}"
        srcset="{{ p.variants | srcset }}" sizes="{{ sizes }}"
-       alt="{{ p.metadata.title or (p.slug | bareslug) }}" loading="lazy" decoding="async">
+       alt="{{ p | photoalt }}" loading="lazy" decoding="async">
   {%- endif %}
 </a>
 {%- endmacro -%}

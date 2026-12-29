@@ -53,6 +53,10 @@ Some cameras write their maker's company name into EXIF, so the camera reads "LE
 
 - **A value that can't be read**, such as `tags: street, berlin` (not a list), `focal_length: wide` or `date: last summer`, makes the build and `npm run validate` warn. The build carries on without it: a tag is left out, and for other fields the photo's EXIF value or the default applies.
 
+#### Image descriptions
+
+Screen readers read out a photo's title as its description. For a photo called "Untitled" they also get its place and date: "Untitled. New York City, USA, 23 August 2026". So filling in `location` helps, even without a title. Without any title, place and date stand alone, and only if both are missing too, it is the file name. What the site shows as the title doesn't change.
+
 #### Notes to yourself
 
 A line that starts with `#` is a comment: it never shows on the site or in the sidecar editor. Better do without comments in sidecars, and if you need one, put it at the top of the file, above the first field. There the editor always keeps it; a comment next to a field or between tags can be lost when you change that field.
