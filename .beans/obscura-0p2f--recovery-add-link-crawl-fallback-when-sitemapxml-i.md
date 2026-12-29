@@ -1,11 +1,11 @@
 ---
 # obscura-0p2f
 title: 'Recovery: add link-crawl fallback when sitemap.xml is missing'
-status: todo
+status: scrapped
 type: feature
-priority: low
+priority: deferred
 created_at: 2026-05-20T12:47:32Z
-updated_at: 2026-05-20T12:47:32Z
+updated_at: 2026-12-29T12:27:43Z
 ---
 
 Follow-up to the initial site recovery feature (npm run recover).

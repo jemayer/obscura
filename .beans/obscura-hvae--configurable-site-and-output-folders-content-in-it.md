@@ -3,8 +3,9 @@
 title: Configurable site and output folders (content in its own repo)
 status: todo
 type: feature
+priority: low
 created_at: 2026-12-25T14:06:11Z
-updated_at: 2026-12-25T14:06:11Z
+updated_at: 2026-12-29T12:18:59Z
 ---
 
 ## Why

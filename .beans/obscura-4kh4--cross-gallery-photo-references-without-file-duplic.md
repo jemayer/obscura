@@ -3,9 +3,9 @@
 title: Cross-gallery photo references without file duplication
 status: todo
 type: epic
-priority: normal
+priority: low
 created_at: 2026-09-26T15:43:53Z
-updated_at: 2026-09-26T15:58:03Z
+updated_at: 2026-12-29T12:18:35Z
 ---
 
 One photo should be able to appear in several galleries without the file being
