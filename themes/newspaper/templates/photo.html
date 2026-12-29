@@ -68,6 +68,7 @@
     {% if photo.variants.length %}
     {% set v = photo.variants | bestvariant(2400) %}
     <img src="{{ v.path | url }}" width="{{ v.width }}" height="{{ v.height }}"
+         style="--photo-ratio: {{ v.width }} / {{ v.height }}"
          srcset="{{ photo.variants | srcset }}"
          sizes="(max-width: 78em) 100vw, 78em"
          alt="{{ photo.metadata.title or (photo.slug | bareslug) }}">

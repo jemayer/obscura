@@ -276,7 +276,7 @@ These rules apply to every theme, built-in or custom. `npm test` checks the test
 
 How built-in themes are tested:
 
-- **Shared checks, for every theme:** `test/theme-contract.test.ts` and the recovery round trip in `test/recover/roundtrip.test.ts` find the built-in themes through their `manifest.yaml`, so a new theme is checked without writing a test. They check that all required templates exist and the build succeeds, that every sitemap URL renders, the generator and viewport tags on every page, the site language on every page and in the feed, that long words may break (`overflow-wrap` on `body`), that no requests go to third parties, relative asset URLs in the CSS, that sidecar text can't break out of the photo page's JSON-LD script, the recovery hooks on every page type, and that `npm run recover` rebuilds the site.
+- **Shared checks, for every theme:** `test/theme-contract.test.ts` and the recovery round trip in `test/recover/roundtrip.test.ts` find the built-in themes through their `manifest.yaml`, so a new theme is checked without writing a test. They check that all required templates exist and the build succeeds, that every sitemap URL renders, the generator and viewport tags on every page, the site language on every page and in the feed, that long words may break (`overflow-wrap` on `body`), that the photo page's photo and the photos in posts carry their size, that no requests go to third parties, relative asset URLs in the CSS, that sidecar text can't break out of the photo page's JSON-LD script, the recovery hooks on every page type, and that `npm run recover` rebuilds the site.
 - **Theme-specific tests, in the theme's folder:** each built-in theme keeps the tests that hold for it alone in `themes/<name>/tests/`, like Kiezkicker's phone layout, menu, lightbox caption and scripts, or Editorial's subtitle in the header. `npm test`, the type check, lint and format cover them like `test/`. Core behaviour that merely renders through the default theme stays in `test/`. The theme contract also checks that every built-in theme has a `README.md`, keeps its tests in `tests/`, and ships neither into `dist/`. See [ADR-020](adr/ADR-020-self-contained-themes.md).
 
 ### Text inside a script
@@ -311,6 +311,62 @@ Titles, captions and tags come from users, and some are long: a German compound 
 - Grid columns and flex items that hold text may shrink below their longest word: `minmax(0, 1fr)` instead of `1fr`, `min-width: 0` on flex items.
 
 Check a theme with long titles at 320px.
+
+### Space for photos
+
+Give every photo `width` and `height`, from the variant in `src`. The browser then knows the photo's shape and keeps its space free; without them, everything below jumps down when the photo arrives:
+
+```html
+{% set variant = photo.variants | bestvariant(2400) %}
+<img src="{{ variant.path | url }}" width="{{ variant.width }}" height="{{ variant.height }}" …>
+```
+
+In the CSS, set a width and `height: auto`, as in `width: 100%; height: auto`. Without `height: auto`, the photo is distorted; with `width: auto`, Chrome and Firefox keep no space free. A box with a fixed height or `aspect-ratio` around the photo works too.
+
+**Photos in posts, pages and gallery texts** (`.photo-card img`) and the `responsiveimg` filter get `width` and `height` from Obscura, plus the ratio as `--photo-ratio`. Use it when a photo's height is limited and the box should fit its shape, so that an upright photo becomes narrower:
+
+```css
+.photo-card img {
+  width: calc(80vh * var(--photo-ratio));
+  max-width: 100%;
+  height: auto;
+  max-height: 80vh;
+}
+```
+
+Images written in plain Markdown (`![…](…)`) have no known size, so the text below them still moves. The photo shortcode avoids that.
+
+### Slow connections
+
+On your own computer photos arrive at once, so a page that jumps while they load looks fine. Test templates and CSS that place photos with a slow connection too, at least the homepage, a photo page and a post with photos, on a wide and a narrow screen:
+
+1. Run `npm run dev` and open the page in Chrome.
+2. In the developer tools, open **Network**, tick **Disable cache** and choose **Slow 4G** instead of **No throttling**. (Firefox has the same menu in its Network tab.)
+3. Reload. Before the photos arrive, their space must be free and nothing may overlap; when they arrive, nothing may move.
+
+In a script, for example with [Playwright](https://playwright.dev/) (not part of Obscura), hold the photos back in the browser and compare the page's height before and after:
+
+```js
+let release;
+const wait = new Promise((resolve) => (release = resolve));
+await page.route('**/assets/images/**', async (route) => {
+  await wait;
+  await route.continue();
+});
+const height = () => page.evaluate(() => document.documentElement.scrollHeight);
+
+await page.goto(url, { waitUntil: 'domcontentloaded' });
+// not document.fonts.ready: in WebKit it waits for the photos too
+await page.waitForFunction(() =>
+  [...document.fonts].every((font) => font.status !== 'loading'),
+);
+const before = await height();
+release();
+await page.waitForLoadState('load');
+const after = await height(); // at most a few pixels of rounding apart
+```
+
+Check Chromium, Firefox and WebKit: they don't all reserve space in the same cases.
 
 ### Language
 

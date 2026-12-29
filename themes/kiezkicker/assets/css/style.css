@@ -3480,7 +3480,9 @@ a.tag.kk-sticker--brown:hover {
 }
 
 .photo-card__image img {
-  width: auto;
+  /* the width at full height, worked out from the ratio: with width: auto,
+     browsers keep no space free before the photo loads */
+  width: min(57rem, min(80vh, 44rem) * var(--photo-ratio));
   max-width: 100%;
   height: auto;
   max-height: min(80vh, 44rem);

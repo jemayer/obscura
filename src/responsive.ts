@@ -46,6 +46,17 @@ export function bestVariant(
 }
 
 /**
+ * The attributes that let the browser keep a photo's space free before it
+ * loads: its size, and the same as a ratio for CSS that has to work out the
+ * width (docs/theming.md, "Space for photos").
+ */
+export function sizeAttributes(variant: ImageVariant): string {
+  const width = String(variant.width);
+  const height = String(variant.height);
+  return `width="${width}" height="${height}" style="--photo-ratio: ${width} / ${height}"`;
+}
+
+/**
  * Generate a full <img> tag with srcset and sizes for a photo.
  */
 export function responsiveImg(
@@ -66,6 +77,7 @@ export function responsiveImg(
   return [
     `<img`,
     `  src="${encodeUrlPath(`${basePath}${fallback.path}`)}"`,
+    `  ${sizeAttributes(fallback)}`,
     `  srcset="${prefixedSrcset(photo.variants, basePath)}"`,
     `  sizes="${sizes()}"`,
     `  alt="${escapeHtml(alt)}"`,
