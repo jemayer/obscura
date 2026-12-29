@@ -237,7 +237,7 @@ When several photos share a place and topic:
 
 - **Saving is automatic.** A photo's changes are written when you move to another photo, switch filter or gallery, quit, or press Ctrl+C. Only the keys you changed are written; the rest of the file stays exactly as it is, with its comments, spelling and line endings.
 - **What you see is what is saved.** Numbers stay as you typed them: a title `007` never becomes 7. In the file such a text gets quotes (`title: "007"`), so that YAML keeps it. Changing the tags writes the whole list anew, one tag per line; comments between the tags are lost.
-- **u** in the photo list undoes the last saved change and jumps to that photo, as often as you like. If the current photo has unsaved changes, u drops those first. It brings back the old values, possibly with quotes added in the file. The undo history starts fresh when you pick other galleries with g, and ends when you quit.
+- **u** in the photo list undoes the last saved change and jumps to that photo, as often as you like. If the current photo has unsaved changes, u drops those first. It brings back the old values; the quotes around them in the file may differ. The undo history starts fresh when you pick other galleries with g, and ends when you quit.
 - **If a sidecar can't be written**, for example a hand-edited file with a YAML error, the status line says so and the changes stay in the editor. Quitting tries again; anything still unsaved is listed when the editor closes (`✗ Not saved: tidepool.jpg (…)`) and the command exits with an error.
 
 ### Fields the editor can't read

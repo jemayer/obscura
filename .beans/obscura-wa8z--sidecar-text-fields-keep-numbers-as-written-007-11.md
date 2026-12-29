@@ -1,11 +1,11 @@
 ---
 # obscura-wa8z
 title: 'Numbers in sidecar text fields: editor loses tags, 007 becomes 7'
-status: in-progress
+status: completed
 type: bug
 priority: critical
 created_at: 2026-12-26T16:05:22Z
-updated_at: 2026-12-29T13:46:08Z
+updated_at: 2026-12-29T14:10:48Z
 ---
 
 ## Problem
@@ -30,14 +30,22 @@ The original text is available: `parseDocument(...).get('title', true).source` g
 
 ## Todo
 
-- [ ] One shared way to read text fields as typed, for build (src/metadata.ts) and editor (src/sidecar-edit.ts)
-- [ ] Editor: show number values, keep numeric tags when saving, undo restores them
-- [ ] Editor: saving leaves the values of untouched fields as written
-- [ ] Round `focal_length` and `aperture` from a sidecar for display
-- [ ] Tests, build: `title: 007`, `tags: [1.10]`, `lens: 50.0` → "50", `focal_length: 8.23423451` → 8.23
-- [ ] Tests, editor: numeric title and tags are shown; adding a tag keeps `1.10` and `2024`; editing the caption keeps `title: 007`; undo
-- [ ] Docs: docs/content-model.md, the paragraph on values YAML reads as numbers
+- [x] One shared way to read text fields as typed, for build (src/metadata.ts) and editor (src/sidecar-edit.ts)
+- [x] Editor: show number values, keep numeric tags when saving, undo restores them
+- [x] Editor: saving leaves the values of untouched fields as written
+- [x] Round `focal_length` and `aperture` from a sidecar for display
+- [x] Tests, build: `title: 007`, `tags: [1.10]`, `lens: 50.0` → "50", `focal_length: 8.23423451` → 8.23
+- [x] Tests, editor: numeric title and tags are shown; adding a tag keeps `1.10` and `2024`; editing the caption keeps `title: 007`; undo
+- [x] Docs: docs/content-model.md, the paragraph on values YAML reads as numbers
 
 ## Design
 
 docs/superpowers/specs/2026-12-29-sidecar-values-as-typed-design.md and docs/adr/ADR-023-sidecar-values.md. Where they go further than the scope above (values that cannot be read, text-only saves), they apply.
+
+## Summary of Changes
+
+- `src/sidecar-values.ts` is the only reader of sidecar values, for build, `validate` and both editors. Names, texts and tags stay as typed; `50mm`, `f/2.8` and `ISO 200` are understood; `src/measurements.ts` holds the only rounding.
+- The editor changes only the text of the edited field (`src/yaml-edit.ts`, shared with `src/config-edit.ts`) and checks the result before writing. It refuses to change a field it can't read.
+- Values of the wrong kind, such as `tags: street, berlin`, warn in the build and `validate` instead of vanishing.
+- Checked on a scratch copy of coma.photography: 2009 built files identical to `main` apart from build time and version; 1914 saves with undo over all 319 sidecars, only the edited field changed each time; problem cases tried in both editors.
+- Undo restores the value, but the quotes around it in the file may differ.
