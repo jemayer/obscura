@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.6.1 — 2026-12-29
+
+Masonry galleries no longer jump while photos load: a fix each for Kiezkicker and Editorial.
+
+### Upgrading from 0.6.0
+
+- No new dependencies and no clean build needed: pull, `npm install`, then `npm run build`. Checked on a real site with 319 photos, in all three themes: images and your content are not touched. Apart from the build time and the version number, Editorial's pages change (thumbnail sizes and layout script), and one script in Kiezkicker. Newspaper stays the same.
+- Using a copy of Editorial or Kiezkicker in `site/themes/`? It doesn't get these fixes by itself: see [For theme authors](#for-theme-authors).
+
+### Fixes
+
+- **Kiezkicker:** the page no longer jumps while you scroll through a masonry gallery in Firefox or Safari. This came with 0.5.0: each photo that loaded made the script rearrange the whole gallery for a moment.
+- **Editorial:** on slow connections, masonry thumbnails no longer change places while photos load. Their size is now known from the start, also on the homepage, tag and location pages.
+
+### For theme authors
+
+To take the fixes over into a copy of a built-in theme:
+
+- **Kiezkicker:** `assets/js/gallery-layout.js`
+- **Editorial:** the layout script in `templates/base.html`, and the `width` and `height` of the thumbnails in `gallery.html`, `homepage.html`, `tag.html` and `location.html`. Take over both: the new script needs the sizes.
+
+### Known issue: `npm audit`
+
+Unchanged since 0.4.0: `npm audit` reports 5 high-severity findings in `domutils`, a dependency of `cheerio`, used only by `npm run recover`. Building your site is not affected. The fixed `domutils` doesn't work with the latest `cheerio` (1.2.0), so Obscura will update when `cheerio` does.
+
 ## 0.6.0 — 2026-12-28
 
 Better guardrails: typos, broken files and dead menu links no longer pass silently, a failed build keeps your last good site, and `init` and `recover` never overwrite an existing one. Plus galleries you can hide in the sidecar editor, and error messages that name the file and say what to do.
