@@ -15,6 +15,7 @@ import type {
 } from './types.js';
 import type { SlugIndex } from './slugs.js';
 import { parseContentDate } from './dates.js';
+import { excerpt } from './excerpt.js';
 import { parseYamlFile } from './yaml-errors.js';
 
 // ---------------------------------------------------------------------------
@@ -194,6 +195,7 @@ export async function loadBlogPost(
     slug,
     frontmatter,
     content: body,
+    excerpt: excerpt(body),
     renderedContent,
     referencedPhotos,
   };

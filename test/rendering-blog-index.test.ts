@@ -45,6 +45,7 @@ function post(slug: string, refs: readonly string[]): BlogPost {
     slug,
     frontmatter: { title: slug, date: new Date('2026-01-01'), tags: [] },
     content: '',
+    excerpt: '',
     renderedContent: '',
     referencedPhotos: refs,
   };

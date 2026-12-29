@@ -33,6 +33,7 @@ import {
   formatReadable,
   formatRfc822,
 } from './dates.js';
+import { truncateWords } from './excerpt.js';
 import { byDateDesc } from './photo-groups.js';
 import { getBackLinks } from './crossref.js';
 import { everyPhoto } from './hidden-photos.js';
@@ -202,9 +203,7 @@ export function createRenderingEngine(
   // Truncate text to N characters with ellipsis
   env.addFilter('truncatewords', (str: unknown, count: number) => {
     if (typeof str !== 'string') return '';
-    const words = str.split(/\s+/);
-    if (words.length <= count) return str;
-    return words.slice(0, count).join(' ') + '…';
+    return truncateWords(str, count);
   });
 
   // Mark string as safe (no auto-escaping)

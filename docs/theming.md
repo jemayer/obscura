@@ -255,7 +255,7 @@ The fields of the objects above. `src/types.ts` is the source of truth.
 - **Photo metadata** (`photo.metadata`), sidecar and EXIF already merged: always set are `title`, `location`, `caption`, `photographer` (each may be an empty string), `tags` (may be empty) and `license`; only if known: `date`, `camera`, `lens`, `focal_length`, `iso`, `aperture`, `shutter_speed`, `gps_lat`, `gps_lon`. `focal_length` and `shutter_speed` come without their unit (`50`, `1/250`, `0.8`, `2`): add "mm" and "s" in the template. Showing the coordinates publishes where a photo was taken; no built-in theme does
 - **Gallery:** `slug`, `title`, `description`, `listed`, `layout` (not set unless `galleries.yaml` sets it: use `gallery.layout or site.gallery_default_layout`), `photos` (newest first), `hiddenPhotos`, `renderedContent` (HTML of the gallery's `index.md`, if any)
 - **Entry:** a photo with the gallery it belongs to, as `photo` and `gallery`. Used where photos of several galleries are mixed
-- **Post:** `slug`, `frontmatter` (`title`, `date`, `tags`, `summary`), `renderedContent` (HTML), `content` (the Markdown source)
+- **Post:** `slug`, `frontmatter` (`title`, `date`, `tags`, `summary`), `renderedContent` (HTML), `excerpt` (the first 50 words as plain text, for posts without a `summary`; empty if the post has only photos), `content` (the Markdown source)
 - **Page:** `slug`, `frontmatter.title`, `renderedContent` (HTML)
 - **Tag page:** `tag` (the name, in lower case), `slug`, `photos` (entries, newest first)
 - **Location page:** `location` (the name, in lower case), `slug`, `photos` (entries, newest first)
