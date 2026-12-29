@@ -7,7 +7,7 @@ import {
   parseDocument,
   type Document,
 } from 'yaml';
-import { parsePhotoDate } from './dates.js';
+import { parseContentDate, parsePhotoDate } from './dates.js';
 import { readMeasurement, type NumberField } from './measurements.js';
 import type { Message } from './messages.js';
 
@@ -24,7 +24,7 @@ type AsTypedField =
 type MeasuredTextField = 'lens' | 'shutter_speed';
 
 export type SidecarTextField = AsTypedField | MeasuredTextField;
-export type SidecarField = SidecarTextField | NumberField | 'tags';
+export type SidecarField = SidecarTextField | NumberField | 'tags' | 'date';
 
 /** A value of the wrong kind, such as a list as title. */
 export interface UnreadableValue {
@@ -189,6 +189,13 @@ export function parseSidecar(content: string): SidecarValues | undefined {
     gps_lon: number('gps_lon'),
   };
   const date = parsePhotoDate(raw['date']);
+  const dateNode = root.get('date', true);
+  if (
+    typedText(resolve(dateNode))?.trim() !== '' &&
+    parseContentDate(raw['date']) === undefined
+  ) {
+    report('date', [dateNode]);
+  }
 
   return {
     title: text('title'),
@@ -232,6 +239,9 @@ function isNumberField(field: SidecarField): field is NumberField {
 function howToWrite(field: SidecarField): string {
   if (field === 'tags') {
     return 'Write tags as a list, one per line: "- street". A tag with a colon needs double quotes.';
+  }
+  if (field === 'date') {
+    return 'Write the date as YYYY-MM-DD, for example date: 2024-06-15.';
   }
   return isNumberField(field)
     ? `Write a number, for example ${field}: ${NUMBER_EXAMPLES[field]}.`

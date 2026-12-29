@@ -5,7 +5,7 @@ status: completed
 type: bug
 priority: critical
 created_at: 2026-12-26T16:05:22Z
-updated_at: 2026-12-29T14:10:48Z
+updated_at: 2026-12-29T15:11:39Z
 ---
 
 ## Problem
@@ -49,3 +49,6 @@ docs/superpowers/specs/2026-12-29-sidecar-values-as-typed-design.md and docs/adr
 - Values of the wrong kind, such as `tags: street, berlin`, warn in the build and `validate` instead of vanishing.
 - Checked on a scratch copy of coma.photography: 2009 built files identical to `main` apart from build time and version; 1914 saves with undo over all 319 sidecars, only the edited field changed each time; problem cases tried in both editors.
 - Undo restores the value, but the quotes around it in the file may differ.
+
+- Added after review: an unreadable `date` warns too; `f/.95`, `ƒ/2.8` and a decimal comma (`2,8`) are understood.
+- WONTFIX for now (maintainer, 2026-12-29): a sidecar changed by hand while the editor is open is not noticed.

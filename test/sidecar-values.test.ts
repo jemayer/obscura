@@ -104,6 +104,9 @@ describe('parseSidecar: values that cannot be read', () => {
     ['title: {a: b}', 'title', '{a: b}'],
     ['focal_length: wide', 'focal_length', 'wide'],
     ['iso: true', 'iso', 'true'],
+    ['date: last summer', 'date', 'last summer'],
+    ['date: 2024-02-30', 'date', '2024-02-30'],
+    ['date: 2024', 'date', '2024'],
   ])('reports %s', (yaml, field, value) => {
     expect(read(`${yaml}\n`).unreadable).toEqual([{ field, value }]);
   });
@@ -122,6 +125,17 @@ describe('parseSidecar: values that cannot be read', () => {
     expect(value?.value).toHaveLength(60);
   });
 
+  it.each([
+    'date: 2024-06-15',
+    'date: "2024:06:15 10:00:00"',
+    'date: June 15, 2024',
+    'date:',
+    'date: ""',
+    'date: 1970-01-01', // a camera's placeholder: no date, as in EXIF
+  ])('accepts %s', (yaml) => {
+    expect(read(`title: a\n${yaml}\n`).unreadable).toEqual([]);
+  });
+
   it('leaves listed to its own warning', () => {
     const values = read('listed: "false"\n');
     expect(values.listed).toBe('invalid');
@@ -131,8 +145,10 @@ describe('parseSidecar: values that cannot be read', () => {
 
   it('says what to write instead', () => {
     const path = 'site/content/photos/street/a.yaml';
-    const shown = (field: 'tags' | 'title' | 'aperture', value: string) =>
-      renderMessage(unreadableValueWarning(path, { field, value }));
+    const shown = (
+      field: 'tags' | 'title' | 'aperture' | 'date',
+      value: string,
+    ) => renderMessage(unreadableValueWarning(path, { field, value }));
     expect(shown('tags', 'a, b')).toContain(
       `${path}: tags "a, b" can't be read.`,
     );
@@ -141,6 +157,9 @@ describe('parseSidecar: values that cannot be read', () => {
     );
     expect(shown('title', '[a]')).toContain(
       'Write plain text, in double quotes if it has a colon or a bracket.',
+    );
+    expect(shown('date', 'last summer')).toContain(
+      'Write the date as YYYY-MM-DD, for example date: 2024-06-15.',
     );
     expect(shown('aperture', 'open')).toContain(
       'Write a number, for example aperture: 2.8.',

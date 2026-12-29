@@ -9,13 +9,15 @@ export type NumberField =
 
 const ROUNDED: ReadonlySet<NumberField> = new Set(['focal_length', 'aperture']);
 
-const NUMBER = '([+-]?\\d+(?:\\.\\d+)?)';
+const NUMBER = '([+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+))';
+// Also with a decimal comma (2,8), but not 1,200: that could be thousands.
+const LENS_NUMBER = '((?:\\d+(?:\\.\\d+)?|\\.\\d+|\\d+,\\d{1,2}))';
 const PLAIN = new RegExp(`^${NUMBER}$`, 'u');
 
 /** How photographers write them; templates add the unit themselves. */
-const WITH_UNIT: Partial<Readonly<Record<NumberField, RegExp>>> = {
-  focal_length: new RegExp(`^${NUMBER}\\s*mm$`, 'iu'),
-  aperture: new RegExp(`^f\\s*/?\\s*${NUMBER}$`, 'iu'),
+const NOTATION: Partial<Readonly<Record<NumberField, RegExp>>> = {
+  focal_length: new RegExp(`^${LENS_NUMBER}\\s*(?:mm)?$`, 'iu'),
+  aperture: new RegExp(`^(?:[fƒ]\\s*/?\\s*)?${LENS_NUMBER}$`, 'iu'),
   iso: new RegExp(`^iso\\s*${NUMBER}$`, 'iu'),
 };
 
@@ -25,7 +27,7 @@ export function roundMeasurement(value: number): number {
 }
 
 /**
- * A number field as typed, `50mm`, `f/2.8` and `ISO 200` included; undefined
+ * A number field as typed, `50mm`, `f/2,8` and `ISO 200` included; undefined
  * when it isn't a number. Focal length and aperture are rounded.
  */
 export function readMeasurement(
@@ -35,9 +37,9 @@ export function readMeasurement(
   let number = value;
   if (typeof number === 'string') {
     const text = number.trim();
-    const match = PLAIN.exec(text) ?? WITH_UNIT[field]?.exec(text);
+    const match = PLAIN.exec(text) ?? NOTATION[field]?.exec(text);
     if (!match) return undefined;
-    number = Number(match[1]);
+    number = Number(match[1]?.replace(',', '.'));
   }
   if (!Number.isFinite(number)) return undefined;
   return ROUNDED.has(field) ? roundMeasurement(number) : number;

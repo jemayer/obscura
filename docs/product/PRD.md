@@ -164,7 +164,7 @@ The active theme is set in `site/config/site.yaml`.
 | `images.max_dimension` is not a positive whole number, or a display fields setting mixes fields to show (`date`) with fields to leave out (`-license`) | **Hard error** — build fails |
 | An error in a theme's template | **Hard error** — build fails; `dist/` can be left incomplete |
 | A sidecar without a photo of the same name | **Warning** — build succeeds |
-| A sidecar value of the wrong kind, such as `tags` that aren't a list or `focal_length: wide` | **Warning** — build succeeds without it; EXIF or the default applies |
+| A sidecar value of the wrong kind, such as `tags` that aren't a list or `focal_length: wide`, or a date that isn't one | **Warning** — build succeeds without it; EXIF or the default applies |
 | A gallery folder without an entry in `galleries.yaml`, or the other way round | **Warning** — build succeeds |
 | A post's or page's file name with spaces, umlauts or the like, which goes into the URL as it is | **Warning** — build succeeds and suggests a better name |
 | A page named like a section (`photography.md`, `blog.md`, `tags.md`, `locations.md`), which has the same address as its overview | **Warning** — build succeeds |
