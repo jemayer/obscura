@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { relative } from 'node:path';
 import type { ExifData, PhotoMetadata } from './types.js';
 import { parsePhotoDate } from './dates.js';
+import { roundMeasurement } from './measurements.js';
 import type { Message } from './messages.js';
 
 export interface ExifWarning {
@@ -85,13 +86,11 @@ function buildExifData(parsed: ExifrOutput): ExifData {
   const lens = parsed.LensModel;
   const focal_length =
     parsed.FocalLength !== undefined
-      ? Math.round(parsed.FocalLength * 100) / 100
+      ? roundMeasurement(parsed.FocalLength)
       : undefined;
   const iso = parsed.ISO;
   const aperture =
-    parsed.FNumber !== undefined
-      ? Math.round(parsed.FNumber * 100) / 100
-      : undefined;
+    parsed.FNumber !== undefined ? roundMeasurement(parsed.FNumber) : undefined;
   const shutter_speed =
     parsed.ExposureTime !== undefined
       ? formatShutterSpeed(parsed.ExposureTime)
