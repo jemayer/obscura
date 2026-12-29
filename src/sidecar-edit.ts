@@ -228,7 +228,10 @@ export async function writeSidecarEdits(
   await writeFile(sidecarPath, after, 'utf-8');
 }
 
-/** The EXIF line shown above a photo's fields in both sidecar editors. */
+/**
+ * The EXIF line shown above a photo's fields in both sidecar editors. Like
+ * the themes, it leaves out numbers that are 0.
+ */
 export function buildContextLine(target: SidecarEditTarget): string {
   const v = target.currentValues;
   if (v.problem !== undefined) return v.problem;
@@ -236,11 +239,11 @@ export function buildContextLine(target: SidecarEditTarget): string {
   if (v.camera) parts.push(tidyCamera(v.camera));
   if (v.date) parts.push(formatIsoDay(v.date));
   if (v.lens) parts.push(tidyLens(v.lens));
-  if (v.focal_length !== undefined) {
+  if (v.focal_length) {
     parts.push(`${String(v.focal_length)}mm`);
   }
-  if (v.iso !== undefined) parts.push(`ISO ${String(v.iso)}`);
-  if (v.aperture !== undefined) parts.push(`f/${String(v.aperture)}`);
+  if (v.iso) parts.push(`ISO ${String(v.iso)}`);
+  if (v.aperture) parts.push(`f/${String(v.aperture)}`);
   if (v.shutter_speed) parts.push(`${v.shutter_speed}s`);
   return parts.length > 0 ? parts.join(' · ') : 'No EXIF data';
 }

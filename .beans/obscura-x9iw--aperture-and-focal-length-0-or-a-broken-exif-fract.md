@@ -1,10 +1,11 @@
 ---
 # obscura-x9iw
 title: 'Aperture and focal length: 0 or a broken EXIF fraction isn''t treated as missing'
-status: todo
+status: completed
 type: bug
+priority: normal
 created_at: 2026-12-29T16:48:13Z
-updated_at: 2026-12-29T16:48:13Z
+updated_at: 2026-12-29T16:53:48Z
 ---
 
 ## Problem
@@ -21,7 +22,15 @@ The warnings are about sidecars Obscura wrote itself. With 1/0 the EXIF value is
 
 ## Todo
 
-- [ ] Treat an aperture or focal length that isn't a positive number as missing
-- [ ] Decide what happens to existing sidecars with `0`, `.nan` or `.inf` (obscura-3hqv reads the generated `1/Infinity` as empty)
-- [ ] Check whether ISO and GPS have the same gap
-- [ ] Tests; check docs/content-model.md and ADR-023
+- [x] Treat an aperture or focal length that isn't a positive number as missing
+- [x] Decide what happens to existing sidecars with `0`, `.nan` or `.inf` (obscura-3hqv reads the generated `1/Infinity` as empty)
+- [x] Check whether ISO and GPS have the same gap
+- [x] Tests; check docs/content-model.md and ADR-023
+
+## Summary of Changes
+
+- `buildExifData` leaves out aperture, focal length and ISO that aren't positive numbers. ISO had the same gap; the exposure time uses the same check now.
+- Existing sidecars: `.nan` and `.inf` are read as empty, without a warning. A `0` is kept and overrides EXIF, because it may be there to hide a wrong value. The files are not changed.
+- The editor's info line leaves out a 0, as the themes do.
+- GPS isn't affected today, because it is never read at all: obscura-0fku.
+- Docs: content-model.md, addendum to ADR-023.

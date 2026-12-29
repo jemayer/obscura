@@ -230,6 +230,25 @@ describe('readExif', () => {
     expect(result.data).not.toHaveProperty('shutter_speed');
   });
 
+  // 0 or a broken fraction (obscura-x9iw)
+  it.each(['0/1', '0/0', '1/0'])(
+    'leaves out aperture and focal length %s and ISO 0',
+    async (value) => {
+      const path = resolve(dir, `unknown-${value.replace('/', '-')}.jpg`);
+      await sharp({
+        create: { width: 8, height: 8, channels: 3, background: '#888888' },
+      })
+        .withExif({
+          IFD0: { Model: 'X' },
+          IFD2: { FNumber: value, FocalLength: value, ISOSpeedRatings: '0' },
+        })
+        .jpeg()
+        .toFile(path);
+      const result = await readExif(path);
+      expect(result.data).toEqual({ camera: 'X' });
+    },
+  );
+
   it('warns without throwing when a file has no EXIF', async () => {
     const result = await readExif(noExifPath);
     expect(result.data).toEqual({});

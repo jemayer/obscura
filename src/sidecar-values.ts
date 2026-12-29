@@ -154,6 +154,8 @@ export function parseSidecar(content: string): SidecarValues | undefined {
       isScalar(resolved) && typeof resolved.value === 'number'
         ? resolved.value
         : typed;
+    // .nan and .inf: Obscura 0.6.1 and older generated them from broken EXIF
+    if (typeof value === 'number' && !Number.isFinite(value)) return undefined;
     const measured =
       value === undefined ? undefined : readMeasurement(field, value);
     if (measured === undefined) report(field, [node]);

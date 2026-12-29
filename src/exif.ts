@@ -69,17 +69,26 @@ function buildCameraString(
 }
 
 /**
+ * Undefined when the camera didn't know the value: some write 0 (a manual
+ * lens, for example), and a broken EXIF fraction arrives as NaN or Infinity.
+ */
+function known(value: number | undefined): number | undefined {
+  return value !== undefined && Number.isFinite(value) && value > 0
+    ? value
+    : undefined;
+}
+
+/**
  * Without a unit, for long exposures too: templates add the "s".
  *
  * `1/N` up to 1/4 s. Above that whole denominators are too far apart (0.8 s
  * would become 1/1), so only times that match one, 1/2 and 1/3, are written
  * as a fraction, all others in seconds.
  *
- * Undefined when the time is unknown: some software writes 0, and a broken
- * EXIF fraction arrives as NaN or Infinity.
+ * Undefined when the time is unknown, see `known`.
  */
 export function formatShutterSpeed(seconds: number): string | undefined {
-  if (!Number.isFinite(seconds) || seconds <= 0) return undefined;
+  if (known(seconds) === undefined) return undefined;
   const rounded = roundMeasurement(seconds);
   if (rounded >= 1) return String(rounded);
   const denominator = Math.round(1 / seconds);
@@ -97,13 +106,13 @@ function buildExifData(parsed: ExifrOutput): ExifData {
     parsePhotoDate(parsed.CreateDate);
   const camera = buildCameraString(parsed.Make, parsed.Model);
   const lens = parsed.LensModel;
+  const focalLength = known(parsed.FocalLength);
   const focal_length =
-    parsed.FocalLength !== undefined
-      ? roundMeasurement(parsed.FocalLength)
-      : undefined;
-  const iso = parsed.ISO;
+    focalLength !== undefined ? roundMeasurement(focalLength) : undefined;
+  const iso = known(parsed.ISO);
+  const fNumber = known(parsed.FNumber);
   const aperture =
-    parsed.FNumber !== undefined ? roundMeasurement(parsed.FNumber) : undefined;
+    fNumber !== undefined ? roundMeasurement(fNumber) : undefined;
   const shutter_speed =
     parsed.ExposureTime !== undefined
       ? formatShutterSpeed(parsed.ExposureTime)

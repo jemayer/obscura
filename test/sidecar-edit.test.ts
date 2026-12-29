@@ -394,6 +394,13 @@ describe('sidecar values as typed', () => {
     );
   });
 
+  it('leaves out a 0, like the themes (obscura-x9iw)', () => {
+    const snapshot = loadSidecarSnapshot(
+      'camera: X\nfocal_length: 0\niso: 0\naperture: 0\n',
+    );
+    expect(buildContextLine(makeTarget({ currentValues: snapshot }))).toBe('X');
+  });
+
   it('does not count a numeric title or tag as missing', () => {
     const snapshot = loadSidecarSnapshot('title: 1984\ntags: [2024]\n');
     expect(matchesFilter(snapshot, 'title')).toBe(false);
