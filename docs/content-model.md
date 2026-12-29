@@ -17,7 +17,7 @@ Each photo in a gallery can have a companion YAML sidecar file with the same nam
 | `focal_length`  | number   | Focal length in mm, `50` or `50mm` (overrides EXIF)  |
 | `iso`           | number   | ISO sensitivity, `200` or `ISO 200` (overrides EXIF) |
 | `aperture`      | number   | Aperture f-number, `2.8` or `f/2.8` (overrides EXIF) |
-| `shutter_speed` | string   | Shutter speed, e.g. `"1/250"` (overrides EXIF)      |
+| `shutter_speed` | string   | Shutter speed in seconds, `1/250`, `2` or `2s` (overrides EXIF) |
 | `location`      | string   | Where the photo was taken                            |
 | `caption`       | string   | Description or story behind the photo                |
 | `gps_lat`       | number   | GPS latitude (overrides EXIF)                        |
@@ -39,8 +39,8 @@ Some cameras write their maker's company name into EXIF, so the camera reads "LE
 
 - **Names and texts show as you typed them**, without quotes too: `title: 007` shows as "007", the tag `1.10` as "1.10". This goes for title, caption, location, photographer, camera, license and tags.
 - **Lens and shutter speed:** a plain number is a measurement, so `lens: 50.0` shows as "50".
-- **Focal length and aperture** show with at most two decimals: `8.23423451` as "8.23mm". The sidecar keeps the number you wrote.
-- **Units are optional:** `50` and `50mm`, `2.8` and `f/2.8`, `200` and `ISO 200` mean the same. Focal length and aperture may have a decimal comma (`f/2,8`).
+- **Focal length, aperture and exposures of a second or more** show with at most two decimals: `8.23423451` as "8.23mm". The sidecar keeps the number you wrote.
+- **Units are optional:** `50` and `50mm`, `2.8` and `f/2.8`, `200` and `ISO 200`, `1/250` and `1/250s` mean the same. Focal length, aperture and shutter speed may have a decimal comma (`f/2,8`).
 - **Tags are a list**, one per line or in brackets:
 
   ```yaml

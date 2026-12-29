@@ -8,7 +8,11 @@ import {
   type Document,
 } from 'yaml';
 import { parseContentDate, parsePhotoDate } from './dates.js';
-import { readMeasurement, type NumberField } from './measurements.js';
+import {
+  readMeasurement,
+  readShutterSpeed,
+  type NumberField,
+} from './measurements.js';
 import type { Message } from './messages.js';
 
 /**
@@ -179,7 +183,7 @@ export function parseSidecar(content: string): SidecarValues | undefined {
     camera: text('camera'),
     lens: measuredText('lens'),
     license: text('license'),
-    shutter_speed: measuredText('shutter_speed'),
+    shutter_speed: readShutterSpeed(measuredText('shutter_speed')),
   };
   const numbers = {
     focal_length: number('focal_length'),

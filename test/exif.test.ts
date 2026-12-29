@@ -97,10 +97,12 @@ describe('formatShutterSpeed', () => {
     expect(formatShutterSpeed(1 / 1000)).toBe('1/1000');
   });
 
-  it('formats whole seconds with s suffix', () => {
-    expect(formatShutterSpeed(1)).toBe('1s');
-    expect(formatShutterSpeed(2)).toBe('2s');
-    expect(formatShutterSpeed(30)).toBe('30s');
+  // Templates add the "s" (obscura-yai2)
+  it('formats one second and longer without a unit, rounded', () => {
+    expect(formatShutterSpeed(1)).toBe('1');
+    expect(formatShutterSpeed(1.3)).toBe('1.3');
+    expect(formatShutterSpeed(2.50000009999998)).toBe('2.5');
+    expect(formatShutterSpeed(30)).toBe('30');
   });
 
   it('rounds fractional denominators', () => {
