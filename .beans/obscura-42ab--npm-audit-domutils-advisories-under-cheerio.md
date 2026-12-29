@@ -3,9 +3,9 @@
 title: 'npm audit: domutils advisories under cheerio'
 status: todo
 type: bug
-priority: high
+priority: deferred
 created_at: 2026-12-23T09:18:50Z
-updated_at: 2026-12-28T22:42:15Z
+updated_at: 2026-12-29T20:42:13Z
 ---
 
 ## Problem
@@ -38,3 +38,11 @@ Check: `npm view cheerio-select version` (> 2.1.0) and `npm view cheerio version
 ## Checked again (2026-12-28, for 0.6.0)
 
 Unchanged: the latest cheerio is still 1.2.0 and cheerio-select 2.1.0, and every domutils up to 4.0.2 is affected, so there is no fixed 3.x. Goes into the 0.6.0 notes under "Known issue".
+
+## Decision (2026-12-29): wait for upstream
+
+Still unreleased: cheerio 1.2.0 and cheerio-select 2.1.0 are the latest, the updates are on both main branches. Release requests: https://github.com/cheeriojs/cheerio/issues/5852 and https://github.com/cheeriojs/cheerio/issues/5650.
+
+A workaround was tried and works (audit clean, all tests pass): a local adapter package that passes on domutils 4 and adds the `isTag` that css-select 5 needs, used through an override. Not adopted: too much hassle for the small risk. Only `npm run recover` reads outside HTML, usually from the user's own site; a specially made page could slow it down or crash it. Building a site is not affected.
+
+Next: check for a new cheerio release before each Obscura release; until then it stays under "Known issue" in the changelog.
