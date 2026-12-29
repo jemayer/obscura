@@ -184,6 +184,72 @@ describe('the layout script', () => {
       runInNewContext(script ?? '', browser);
     }).not.toThrow();
   });
+
+  it('gives masonry cards their final height before the photos load (obscura-syb2)', async () => {
+    // Sized one by one as the photos arrive, the cards below change columns
+    // and the page jumps
+    const site = await buildFixtureWithTheme('editorial');
+    workDirs.push(site.workDir);
+    const $ = await page(site, 'photography/test-gallery/index.html');
+    const script = $('script')
+      .toArray()
+      .map((el) => $(el).text())
+      .find((text) => text.includes('gallery-layout'));
+    const noop = (): void => undefined;
+    // A 3:2 photo that hasn't loaded, in a column 300px wide
+    const photo = {
+      complete: false,
+      naturalWidth: 0,
+      naturalHeight: 0,
+      getAttribute: (name: string) =>
+        ({ width: '800', height: '533' })[name] ?? null,
+      addEventListener: noop,
+    };
+    const card = {
+      style: { gridRowEnd: '' },
+      querySelector: () => photo,
+      getBoundingClientRect: () => ({ width: 300 }),
+    };
+    const grid = {
+      classList: { add: noop, toggle: noop },
+      getAttribute: () => 'masonry',
+      querySelectorAll: () => [card],
+    };
+    runInNewContext(script ?? '', {
+      document: {
+        querySelector: () => grid,
+        querySelectorAll: (sel: string) =>
+          sel === '.gallery-grid' ? [grid] : [],
+        addEventListener: noop,
+      },
+      window: { addEventListener: noop },
+      localStorage: { getItem: () => null, setItem: noop },
+      getComputedStyle: () => ({ rowGap: '6px' }),
+    });
+    // 199.9px high in rows of 4px with 6px between them
+    expect(card.style.gridRowEnd).toBe('span 21');
+  });
+});
+
+describe('thumbnails in a photo grid', () => {
+  it('carry the size of their photo on every page (obscura-syb2)', async () => {
+    const site = await buildFixtureWithTheme('editorial');
+    workDirs.push(site.workDir);
+    for (const path of [
+      'index.html',
+      'photography/test-gallery/index.html',
+      'tags/test/index.html',
+      'locations/berlin-germany/index.html',
+    ]) {
+      const $ = await page(site, path);
+      const thumbs = $('.gallery-grid .gallery-item img').toArray();
+      expect(thumbs.length, path).toBeGreaterThan(0);
+      for (const img of thumbs) {
+        expect(Number($(img).attr('width')), path).toBeGreaterThan(0);
+        expect(Number($(img).attr('height')), path).toBeGreaterThan(0);
+      }
+    }
+  });
 });
 
 describe('tags without a page', () => {

@@ -1,11 +1,11 @@
 ---
 # obscura-syb2
 title: 'Editorial masonry: thumbnails jump and rows don''t fill from the left'
-status: todo
+status: completed
 type: bug
 priority: low
 created_at: 2026-12-19T00:07:18Z
-updated_at: 2026-12-19T00:07:18Z
+updated_at: 2026-12-28T23:51:26Z
 ---
 
 The editorial theme's masonry gallery (themes/editorial/templates/base.html, inline layout script; style.css .gallery-grid--masonry) has the two weaknesses fixed for Kiezkicker on feat/kiezkicker-theme (obscura-fbhy):
@@ -20,9 +20,17 @@ How Kiezkicker solved it (for reference):
 Editorial's thumbnails are plain images (no label tape), so part 1 alone (width/height + measuring right away) may already fix most of it; check part 2 at several widths (3 and 4 columns, 1280-1920px) with photos of mixed aspect ratios.
 
 ## Todo
-- [ ] Reproduce on the example site with a throttled connection (masonry layout, 1280px and ~1850px)
-- [ ] Failing test first
-- [ ] Give thumbnails width/height and measure without waiting for load
-- [ ] Fix row placement (own placement or exact spans without per-row gap)
-- [ ] Check phones (320px+), grid ↔ masonry toggle, resize
-- [ ] Update docs/CHANGELOG if behaviour visible to users changes
+- [x] Reproduce with slow images (on a copy of a real site, 86 photos, at 1440 and 820px)
+- [x] Failing test first
+- [x] Give thumbnails width/height and measure without waiting for load
+- [x] Row placement: left as it is, see below
+- [x] Check phones (320px+), grid ↔ masonry toggle, resize
+- [x] Docs: Editorial README; the changelog is written with the release
+
+## Summary of Changes
+
+Thumbnails on the gallery, home, tag and location pages carry `width` and `height`. The layout script sizes all cards from them at once and no longer waits for photos to load.
+
+Measured while scrolling with images delayed by 0.6-2s, in Chromium, Firefox and WebKit: 68-164 moves of visible cards before, 0 after. With quick images, cards only moved off-screen before.
+
+**Row placement (point 2) stays as it is.** Tried with Kiezkicker's own placement: the first rows come out the same at 1280, 1440 and 1850px. The gain would be photos trimmed by at most 1px instead of 10px, which isn't worth a new layout script.
