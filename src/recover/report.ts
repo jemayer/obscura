@@ -85,6 +85,12 @@ export function formatReport(input: ReportInput): string {
   if (!input.layoutsRead.galleries) {
     lines.push('- `galleries.yaml`: `layout`');
   }
+  if (!input.layoutsRead.siteDefault || !input.layoutsRead.galleries) {
+    lines.push('');
+    lines.push(
+      "Some themes, such as Newspaper, don't use the layout settings (`gallery_default_layout` and `layout`).",
+    );
+  }
   lines.push('');
 
   if (input.warnings.length === 0) {

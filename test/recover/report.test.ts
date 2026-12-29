@@ -63,6 +63,9 @@ describe('formatReport', () => {
       expect(report).toContain(`\`${setting}\``);
     }
     expect(report).toContain('## Check by hand');
+    expect(report).toContain(
+      "- `galleries.yaml`: `layout`\n\nSome themes, such as Newspaper, don't use the layout settings",
+    );
     expect(report).toContain('_No other problems found._');
     expect(report).not.toContain('Everything detected was extracted');
   });
@@ -80,6 +83,7 @@ describe('formatReport', () => {
     expect(report).toContain('`recent_shots_count`');
     expect(report).not.toContain('`gallery_default_layout`');
     expect(report).not.toContain('`galleries.yaml`');
+    expect(report).not.toContain("don't use the layout settings");
   });
 });
 
