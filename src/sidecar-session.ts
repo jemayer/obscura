@@ -3,6 +3,7 @@ import type {
   SidecarEdits,
   SidecarSnapshot,
 } from './sidecar-edit.js';
+import type { SidecarField } from './sidecar-values.js';
 
 /**
  * Editing session shared by both sidecar editors: which photos are being
@@ -185,15 +186,27 @@ export function fieldValues(state: SessionState, index: number): FieldValues {
   return pending ? withEdits(saved, pending) : saved;
 }
 
-/** Merges `edits` into the photo's unsaved edits. */
+/** Fields the editor can't read, so it must not change them (ADR-023). */
+export function blockedFields(
+  state: SessionState,
+  index: number,
+): ReadonlySet<SidecarField> {
+  const { unreadable = [] } = targetAt(state, index).currentValues;
+  return new Set(unreadable.map(({ field }) => field));
+}
+
+/** Merges `edits` into the photo's unsaved edits, except for blocked fields. */
 export function setPending(
   state: SessionState,
   index: number,
   edits: SidecarEdits,
 ): SessionState {
-  targetAt(state, index);
+  const blocked: ReadonlySet<string> = blockedFields(state, index);
+  const allowed: SidecarEdits = Object.fromEntries(
+    Object.entries(edits).filter(([field]) => !blocked.has(field)),
+  );
   const pending = new Map(state.pending);
-  pending.set(index, { ...(state.pending.get(index) ?? {}), ...edits });
+  pending.set(index, { ...(state.pending.get(index) ?? {}), ...allowed });
   return { ...state, pending };
 }
 

@@ -31,6 +31,7 @@ The site commands (`build`, `dev`, `sidecar`, `validate`, `recover`) are describ
 - **The pipeline never prints.** `build()` reports events (`src/build-events.ts`), and reporters show them. User-facing messages are `Message` objects (`src/messages.ts`); the four kinds and when to use them are in CONTRIBUTING.md, "Build Output".
 - **Problems either stop the build or warn, never pass silently** (CONTRIBUTING.md, "Error Policy"). Existing code that still passes one silently is a bug, not a pattern to copy.
 - **Content dates only through `src/dates.ts`** (ADR-017): they must not depend on the machine's timezone.
+- **Sidecar values only through `src/sidecar-values.ts`** (ADR-023), for build and editor alike; units and rounding are in `src/measurements.ts`. Change a sidecar only as text, through `src/yaml-edit.ts`: never write the parsed file back.
 - **Config is protected** — code that creates, changes or deletes anything below `site/config/` must go through `src/config-edit.ts`, which checks `allow_config_edits` in `site.yaml` (ADR-022). Only `init`, `migrate` and `recover` are exempt.
 - **Prefer the filesystem over new settings** — the folder is the gallery. When a feature needs new input from the user, look first for a form that lives next to the photos (PRD, "Design Principles").
 - **"Untitled" is a real title**, not a missing one: don't flag, filter or replace it.
