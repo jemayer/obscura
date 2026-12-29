@@ -25,6 +25,9 @@ const HOSTILE_CAPTION =
   'Fine </script><img src="x" onerror="alert(1)"> & <b>bold</b>';
 const HOSTILE_TITLE = 'Title </SCRIPT><script>alert(2)</script>';
 
+/** A default photographer that needs escaping in an attribute. */
+const PHOTOGRAPHER = 'Jane "JR" Roe & Co';
+
 async function filesUnder(dir: string, ext: string): Promise<string[]> {
   const entries = await readdir(dir, { recursive: true, withFileTypes: true });
   return entries
@@ -86,7 +89,11 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
     // The second build also sets a language, to check themes use it, and
     // gives the photo a caption and title that try to break out of a script.
     subPathSite = await buildFixtureWithTheme(theme, {
-      siteYaml: { base_url: `${BASE_URL}/sub/`, language: 'de-CH' },
+      siteYaml: {
+        base_url: `${BASE_URL}/sub/`,
+        language: 'de-CH',
+        default_photographer: PHOTOGRAPHER,
+      },
       prepare: async (workDir) => {
         // The gallery overview's own text, which recovery reads back
         await writeFile(
@@ -203,6 +210,21 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
       expect(meta.attr('content') ?? '', where).toMatch(/^Obscura /u);
       expect(meta.attr('data-theme'), where).toBe(theme);
       expect(meta.attr('data-version') ?? '', where).not.toBe('');
+    }
+  });
+
+  it('names the default photographer in the generator tag, if there is one (obscura-1ux5)', async () => {
+    for (const [build, expected] of [
+      [site, undefined],
+      [subPathSite, PHOTOGRAPHER],
+    ] as const) {
+      for (const file of await filesUnder(build.distDir, '.html')) {
+        const $ = cheerio.load(await readFile(file, 'utf-8'));
+        expect(
+          $('meta[name="generator"]').attr('data-default-photographer'),
+          relative(build.distDir, file),
+        ).toBe(expected);
+      }
     }
   });
 

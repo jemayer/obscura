@@ -61,6 +61,34 @@ describe('parseHomepage', () => {
     });
   });
 
+  it('reads the default photographer from the generator tag before the visible credit', () => {
+    const page = (attr: string): string =>
+      '<html><head><title>T</title>' +
+      `<meta name="generator" content="Obscura x"${attr}>` +
+      '<meta property="og:url" content="https://example.com/"></head>' +
+      '<body><footer><span class="site-credit">Photography by Credit</span></footer></body></html>';
+    expect(
+      parseHomepage(page(' data-default-photographer="Jane Roe"'), 'editorial')
+        .value.default_photographer,
+    ).toBe('Jane Roe');
+    expect(
+      parseHomepage(page(''), 'newspaper').value.default_photographer,
+    ).toBe('Credit');
+  });
+
+  it('reads the default gallery layout from the photo grid', () => {
+    const html =
+      '<html><head><title>T</title>' +
+      '<meta property="og:url" content="https://example.com/"></head>' +
+      '<body><div class="gallery-grid" data-default-layout="grid"></div></body></html>';
+    expect(parseHomepage(html, 'editorial').value.gallery_default_layout).toBe(
+      'grid',
+    );
+    expect(
+      parseHomepage(fixture('homepage-bare.html'), 'editorial').value,
+    ).not.toHaveProperty('gallery_default_layout');
+  });
+
   it('extracts full site config from a rich homepage', () => {
     const html = fixture('homepage-full.html');
     const result = parseHomepage(html, 'editorial');

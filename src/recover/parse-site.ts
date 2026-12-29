@@ -1,6 +1,7 @@
 import * as cheerio from 'cheerio';
 import { isSocialPlatform } from '../config.js';
 import { DEFAULT_LANGUAGE, checkLanguage } from '../language.js';
+import { detectLayout } from './parse-gallery.js';
 import type { NavItem, SocialPlatform } from '../types.js';
 import type {
   ParseResult,
@@ -180,13 +181,17 @@ export function parseHomepage(
     }
   })();
 
+  // The generator tag names the default photographer (ADR-015, addendum).
+  // Sites built before that have at most Newspaper's visible credit.
+  const taggedPhotographer = $('meta[name="generator"]')
+    .first()
+    .attr('data-default-photographer')
+    ?.trim();
   const credit = $('footer .site-credit').first().text().trim();
   const photographerMatch =
     /^(?:Photography|Photos?|Images?)\s+by\s+(.+)$/iu.exec(credit);
   const defaultPhotographer =
-    photographerMatch && photographerMatch[1] !== undefined
-      ? photographerMatch[1].trim()
-      : undefined;
+    taggedPhotographer || photographerMatch?.[1]?.trim() || undefined;
 
   const socialLinks: {
     readonly platform: SocialPlatform;
@@ -230,6 +235,7 @@ export function parseHomepage(
   }
 
   const heroImage = detectHeroImage($);
+  const defaultLayout = detectLayout($);
   const baseUrlPath = ((): string => {
     try {
       return new URL(baseUrl).pathname.replace(/\/+$/u, '');
@@ -249,6 +255,9 @@ export function parseHomepage(
       ...(language !== undefined && { language }),
       ...(defaultPhotographer !== undefined && {
         default_photographer: defaultPhotographer,
+      }),
+      ...(defaultLayout !== undefined && {
+        gallery_default_layout: defaultLayout,
       }),
       ...(heroImage !== undefined && { hero_image: heroImage }),
       ...(navigation !== undefined && { navigation }),

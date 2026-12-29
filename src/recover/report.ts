@@ -1,4 +1,4 @@
-import type { GalleryEntry, SiteConfig } from '../types.js';
+import type { SiteConfig } from '../types.js';
 import type { RecoveryWarning } from './types.js';
 
 export interface ReportInput {
@@ -11,6 +11,11 @@ export interface ReportInput {
     readonly photos: number;
     readonly posts: number;
     readonly pages: number;
+  };
+  /** Whether the pages gave away the site's default layout and every gallery's. */
+  readonly layoutsRead: {
+    readonly siteDefault: boolean;
+    readonly galleries: boolean;
   };
   readonly warnings: readonly RecoveryWarning[];
 }
@@ -28,18 +33,15 @@ const CATEGORY_TITLES: Readonly<Record<RecoveryWarning['category'], string>> = {
 
 /**
  * Settings recovery never restores. A site on the defaults looks the same
- * without them, so every report lists them. Keep in step with docs/cli.md.
+ * without them, so every report lists them. The gallery layouts are added when
+ * they couldn't be read. Keep in step with docs/cli.md.
  */
 const UNRECOVERED_SITE_SETTINGS: readonly (keyof SiteConfig)[] = [
   'recent_shots_count',
-  'gallery_default_layout',
   'photo_display_fields',
   'lightbox_display_fields',
   'images',
   'allow_config_edits',
-];
-const UNRECOVERED_GALLERY_SETTINGS: readonly (keyof GalleryEntry)[] = [
-  'layout',
 ];
 
 function codeList(names: readonly string[]): string {
@@ -76,8 +78,19 @@ export function formatReport(input: ReportInput): string {
     "Recovery doesn't restore these settings. If you had changed them, set them again; until then, the defaults apply.",
   );
   lines.push('');
-  lines.push(`- \`site.yaml\`: ${codeList(UNRECOVERED_SITE_SETTINGS)}`);
-  lines.push(`- \`galleries.yaml\`: ${codeList(UNRECOVERED_GALLERY_SETTINGS)}`);
+  const siteSettings = input.layoutsRead.siteDefault
+    ? UNRECOVERED_SITE_SETTINGS
+    : [...UNRECOVERED_SITE_SETTINGS, 'gallery_default_layout'];
+  lines.push(`- \`site.yaml\`: ${codeList(siteSettings)}`);
+  if (!input.layoutsRead.galleries) {
+    lines.push('- `galleries.yaml`: `layout`');
+  }
+  if (!input.layoutsRead.siteDefault || !input.layoutsRead.galleries) {
+    lines.push('');
+    lines.push(
+      "Some themes, such as Newspaper, don't use the layout settings (`gallery_default_layout` and `layout`).",
+    );
+  }
   lines.push('');
 
   if (input.warnings.length === 0) {
