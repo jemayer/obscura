@@ -16,6 +16,7 @@ import {
   themeDir,
   type FixtureBuild,
 } from './helpers/themes.js';
+import { obscuraVersion } from '../src/obscura-version.js';
 
 const BASE_URL = 'https://test.example.com';
 
@@ -202,6 +203,17 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
       expect(meta.attr('content') ?? '', where).toMatch(/^Obscura /u);
       expect(meta.attr('data-theme'), where).toBe(theme);
       expect(meta.attr('data-version') ?? '', where).not.toBe('');
+    }
+  });
+
+  it('shows the Obscura version in the footer, not the build time', async () => {
+    const { full } = obscuraVersion(resolve(import.meta.dirname, '..'));
+    for (const file of htmlFiles) {
+      const $ = cheerio.load(await readFile(file, 'utf-8'));
+      const footer = $('footer').text();
+      const where = relative(site.distDir, file);
+      expect(footer, where).toContain(`Built with Obscura ${full}.`);
+      expect(footer, where).not.toMatch(/\d{8}-\d{2}:\d{2}:\d{2}/u);
     }
   });
 

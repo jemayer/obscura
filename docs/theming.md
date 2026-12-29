@@ -142,7 +142,8 @@ All templates have access to:
 - `current_year` — the current year (for copyright notices)
 - `build_month` — the month of the build as `MM/YYYY`, in local time (Kiezkicker and Newspaper print it as the issue number)
 - `build_timestamp` — date and time of the build as `YYYYMMDD-HH:MM:SS`, in local time
-- `obscura_version` — the version of Obscura that built the site; both are needed for the [generator tag](#generator-tag)
+- `obscura_version` — the version of Obscura that built the site, e.g. `0.6.1`; `build_timestamp` and this one are needed for the [generator tag](#generator-tag)
+- `obscura_version_full` — the version for people to read, as in the built-in themes' footers. When Obscura was updated past a release, it says how far: `0.6.1+3 (13a0d60)` is three commits to Obscura's code after 0.6.1, the newest being `13a0d60`. Commits to your `site/` don't count. Without the git history (a ZIP download, a shallow clone, a fork without Obscura's tags) it is the same as `obscura_version`
 - `tag_page_slugs` — the slugs of all tags that have a tag page. Tag pages are built from the tags of the photos the galleries show, so a tag used only by blog posts, or only by hidden photos (`listed: false` in the sidecar), has none
 - `location_page_slugs` — the slugs of all locations that have a location page; likewise, a location only hidden photos have has none
 

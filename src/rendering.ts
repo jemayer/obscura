@@ -1,7 +1,6 @@
 import nunjucks from 'nunjucks';
 import { resolve, dirname, basename, extname } from 'node:path';
 import { mkdir, writeFile } from 'node:fs/promises';
-import { readFileSync } from 'node:fs';
 import type {
   SiteConfig,
   Gallery,
@@ -37,6 +36,7 @@ import {
 import { byDateDesc } from './photo-groups.js';
 import { getBackLinks } from './crossref.js';
 import { everyPhoto } from './hidden-photos.js';
+import { obscuraVersion } from './obscura-version.js';
 
 // ---------------------------------------------------------------------------
 // Nunjucks Environment
@@ -94,11 +94,12 @@ export function createRenderingEngine(
       String(now.getFullYear()),
   );
 
-  // Obscura version — read from package.json at startup. Used by the
-  // recovery tool to negotiate parsing compatibility (see ADR-015).
-  const pkgPath = resolve(import.meta.dirname, '..', 'package.json');
-  const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8')) as { version: string };
-  env.addGlobal('obscura_version', pkg.version);
+  // Obscura version. The plain one is for the generator tag, where the
+  // recovery tool uses it to negotiate parsing compatibility (see ADR-015);
+  // the full one, with the patch level, is for the footer.
+  const obscura = obscuraVersion(resolve(import.meta.dirname, '..'));
+  env.addGlobal('obscura_version', obscura.version);
+  env.addGlobal('obscura_version_full', obscura.full);
 
   // -- Filters --
 
