@@ -8,9 +8,21 @@
  * here never ends up in a file.
  */
 
-/** Company suffixes after the brand in an EXIF make, longest first. */
-const COMPANY_SUFFIX =
-  'IMAGING COMPANY, LTD\\.|IMAGING CORP\\.|CAMERA AG|CORPORATION|CORP\\.|CO\\., LTD\\.|Digital Solutions';
+/**
+ * Company suffixes after the brand in an EXIF make, longest first. Stored
+ * names can be typed by hand, so a plain "Company" counts only after Kodak.
+ */
+const COMPANY_SUFFIX = [
+  'IMAGING COMPANY, LTD\\.',
+  'IMAGING CORP\\.',
+  'RICOH IMAGING', // "PENTAX RICOH IMAGING"
+  'CAMERA AG',
+  'CORPORATION',
+  'CORP\\.',
+  '(?:OPTICAL |COMPUTER )?CO\\., ?LTD\\.?',
+  '(?<=KODAK )COMPANY',
+  'Digital Solutions',
+].join('|');
 
 const MAKE_WITH_SUFFIX = new RegExp(`^(.+?)\\s+(?:${COMPANY_SUFFIX})$`, 'iu');
 const STORED_WITH_SUFFIX = new RegExp(
@@ -18,9 +30,10 @@ const STORED_WITH_SUFFIX = new RegExp(
   'iu',
 );
 
-/** Brands a maker also sells under: Ricoh reports Pentax cameras. */
+/** Brands in the model that differ from the make: Ricoh reports Pentax. */
 const SIBLING_BRANDS: Readonly<Record<string, readonly string[]>> = {
   RICOH: ['PENTAX'],
+  'EASTMAN KODAK': ['KODAK'],
 };
 
 const startsWith = (text: string, prefix: string): boolean =>
