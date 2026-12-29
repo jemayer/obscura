@@ -8,8 +8,9 @@ import {
 } from 'node:fs/promises';
 import { basename, dirname, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { isMap, isNode, isScalar, isSeq, parseDocument, type Pair } from 'yaml';
+import { isMap, isSeq, parseDocument } from 'yaml';
 import type { Message } from './messages.js';
+import { removeKey, setKey } from './yaml-edit.js';
 
 /**
  * Changes below site/config/ (obscura-qtes, ADR-022). `allow_config_edits`
@@ -115,38 +116,6 @@ function escapeRegExp(text: string): string {
   return text.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 }
 
-/** Where a node's text starts and ends in the source. */
-function span(node: unknown): readonly [number, number] | undefined {
-  if (!isNode(node) || !node.range) return undefined;
-  return [node.range[0], node.range[1]];
-}
-
-function lineStart(text: string, pos: number): number {
-  return text.lastIndexOf('\n', pos - 1) + 1;
-}
-
-/** The position before the line break that ends the line at `pos`. */
-function lineEnd(text: string, pos: number): number {
-  const lf = text.indexOf('\n', pos);
-  if (lf === -1) return text.length;
-  return text[lf - 1] === '\r' ? lf - 1 : lf;
-}
-
-/** End of a pair's text: its value, or the colon after its key. */
-function pairEnd(text: string, pair: Pair): number {
-  const value = span(pair.value);
-  if (value && value[1] > value[0]) {
-    // A block scalar's range takes in its final line break.
-    let end = value[1];
-    while (end > value[0] && (text[end - 1] === '\n' || text[end - 1] === '\r'))
-      end--;
-    return end;
-  }
-  const key = span(pair.key);
-  const colon = text.indexOf(':', key ? key[1] : 0);
-  return colon + 1;
-}
-
 /**
  * The new text of galleries.yaml with the first entry of `slug` unlisted
  * (`listed: false`) or listed (the key removed). Only that key's text
@@ -160,56 +129,9 @@ function editListed(text: string, slug: string, listed: boolean): string {
     (node) => isMap(node) && node.get('slug') === slug,
   );
   if (!isMap(item)) throw new Error(`no gallery "${slug}" in galleries.yaml`);
-  const nl = text.includes('\r\n') ? '\r\n' : '\n';
-  const pairs = item.items;
-  const index = pairs.findIndex(
-    (p) => isScalar(p.key) && p.key.value === 'listed',
-  );
-  const pair = pairs[index];
-  const splice = (from: number, to: number, insert: string): string =>
-    text.slice(0, from) + insert + text.slice(to);
-
-  if (!listed) {
-    if (pair) {
-      const value = span(pair.value);
-      if (value && value[1] > value[0])
-        return splice(value[0], value[1], 'false');
-      const at = pairEnd(text, pair);
-      return splice(at, at, ' false');
-    }
-    const last = pairs.at(-1);
-    const first = span(pairs[0]?.key);
-    if (!last || !first) throw new Error(`gallery "${slug}" has no settings`);
-    if (item.flow) {
-      const at = pairEnd(text, last);
-      return splice(at, at, ', listed: false');
-    }
-    const indent = ' '.repeat(first[0] - lineStart(text, first[0]));
-    const at = lineEnd(text, pairEnd(text, last));
-    return splice(at, at, `${nl}${indent}listed: false`);
-  }
-
-  if (!pair) return text;
-  const key = span(pair.key);
-  if (!key) return text;
-  const next = span(pairs[index + 1]?.key);
-  if (index === 0) {
-    // The first key shares its line with "- " (or "{"): keep that.
-    if (!next) throw new Error(`gallery "${slug}" has no settings`);
-    return splice(key[0], next[0], '');
-  }
-  const previous = pairs[index - 1];
-  if (item.flow && previous) {
-    return splice(pairEnd(text, previous), pairEnd(text, pair), '');
-  }
-  const from = lineStart(text, key[0]);
-  const end = lineEnd(text, pairEnd(text, pair));
-  const to = text.startsWith('\r\n', end)
-    ? end + 2
-    : text.startsWith('\n', end)
-      ? end + 1
-      : end;
-  return splice(from, to, '');
+  return listed
+    ? removeKey(text, item, 'listed')
+    : setKey(text, item, 'listed', false);
 }
 
 /**
