@@ -5,12 +5,19 @@ status: draft
 type: feature
 priority: normal
 created_at: 2026-03-05T13:14:44Z
-updated_at: 2026-03-05T13:14:44Z
+updated_at: 2026-12-29T18:37:01Z
+blocked_by:
+    - obscura-0fku
 ---
 
 ## Problem
 
 Many photos have GPS coordinates in their EXIF data, but the `location` field in the sidecar remains empty until the photographer fills it in manually. Looking up coordinates and typing "Kreuzberg, Berlin" for dozens of photos is tedious. The data is right there — we should use it.
+
+## Update (2026-12-29)
+
+- Coordinates are only read once obscura-0fku is built, and only if its setting is switched on (off by default). So this waits for it.
+- Looking up a place sends the coordinates to a third party, OpenStreetMap. That needs a choice of its own, off by default too: allowing GPS in sidecars doesn't mean allowing this. The requirement "automatically" and the flag to switch it off (below) are to be rethought.
 
 ## Requirements
 

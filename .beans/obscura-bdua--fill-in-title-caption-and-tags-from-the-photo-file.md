@@ -13,7 +13,10 @@ blocked_by:
 
 Many photographers title, caption and tag their photos in Lightroom, Capture One or darktable, which can write this into the exported file as XMP or IPTC. Today they have to type it again in Obscura. When the build creates a sidecar, it could fill in these fields from the file.
 
-Needs ExifReader (obscura-ea52), which reads both formats. Tried on 2026-12-29: title and keywords were read from generated JPEG, WebP and TIFF files, but not from a PNG.
+ExifReader (obscura-ea52) reads both formats. Tried on 2026-12-29:
+
+- Title and keywords were read from generated JPEG, WebP and TIFF files, but not from a PNG.
+- On a real site with 319 photos, 105 have XMP keywords and 306 have IPTC data, but only one has an XMP title and one an XMP description. Which IPTC fields are filled wasn't checked.
 
 ## To decide
 
@@ -25,6 +28,8 @@ Needs ExifReader (obscura-ea52), which reads both formats. Tried on 2026-12-29: 
 
 ## Todo
 
+- [ ] Make `@xmldom/xmldom` a dependency of Obscura: ExifReader needs it for XMP, and prints a warning of its own when it is missing (ADR-024)
+- [ ] Look into the IPTC data of real photos: titles, captions?
 - [ ] Check with real exports from Lightroom, Capture One and darktable what they write
 - [ ] ADR, if the decisions above need one
 - [ ] Implementation, tests, docs (content-model.md, README)
