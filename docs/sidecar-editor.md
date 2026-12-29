@@ -2,6 +2,8 @@
 
 `npm run sidecar` is a terminal editor for the metadata your camera doesn't know: **title, location, caption, tags and license**, and whether a photo is [hidden](#hidden-photos). It shows your photos one by one with a preview, suggests what your other photos already use, and saves as you go.
 
+![The sidecar editor in a terminal window: the photo list on the left, on the right a preview of the selected photo with its title, location, caption, tags, license and listed field below](assets/sidecar.webp)
+
 Everything it edits lives in the sidecar YAML file next to each photo (`site/content/photos/street/morning-light.yaml` for `morning-light.jpg`). You can still edit those files by hand; the editor changes only the keys you edit and leaves comments and key order as they are.
 
 ## Quick start
@@ -88,24 +90,9 @@ The editor needs at least 80×24 characters; on a smaller terminal it uses the [
 
 With more than one gallery, the editor first asks which one to edit:
 
-```
-╭────────────────────────────────────────────────────────────────────────╮
-│                                                                        │
-│  Which galleries?                                                      │
-│  Incomplete: title, location, caption or tags still missing.           │
-│                                                                        │
-│  ▸ Street            48 photos   ████████░░  12 incomplete             │
-│    Landscapes         6 photos   ██████████       complete · 2 hidden  │
-│    Post Assets     ⊘  0 photos                       empty             │
-│  ────────────────────────────────────────────────────────────────────  │
-│    All galleries     54 photos   ████████░░  12 incomplete · 2 hidden  │
-│                                                                        │
-│   ↑↓ choose · Enter start · h hide/show · q quit                       │
-│                                                                        │
-╰────────────────────────────────────────────────────────────────────────╯
-```
+![The question "Which galleries?": six galleries and "All galleries", each with its number of photos, a progress bar and how many photos are incomplete; two unlisted galleries are dimmed and marked with a crossed-out circle](assets/sidecar-galleries.webp)
 
-The bar shows how much of each gallery is complete, and how many of its photos are [hidden](#hidden-photos). **g** in the photo list brings this question back (your changes are saved first). To skip it, name the gallery when you start: `npm run sidecar -- --gallery street`, repeatable for several galleries.
+The bar shows how much of each gallery is complete. Next to it: how many photos are incomplete (or `complete`, or `empty` for a gallery without photos), and how many are [hidden](#hidden-photos). **g** in the photo list brings this question back (your changes are saved first). To skip it, name the gallery when you start: `npm run sidecar -- --gallery street`, repeatable for several galleries.
 
 ### Unlisting galleries
 
