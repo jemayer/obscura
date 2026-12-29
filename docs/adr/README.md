@@ -2,7 +2,7 @@
 
 Why Obscura is built the way it is, one decision per file. Look here before changing something listed below. How to add one: [CONTRIBUTING.md](../../CONTRIBUTING.md#architecture-decision-records).
 
-All of these are accepted and in force.
+All of these are accepted and in force, unless marked as superseded.
 
 ## Tools and libraries
 
@@ -11,13 +11,14 @@ All of these are accepted and in force.
 | [001](ADR-001-typescript.md) | TypeScript in strict mode, no `any` |
 | [002](ADR-002-nunjucks.md) | Nunjucks renders the templates |
 | [003](ADR-003-sharp.md) | sharp processes the images |
-| [004](ADR-004-exifr.md) | exifr reads EXIF data |
+| [004](ADR-004-exifr.md) | exifr reads EXIF data (superseded by 024) |
 | [005](ADR-005-unified-remark.md) | unified/remark processes Markdown |
 | [006](ADR-006-photoswipe.md) | PhotoSwipe is the lightbox |
 | [007](ADR-007-vitest.md) | Vitest runs the tests |
 | [008](ADR-008-beans.md) | Beans tracks tickets as files; open ones live in this repository |
 | [012](ADR-012-eslint-prettier.md) | ESLint lints, Prettier formats; tests are checked too |
 | [021](ADR-021-ink.md) | Ink draws full-screen and live terminal output |
+| [024](ADR-024-exifreader.md) | ExifReader reads the metadata of photos; EXIF only for now, without GPS |
 
 ## Content and configuration
 
@@ -41,4 +42,4 @@ All of these are accepted and in force.
 | [016](ADR-016-image-dimension-cap.md) | `max_dimension` caps the longest side of generated images |
 | [020](ADR-020-self-contained-themes.md) | A built-in theme is one folder, with its own tests and README |
 
-ADR-018 is reserved for the EXIF/XMP/IPTC work in [PR #3](https://github.com/jemayer/obscura/pull/3).
+ADR-018 is unused: it was reserved for [PR #3](https://github.com/jemayer/obscura/pull/3), see ADR-024.

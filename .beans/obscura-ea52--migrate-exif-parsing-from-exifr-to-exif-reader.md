@@ -1,11 +1,11 @@
 ---
 # obscura-ea52
 title: Replace exifr with ExifReader
-status: todo
+status: in-progress
 type: bug
 priority: normal
 created_at: 2026-08-31T16:48:14Z
-updated_at: 2026-12-29T17:15:16Z
+updated_at: 2026-12-29T18:00:24Z
 ---
 
 Replace the unmaintained `exifr` (7.1.3, last release and last commit August 2021) with [ExifReader](https://github.com/mattiasw/ExifReader) (npm: `exifreader`, not to be confused with `exif-reader`).
