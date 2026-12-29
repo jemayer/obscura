@@ -79,3 +79,8 @@ An exposure time that isn't a positive number is unknown and left out
 (obscura-3hqv). Until 0.6.1 it became `1/Infinity`, `1/NaN` or `Infinitys` in
 generated sidecars. Nobody types these, so they are read as empty, without a
 warning; the file is not changed.
+
+The same goes for aperture, focal length and ISO from EXIF (obscura-x9iw).
+`.nan` and `.inf`, which 0.6.1 and older generated from broken EXIF, are read
+as empty without a warning. A `0` in a sidecar is kept and overrides EXIF: it
+may be there to hide a wrong value. Themes and the editor don't show it.
