@@ -24,7 +24,29 @@ import { parseYamlFile } from './yaml-errors.js';
 
 const SHORTCODE_REGEX = /\{\{<\s*photo\s+"([^"]+)"\s*>\}\}/g;
 
-export function extractShortcodes(content: string): string[] {
+const markdownParser = unified().use(remarkParse);
+
+/** `content` with inline and fenced code replaced by a space. */
+function withoutCode(content: string): string {
+  let text = '';
+  let end = 0;
+  visit(markdownParser.parse(content), ['code', 'inlineCode'], (node) => {
+    const start = node.position?.start.offset;
+    const stop = node.position?.end.offset;
+    if (start === undefined || stop === undefined) return;
+    text += `${content.slice(end, start)} `;
+    end = stop;
+  });
+  return text + content.slice(end);
+}
+
+/**
+ * The photos named by shortcodes. Those in code are examples: the page shows
+ * them as written (replaceShortcodes in rendering.ts), so they need no photo
+ * (obscura-fzty).
+ */
+export function extractShortcodes(markdown: string): string[] {
+  const content = withoutCode(markdown);
   const slugs: string[] = [];
   let match: RegExpExecArray | null;
   // Reset lastIndex to ensure we start from the beginning

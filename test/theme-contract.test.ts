@@ -87,7 +87,7 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
         // Without a summary, the feed makes an excerpt (obscura-tfa5)
         await writeFile(
           resolve(workDir, 'site/content/posts/no-summary.md'),
-          '---\ntitle: No Summary\ndate: 2024-01-03\n---\n\nA **bold** [link](https://example.com) & more.\n\n{{< photo "post-assets/post-asset-01" >}}\n\nWrite `{{< photo "test-gallery/test-photo" >}}`.\n',
+          '---\ntitle: No Summary\ndate: 2024-01-03\n---\n\nA **bold** [link](https://example.com) & more.\n\n{{< photo "post-assets/post-asset-01" >}}\n\nWrite `{{< photo "no-such/photo" >}}`.\n',
         );
         await writeFile(
           resolve(workDir, 'site/content/posts/with-summary.md'),
@@ -222,7 +222,7 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
         .children('description')
         .text();
     expect(description('No Summary')).toBe(
-      'A bold link & more. Write {{< photo "test-gallery/test-photo" >}}.',
+      'A bold link & more. Write {{< photo "no-such/photo" >}}.',
     );
     expect(description('With Summary')).toBe('My own words');
   });
