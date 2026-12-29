@@ -16,6 +16,13 @@ describe('cameraName (from EXIF make and model)', () => {
     ['OLYMPUS CORPORATION', 'E-M1MarkII', 'OLYMPUS E-M1MarkII'],
     ['OM Digital Solutions', 'OM-1', 'OM-1'],
     ['PENTAX Corporation', 'PENTAX K-5', 'PENTAX K-5'],
+    // obscura-6q3q
+    ['PENTAX RICOH IMAGING', 'PENTAX K-3', 'PENTAX K-3'],
+    ['OLYMPUS OPTICAL CO.,LTD', 'C-2020Z', 'OLYMPUS C-2020Z'],
+    ['CASIO COMPUTER CO.,LTD.', 'EX-Z1000', 'CASIO EX-Z1000'],
+    ['CASIO COMPUTER CO.,LTD', 'EX-Z750', 'CASIO EX-Z750'],
+    ['EASTMAN KODAK COMPANY', 'KODAK DC210', 'KODAK DC210'],
+    ['Minolta Co., Ltd.', 'DiMAGE 7', 'Minolta DiMAGE 7'],
   ])('%s + %s → %s', (make, model, expected) => {
     expect(cameraName(make, model)).toBe(expected);
   });
@@ -43,6 +50,10 @@ describe('tidyCamera (names already stored in sidecars)', () => {
     ['OLYMPUS CORPORATION E-M1MarkII', 'OLYMPUS E-M1MarkII'],
     ['OM Digital Solutions OM-1', 'OM-1'],
     ['PENTAX Corporation PENTAX K-5', 'PENTAX K-5'],
+    ['PENTAX RICOH IMAGING PENTAX K-3', 'PENTAX K-3'],
+    ['OLYMPUS OPTICAL CO.,LTD C-2020Z', 'OLYMPUS C-2020Z'],
+    ['CASIO COMPUTER CO.,LTD. EX-Z1000', 'CASIO EX-Z1000'],
+    ['EASTMAN KODAK COMPANY KODAK DC210', 'KODAK DC210'],
   ])('%s → %s', (stored, expected) => {
     expect(tidyCamera(stored)).toBe(expected);
   });
@@ -55,6 +66,8 @@ describe('tidyCamera (names already stored in sidecars)', () => {
       'EPSON Perfection V800/V850',
       'Screenshot',
       'Apple iPhone 16 Pro Max',
+      // "Company" is only cut off after Kodak
+      'Camera Company No. 4',
     ]) {
       expect(tidyCamera(name)).toBe(name);
     }
