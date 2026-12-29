@@ -1415,7 +1415,7 @@ describe('kiezkicker theme', () => {
       // portraits: the height is capped, the print shrinks to the photo
       const img = rule('.photo-card__image img');
       expect(img).toMatch(/max-height:/u);
-      expect(img).toMatch(/width:\s*auto/u);
+      expect(img).toMatch(/width:[^;]*var\(--photo-ratio\)/u);
       // plain Markdown images become taped prints too
       // room above for the tape, which would otherwise cover the text
       expect(rule('.post-body p:has(> img),\n.page-body p:has(> img)')).toMatch(

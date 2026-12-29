@@ -716,9 +716,10 @@ main {
   margin: 0 0 1.5rem;
 }
 
-/* The whole photo, as large as the screen allows, never cropped */
+/* The whole photo, as large as the screen allows, never cropped. The width
+   comes from the ratio, so its space is kept free before it loads */
 .photo-detail__image img {
-  width: auto;
+  width: min(78em, 85vh * var(--photo-ratio));
   max-width: 100%;
   max-height: 85vh;
   margin: 0 auto;
@@ -1391,12 +1392,13 @@ main {
 }
 
 /* full width, but no taller than 80% of the screen: an upright photo
-   stands centred at its natural shape */
+   stands centred at its natural shape. The width comes from the ratio: with
+   width: auto, browsers keep no space free before the photo loads */
 .post-body .photo-card img,
 .np-simple .page-body .photo-card img,
 .np-prose .photo-card img {
   display: block;
-  width: auto;
+  width: min(57rem, 80vh * var(--photo-ratio));
   max-width: 100%;
   max-height: 80vh;
   margin-inline: auto;

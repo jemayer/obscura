@@ -299,6 +299,36 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
     expect(Number(img.attr('height'))).toBeGreaterThan(0);
   });
 
+  it("gives a post's photos their size and ratio, so the text can't jump (obscura-muxk)", async () => {
+    const $ = await load(site.distDir, 'blog/hello-world/index.html');
+    const img = $('.post-body div.photo-card img');
+    const width = Number(img.attr('width'));
+    const height = Number(img.attr('height'));
+    expect(width).toBeGreaterThan(0);
+    expect(height).toBeGreaterThan(0);
+    expect(img.attr('style')).toBe(
+      `--photo-ratio: ${String(width)} / ${String(height)}`,
+    );
+  });
+
+  it('never leaves the width of a large photo to the browser (obscura-muxk)', async () => {
+    // With width: auto, Chromium and Firefox reserve no space for a photo
+    // that hasn't loaded, even if it has width and height attributes.
+    const css = (
+      await readFile(
+        resolve(site.distDir, 'assets/theme/css/style.css'),
+        'utf8',
+      )
+    ).replace(/\/\*[\s\S]*?\*\//gu, '');
+    const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/gu)].filter(
+      ([, sel]) => /\.photo-(?:card|detail)\S* img\s*(?:,|$)/u.test(sel ?? ''),
+    );
+    expect(rules.length).toBeGreaterThan(0);
+    for (const [rule] of rules) {
+      expect(rule).not.toMatch(/[\s;{]width:\s*auto/u);
+    }
+  });
+
   describe('keeps the recovery hooks', () => {
     it('on every page', async () => {
       for (const file of htmlFiles) {

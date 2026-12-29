@@ -27,7 +27,7 @@ description: Use before every commit in Obscura (docs-only ones too), or when as
 
    The script builds the working tree, uncommitted changes included, in a scratch folder and prints its path. Each theme's pages are in `dist-<theme>/`. `site/` in this checkout is never touched; try tools in the scratch folder too, for example `node dist-build/sidecar-cli.js`.
 
-3. **Look at the change** in what was built: the page, feed or message it affects. If the example site doesn't show it, add the case to the scratch folder's `site/` and run `node dist-build/cli.js` there again.
+3. **Look at the change** in what was built: the page, feed or message it affects. If it places photos (templates, CSS, `<img>` tags from `src/`), check it with slow photos too: [docs/theming.md, "Slow connections"](../../../docs/theming.md#slow-connections). If the example site doesn't show it, add the case to the scratch folder's `site/` and run `node dist-build/cli.js` there again.
 
 4. **Docs.** As important as the tests, and needed for every commit. What must be added, corrected or removed, for users and for agents?
 

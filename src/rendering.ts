@@ -18,6 +18,7 @@ import {
   sizes,
   bestVariant,
   responsiveImg,
+  sizeAttributes,
 } from './responsive.js';
 import {
   encodeUrlPath,
@@ -817,7 +818,7 @@ function renderPhotoCard(
     '<div class="photo-card">',
     `  <a href="${href}">`,
     '    <div class="photo-card__image">',
-    `      <img src="${encodeUrlPath(`${basePath}${best.path}`)}" srcset="${prefixedSrcset(photo.variants, basePath)}" sizes="(max-width: 57rem) 100vw, 57rem" alt="${alt}" loading="lazy" decoding="async">`,
+    `      <img src="${encodeUrlPath(`${basePath}${best.path}`)}" ${sizeAttributes(best)} srcset="${prefixedSrcset(photo.variants, basePath)}" sizes="(max-width: 57rem) 100vw, 57rem" alt="${alt}" loading="lazy" decoding="async">`,
     '    </div>',
     '    <div class="photo-card__info">',
     title
