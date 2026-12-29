@@ -62,3 +62,10 @@ are shared with `src/config-edit.ts` in `src/yaml-edit.ts`; the
   comments inside it.
 - Tags such as `1.10` get a new page address, because they used to be `1.1`.
 - Sites with values that were ignored silently get new warnings.
+
+## Addendum (2026-12-29)
+
+Shutter speed follows the same two rules (obscura-yai2). `2s` and `1/250s` are
+read without the unit, because templates add it: until 0.6.1, generated
+sidecars contained `2s`, which showed as "2ss". Exposures of one second or
+more are rounded to 2 decimals. Text that isn't a time stays as typed.

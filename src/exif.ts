@@ -68,9 +68,10 @@ function buildCameraString(
   return model;
 }
 
+/** Without a unit, for long exposures too: templates add the "s". */
 export function formatShutterSpeed(seconds: number): string {
   if (seconds >= 1) {
-    return `${String(seconds)}s`;
+    return String(roundMeasurement(seconds));
   }
   const denominator = Math.round(1 / seconds);
   return `1/${String(denominator)}`;

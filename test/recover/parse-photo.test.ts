@@ -99,4 +99,20 @@ describe('parsePhotoPage', () => {
     expect(result.value.metadata.focal_length).toBeUndefined();
     expect(result.value.metadata.shutter_speed).toBeUndefined();
   });
+
+  // Sites built with 0.6.1 or older show "2ss" (obscura-yai2)
+  it.each([
+    ['2s', '2'],
+    ['2ss', '2'],
+    ['1.3ss', '1.3'],
+    ['1/250s', '1/250'],
+  ])('reads the shutter speed from "%s"', (shown, expected) => {
+    const html = fixture('photo-full.html').replace('1/200s', shown);
+    expect(html).toContain(shown);
+    const result = parsePhotoPage(
+      html,
+      'https://example.com/photography/sample/sample-01/',
+    );
+    expect(result.value.metadata.shutter_speed).toBe(expected);
+  });
 });

@@ -387,6 +387,13 @@ describe('sidecar values as typed', () => {
     );
   });
 
+  it('shows a long exposure with one "s" (obscura-yai2)', () => {
+    const snapshot = loadSidecarSnapshot('shutter_speed: 2s\n');
+    expect(buildContextLine(makeTarget({ currentValues: snapshot }))).toBe(
+      '2s',
+    );
+  });
+
   it('does not count a numeric title or tag as missing', () => {
     const snapshot = loadSidecarSnapshot('title: 1984\ntags: [2024]\n');
     expect(matchesFilter(snapshot, 'title')).toBe(false);

@@ -79,6 +79,16 @@ describe('parseSidecar: measurements', () => {
     expect(read('shutter_speed: 1/250\n').shutter_speed).toBe('1/250');
   });
 
+  // Obscura 0.6.1 and older generated sidecars with "2s" (obscura-yai2)
+  it('reads a shutter speed without its unit', () => {
+    expect(read('shutter_speed: 2s\n').shutter_speed).toBe('2');
+    expect(read('shutter_speed: 2.50000009999998s\n').shutter_speed).toBe(
+      '2.5',
+    );
+    expect(read('shutter_speed: 1/250s\n').shutter_speed).toBe('1/250');
+    expect(read('shutter_speed:\n')).not.toHaveProperty('shutter_speed');
+  });
+
   it('reads units and rounds focal length and aperture', () => {
     expect(read('focal_length: 50mm\n').focal_length).toBe(50);
     expect(read('focal_length: 8.23423451\n').focal_length).toBe(8.23);

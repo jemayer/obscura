@@ -1,7 +1,8 @@
 /**
- * Numbers of a photo: focal length, aperture, ISO and GPS (ADR-023). Values
- * are rounded and freed of their unit here, where they enter Obscura from
- * EXIF or a sidecar; templates and editors get finished numbers.
+ * Numbers of a photo: focal length, aperture, ISO, shutter speed and GPS
+ * (ADR-023). Values are rounded and freed of their unit here, where they
+ * enter Obscura from EXIF or a sidecar; templates and editors get finished
+ * numbers.
  */
 
 export type NumberField =
@@ -20,6 +21,9 @@ const NOTATION: Partial<Readonly<Record<NumberField, RegExp>>> = {
   aperture: new RegExp(`^(?:[fƒ]\\s*/?\\s*)?${LENS_NUMBER}$`, 'iu'),
   iso: new RegExp(`^iso\\s*${NUMBER}$`, 'iu'),
 };
+
+const FRACTION_OF_A_SECOND = /^(\d+\/\d+)\s*s$/iu;
+const SECONDS = new RegExp(`^${LENS_NUMBER}\\s*s?$`, 'iu');
 
 /** Two decimals: 8.23423451 → 8.23. The only rounding of photo values. */
 export function roundMeasurement(value: number): number {
@@ -43,4 +47,19 @@ export function readMeasurement(
   }
   if (!Number.isFinite(number)) return undefined;
   return ROUNDED.has(field) ? roundMeasurement(number) : number;
+}
+
+/**
+ * A shutter speed as typed, without its unit: `2s` → "2", `1/250s` → "1/250".
+ * Obscura 0.6.1 and older wrote the unit into generated sidecars. From one
+ * second up it is rounded. Anything else stays as it is.
+ */
+export function readShutterSpeed(value: string): string {
+  const text = value.trim();
+  const fraction = FRACTION_OF_A_SECOND.exec(text)?.[1];
+  if (fraction !== undefined) return fraction;
+  const number = SECONDS.exec(text)?.[1];
+  if (number === undefined) return value;
+  const seconds = Number(number.replace(',', '.'));
+  return String(seconds >= 1 ? roundMeasurement(seconds) : seconds);
 }

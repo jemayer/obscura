@@ -78,7 +78,8 @@ function parseSettings(value: string): Partial<PhotoMetadata> {
   if (iso && iso[1] !== undefined) {
     (result as { iso?: number }).iso = Number(iso[1]);
   }
-  const shutter = /\b(\d+\/\d+|\d+(?:\.\d+)?)s\b/u.exec(value);
+  // "2ss": Obscura 0.6.1 and older doubled the unit of long exposures
+  const shutter = /\b(\d+\/\d+|\d+(?:\.\d+)?)ss?\b/u.exec(value);
   if (shutter && shutter[1] !== undefined) {
     (result as { shutter_speed?: string }).shutter_speed = shutter[1];
   }

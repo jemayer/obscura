@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   readMeasurement,
+  readShutterSpeed,
   roundMeasurement,
   type NumberField,
 } from '../src/measurements.js';
@@ -50,5 +51,25 @@ describe('readMeasurement', () => {
     ['iso', Infinity, undefined],
   ])('%s: %j is %j', (field, input, expected) => {
     expect(readMeasurement(field, input)).toBe(expected);
+  });
+});
+
+describe('readShutterSpeed', () => {
+  it.each([
+    ['2s', '2'],
+    ['2 s', '2'],
+    ['1.3s', '1.3'],
+    ['2.50000009999998s', '2.5'],
+    ['2,5s', '2.5'],
+    ['1/250s', '1/250'],
+    ['1/250', '1/250'],
+    ['30', '30'],
+    ['2.0', '2'],
+    // Rounding would make it 0
+    ['0.004', '0.004'],
+    ['Bulb', 'Bulb'],
+    ['', ''],
+  ])('"%s" reads as "%s"', (typed, expected) => {
+    expect(readShutterSpeed(typed)).toBe(expected);
   });
 });
