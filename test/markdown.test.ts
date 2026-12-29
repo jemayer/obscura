@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   extractShortcodes,
+  loadBlogPost,
   resolveShortcodes,
   loadHomepageContent,
   loadPage,
@@ -25,6 +26,31 @@ describe('extractShortcodes', () => {
   it('handles shortcodes with varying whitespace', () => {
     const content = '{{<  photo  "test"  >}}';
     expect(extractShortcodes(content)).toEqual(['test']);
+  });
+
+  it('ignores examples in code, like the page does (obscura-fzty)', () => {
+    const content = [
+      'Write `{{< photo "in/line" >}}` or:',
+      '',
+      '```md',
+      '{{< photo "fen/ced" >}}',
+      '```',
+      '',
+      '    {{< photo "in/dented" >}}',
+      '',
+      '> - `` {{< photo "nes/ted" >}} ``',
+      '',
+      '{{< photo "real/one" >}} `x` {{< photo "real/two" >}}',
+    ].join('\n');
+    expect(extractShortcodes(content)).toEqual(['real/one', 'real/two']);
+  });
+
+  it('still finds shortcodes next to stray backticks and in HTML', () => {
+    expect(
+      extractShortcodes(
+        'A ` here {{< photo "a/b" >}}\n\n<div>{{< photo "c/d" >}}</div>\n',
+      ),
+    ).toEqual(['a/b', 'c/d']);
   });
 });
 
@@ -58,6 +84,48 @@ describe('resolveShortcodes', () => {
     expect(() => resolveShortcodes(['sunset'], index, 'test.md')).toThrow(
       'Ambiguous',
     );
+  });
+});
+
+describe('a shortcode example in code (obscura-fzty)', () => {
+  let dir: string;
+  const EXAMPLE = 'Write `{{< photo "gallery/photo" >}}`.\n';
+
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'obscura-shortcode-code-'));
+  });
+
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  async function file(name: string, content: string): Promise<string> {
+    const path = join(dir, name);
+    await writeFile(path, content);
+    return path;
+  }
+
+  it('needs no photo of that name, in any kind of text', async () => {
+    const index = new SlugIndex();
+    const shown = '{{&#x3C; photo "gallery/photo" >}}';
+    const page = await file('page.md', `---\ntitle: P\n---\n\n${EXAMPLE}`);
+    expect((await loadPage(page, index, '')).renderedContent).toContain(shown);
+    await file('index.md', EXAMPLE);
+    expect(await loadHomepageContent(dir, index, '')).toContain(shown);
+    expect(await loadGalleryContent(dir, index, '')).toContain(shown);
+  });
+
+  it('is no reference from the post to the photo', async () => {
+    const index = new SlugIndex();
+    index.register('gallery', 'photo.jpg', '/photos/gallery/photo.jpg');
+    index.register('mono', 'rain.jpg', '/photos/mono/rain.jpg');
+    const post = await file(
+      'post.md',
+      `---\ntitle: T\ndate: 2026-01-01\n---\n\n${EXAMPLE}\n{{< photo "mono/rain" >}}\n`,
+    );
+    expect((await loadBlogPost(post, index, '')).referencedPhotos).toEqual([
+      'mono/rain',
+    ]);
   });
 });
 

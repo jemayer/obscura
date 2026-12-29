@@ -270,7 +270,9 @@ The shortcode renders as a styled photo card with the image, its title, location
 
 **File names work too.** Instead of the slug you can write the photo's file name as it is in the folder, in any case and with or without its extension: `{{< photo "street/IMG_1234.jpg" >}}` and `{{< photo "street/img-1234" >}}` show the same photo. The same goes for `hero_image` in `site.yaml`.
 
-**Bare slugs** work only when the photo name is unique across all galleries. If the same filename exists in multiple galleries, you must use the full `gallery/photo` form. An ambiguous or non-existent slug causes a build error that names the file, wherever the shortcode is, even inside a code example.
+**Bare slugs** work only when the photo name is unique across all galleries. If the same filename exists in multiple galleries, you must use the full `gallery/photo` form. An ambiguous or non-existent slug causes a build error that names the file, wherever the shortcode is.
+
+**Explaining the shortcode:** in inline code or a code block, a shortcode is only text. It appears as you wrote it, and the photo doesn't have to exist.
 
 ### How Names Become URLs
 
