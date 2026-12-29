@@ -277,3 +277,11 @@ export function slugCollisionWarning(
     ],
   };
 }
+
+/**
+ * Extract the bare photo slug from a namespaced slug (gallery/photo → photo).
+ */
+export function bareSlug(namespacedSlug: string): string {
+  const parts = namespacedSlug.split('/');
+  return parts.length > 1 ? parts.slice(1).join('/') : namespacedSlug;
+}

@@ -27,7 +27,7 @@
        src="{{ (hero.photo.variants | bestvariant(2400)).path | url }}"
        srcset="{{ hero.photo.variants | srcset }}"
        sizes="100vw"
-       alt="{{ hero.photo.metadata.title or (hero.photo.slug | bareslug) }}"
+       alt="{{ hero.photo | photoalt }}"
        decoding="async">
   {% endif %}
   <div class="hero__scrim"></div>
@@ -77,7 +77,7 @@
            width="{{ thumb_variant.width }}" height="{{ thumb_variant.height }}"
            srcset="{{ item.photo.variants | srcset }}"
            sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
-           alt="{{ item.photo.metadata.title or (item.photo.slug | bareslug) }}"
+           alt="{{ item.photo | photoalt }}"
            loading="lazy" decoding="async">
       {% endif %}
       <div class="gallery-item__overlay">

@@ -59,7 +59,7 @@
            width="{{ variant.width }}" height="{{ variant.height }}"
            srcset="{{ photo.variants | srcset }}"
            sizes="(max-width: 1200px) 100vw, 1200px"
-           alt="{{ photo.metadata.title or (photo.slug | bareslug) }}">
+           alt="{{ photo | photoalt }}">
       {% endif %}
     </div>
 

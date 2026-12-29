@@ -56,7 +56,7 @@
            width="{{ thumb_variant.width }}" height="{{ thumb_variant.height }}"
            srcset="{{ photo.variants | srcset }}"
            sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
-           alt="{{ photo.metadata.title or (photo.slug | bareslug) }}"
+           alt="{{ photo | photoalt }}"
            loading="lazy" decoding="async">
       {% endif %}
       <div class="gallery-item__overlay">

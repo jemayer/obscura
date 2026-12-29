@@ -61,7 +61,7 @@
     <a class="np-lead__photo" href="{{ pswp.photo_href(hp, hero.gallery.slug) }}">
       {% if hp.variants.length %}
       {% set hv = hp.variants | bestvariant(2400) %}
-      <img class="hero__image" src="{{ hv.path | url }}" width="{{ hv.width }}" height="{{ hv.height }}" srcset="{{ hp.variants | srcset }}" sizes="(max-width: 64em) 100vw, 52em" alt="{{ hp.metadata.title or (hp.slug | bareslug) }}" decoding="async">
+      <img class="hero__image" src="{{ hv.path | url }}" width="{{ hv.width }}" height="{{ hv.height }}" srcset="{{ hp.variants | srcset }}" sizes="(max-width: 64em) 100vw, 52em" alt="{{ hp | photoalt }}" decoding="async">
       {% endif %}
     </a>
     {% set facts = [] %}
@@ -121,7 +121,7 @@
     <figure class="np-latest__item">
       <a class="gallery-item" {{ pswp.attrs(item.photo, pswp.photo_href(item.photo, item.gallery.slug)) }}>
         {% if item.photo.variants.length %}
-        <img src="{{ (item.photo.variants | bestvariant(800)).path | url }}" srcset="{{ item.photo.variants | srcset }}" sizes="(max-width: 30em) 100vw, (max-width: 64em) 50vw, 25vw" alt="{{ item.photo.metadata.title or (item.photo.slug | bareslug) }}" loading="lazy" decoding="async">
+        <img src="{{ (item.photo.variants | bestvariant(800)).path | url }}" srcset="{{ item.photo.variants | srcset }}" sizes="(max-width: 30em) 100vw, (max-width: 64em) 50vw, 25vw" alt="{{ item.photo | photoalt }}" loading="lazy" decoding="async">
         {% endif %}
       </a>
       <figcaption class="np-cap">{{ cap.caption(item.photo) }}</figcaption>

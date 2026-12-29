@@ -370,6 +370,54 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
     );
   });
 
+  it('adds place and date to the image description of untitled photos (obscura-jwxp)', async () => {
+    const untitled = await buildFixtureWithTheme(theme, {
+      prepare: async (workDir) => {
+        const photos = resolve(workDir, 'site/content/photos');
+        for (const sidecar of await filesUnder(photos, '.yaml')) {
+          const yaml = (await readFile(sidecar, 'utf8')).replace(
+            /^(?:title|location|date):.*\n/gmu,
+            '',
+          );
+          await writeFile(
+            sidecar,
+            `${yaml}title: Untitled\nlocation: Montreal\ndate: 2024-08-24\n`,
+          );
+        }
+      },
+    });
+    try {
+      const pages = (await filesUnder(untitled.distDir, '.html')).map((f) =>
+        relative(untitled.distDir, f),
+      );
+      const described: string[] = [];
+      for (const page of pages) {
+        // Covers on the overview stand for the gallery, not for the photo
+        if (page === 'photography/index.html') continue;
+        const $ = await load(untitled.distDir, page);
+        // An empty alt marks a picture as decoration
+        for (const el of $('img[srcset]:not([alt=""])').toArray()) {
+          expect($(el).attr('alt'), page).toBe(
+            'Untitled. Montreal, 24 August 2024.',
+          );
+          described.push(page);
+        }
+      }
+      expect(described).toEqual(
+        expect.arrayContaining([
+          'index.html',
+          'photography/test-gallery/index.html',
+          'photography/test-gallery/test-photo/index.html',
+          'tags/test/index.html',
+          'locations/montreal/index.html',
+          'blog/hello-world/index.html',
+        ]),
+      );
+    } finally {
+      await removeWorkDir(untitled.workDir);
+    }
+  }, 120_000);
+
   it('never leaves the width of a large photo to the browser (obscura-muxk)', async () => {
     // With width: auto, Chromium and Firefox reserve no space for a photo
     // that hasn't loaded, even if it has width and height attributes.

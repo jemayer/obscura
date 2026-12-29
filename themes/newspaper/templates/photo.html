@@ -71,7 +71,7 @@
          style="--photo-ratio: {{ v.width }} / {{ v.height }}"
          srcset="{{ photo.variants | srcset }}"
          sizes="(max-width: 78em) 100vw, 78em"
-         alt="{{ photo.metadata.title or (photo.slug | bareslug) }}">
+         alt="{{ photo | photoalt }}">
     {% endif %}
   </figure>
 
