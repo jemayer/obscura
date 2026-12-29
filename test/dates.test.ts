@@ -26,7 +26,7 @@ describe('parseContentDate', () => {
       ['2024-06-15', '2024-06-15T00:00:00.000Z'],
       ['2024-06-15 23:30', '2024-06-15T23:30:00.000Z'],
       ['2024-06-15T00:30:00', '2024-06-15T00:30:00.000Z'],
-      // EXIF text, as exifr returns it with reviveValues: false
+      // EXIF text
       ['2024:06:15 23:30:00', '2024-06-15T23:30:00.000Z'],
       // Timezone suffixes are ignored: the written value wins (ADR-017).
       ['2026-11-24T23:30:00-05:00', '2026-11-24T23:30:00.000Z'],

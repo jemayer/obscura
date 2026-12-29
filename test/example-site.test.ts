@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readdir, readFile } from 'node:fs/promises';
 import { basename, dirname, join, resolve } from 'node:path';
-import exifr from 'exifr';
+import ExifReader from 'exifreader';
 import sharp from 'sharp';
 import { parse as parseYaml } from 'yaml';
 
@@ -53,11 +53,8 @@ describe('example site photos', () => {
 
   it('ships example photos without GPS', async () => {
     for (const photo of await examplePhotos()) {
-      const parsed = (await exifr.parse(await readFile(photo), {
-        gps: true,
-      })) as Record<string, unknown> | undefined;
-      expect(parsed?.['latitude'], photo).toBeUndefined();
-      expect(parsed?.['GPSLatitude'], photo).toBeUndefined();
+      const tags = ExifReader.load(await readFile(photo), { expanded: true });
+      expect(tags.gps, photo).toBeUndefined();
     }
   });
 

@@ -45,7 +45,7 @@
     "@inkjs/ui": "^2.0.0",
     "cheerio": "^1.2.0",
     "chokidar": "^3.6.0",
-    "exifr": "^7.1.3",
+    "exifreader": "^4.60.1",
     "ink": "^8.0.0",
     "nunjucks": "^3.2.4",
     "photoswipe": "^5.4.4",
