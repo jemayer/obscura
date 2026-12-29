@@ -244,6 +244,17 @@ describe('kiezkicker theme', () => {
       expect(blocks.eq(1).text()).toContain('2024');
     }, 60_000);
 
+    it('reserves the space of the hero before it loads (obscura-v6x6)', async () => {
+      const site = await buildKk();
+      const img = (await page(site, 'index.html'))('img.hero__image');
+      // The size of the file in src: without it the page jumps on load
+      const file = await sharp(
+        resolve(site.distDir, `.${decodeURI(img.attr('src') ?? '')}`),
+      ).metadata();
+      expect(img.attr('width')).toBe(String(file.width));
+      expect(img.attr('height')).toBe(String(file.height));
+    }, 60_000);
+
     it('renders the cover without a hero when there is none', async () => {
       const site = await buildKk({
         prepare: async (dir) => {

@@ -289,6 +289,16 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
     }
   });
 
+  it("gives the photo page's photo its size, so the page can't jump (obscura-v6x6)", async () => {
+    const $ = await load(
+      site.distDir,
+      'photography/test-gallery/test-photo/index.html',
+    );
+    const img = $('.photo-detail__image img');
+    expect(Number(img.attr('width'))).toBeGreaterThan(0);
+    expect(Number(img.attr('height'))).toBeGreaterThan(0);
+  });
+
   describe('keeps the recovery hooks', () => {
     it('on every page', async () => {
       for (const file of htmlFiles) {

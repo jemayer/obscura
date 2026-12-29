@@ -41,8 +41,11 @@
   <div class="kk-cover__hero">
     <a class="kk-cover__photo" href="{{ hero_href }}">
       {% if hero.photo.variants.length %}
+      {# width and height reserve the space before the photo loads #}
+      {% set hero_variant = hero.photo.variants | bestvariant(2400) %}
       <img class="hero__image"
-           src="{{ (hero.photo.variants | bestvariant(2400)).path | url }}"
+           src="{{ hero_variant.path | url }}"
+           width="{{ hero_variant.width }}" height="{{ hero_variant.height }}"
            srcset="{{ hero.photo.variants | srcset }}"
            sizes="(max-width: 72rem) 100vw, 72rem"
            alt="{{ hero.photo.metadata.title or (hero.photo.slug | bareslug) }}"

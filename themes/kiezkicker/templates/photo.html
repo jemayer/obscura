@@ -53,7 +53,10 @@
   <div class="photo-detail"{% if photo.metadata.listed == false %} data-listed="false"{% endif %}>
     <div class="photo-detail__image">
       {% if photo.variants.length %}
-      <img src="{{ (photo.variants | bestvariant(2400)).path | url }}"
+      {# width and height reserve the space before the photo loads #}
+      {% set variant = photo.variants | bestvariant(2400) %}
+      <img src="{{ variant.path | url }}"
+           width="{{ variant.width }}" height="{{ variant.height }}"
            srcset="{{ photo.variants | srcset }}"
            sizes="(max-width: 1200px) 100vw, 1200px"
            alt="{{ photo.metadata.title or (photo.slug | bareslug) }}">
