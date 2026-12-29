@@ -23,6 +23,8 @@ const NOTATION: Partial<Readonly<Record<NumberField, RegExp>>> = {
 };
 
 const FRACTION_OF_A_SECOND = /^(\d+\/\d+)\s*s$/iu;
+// What Obscura 0.6.1 and older generated for an unknown exposure time.
+const UNKNOWN_TIME = /^(?:1\/(?:Infinity|NaN)|Infinitys)$/u;
 const SECONDS = new RegExp(`^${LENS_NUMBER}\\s*s?$`, 'iu');
 
 /** Two decimals: 8.23423451 → 8.23. The only rounding of photo values. */
@@ -52,10 +54,12 @@ export function readMeasurement(
 /**
  * A shutter speed as typed, without its unit: `2s` → "2", `1/250s` → "1/250".
  * Obscura 0.6.1 and older wrote the unit into generated sidecars. From one
- * second up it is rounded. Anything else stays as it is.
+ * second up it is rounded. Their "1/Infinity" for an unknown time reads as
+ * empty. Anything else stays as it is.
  */
 export function readShutterSpeed(value: string): string {
   const text = value.trim();
+  if (UNKNOWN_TIME.test(text)) return '';
   const fraction = FRACTION_OF_A_SECOND.exec(text)?.[1];
   if (fraction !== undefined) return fraction;
   const number = SECONDS.exec(text)?.[1];
