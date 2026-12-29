@@ -1,11 +1,11 @@
 ---
 # obscura-jv1r
 title: Ensure clean installation for new users
-status: draft
+status: completed
 type: task
 priority: high
 created_at: 2026-03-02T11:10:23Z
-updated_at: 2026-03-05T13:15:55Z
+updated_at: 2026-12-29T12:26:02Z
 parent: obscura-5mpy
 ---
 

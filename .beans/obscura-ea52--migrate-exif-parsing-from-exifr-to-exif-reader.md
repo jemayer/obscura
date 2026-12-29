@@ -2,10 +2,10 @@
 # obscura-ea52
 title: Migrate EXIF parsing from exifr to exif-reader
 status: todo
-type: task
+type: bug
 priority: normal
 created_at: 2026-08-31T16:48:14Z
-updated_at: 2026-08-31T16:48:14Z
+updated_at: 2026-12-29T12:21:33Z
 ---
 
 Replace the unmaintained `exifr@7.1.3` (final release May 2022) with `exif-reader` (v2.0.3, published Dec 2025, MIT, **zero runtime dependencies**, fully typed from the Exiv2 tag tables).
@@ -40,6 +40,10 @@ Shape also changes from flat to IFD-structured, so `buildExifData` needs remappi
 | `LensModel`, `FNumber`, `FocalLength`, `ExposureTime` | `Photo.*` |
 | `ISO` | `Photo.ISOSpeedRatings` |
 | `latitude` / `longitude` | derive from `GPSInfo` |
+
+## Clarification
+
+Is https://github.com/jemayer/obscura/pull/3 also resolved by this ticket?
 
 ## Tasks
 

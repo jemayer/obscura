@@ -3,9 +3,9 @@
 title: 'Dev: full-screen TUI with live reload and shortcuts'
 status: todo
 type: feature
-priority: normal
+priority: low
 created_at: 2026-12-23T08:54:22Z
-updated_at: 2026-12-23T08:54:25Z
+updated_at: 2026-12-29T12:19:54Z
 blocked_by:
     - obscura-lt6v
 ---
