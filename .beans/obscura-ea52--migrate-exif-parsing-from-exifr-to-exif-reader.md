@@ -42,7 +42,7 @@ This replaces the WebP part of that PR and conflicts with its code, which builds
 - [ ] Keep the warnings: missing or corrupt EXIF warns and continues; `collectIssues` still reports date, camera and lens
 - [ ] WebP: test with a real export, not only a generated file
 - [ ] TIFF and PNG: test with real files
-- [ ] GPS: follow the decision in obscura-0fku; until then don't start writing coordinates by accident
+- [ ] GPS: don't write coordinates into sidecars unless the setting from obscura-0fku is there and switched on
 - [ ] Decide which fallback tags from PR #3 to take over
 - [ ] Compare a scratch build of a real site before and after: no sidecar value may change unexpectedly
 - [ ] Docs: content-model.md, cli.md
