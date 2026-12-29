@@ -51,6 +51,10 @@ Some cameras write their maker's company name into EXIF, so the camera reads "LE
 
 - **A value that can't be read**, such as `tags: street, berlin` (not a list), `focal_length: wide` or `date: last summer`, makes the build and `npm run validate` warn. The build carries on without it: a tag is left out, and for other fields the photo's EXIF value or the default applies.
 
+#### Notes to yourself
+
+A line that starts with `#` is a comment: it never shows on the site or in the sidecar editor. Better do without comments in sidecars, and if you need one, put it at the top of the file, above the first field. There the editor always keeps it; a comment next to a field or between tags can be lost when you change that field.
+
 #### Dates
 
 Write dates as `YYYY-MM-DD` (optionally with a time, `YYYY-MM-DD HH:MM`). Obscura shows a date exactly as written, no matter which timezone the site is built in: `2024-06-15` is always "15 June 2024". A timezone suffix such as `-05:00` is ignored; the written day wins. The same applies to dates read from EXIF: a photo taken at 23:30 keeps that day. For a date it can't read, such as `last summer` or `2024-02-30`, Obscura warns and uses the EXIF date.

@@ -5,7 +5,7 @@ status: completed
 type: bug
 priority: critical
 created_at: 2026-12-26T16:05:22Z
-updated_at: 2026-12-29T15:11:39Z
+updated_at: 2026-12-29T15:23:29Z
 ---
 
 ## Problem
@@ -52,3 +52,5 @@ docs/superpowers/specs/2026-12-29-sidecar-values-as-typed-design.md and docs/adr
 
 - Added after review: an unreadable `date` warns too; `f/.95`, `ƒ/2.8` and a decimal comma (`2,8`) are understood.
 - WONTFIX for now (maintainer, 2026-12-29): a sidecar changed by hand while the editor is open is not noticed.
+
+- WONTFIX for now (maintainer, 2026-12-29), rare and without loss of field values: some hand-written formats are refused when saving (such as a last value with `|+`, where undo can get stuck too); a comment after the last tag can move; a comment next to a removed field or after `caption: |` goes with it. The docs advise to keep comments at the top of a sidecar.
