@@ -6,10 +6,10 @@ export interface PhotoInGallery {
   readonly gallery: Gallery;
 }
 
-/** Newest first: the metadata date, then the EXIF date; undated photos last. */
+/** Newest first; undated photos last. */
 export function byDateDesc(a: PhotoInGallery, b: PhotoInGallery): number {
   const date = ({ photo }: PhotoInGallery): number =>
-    (photo.metadata.date ?? photo.exif.date ?? new Date(0)).getTime();
+    (photo.metadata.date ?? new Date(0)).getTime();
   return date(b) - date(a);
 }
 

@@ -104,15 +104,14 @@ async function loadPhotosForGallery(
       gallerySlug,
       sourcePath,
       metadata,
-      exif: exifResult.data,
       variants: [],
       thumbnailPath: '',
     });
   }
 
   photos.sort((a, b) => {
-    const dateA = a.metadata.date ?? a.exif.date ?? new Date(0);
-    const dateB = b.metadata.date ?? b.exif.date ?? new Date(0);
+    const dateA = a.metadata.date ?? new Date(0);
+    const dateB = b.metadata.date ?? new Date(0);
     return dateB.getTime() - dateA.getTime();
   });
 

@@ -21,7 +21,6 @@ function makePhoto(
       license: 'all-rights-reserved',
       photographer: '',
     },
-    exif: {},
     variants: [
       {
         width,

@@ -22,7 +22,6 @@ function makePhoto(
       photographer: '',
       ...metadata,
     },
-    exif: {},
     variants: [],
     thumbnailPath: '',
     ...overrides,
@@ -39,25 +38,16 @@ const gallery = (photos: Photo[]): Gallery => ({
 const tagsOf = (p: Photo): readonly string[] => p.metadata.tags;
 
 describe('byDateDesc', () => {
-  it('sorts newest first by metadata date, then EXIF date, undated last', () => {
+  it('sorts newest first, undated last', () => {
     const g = gallery([]);
     const refs = [
       makePhoto('undated', []),
-      makePhoto('exif', [], {}, { exif: { date: new Date('2024-03-01') } }),
-      makePhoto('meta', [], { date: new Date('2024-05-01') }),
-      makePhoto(
-        'both',
-        [],
-        { date: new Date('2023-01-01') },
-        {
-          exif: { date: new Date('2025-01-01') },
-        },
-      ),
+      makePhoto('older', [], { date: new Date('2023-01-01') }),
+      makePhoto('newer', [], { date: new Date('2024-05-01') }),
     ].map((photo) => ({ photo, gallery: g }));
     expect([...refs].sort(byDateDesc).map((r) => r.photo.slug)).toEqual([
-      'meta',
-      'exif',
-      'both',
+      'newer',
+      'older',
       'undated',
     ]);
   });
