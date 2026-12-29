@@ -68,12 +68,20 @@ function buildCameraString(
   return model;
 }
 
-/** Without a unit, for long exposures too: templates add the "s". */
+/**
+ * Without a unit, for long exposures too: templates add the "s".
+ *
+ * `1/N` up to 1/4 s. Above that whole denominators are too far apart (0.8 s
+ * would become 1/1), so only times that match one, 1/2 and 1/3, are written
+ * as a fraction, all others in seconds.
+ */
 export function formatShutterSpeed(seconds: number): string {
-  if (seconds >= 1) {
-    return String(roundMeasurement(seconds));
-  }
+  const rounded = roundMeasurement(seconds);
+  if (rounded >= 1) return String(rounded);
   const denominator = Math.round(1 / seconds);
+  if (seconds > 0.25 && rounded !== roundMeasurement(1 / denominator)) {
+    return String(rounded);
+  }
   return `1/${String(denominator)}`;
 }
 

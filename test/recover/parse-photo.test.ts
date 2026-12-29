@@ -106,6 +106,7 @@ describe('parsePhotoPage', () => {
     ['2ss', '2'],
     ['1.3ss', '1.3'],
     ['1/250s', '1/250'],
+    ['0.8s', '0.8'],
   ])('reads the shutter speed from "%s"', (shown, expected) => {
     const html = fixture('photo-full.html').replace('1/200s', shown);
     expect(html).toContain(shown);
