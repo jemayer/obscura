@@ -83,6 +83,18 @@ describe('plainMenuOptions', () => {
     expect(options.find((o) => o.value === 'tags')?.hint).toBe('street');
   });
 
+  it('says where an empty photographer comes from (obscura-umji)', () => {
+    const hint = (state: typeof SESSION, defaultPhotographer?: string) =>
+      plainMenuOptions(state, ORDER, 0, defaultPhotographer).find(
+        (o) => o.value === 'photographer',
+      )?.hint;
+    expect(hint(SESSION, 'Jane')).toBe('from EXIF, or site default (Jane)');
+    expect(hint(SESSION)).toBe('from EXIF, if any');
+    expect(hint(setPending(SESSION, 0, { photographer: 'Kim' }), 'Jane')).toBe(
+      'Kim',
+    );
+  });
+
   it('says which field it cannot read', () => {
     const odd = t('odd');
     const state = createSession([
@@ -106,6 +118,7 @@ describe('plainMenuOptions', () => {
       'location',
       'caption',
       'tags',
+      'photographer',
       'license',
       'jump',
       'quit',

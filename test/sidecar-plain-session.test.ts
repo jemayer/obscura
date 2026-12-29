@@ -204,6 +204,19 @@ describe('plain sidecar editor session', () => {
     expect(writes).toEqual([]);
   });
 
+  it('edits the photographer (obscura-umji)', async () => {
+    const writes: [string, SidecarEdits][] = [];
+    script.push('sea', 'all', 'photographer', ' Kim Lee ', 'quit');
+    await run((path, edits) => {
+      writes.push([path, edits]);
+      return Promise.resolve();
+    });
+    expect(asked.map((a) => a.message)).toContain('Photographer');
+    expect(writes).toEqual([
+      ['/p/sea/gamma.yaml', { photographer: 'Kim Lee' }],
+    ]);
+  });
+
   it('hides a photo at once, without another question', async () => {
     const writes: [string, SidecarEdits][] = [];
     script.push('sea', 'all', 'listed', 'quit');

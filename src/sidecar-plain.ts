@@ -16,6 +16,7 @@ import {
   discardPending,
   fieldValues,
   hasNetChanges,
+  photographerFallback,
   saveEdits,
   setPending,
   undoLast,
@@ -59,6 +60,7 @@ export type PlainAction =
   | 'location'
   | 'caption'
   | 'tags'
+  | 'photographer'
   | 'license'
   | 'listed'
   | 'next'
@@ -80,6 +82,7 @@ export function plainMenuOptions(
   state: SessionState,
   order: readonly number[],
   cursor: number,
+  defaultPhotographer?: string,
 ): readonly PlainMenuOption[] {
   const index = order[cursor];
   const values = index !== undefined ? fieldValues(state, index) : undefined;
@@ -109,6 +112,17 @@ export function plainMenuOptions(
         value: 'tags',
         label: 'Edit tags',
         hint: hint('tags', values.tags.join(', ')),
+      },
+      {
+        value: 'photographer',
+        label: 'Edit photographer',
+        hint: hint(
+          'photographer',
+          values.photographer ||
+            (blocked.has('photographer')
+              ? ''
+              : photographerFallback(defaultPhotographer)),
+        ),
       },
       {
         value: 'license',
@@ -407,7 +421,9 @@ export async function runPlainEditor(
 
     const action = await p.select({
       message: 'What now?',
-      options: [...plainMenuOptions(state, order, cursor)],
+      options: [
+        ...plainMenuOptions(state, order, cursor, props.defaultPhotographer),
+      ],
     });
     if (p.isCancel(action) || action === 'quit') break;
 
@@ -483,9 +499,10 @@ export async function runPlainEditor(
         break;
       }
       case 'title':
-      case 'caption': {
+      case 'caption':
+      case 'photographer': {
         const text = await p.text({
-          message: action === 'title' ? 'Title' : 'Caption',
+          message: `${action.charAt(0).toUpperCase()}${action.slice(1)}`,
           initialValue: values[action].trim(),
           placeholder: 'Empty clears it',
         });

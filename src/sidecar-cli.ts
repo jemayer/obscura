@@ -139,6 +139,7 @@ async function main(): Promise<void> {
         loadTargets,
         allTargets: await scan(galleries.map((g) => g.slug)),
         defaultLicense: siteConfig.license,
+        defaultPhotographer: siteConfig.default_photographer,
         preview,
         write: writeSidecarEdits,
         galleryToggle,

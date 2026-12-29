@@ -10,6 +10,7 @@ import {
   hasNetChanges,
   hasPending,
   isComplete,
+  photographerFallback,
   saveEdits,
   setPending,
   undoLast,
@@ -54,7 +55,7 @@ import { ListedField } from './listed-field.js';
 import { PhotoList, listWidth, type PhotoMark } from './photo-list.js';
 import { Preview } from './preview.js';
 import { TagField } from './tag-field.js';
-import { TextField } from './text-field.js';
+import { MAX_LINES, TextField } from './text-field.js';
 
 export interface SidecarAppProps {
   readonly galleries: readonly GalleryEntry[];
@@ -69,6 +70,7 @@ export interface SidecarAppProps {
   /** Every gallery's photos, scanned at start: the suggestion pool. */
   readonly allTargets: readonly SidecarEditTarget[];
   readonly defaultLicense: string;
+  readonly defaultPhotographer?: string | undefined;
   readonly preview: PreviewKind;
   readonly cellRatio: number;
   readonly write: WriteFn;
@@ -130,12 +132,20 @@ export function galleryChanges(
 }
 
 type Focus =
-  'list' | 'title' | 'location' | 'caption' | 'tags' | 'license' | 'listed';
+  | 'list'
+  | 'title'
+  | 'location'
+  | 'caption'
+  | 'tags'
+  | 'photographer'
+  | 'license'
+  | 'listed';
 const FIELD_ORDER: readonly Focus[] = [
   'title',
   'location',
   'caption',
   'tags',
+  'photographer',
   'license',
   'listed',
 ];
@@ -143,7 +153,10 @@ const FIELD_ORDER: readonly Focus[] = [
 type Filter = SidecarFilter;
 
 /** Rows under the preview: EXIF line, fields, suggestions, hint, status. */
-const FIELDS_RESERVE = 17;
+const FIELDS_RESERVE = 18;
+
+/** The preview never gets smaller than this. */
+const MIN_PREVIEW_ROWS = 3;
 
 /** The status takes up to two lines (obscura-qtes), always both rows. */
 const STATUS_LINES = 2;
@@ -172,6 +185,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
     loadTargets,
     allTargets,
     defaultLicense,
+    defaultPhotographer,
     preview,
     cellRatio,
     write,
@@ -641,8 +655,14 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
   const bodyRows = frameRows - 1 - keyRows;
   const previewBox = {
     cols: Math.max(10, rightWidth - 2),
-    rows: Math.max(3, bodyRows - 2 - FIELDS_RESERVE),
+    rows: Math.max(MIN_PREVIEW_ROWS, bodyRows - 2 - FIELDS_RESERVE),
   };
+  // In a short window, suggestions need the rows of a long caption.
+  const captionLines =
+    (focus === 'location' || focus === 'tags') &&
+    bodyRows < FIELDS_RESERVE + MIN_PREVIEW_ROWS + 2
+      ? 1
+      : MAX_LINES;
   const target = current !== undefined ? session.targets[current] : undefined;
   const values =
     current !== undefined ? fieldValues(session, current) : undefined;
@@ -782,6 +802,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
                       onNavigate={navigate}
                       width={fieldWidth}
                       multiline
+                      maxLines={captionLines}
                     />
                   )}
                   {blocked.has('tags') ? (
@@ -796,6 +817,22 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
                         edit({ tags });
                       }}
                       onNavigate={navigate}
+                    />
+                  )}
+                  {blocked.has('photographer') ? (
+                    blockedField('photographer', 'Photo by', '')
+                  ) : (
+                    <TextField
+                      key={`photographer-${String(current)}`}
+                      label="Photo by"
+                      value={values.photographer}
+                      focused={focus === 'photographer'}
+                      onChange={(photographer) => {
+                        edit({ photographer });
+                      }}
+                      onNavigate={navigate}
+                      width={fieldWidth}
+                      placeholder={photographerFallback(defaultPhotographer)}
                     />
                   )}
                   {blocked.has('license') ? (

@@ -62,6 +62,8 @@ export interface SidecarEdits {
   readonly location?: string;
   readonly caption?: string;
   readonly tags?: readonly string[];
+  /** Empty: the EXIF artist or the site default applies. */
+  readonly photographer?: string;
   /** `null` removes the key, so the photo falls back to the site license. */
   readonly license?: string | null;
   /** `false` writes `listed: false`; `true` removes the key. */
@@ -158,17 +160,17 @@ function readValues(content: string): SidecarValues {
 
 /** The values as the editor shows them, to compare two states of a file. */
 function shownValues(values: SidecarValues, edits: SidecarEdits): unknown {
-  const { license, tags, ...rest } = edits;
-  const shown = {
+  const { license, photographer, tags, ...rest } = edits;
+  // Like the reader: an empty one is none
+  const orNone = (text: string | null | undefined): string =>
+    text === undefined || text === null || text.trim() === '' ? '' : text;
+  return {
     ...values,
     ...rest,
     tags: (tags ?? values.tags).filter((tag) => tag.trim() !== ''),
-    license: (license === undefined ? values.license : license) ?? '',
+    photographer: orNone(photographer ?? values.photographer),
+    license: orNone(license === undefined ? values.license : license),
     listedValue: undefined,
-  };
-  return {
-    ...shown,
-    license: shown.license.trim() === '' ? '' : shown.license,
   };
 }
 

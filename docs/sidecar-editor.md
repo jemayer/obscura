@@ -1,6 +1,6 @@
 # The Sidecar Editor
 
-`npm run sidecar` is a terminal editor for the metadata your camera doesn't know: **title, location, caption, tags and license**, and whether a photo is [hidden](#hidden-photos). It shows your photos one by one with a preview, suggests what your other photos already use, and saves as you go.
+`npm run sidecar` is a terminal editor for the metadata your camera doesn't know: **title, location, caption, tags, photographer and license**, and whether a photo is [hidden](#hidden-photos). It shows your photos one by one with a preview, suggests what your other photos already use, and saves as you go.
 
 Everything it edits lives in the sidecar YAML file next to each photo (`site/content/photos/street/morning-light.yaml` for `morning-light.jpg`). You can still edit those files by hand; the editor changes only the keys you edit and leaves the rest of the file exactly as it is.
 
@@ -36,6 +36,7 @@ In the editor: **↑↓** move between photos, **Tab** goes into the fields, **E
 │                            │ Location  Dolomites
 │                            │ Caption   ▏
 │                            │ Tags      mountains  light
+│                            │ Photo by  from EXIF, or site default (Jane Doe)
 │                            │ License   site default (© All Rights Reserved)
 │all photos                24│ Listed    yes
 ╰────────────────────────────╯
@@ -53,7 +54,7 @@ In the editor: **↑↓** move between photos, **Tab** goes into the fields, **E
   - The bottom line names the filter and how many photos it shows (`missing caption   9 of 24`).
 - **Preview** (right): the photo, in the right proportions (see [Photo previews](#photo-previews)).
 - **Info line:** the file name, then camera, date, lens, focal length, aperture, shutter speed; read-only.
-- **Fields:** title, location, caption, tags, license, listed. The field you're in is highlighted.
+- **Fields:** title, location, caption, tags, photographer (*Photo by*), license, listed. The field you're in is highlighted.
 - **Status line:** what just happened: `Saved …`, `Using the existing spelling “Hamburg, Germany”`, `Could not save …`, `Undid the change to …`. It has two lines; a longer message is cut with `…`.
 - **Warnings:** problems in your configuration, such as a `listed` that isn't `true` or `false`, show below the editor in the build's words, for as long as the editor runs.
 - **Key bar:** the keys that work right now, keys in colour. It changes when you're in a field or in the tags.
@@ -168,7 +169,7 @@ The info line under the preview always starts with the file name of the photo yo
 
 Editing text works as usual: Backspace deletes before the cursor, Delete (fn+⌫ on a Mac) after it, ←→, Home/End (also Ctrl+A/Ctrl+E), and Ctrl+U clears the field. Pasting works; line breaks in pasted text become spaces.
 
-**Clearing a field:** delete its text. The key is then written empty, so the site shows nothing for it.
+**Clearing a field:** delete its text. The key is then written empty, so the site shows nothing for it. An empty [photographer](#photographer) is different: the site then takes the name from elsewhere.
 
 ### Title and caption
 
@@ -201,6 +202,16 @@ Tags      street  harbour  night  peo▏
 - A tag that differs from an existing one only by hyphens is pointed out: `streetphotography` → `similar to street-photography`.
 - **Removing tags:** **←** at the start of the input selects the last tag (`[night ✕]`), **←/→** move between tags, **Backspace** or **Delete** removes the selected one. **→** past the last tag, or typing, goes back to the input. Backspace with nothing typed removes the last tag directly.
 - Whatever you typed but didn't add yet is added when you leave the field, including on Ctrl+C.
+
+### Photographer
+
+```
+Photo by  from EXIF, or site default (Jane Doe)
+```
+
+Plain text, for photos somebody else took. While it is empty, the site shows the name from the photo's EXIF (Artist), or else `default_photographer` from [`site.yaml`](configuration.md#license-and-photographer); the editor says so in the field. New sidecars get the EXIF name filled in, so clearing it doesn't remove it from the site: type the name you want instead.
+
+The photographer is optional: *incomplete* doesn't ask for it, and **p** doesn't copy it.
 
 ### License
 
@@ -278,6 +289,7 @@ On a terminal smaller than 80×24, with `TERM=dumb`, or with `--plain`, the edit
 │  ○ Edit location      —
 │  ○ Edit caption       —
 │  ○ Edit tags          mountains, light
+│  ○ Edit photographer  from EXIF, or site default (Jane Doe)
 │  ○ Edit license       site default
 │  ○ Hide photo         listed
 │  ○ Next photo
@@ -315,6 +327,7 @@ npm run sidecar -- [options]
 - **Photo list:** 30 characters wide at 80, a third of a wider window, up to 44.
 - **Info line:** the end is cut off, never the file name.
 - **Key bar:** wraps onto a second line.
+- **Caption:** in a window about 80×24, it shrinks to one line while you're in the location or the tags, to make room for the suggestions.
 - **Warnings** take rows from the editor. In a window too short for them, the status line counts them instead (`⚠ 2 warnings: enlarge the window to see them, or run npm run validate.`).
 - **Gallery question:** the bars are left out when they don't fit next to the counts.
 
