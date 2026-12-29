@@ -80,13 +80,13 @@ Prove what an upgrade does to an existing site, the way users upgrade: pull, `np
 4. Compare:
    - **Images in `dist/assets/images`:** which were rewritten? Unchanged images mean no clean build is needed.
    - **`site/`:** a build must not change the user's content (sidecar files included).
-   - **Pages:** mask every build timestamp first, then compare. The stamps look like `YYYYMMDD-HH:MM:SS`, in the generator meta tag and in the footer:
+   - **Pages:** mask every build timestamp first, then compare. The stamps look like `YYYYMMDD-HH:MM:SS`, in the generator meta tag (up to 0.6.1 also in the footer):
 
      ```bash
      sed -E 's/[0-9]{8}-[0-9]{2}:[0-9]{2}:[0-9]{2}/STAMP/g'
      ```
 
-     Whatever differs after masking (and ignoring whitespace) is a real change and should match the changelog. Two differences are expected: the version in the generator tag (`data-version`), and, if the two builds ran on different days, the issue date and month on the newspaper theme's homepage.
+     Whatever differs after masking (and ignoring whitespace) is a real change and should match the changelog. Two differences are expected: the version, in the generator tag (`data-version`) and in the footer (on `main`, before the release pull request is merged, it is the old version with a patch level, like `0.6.1+3 (13a0d60)`), and, if the two builds ran on different days, the issue date and month on the newspaper theme's homepage.
 
 The [example site](../examples/default-site/) works for this too; a real site with many photos and a custom theme finds more.
 
