@@ -17,6 +17,7 @@ import {
   setPending,
   undoLast,
 } from '../src/sidecar-session.js';
+import { matchesFilter } from '../src/sidecar-filters.js';
 import { parseSidecar } from '../src/sidecar-values.js';
 
 function makeTarget(
@@ -383,6 +384,12 @@ describe('sidecar values as typed', () => {
     expect(buildContextLine(makeTarget({ currentValues: snapshot }))).toBe(
       '5 · 50 · 50mm · 2s',
     );
+  });
+
+  it('does not count a numeric title or tag as missing', () => {
+    const snapshot = loadSidecarSnapshot('title: 1984\ntags: [2024]\n');
+    expect(matchesFilter(snapshot, 'title')).toBe(false);
+    expect(matchesFilter(snapshot, 'tags')).toBe(false);
   });
 
   it('adding a tag keeps the numeric ones', async () => {

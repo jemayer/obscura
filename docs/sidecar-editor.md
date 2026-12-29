@@ -2,7 +2,7 @@
 
 `npm run sidecar` is a terminal editor for the metadata your camera doesn't know: **title, location, caption, tags and license**, and whether a photo is [hidden](#hidden-photos). It shows your photos one by one with a preview, suggests what your other photos already use, and saves as you go.
 
-Everything it edits lives in the sidecar YAML file next to each photo (`site/content/photos/street/morning-light.yaml` for `morning-light.jpg`). You can still edit those files by hand; the editor changes only the keys you edit and leaves comments and key order as they are.
+Everything it edits lives in the sidecar YAML file next to each photo (`site/content/photos/street/morning-light.yaml` for `morning-light.jpg`). You can still edit those files by hand; the editor changes only the keys you edit and leaves the rest of the file exactly as it is.
 
 ## Quick start
 
@@ -235,9 +235,18 @@ When several photos share a place and topic:
 
 ## Saving and undo
 
-- **Saving is automatic.** A photo's changes are written when you move to another photo, switch filter or gallery, quit, or press Ctrl+C. Only the keys you changed are written.
-- **u** in the photo list undoes the last saved change and jumps to that photo, as often as you like. If the current photo has unsaved changes, u drops those first. The undo history starts fresh when you pick other galleries with g, and ends when you quit.
+- **Saving is automatic.** A photo's changes are written when you move to another photo, switch filter or gallery, quit, or press Ctrl+C. Only the keys you changed are written; the rest of the file stays exactly as it is, with its comments, spelling and line endings.
+- **What you see is what is saved.** Numbers stay as you typed them: a title `007` never becomes 7. In the file such a text gets quotes (`title: "007"`), so that YAML keeps it. Changing the tags writes the whole list anew, one tag per line; comments between the tags are lost.
+- **u** in the photo list undoes the last saved change and jumps to that photo, as often as you like. If the current photo has unsaved changes, u drops those first. It brings back the old values, possibly with quotes added in the file. The undo history starts fresh when you pick other galleries with g, and ends when you quit.
 - **If a sidecar can't be written**, for example a hand-edited file with a YAML error, the status line says so and the changes stay in the editor. Quitting tries again; anything still unsaved is listed when the editor closes (`✗ Not saved: tidepool.jpg (…)`) and the command exits with an error.
+
+### Fields the editor can't read
+
+```
+Tags      street · can't be read, fix it in the file
+```
+
+A sidecar edited by hand can hold something the editor can't show, such as `tags: street, berlin` (not a list) or a tag like `- Berlin: Mitte` (the colon makes it something else in YAML). Saving would delete it, so the editor doesn't change that field, and **p** neither copies it nor copies over it. Everything else on the photo can be edited as usual. How to write such values: [Text, numbers and tags](content-model.md#text-numbers-and-tags).
 
 ## Photo previews
 
@@ -315,6 +324,8 @@ npm run sidecar -- [options]
 - **“The terminal is too small”**: make the window at least 80×24, or use `--plain`.
 - **The preview is garbled, stretched or missing**: choose it with `--preview=…` (see [Photo previews](#photo-previews)), or turn it off with `--no-preview`.
 - **`Could not save …`**: the sidecar file is broken or not writable. Open it, fix the YAML, and edit the photo again.
+- **`can't be read, fix it in the file`** next to a field: see [Fields the editor can't read](#fields-the-editor-cant-read).
+- **`could not change … safely`**: the change would have altered another part of the file too, so nothing was written. Edit that sidecar by hand.
 - **The editor closes with an error after choosing galleries**: their photos couldn't be read, or a missing sidecar couldn't be written (often a folder without write permission). The message names the cause.
 - **Unlisting a gallery and the backup:** if the copy of `galleries.yaml` can't be written, nothing is changed. If only the oldest backups can't be deleted, the editor says so and saves the change anyway.
 - **A location keeps its old spelling**: other photos use that spelling for the same place, and the editor keeps one spelling per place. To change it everywhere, edit the sidecars of those photos by hand.

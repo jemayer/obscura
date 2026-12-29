@@ -1,3 +1,4 @@
+import { basename } from 'node:path';
 import type {
   SidecarEditTarget,
   SidecarEdits,
@@ -193,6 +194,17 @@ export function blockedFields(
 ): ReadonlySet<SidecarField> {
   const { unreadable = [] } = targetAt(state, index).currentValues;
   return new Set(unreadable.map(({ field }) => field));
+}
+
+/** What both editors show for a blocked field, after what they could read. */
+export function blockedHint(value: string): string {
+  const hint = "can't be read, fix it in the file";
+  return value === '' ? hint : `${value} · ${hint}`;
+}
+
+/** What both editors say when someone tries to change a blocked field. */
+export function blockedText(field: string, sidecarPath: string): string {
+  return `Can't change ${field} here: fix it in ${basename(sidecarPath)}`;
 }
 
 /** Merges `edits` into the photo's unsaved edits, except for blocked fields. */

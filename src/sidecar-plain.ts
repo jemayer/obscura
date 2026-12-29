@@ -8,6 +8,9 @@ import {
 } from './sidecar-filters.js';
 import { sortTargets, type SidecarSort } from './sidecar-sort.js';
 import {
+  blockedFields,
+  blockedHint,
+  blockedText,
   createSession,
   discardPending,
   fieldValues,
@@ -79,21 +82,39 @@ export function plainMenuOptions(
 ): readonly PlainMenuOption[] {
   const index = order[cursor];
   const values = index !== undefined ? fieldValues(state, index) : undefined;
+  const blocked: ReadonlySet<string> =
+    index !== undefined ? blockedFields(state, index) : new Set();
+  const hint = (field: PlainAction, text: string): string =>
+    blocked.has(field) ? blockedHint(text) : show(text);
   const options: PlainMenuOption[] = [];
   if (values) {
     options.push(
-      { value: 'title', label: 'Edit title', hint: show(values.title) },
+      {
+        value: 'title',
+        label: 'Edit title',
+        hint: hint('title', values.title),
+      },
       {
         value: 'location',
         label: 'Edit location',
-        hint: show(values.location),
+        hint: hint('location', values.location),
       },
-      { value: 'caption', label: 'Edit caption', hint: show(values.caption) },
-      { value: 'tags', label: 'Edit tags', hint: show(values.tags.join(', ')) },
+      {
+        value: 'caption',
+        label: 'Edit caption',
+        hint: hint('caption', values.caption),
+      },
+      {
+        value: 'tags',
+        label: 'Edit tags',
+        hint: hint('tags', values.tags.join(', ')),
+      },
       {
         value: 'license',
         label: 'Edit license',
-        hint: values.license ?? 'site default',
+        hint: blocked.has('license')
+          ? blockedHint('')
+          : (values.license ?? 'site default'),
       },
       values.listed
         ? { value: 'listed', label: 'Hide photo', hint: 'listed' }
@@ -388,6 +409,12 @@ export async function runPlainEditor(
       options: [...plainMenuOptions(state, order, cursor)],
     });
     if (p.isCancel(action) || action === 'quit') break;
+
+    const blocked: ReadonlySet<string> = blockedFields(state, index);
+    if (blocked.has(action)) {
+      p.log.warn(blockedText(action, target.sidecarPath));
+      continue;
+    }
 
     const values = fieldValues(state, index);
     const save = async (

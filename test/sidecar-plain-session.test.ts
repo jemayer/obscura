@@ -69,9 +69,20 @@ const photo = (
 
 const LAND = [photo('land', 'alpha', ['street']), photo('land', 'beta')];
 const SEA = [photo('sea', 'gamma', ['Night'])];
+const ODD: SidecarEditTarget = {
+  ...photo('odd', 'delta', ['street']),
+  currentValues: {
+    title: '',
+    location: '',
+    caption: '',
+    tags: ['street'],
+    unreadable: [{ field: 'tags', value: 'Berlin: Mitte' }],
+  },
+};
 const GALLERIES = [
   { slug: 'land', title: 'Land', listed: true },
   { slug: 'sea', title: 'Sea', listed: true },
+  { slug: 'odd', title: 'Odd', listed: true },
 ] as GalleryEntry[];
 
 function run(
@@ -83,7 +94,7 @@ function run(
     initialFilter: 'all',
     loadTargets: (slugs) =>
       Promise.resolve(
-        [...LAND, ...SEA].filter((t) => slugs.includes(t.gallerySlug)),
+        [...LAND, ...SEA, ODD].filter((t) => slugs.includes(t.gallerySlug)),
       ),
     allTargets: [...LAND, ...SEA],
     defaultLicense: 'all-rights-reserved',
@@ -128,6 +139,19 @@ describe('plain sidecar editor session', () => {
     expect(said).toContain('step: Photo 2 of 2 — beta.jpg');
     expect(said).toContain('success: Saved beta.jpg');
     expect(said.at(-1)).toBe('outro: Done. Your changes are saved.');
+  });
+
+  it('does not ask for tags it cannot read', async () => {
+    const writes: [string, SidecarEdits][] = [];
+    script.push('odd', 'all', 'tags', 'title', 'Harbour', 'quit');
+    await run((path, edits) => {
+      writes.push([path, edits]);
+      return Promise.resolve();
+    });
+    expect(said).toContain(
+      "warn: Can't change tags here: fix it in delta.yaml",
+    );
+    expect(writes).toEqual([['/p/odd/delta.yaml', { title: 'Harbour' }]]);
   });
 
   it('hides a photo at once, without another question', async () => {

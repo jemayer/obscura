@@ -83,6 +83,23 @@ describe('plainMenuOptions', () => {
     expect(options.find((o) => o.value === 'tags')?.hint).toBe('street');
   });
 
+  it('says which field it cannot read', () => {
+    const odd = t('odd');
+    const state = createSession([
+      {
+        ...odd,
+        currentValues: {
+          ...odd.currentValues,
+          unreadable: [{ field: 'tags', value: 'Berlin: Mitte' }],
+        },
+      },
+    ]);
+    const options = plainMenuOptions(state, [0], 0);
+    expect(options.find((o) => o.value === 'tags')?.hint).toBe(
+      "street · can't be read, fix it in the file",
+    );
+  });
+
   it('always offers the fields, jump and quit', () => {
     for (const v of [
       'title',
