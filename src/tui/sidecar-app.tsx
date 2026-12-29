@@ -463,6 +463,11 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
   const toggleListed = (): void => {
     const state = sessionRef.current;
     if (!state || current === undefined) return;
+    if (blockedFields(state, current).has('listed')) {
+      const path = state.targets[current]?.sidecarPath ?? '';
+      setStatus(blockedText('listed', path));
+      return;
+    }
     const listed = !fieldValues(state, current).listed;
     setSession(setPending(state, current, { listed }));
     const name = state.targets[current]?.filename ?? '';
@@ -644,7 +649,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
   const blocked =
     current !== undefined ? blockedFields(session, current) : new Set();
   const blockedField = (
-    field: 'title' | 'location' | 'caption' | 'tags' | 'license',
+    field: Exclude<Focus, 'list'>,
     label: string,
     value: string,
   ): React.JSX.Element => (
@@ -807,19 +812,26 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
                       onNavigate={navigate}
                     />
                   )}
-                  <ListedField
-                    key={`listed-${String(current)}`}
-                    value={values.listed}
-                    {...(target.currentValues.listedUnreadable === undefined ||
-                    session.pending.get(current ?? -1)?.listed !== undefined
-                      ? {}
-                      : { unreadable: target.currentValues.listedUnreadable })}
-                    focused={focus === 'listed'}
-                    onChange={(listed) => {
-                      edit({ listed });
-                    }}
-                    onNavigate={navigate}
-                  />
+                  {blocked.has('listed') ? (
+                    blockedField('listed', 'Listed', '')
+                  ) : (
+                    <ListedField
+                      key={`listed-${String(current)}`}
+                      value={values.listed}
+                      {...(target.currentValues.listedUnreadable ===
+                        undefined ||
+                      session.pending.get(current ?? -1)?.listed !== undefined
+                        ? {}
+                        : {
+                            unreadable: target.currentValues.listedUnreadable,
+                          })}
+                      focused={focus === 'listed'}
+                      onChange={(listed) => {
+                        edit({ listed });
+                      }}
+                      onNavigate={navigate}
+                    />
+                  )}
                 </Box>
               </>
             ) : (

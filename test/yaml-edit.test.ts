@@ -137,6 +137,27 @@ describe('setKey', () => {
       '{title: a, tags: [ x, y ]}\n',
     ],
     [
+      'adds a key after a byte order mark',
+      '\uFEFFtitle: a\n',
+      'tags',
+      ['x'],
+      '\uFEFFtitle: a\ntags:\n  - x\n',
+    ],
+    [
+      'keeps a comment between key and value',
+      'title:\n  # my note\n  Red\nlens: x\n',
+      'title',
+      'Blue',
+      'title:\n  # my note\n  Blue\nlens: x\n',
+    ],
+    [
+      'keeps a comment between key and list',
+      'tags:\n  # mine\n  - a\n  - b\n',
+      'tags',
+      ['c'],
+      'tags:\n  # mine\n  - c\n',
+    ],
+    [
       'keeps a byte order mark',
       '\uFEFFtitle: a\nlens: x\n',
       'title',

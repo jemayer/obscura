@@ -191,8 +191,9 @@ export function fieldValues(state: SessionState, index: number): FieldValues {
 export function blockedFields(
   state: SessionState,
   index: number,
-): ReadonlySet<SidecarField> {
-  const { unreadable = [] } = targetAt(state, index).currentValues;
+): ReadonlySet<SidecarField | 'listed'> {
+  const { unreadable = [], problem } = targetAt(state, index).currentValues;
+  if (problem !== undefined) return new Set(FIELDS);
   return new Set(unreadable.map(({ field }) => field));
 }
 

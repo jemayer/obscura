@@ -182,6 +182,32 @@ describe('SidecarApp', () => {
     ]);
   });
 
+  // Review finding: the blanks of a broken sidecar were copied over
+  it('p copies nothing from a photo whose sidecar cannot be read', async () => {
+    const h = await start([
+      target('a', { problem: 'YAML error in line 1: oops' }),
+      target('b', { location: 'Berlin', tags: ['mine'] }),
+    ]);
+    expect(h.frame()).toContain('YAML error in line 1: oops');
+    expect(h.frame()).toMatch(/Listed +can't be read, fix it in the file/u);
+    await press(h.stdin, 'h');
+    expect(h.frame()).toContain("Can't change listed here: fix it in a.yaml");
+    await press(h.stdin, KEYS.down, 'p');
+    expect(h.frame()).toContain(
+      "Nothing copied: location and tags can't be read",
+    );
+    await press(h.stdin, 'q');
+    expect(h.writes).toEqual([]);
+  });
+
+  it('keeps the lines of a caption when text is added', async () => {
+    const h = await start([target('a', { caption: 'one\ntwo' })]);
+    await press(h.stdin, KEYS.tab, KEYS.tab, KEYS.tab);
+    await type(h.stdin, '!');
+    await press(h.stdin, KEYS.escape, 'q');
+    expect(h.writes).toEqual([['/p/a.yaml', { caption: 'one\ntwo!' }]]);
+  });
+
   it('p says so when nothing can be copied', async () => {
     const h = await start([
       target('a', {

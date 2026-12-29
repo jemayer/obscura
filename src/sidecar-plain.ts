@@ -1,3 +1,4 @@
+import { basename } from 'node:path';
 import * as p from '@clack/prompts';
 import { buildContextLine } from './sidecar-edit.js';
 import {
@@ -417,6 +418,15 @@ export async function runPlainEditor(
     }
 
     const values = fieldValues(state, index);
+    // The prompts take one line and would drop the others.
+    const current =
+      action in values ? values[action as keyof typeof values] : '';
+    if (typeof current === 'string' && /[\r\n]/u.test(current.trim())) {
+      p.log.warn(
+        `Can't edit ${action} here, it has several lines: use the full-screen editor or edit ${basename(target.sidecarPath)}`,
+      );
+      continue;
+    }
     const save = async (
       edits: Parameters<typeof setPending>[2],
     ): Promise<void> => {
@@ -476,10 +486,12 @@ export async function runPlainEditor(
       case 'caption': {
         const text = await p.text({
           message: action === 'title' ? 'Title' : 'Caption',
-          initialValue: values[action],
+          initialValue: values[action].trim(),
           placeholder: 'Empty clears it',
         });
-        if (!p.isCancel(text)) await save({ [action]: text.trim() });
+        if (!p.isCancel(text) && text.trim() !== values[action].trim()) {
+          await save({ [action]: text.trim() });
+        }
         break;
       }
       case 'location': {
@@ -522,9 +534,17 @@ export async function runPlainEditor(
           defaultValue: '',
         });
         if (p.isCancel(added)) break;
-        const next = parseTagInput([...chosen, added].join(',')).map((tag) =>
-          canonicalSpelling(tags, tag, slugifyTag).toLowerCase(),
-        );
+        // The photo's own tags stay exactly as they are in the file.
+        const picked = new Set(chosen.map(slugifyTag));
+        const own = values.tags.filter((tag) => picked.has(slugifyTag(tag)));
+        const have = new Set(own.map(slugifyTag));
+        const next = [...own];
+        for (const tag of [...chosen, ...parseTagInput(added)]) {
+          const slug = slugifyTag(tag);
+          if (have.has(slug)) continue;
+          have.add(slug);
+          next.push(canonicalSpelling(tags, tag, slugifyTag).toLowerCase());
+        }
         await save({ tags: next });
         break;
       }

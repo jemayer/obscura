@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
 import {
   loadSidecarSnapshot,
+  loadSidecarSnapshotFromFile,
   writeSidecarEdits,
   scanGallery,
   buildContextLine,
@@ -478,6 +479,17 @@ describe('sidecar values as typed', () => {
       /^YAML error in line \d+: /u,
     );
     expect(await readFile(path, 'utf-8')).toBe(yaml);
+  });
+
+  it('marks a sidecar with a YAML error, unlike a missing one', async () => {
+    await writeFile(path, 'title: a: b\nlocation: Kiel\n');
+    const broken = await loadSidecarSnapshotFromFile(path);
+    expect(broken.problem).toMatch(/^YAML error in line 1: /u);
+    expect(buildContextLine(makeTarget({ currentValues: broken }))).toBe(
+      broken.problem,
+    );
+    const missing = await loadSidecarSnapshotFromFile(resolve(dir, 'no.yaml'));
+    expect(missing).toEqual({ title: '', location: '', caption: '', tags: [] });
   });
 
   it('refuses an edit that would change another field too', async () => {

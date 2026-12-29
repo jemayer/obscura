@@ -79,10 +79,20 @@ const ODD: SidecarEditTarget = {
     unreadable: [{ field: 'tags', value: 'Berlin: Mitte' }],
   },
 };
+const RAW: SidecarEditTarget = {
+  ...photo('raw', 'eps'),
+  currentValues: {
+    title: 'Eps\n', // as `title: |` reads
+    location: '',
+    caption: 'one\ntwo\n',
+    tags: ['Berlin', 'Paris, Texas', '0x1F'],
+  },
+};
 const GALLERIES = [
   { slug: 'land', title: 'Land', listed: true },
   { slug: 'sea', title: 'Sea', listed: true },
   { slug: 'odd', title: 'Odd', listed: true },
+  { slug: 'raw', title: 'Raw', listed: true },
 ] as GalleryEntry[];
 
 function run(
@@ -94,7 +104,9 @@ function run(
     initialFilter: 'all',
     loadTargets: (slugs) =>
       Promise.resolve(
-        [...LAND, ...SEA, ODD].filter((t) => slugs.includes(t.gallerySlug)),
+        [...LAND, ...SEA, ODD, RAW].filter((t) =>
+          slugs.includes(t.gallerySlug),
+        ),
       ),
     allTargets: [...LAND, ...SEA],
     defaultLicense: 'all-rights-reserved',
@@ -152,6 +164,44 @@ describe('plain sidecar editor session', () => {
       "warn: Can't change tags here: fix it in delta.yaml",
     );
     expect(writes).toEqual([['/p/odd/delta.yaml', { title: 'Harbour' }]]);
+  });
+
+  it('keeps the tags of the photo exactly as they are', async () => {
+    const writes: [string, SidecarEdits][] = [];
+    const write = (path: string, edits: SidecarEdits): Promise<void> => {
+      writes.push([path, edits]);
+      return Promise.resolve();
+    };
+    // Untouched: nothing to save. Then one removed, one added.
+    script.push('raw', 'all', 'tags', ['Berlin', 'Paris, Texas', '0x1F'], '');
+    script.push('tags', ['Paris, Texas', '0x1F'], 'New One', 'quit');
+    await run(write);
+    expect(writes).toEqual([
+      ['/p/raw/eps.yaml', { tags: ['Paris, Texas', '0x1F', 'new one'] }],
+    ]);
+  });
+
+  it('leaves a text over several lines to the other editor', async () => {
+    const writes: [string, SidecarEdits][] = [];
+    script.push('raw', 'all', 'caption', 'quit');
+    await run((path, edits) => {
+      writes.push([path, edits]);
+      return Promise.resolve();
+    });
+    expect(writes).toEqual([]);
+    expect(said).toContain(
+      "warn: Can't edit caption here, it has several lines: use the full-screen editor or edit eps.yaml",
+    );
+  });
+
+  it('writes nothing when a text is confirmed without a change', async () => {
+    const writes: [string, SidecarEdits][] = [];
+    script.push('raw', 'all', 'title', 'Eps', 'quit');
+    await run((path, edits) => {
+      writes.push([path, edits]);
+      return Promise.resolve();
+    });
+    expect(writes).toEqual([]);
   });
 
   it('hides a photo at once, without another question', async () => {

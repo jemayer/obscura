@@ -11,6 +11,7 @@ import {
   type UnreadableValue,
 } from './sidecar-values.js';
 import { onlyKeysChanged, removeKey, setKey } from './yaml-edit.js';
+import { errorText } from './messages.js';
 import { fileProblem } from './yaml-errors.js';
 
 export type EditableField = 'title' | 'location' | 'caption' | 'tags';
@@ -41,6 +42,11 @@ export interface SidecarSnapshot {
    * a list. It must not change them: saving would delete it (ADR-023).
    */
   readonly unreadable?: readonly UnreadableValue[];
+  /**
+   * Why the whole sidecar can't be read, such as a YAML error. The empty
+   * values then say nothing about the photo and must not be used.
+   */
+  readonly problem?: string;
 }
 
 export interface SidecarEditTarget {
@@ -80,8 +86,7 @@ const NO_VALUES: SidecarValues = {
 
 /** Throws when the sidecar can't be read, see parseSidecar. */
 export function loadSidecarSnapshot(content: string): SidecarSnapshot {
-  const { listed, listedValue, unreadable, ...values } =
-    parseSidecar(content) ?? NO_VALUES;
+  const { listed, listedValue, unreadable, ...values } = readValues(content);
   return {
     ...values,
     ...(listed === false ? { listed } : {}),
@@ -98,8 +103,13 @@ export async function loadSidecarSnapshotFromFile(
   try {
     const content = await readFile(sidecarPath, 'utf-8');
     return loadSidecarSnapshot(content);
-  } catch {
-    return { title: '', location: '', caption: '', tags: [] };
+  } catch (error: unknown) {
+    const empty = { title: '', location: '', caption: '', tags: [] };
+    // No sidecar yet: a photo without any values
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+      return empty;
+    }
+    return { ...empty, problem: errorText(error) };
   }
 }
 
@@ -221,6 +231,7 @@ export async function writeSidecarEdits(
 /** The EXIF line shown above a photo's fields in both sidecar editors. */
 export function buildContextLine(target: SidecarEditTarget): string {
   const v = target.currentValues;
+  if (v.problem !== undefined) return v.problem;
   const parts: string[] = [];
   if (v.camera) parts.push(tidyCamera(v.camera));
   if (v.date) parts.push(formatIsoDay(v.date));

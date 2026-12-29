@@ -82,6 +82,21 @@ describe('sidecar session', () => {
     expect(hasPending(setPending(state, 0, { tags: ['x'] }), 0)).toBe(false);
   });
 
+  it('changes nothing on a photo whose sidecar cannot be read', () => {
+    const state = createSession([
+      target('d', { problem: 'YAML error in line 1: …' }),
+    ]);
+    const next = setPending(state, 0, {
+      title: 'x',
+      location: 'x',
+      caption: 'x',
+      tags: ['x'],
+      license: 'x',
+      listed: false,
+    });
+    expect(next.pending.get(0)).toEqual({});
+  });
+
   it('saveEdits writes only keys that differ from saved values', async () => {
     const { writes, write } = recorder();
     const s = setPending(createSession(targets), 0, {

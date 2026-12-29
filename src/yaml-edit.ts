@@ -23,8 +23,10 @@ function span(node: unknown): readonly [number, number] | undefined {
   return [node.range[0], node.range[1]];
 }
 
+/** Without a byte order mark, which isn't indentation. */
 function lineStart(text: string, pos: number): number {
-  return text.lastIndexOf('\n', pos - 1) + 1;
+  const start = text.lastIndexOf('\n', pos - 1) + 1;
+  return text[start] === '\uFEFF' ? start + 1 : start;
 }
 
 /** The position before the line break that ends the line at `pos`. */
@@ -127,11 +129,16 @@ export function setKey(
   const colon = afterColon(text, pair);
   const start = span(pair.value)?.[0] ?? colon;
   const ownLine = end > colon && start > lineEnd(text, colon);
+  // Comments between the key and a value on its own line stay.
+  const commented = ownLine && text.slice(colon, start).trim() !== '';
   if (next.startsWith(nl)) {
     // Items below the key: a comment after the key stays where it is.
-    return splice(text, ownLine ? lineEnd(text, colon) : colon, end, next);
+    if (commented) {
+      return splice(text, lineStart(text, start), end, next.slice(nl.length));
+    }
+    return splice(text, colon, end, next);
   }
-  return end > colon && !ownLine
+  return end > colon && (!ownLine || commented)
     ? splice(text, start, end, next.trimStart())
     : splice(text, colon, end, next);
 }
