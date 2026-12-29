@@ -30,6 +30,7 @@ All of these are accepted and in force.
 | [017](ADR-017-content-dates.md) | Content dates are wall-clock values without a timezone |
 | [019](ADR-019-slugs.md) | One `slugify()` for file names, tags and locations, with transliteration; image files are named after the slug |
 | [022](ADR-022-config-edits.md) | `allow_config_edits` protects everything below `site/config/` from tools |
+| [023](ADR-023-sidecar-values.md) | One module reads sidecars, text stays as typed; the editor changes only the text of edited fields |
 
 ## Build output and themes
 
