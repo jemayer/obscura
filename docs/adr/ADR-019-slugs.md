@@ -3,7 +3,7 @@
 - **Date:** 2026-12-11
 - **Status:** Accepted
 
-(ADR-018 is reserved for the EXIF/XMP/IPTC extraction work in PR #3.)
+(ADR-018 is unused, see [ADR-024](ADR-024-exifreader.md).)
 
 ## Context
 

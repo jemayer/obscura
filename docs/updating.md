@@ -31,7 +31,7 @@ cd my-portfolio
 npm install
 ```
 
-> **A fork of a public repository is always public.** Everything you commit is visible to everyone, including unlisted galleries, hidden photos' sidecars and the [GPS coordinates](content-model.md#location-data-gps) your camera saved in them. If you don't want that, keep `site/` out of your commits, or use a private repository of your own instead of a fork.
+> **A fork of a public repository is always public.** Everything you commit is visible to everyone, including unlisted galleries, hidden photos' sidecars and any [GPS coordinates](content-model.md#location-data-gps) you wrote into them. If you don't want that, keep `site/` out of your commits, or use a private repository of your own instead of a fork.
 
 Add the original repo as an upstream remote to pull engine updates:
 

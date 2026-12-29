@@ -34,7 +34,6 @@ function photo(name: string): Photo {
       license: 'all-rights-reserved',
       photographer: '',
     },
-    exif: {},
     variants: [],
     thumbnailPath: `/assets/images/g/${name}-thumb.webp`,
   };

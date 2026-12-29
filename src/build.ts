@@ -26,7 +26,7 @@ import { buildCrossReferenceGraph } from './crossref.js';
 import { buildTagPages } from './tags.js';
 import { buildLocationPages } from './locations.js';
 import { processAllPhotosWithCache } from './image-cache.js';
-import { mergeExifWarnings, type ExifWarning } from './exif.js';
+import type { ExifWarning } from './exif.js';
 import { loadTheme, copyThemeAssets } from './theme.js';
 import { copyPhotoSwipeAssets } from './photoswipe.js';
 import { navigationWarnings, resolveNavigation } from './navigation.js';
@@ -416,7 +416,7 @@ export async function build(
   return {
     success: true,
     messages: [...notices, ...warnings],
-    exifWarnings: mergeExifWarnings(exifWarnings),
+    exifWarnings,
     pageCount,
     photoCount,
     durationMs,

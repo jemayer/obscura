@@ -1,4 +1,4 @@
-import exifr from 'exifr';
+import ExifReader from 'exifreader';
 import { readFile } from 'node:fs/promises';
 import { relative } from 'node:path';
 import type { ExifData, PhotoMetadata } from './types.js';
@@ -11,50 +11,40 @@ export interface ExifWarning {
   readonly issues: readonly string[];
 }
 
-export interface ExifResultWithWarning {
+export interface ExifResult {
   readonly data: ExifData;
-  readonly warning: ExifWarning;
+  readonly warning?: ExifWarning;
 }
 
-export interface ExifResultClean {
-  readonly data: ExifData;
-  readonly warning?: undefined;
+type ExifTags = NonNullable<ExifReader.ExpandedTags['exif']>;
+
+/**
+ * EXIF text, as the camera wrote it; dates too (ADR-017). A damaged file can
+ * hold numbers where the library's types promise text.
+ */
+function text(
+  tag: { readonly value: unknown } | undefined,
+): string | undefined {
+  const value: unknown = Array.isArray(tag?.value) ? tag.value[0] : undefined;
+  return typeof value === 'string' && value.trim() !== ''
+    ? value.trim()
+    : undefined;
 }
 
-export type ExifResult = ExifResultWithWarning | ExifResultClean;
-
-interface ExifrOutput {
-  // Raw EXIF text ("2024:06:01 23:30:00"), see `reviveValues` in readExif.
-  DateTimeOriginal?: string;
-  CreateDate?: string;
-  Make?: string;
-  Model?: string;
-  LensModel?: string;
-  LensMake?: string;
-  ISO?: number;
-  FNumber?: number;
-  FocalLength?: number;
-  ExposureTime?: number;
-  latitude?: number;
-  longitude?: number;
-  Artist?: string;
+/** An EXIF fraction, [numerator, denominator]. */
+function fraction(
+  tag: { readonly value: readonly [number, number] } | undefined,
+): number | undefined {
+  return tag && tag.value[0] / tag.value[1];
 }
 
-const EXIF_PICK_FIELDS = [
-  'DateTimeOriginal',
-  'CreateDate',
-  'Make',
-  'Model',
-  'LensModel',
-  'LensMake',
-  'ISO',
-  'FNumber',
-  'FocalLength',
-  'ExposureTime',
-  'latitude',
-  'longitude',
-  'Artist',
-];
+/** Some cameras write two ISO values; the first one counts. */
+function firstNumber(
+  tag: { readonly value: number | readonly number[] } | undefined,
+): number | undefined {
+  const value = tag?.value;
+  return typeof value === 'number' ? value : value?.[0];
+}
 
 function buildCameraString(
   make: string | undefined,
@@ -98,28 +88,25 @@ export function formatShutterSpeed(seconds: number): string | undefined {
   return `1/${String(denominator)}`;
 }
 
-function buildExifData(parsed: ExifrOutput): ExifData {
+function buildExifData(tags: ExifTags): ExifData {
   // Placeholders like "0000:00:00 00:00:00" or 1970-01-01 fall through to
-  // CreateDate.
+  // the second date.
   const date =
-    parsePhotoDate(parsed.DateTimeOriginal) ??
-    parsePhotoDate(parsed.CreateDate);
-  const camera = buildCameraString(parsed.Make, parsed.Model);
-  const lens = parsed.LensModel;
-  const focalLength = known(parsed.FocalLength);
+    parsePhotoDate(text(tags.DateTimeOriginal)) ??
+    parsePhotoDate(text(tags.DateTimeDigitized));
+  const camera = buildCameraString(text(tags.Make), text(tags.Model));
+  const lens = text(tags.LensModel);
+  const focalLength = known(fraction(tags.FocalLength));
   const focal_length =
     focalLength !== undefined ? roundMeasurement(focalLength) : undefined;
-  const iso = known(parsed.ISO);
-  const fNumber = known(parsed.FNumber);
+  const iso = known(firstNumber(tags.ISOSpeedRatings));
+  const fNumber = known(fraction(tags.FNumber));
   const aperture =
     fNumber !== undefined ? roundMeasurement(fNumber) : undefined;
+  const exposure = fraction(tags.ExposureTime);
   const shutter_speed =
-    parsed.ExposureTime !== undefined
-      ? formatShutterSpeed(parsed.ExposureTime)
-      : undefined;
-  const gps_lat = parsed.latitude;
-  const gps_lon = parsed.longitude;
-  const photographer = parsed.Artist;
+    exposure !== undefined ? formatShutterSpeed(exposure) : undefined;
+  const photographer = text(tags.Artist);
 
   const result: {
     date?: Date;
@@ -129,8 +116,6 @@ function buildExifData(parsed: ExifrOutput): ExifData {
     iso?: number;
     aperture?: number;
     shutter_speed?: string;
-    gps_lat?: number;
-    gps_lon?: number;
     photographer?: string;
   } = {};
 
@@ -141,78 +126,44 @@ function buildExifData(parsed: ExifrOutput): ExifData {
   if (iso !== undefined) result.iso = iso;
   if (aperture !== undefined) result.aperture = aperture;
   if (shutter_speed !== undefined) result.shutter_speed = shutter_speed;
-  if (gps_lat !== undefined) result.gps_lat = gps_lat;
-  if (gps_lon !== undefined) result.gps_lon = gps_lon;
   if (photographer !== undefined) result.photographer = photographer;
 
   return result;
 }
 
-function collectIssues(parsed: ExifrOutput): string[] {
+function collectIssues(tags: ExifTags): string[] {
   const issues: string[] = [];
-  if (!parsed.DateTimeOriginal && !parsed.CreateDate) issues.push('no date');
-  if (!parsed.Model) issues.push('no camera info');
-  if (!parsed.LensModel) issues.push('no lens info');
+  if (!text(tags.DateTimeOriginal) && !text(tags.DateTimeDigitized)) {
+    issues.push('no date');
+  }
+  if (!text(tags.Model)) issues.push('no camera info');
+  if (!text(tags.LensModel)) issues.push('no lens info');
   return issues;
 }
 
 export async function readExif(filePath: string): Promise<ExifResult> {
-  let parsed: ExifrOutput | null | undefined;
+  const nothing = (issue: string): ExifResult => ({
+    data: {},
+    warning: { filePath, issues: [issue] },
+  });
 
+  let tags: ExifTags;
   try {
-    // Read the file ourselves rather than handing exifr a path. exifr's
-    // chunked file reader calls `FileHandle.stat(path)`, passing a string
-    // where Node expects an options object; Node rejects that, so every
-    // path-based parse throws and leaks the open handle. exifr 7.1.3 is the
-    // final release, so this is not fixable by upgrading.
-    const buffer = await readFile(filePath);
-    parsed = (await exifr.parse(buffer, {
-      pick: EXIF_PICK_FIELDS,
-      gps: true,
-      // Keep dates as the camera's text. Revived, exifr would build a local
-      // Date, which shifts the day depending on the build timezone (ADR-017).
-      exif: { reviveValues: false },
-    })) as ExifrOutput | null | undefined;
+    const file = await readFile(filePath);
+    // Only the EXIF group: GPS waits for a setting (obscura-0fku), and
+    // asking for XMP could make the library print a warning (ADR-024).
+    const options = { expanded: true, includeTags: { exif: true } } as const;
+    tags = ExifReader.load(file, options).exif ?? {};
   } catch {
-    return {
-      data: {},
-      warning: { filePath, issues: ['corrupt EXIF'] },
-    };
+    return nothing('corrupt EXIF');
   }
 
-  if (!parsed) {
-    return {
-      data: {},
-      warning: { filePath, issues: ['no EXIF data'] },
-    };
-  }
+  // Tags without a use here, such as the orientation, don't count.
+  const data = buildExifData(tags);
+  if (Object.keys(data).length === 0) return nothing('no EXIF data');
 
-  const data = buildExifData(parsed);
-  const issues = collectIssues(parsed);
-
-  if (issues.length > 0) {
-    return { data, warning: { filePath, issues } };
-  }
-
-  return { data };
-}
-
-/**
- * One warning per photo. Only gallery loading reports EXIF warnings now
- * (obscura-rb31); this stays as a guard against a photo reported twice.
- */
-export function mergeExifWarnings(
-  warnings: readonly ExifWarning[],
-): readonly ExifWarning[] {
-  const byFile = new Map<string, string[]>();
-  for (const { filePath, issues } of warnings) {
-    const merged = byFile.get(filePath) ?? [];
-    for (const issue of issues) {
-      if (!merged.includes(issue)) merged.push(issue);
-    }
-    byFile.set(filePath, merged);
-  }
-  return [...byFile].map(([filePath, issues]) => ({ filePath, issues }));
+  const issues = collectIssues(tags);
+  return issues.length > 0 ? { data, warning: { filePath, issues } } : { data };
 }
 
 /**

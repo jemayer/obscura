@@ -1,11 +1,11 @@
 ---
 # obscura-ea52
 title: Replace exifr with ExifReader
-status: todo
+status: completed
 type: bug
 priority: normal
 created_at: 2026-08-31T16:48:14Z
-updated_at: 2026-12-29T17:15:16Z
+updated_at: 2026-12-29T18:13:09Z
 ---
 
 Replace the unmaintained `exifr` (7.1.3, last release and last commit August 2021) with [ExifReader](https://github.com/mattiasw/ExifReader) (npm: `exifreader`, not to be confused with `exif-reader`).
@@ -36,13 +36,22 @@ This replaces the WebP part of that PR and conflicts with its code, which builds
 
 ## Tasks
 
-- [ ] ADR for the switch: supersedes ADR-004; settle what happens to the reserved ADR-018
-- [ ] Add `exifreader`, remove `exifr` from package.json; tests use exifr too (test/example-site.test.ts)
-- [ ] Rewrite `readExif` and remap `buildExifData`; dates stay raw text (ADR-017), broken or zero values stay missing (obscura-3hqv, obscura-x9iw)
-- [ ] Keep the warnings: missing or corrupt EXIF warns and continues; `collectIssues` still reports date, camera and lens
-- [ ] WebP: test with a real export, not only a generated file
-- [ ] TIFF and PNG: test with real files
-- [ ] GPS: don't write coordinates into sidecars unless the setting from obscura-0fku is there and switched on
-- [ ] Decide which fallback tags from PR #3 to take over
-- [ ] Compare a scratch build of a real site before and after: no sidecar value may change unexpectedly
-- [ ] Docs: content-model.md, cli.md
+- [x] ADR for the switch: ADR-024 supersedes ADR-004; ADR-018 stays unused
+- [x] Add `exifreader`, remove `exifr` from package.json and the tests
+- [x] Rewrite `readExif` and `buildExifData`; dates stay raw text, broken or zero values stay missing
+- [x] Keep the warnings; simplify the result types, remove `mergeExifWarnings`
+- [x] Remove `photo.exif`: only a fallback date that `photo.metadata.date` already contains
+- [x] PNG and TIFF: tested with generated files and real ones
+- [x] GPS: not read until the setting from obscura-0fku is there and switched on
+- [x] Compare a real site before and after
+- [x] Docs: content-model.md, updating.md, PRD
+
+## Summary of Changes
+
+- `src/exif.ts` reads with ExifReader, EXIF group only. WebP photos now show their data, also with an existing sidecar whose fields are empty.
+- A damaged file can hold numbers where text is expected; `text()` checks for that. 20,000 randomly damaged files were read without a crash.
+- Real site (319 photos, copy): same values, same sidecars when regenerated, same pages except for the build time. Two WebP files without camera data change from "corrupt EXIF" to "no EXIF data".
+- The docs claimed that GPS is copied into sidecars; corrected.
+- For the release notes: WebP photos get their data and may change place in a gallery; `photo.exif` (undocumented) is gone for custom themes.
+
+Not done, waiting for the author of PR #3: a real WebP export from darktable as a test, and the fallback tags for photographer, lens and ISO.

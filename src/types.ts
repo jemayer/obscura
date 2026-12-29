@@ -233,7 +233,6 @@ export interface Photo {
   readonly gallerySlug: string;
   readonly sourcePath: string;
   readonly metadata: PhotoMetadata;
-  readonly exif: ExifData;
   readonly variants: readonly ImageVariant[];
   readonly thumbnailPath: string;
 }

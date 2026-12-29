@@ -50,7 +50,7 @@ site/content/photos/<gallery-slug>/<photo-filename>.{jpg,jpeg,png,tiff,tif,webp}
 
 **Metadata** is assembled from two sources, merged at build time:
 
-1. **EXIF data** — read automatically from the image file via exifr
+1. **EXIF data** — read automatically from the image file via ExifReader
 2. **Sidecar YAML** — an optional file with the same name and a `.yaml` extension, placed alongside the image
 
 When both sources provide a value for the same field, the sidecar wins.
@@ -203,7 +203,7 @@ Declares all galleries with their metadata and listing visibility.
 | Package manager | npm |
 | Templating | Nunjucks |
 | Image processing | [sharp](https://sharp.pixelplumbing.com/) |
-| EXIF reading | exifr |
+| EXIF reading | [ExifReader](https://github.com/mattiasw/ExifReader) |
 | Markdown | unified / remark |
 | Lightbox | [PhotoSwipe](https://photoswipe.com/) |
 | Terminal interface | Ink |

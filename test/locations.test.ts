@@ -16,7 +16,6 @@ function makePhoto(overrides: Partial<Photo> = {}): Photo {
       license: 'all-rights-reserved',
       photographer: '',
     },
-    exif: {},
     variants: [],
     thumbnailPath: '/tmp/thumb.jpg',
     ...overrides,

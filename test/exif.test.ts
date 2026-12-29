@@ -2,13 +2,12 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { resolve } from 'node:path';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import sharp from 'sharp';
+import sharp, { type Sharp } from 'sharp';
 import {
   exifSummaryMessage,
   exifWarningAfterMerge,
   exifListMessage,
   formatShutterSpeed,
-  mergeExifWarnings,
   readExif,
 } from '../src/exif.js';
 import { renderMessage } from '../src/messages.js';
@@ -71,21 +70,6 @@ describe('exifSummaryMessage', () => {
     expect(renderMessage(exifSummaryMessage(1))).toMatch(
       /^⚠ 1 photo with incomplete/u,
     );
-  });
-});
-
-describe('mergeExifWarnings', () => {
-  it('keeps one warning per photo, with the issues of both reports', () => {
-    expect(
-      mergeExifWarnings([
-        { filePath: '/p/a.jpg', issues: ['no lens info'] },
-        { filePath: '/p/b.jpg', issues: ['no date'] },
-        { filePath: '/p/a.jpg', issues: ['no lens info', 'no date'] },
-      ]),
-    ).toEqual([
-      { filePath: '/p/a.jpg', issues: ['no lens info', 'no date'] },
-      { filePath: '/p/b.jpg', issues: ['no date'] },
-    ]);
   });
 });
 
@@ -202,8 +186,6 @@ describe('readExif', () => {
     await rm(dir, { recursive: true, force: true });
   });
 
-  // Regression: exifr's path-based reader is broken on current Node, which made
-  // readExif report every photo as "corrupt EXIF" and silently drop all data.
   it('reads EXIF fields from a real file on disk', async () => {
     const result = await readExif(withExifPath);
     expect(result.warning).toBeUndefined();
@@ -215,6 +197,99 @@ describe('readExif', () => {
     expect(result.data.shutter_speed).toBe('1/250');
     expect(result.data.photographer).toBe('Jens');
     expect(result.data.date?.getUTCFullYear()).toBe(2024);
+  });
+
+  const photo = (): Sharp =>
+    sharp({
+      create: { width: 8, height: 8, channels: 3, background: '#888888' },
+    });
+
+  // WebP was "corrupt EXIF" with exifr (ADR-024)
+  it.each(['jpeg', 'png', 'webp'] as const)(
+    'reads %s files',
+    async (format) => {
+      const path = resolve(dir, `format.${format}`);
+      await photo()
+        .withExif({
+          IFD0: { Make: 'FUJIFILM', Model: 'X-T4' },
+          IFD2: {
+            DateTimeOriginal: '2024:06:01 23:30:00',
+            LensModel: 'XF23mm',
+          },
+        })
+        .toFormat(format)
+        .toFile(path);
+      const result = await readExif(path);
+      expect(result.warning).toBeUndefined();
+      expect(result.data).toEqual({
+        camera: 'FUJIFILM X-T4',
+        lens: 'XF23mm',
+        date: new Date('2024-06-01T23:30:00Z'),
+      });
+    },
+  );
+
+  it('takes the digitized date when the original one is missing', async () => {
+    const path = resolve(dir, 'digitized.jpg');
+    await photo()
+      .withExif({
+        IFD0: { Model: 'X' },
+        IFD2: {
+          DateTimeOriginal: '0000:00:00 00:00:00',
+          DateTimeDigitized: '2024:06:02 10:00:00',
+        },
+      })
+      .jpeg()
+      .toFile(path);
+    const { data } = await readExif(path);
+    expect(data.date).toEqual(new Date('2024-06-02T10:00:00Z'));
+  });
+
+  it('does not count tags it has no use for as EXIF data', async () => {
+    const path = resolve(dir, 'orientation.webp');
+    await photo().withMetadata({ orientation: 1 }).webp().toFile(path);
+    const result = await readExif(path);
+    expect(result.data).toEqual({});
+    expect(result.warning?.issues).toEqual(['no EXIF data']);
+  });
+
+  it('calls a file that is no image corrupt', async () => {
+    const path = resolve(dir, 'text.jpg');
+    await writeFile(path, 'not an image');
+    const result = await readExif(path);
+    expect(result.warning?.issues).toEqual(['corrupt EXIF']);
+  });
+
+  it('survives a text tag that holds numbers', async () => {
+    const path = resolve(dir, 'wrong-type.jpg');
+    const file = await photo()
+      .withExif({ IFD0: { Make: 'FUJIFILM', Model: 'X-T4' } })
+      .jpeg()
+      .toBuffer();
+    // The entry for Make (0x010f), little-endian: type 2 (text) becomes 3
+    const make = file.indexOf(Buffer.from([0x0f, 0x01, 0x02, 0x00]));
+    expect(make).toBeGreaterThan(0);
+    file[make + 2] = 3;
+    await writeFile(path, file);
+    expect((await readExif(path)).data).toEqual({ camera: 'X-T4' });
+  });
+
+  // Until there is a setting for it (obscura-0fku)
+  it('does not take over GPS positions', async () => {
+    const path = resolve(dir, 'gps.jpg');
+    await photo()
+      .withExif({
+        IFD0: { Model: 'X' },
+        IFD3: {
+          GPSLatitudeRef: 'N',
+          GPSLatitude: '52/1 30/1 0/1',
+          GPSLongitudeRef: 'E',
+          GPSLongitude: '13/1 24/1 0/1',
+        },
+      })
+      .jpeg()
+      .toFile(path);
+    expect((await readExif(path)).data).toEqual({ camera: 'X' });
   });
 
   it('leaves out an exposure time of 0 (obscura-3hqv)', async () => {

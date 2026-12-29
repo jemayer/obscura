@@ -33,5 +33,5 @@ Read GPS from the photo and write it into the sidecar, if a global setting in `s
 - [ ] When it is off, coordinates from EXIF go nowhere, not into `photo.metadata` for themes either
 - [ ] Leave out broken values (NaN, Infinity); 0 is a valid coordinate
 - [ ] Test `readExif` with a real file, for all four hemispheres, and the build with the setting on, off and missing
-- [ ] Docs: configuration.md, content-model.md ("Location Data (GPS)" is wrong today), comments in the example `site.yaml`; if `recover` can't restore the setting, src/recover/report.ts and cli.md
+- [ ] Docs: configuration.md, content-model.md ("Location Data (GPS)" says that GPS is not read), updating.md, comments in the example `site.yaml`; if `recover` can't restore the setting, src/recover/report.ts and cli.md
 - [ ] Record the decision in an ADR, on its own or in the one for ExifReader

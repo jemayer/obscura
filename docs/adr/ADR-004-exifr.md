@@ -1,7 +1,7 @@
 # ADR-004: exifr for EXIF Reading
 
 - **Date:** 2026-02-27
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-024](ADR-024-exifreader.md)
 
 ## Context
 
