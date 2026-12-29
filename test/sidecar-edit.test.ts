@@ -4,11 +4,22 @@ import { tmpdir } from 'node:os';
 import { resolve, join } from 'node:path';
 import {
   loadSidecarSnapshot,
+  loadSidecarSnapshotFromFile,
   writeSidecarEdits,
   scanGallery,
   buildContextLine,
   type SidecarEditTarget,
+  type SidecarSnapshot,
 } from '../src/sidecar-edit.js';
+import { mergeMetadata } from '../src/metadata.js';
+import {
+  createSession,
+  saveEdits,
+  setPending,
+  undoLast,
+} from '../src/sidecar-session.js';
+import { matchesFilter } from '../src/sidecar-filters.js';
+import { parseSidecar } from '../src/sidecar-values.js';
 
 function makeTarget(
   overrides: Partial<SidecarEditTarget> = {},
@@ -344,5 +355,172 @@ describe('buildContextLine', () => {
       },
     });
     expect(buildContextLine(target)).toBe('LEICA Q2 · 50 mm');
+  });
+});
+
+// obscura-wa8z, ADR-023: what you see is what is saved, and nothing else
+describe('sidecar values as typed', () => {
+  let dir: string;
+  let path: string;
+
+  beforeEach(async () => {
+    dir = await mkdtemp(join(tmpdir(), 'obscura-typed-'));
+    path = resolve(dir, 'photo.yaml');
+  });
+
+  afterEach(async () => {
+    await rm(dir, { recursive: true, force: true });
+  });
+
+  const saved = async (): Promise<SidecarSnapshot> =>
+    loadSidecarSnapshot(await readFile(path, 'utf-8'));
+
+  it('shows numbers as typed', () => {
+    const snapshot = loadSidecarSnapshot(
+      'title: 007\ntags: [1.10, 2024]\ncamera: 5\nlens: 50.0\nfocal_length: 50mm\nshutter_speed: 2\n',
+    );
+    expect(snapshot.title).toBe('007');
+    expect(snapshot.tags).toEqual(['1.10', '2024']);
+    expect(snapshot).not.toHaveProperty('unreadable');
+    expect(buildContextLine(makeTarget({ currentValues: snapshot }))).toBe(
+      '5 · 50 · 50mm · 2s',
+    );
+  });
+
+  it('does not count a numeric title or tag as missing', () => {
+    const snapshot = loadSidecarSnapshot('title: 1984\ntags: [2024]\n');
+    expect(matchesFilter(snapshot, 'title')).toBe(false);
+    expect(matchesFilter(snapshot, 'tags')).toBe(false);
+  });
+
+  it('adding a tag keeps the numeric ones', async () => {
+    await writeFile(path, 'tags: [1.10, 2024, berlin]\n');
+    const { tags } = await saved();
+    await writeSidecarEdits(path, { tags: [...tags, 'new'] });
+    expect((await saved()).tags).toEqual(['1.10', '2024', 'berlin', 'new']);
+  });
+
+  it('editing the caption changes nothing else', async () => {
+    const lines = [
+      '# my notes',
+      'title:   007  # agent',
+      'camera: 0x1F',
+      'iso: 0100',
+      'caption: old',
+      'tags: [1.10,2024,  berlin]',
+      '',
+    ];
+    await writeFile(path, lines.join('\r\n'));
+    await writeSidecarEdits(path, { caption: 'new' });
+    expect(await readFile(path, 'utf-8')).toBe(
+      lines.join('\r\n').replace('caption: old', 'caption: new'),
+    );
+  });
+
+  it.each([
+    '007',
+    'true',
+    'null',
+    '~',
+    '# 1',
+    'a: b',
+    ' x',
+    `it's "it"`,
+    'two\nlines',
+    'München – 日本',
+    '[a]',
+    '- a',
+  ])('reads back %j as typed', async (text) => {
+    await writeFile(path, 'title: a\ntags: []\nlens: x\n');
+    await writeSidecarEdits(path, { title: text, tags: [text, 'b'] });
+    const snapshot = await saved();
+    expect(snapshot.title).toBe(text);
+    expect(snapshot.tags).toEqual([text, 'b']);
+    expect(snapshot.lens).toBe('x');
+  });
+
+  it('undo restores 007 as text', async () => {
+    await writeFile(path, 'title: 007\ntags: [1.10]\n');
+    const start = createSession([
+      makeTarget({ sidecarPath: path, currentValues: await saved() }),
+    ]);
+    const edited = setPending(start, 0, { title: 'Bond', tags: [] });
+    const next = await saveEdits(edited, 0, writeSidecarEdits);
+    expect((await saved()).title).toBe('Bond');
+    await undoLast(next, writeSidecarEdits);
+    expect((await saved()).title).toBe('007');
+    expect((await saved()).tags).toEqual(['1.10']);
+  });
+
+  it('refuses to replace tags it cannot read', async () => {
+    const yaml = 'title: a\ntags: street, berlin\n';
+    await writeFile(path, yaml);
+    expect((await saved()).unreadable).toEqual([
+      { field: 'tags', value: 'street, berlin' },
+    ]);
+    await expect(
+      writeSidecarEdits(path, { title: 'b', tags: ['new'] }),
+    ).rejects.toThrow("tags can't be changed here: fix it in the file");
+    expect(await readFile(path, 'utf-8')).toBe(yaml);
+  });
+
+  it('still saves other fields next to tags it cannot read', async () => {
+    await writeFile(path, 'title: a\ntags: street, berlin\n');
+    await writeSidecarEdits(path, { title: 'b' });
+    expect(await readFile(path, 'utf-8')).toBe(
+      'title: b\ntags: street, berlin\n',
+    );
+  });
+
+  it('refuses a sidecar with a YAML error and leaves it alone', async () => {
+    const yaml = 'title: a\ncaption: "open\n';
+    await writeFile(path, yaml);
+    await expect(writeSidecarEdits(path, { title: 'b' })).rejects.toThrow(
+      /^YAML error in line \d+: /u,
+    );
+    expect(await readFile(path, 'utf-8')).toBe(yaml);
+  });
+
+  it('marks a sidecar with a YAML error, unlike a missing one', async () => {
+    await writeFile(path, 'title: a: b\nlocation: Kiel\n');
+    const broken = await loadSidecarSnapshotFromFile(path);
+    expect(broken.problem).toMatch(/^YAML error in line 1: /u);
+    expect(buildContextLine(makeTarget({ currentValues: broken }))).toBe(
+      broken.problem,
+    );
+    const missing = await loadSidecarSnapshotFromFile(resolve(dir, 'no.yaml'));
+    expect(missing).toEqual({ title: '', location: '', caption: '', tags: [] });
+  });
+
+  it('refuses an edit that would change another field too', async () => {
+    const yaml = 'title: &t Red\ncaption: *t\n';
+    await writeFile(path, yaml);
+    await expect(writeSidecarEdits(path, { title: 'Blue' })).rejects.toThrow(
+      'could not change title safely; edit the file by hand',
+    );
+    expect(await readFile(path, 'utf-8')).toBe(yaml);
+  });
+
+  it('fills an empty sidecar', async () => {
+    await writeFile(path, '');
+    await writeSidecarEdits(path, { title: '007', tags: ['a'], license: null });
+    expect(await saved()).toMatchObject({ title: '007', tags: ['a'] });
+  });
+
+  it.each([
+    'title: 007\ntags: [1.10, 2024, berlin]\ncaption: 0x1F\nlocation: 10115\n',
+    'focal_length: 8.23423451\naperture: f/1.7999\nlens: 50.0\n',
+    'title: true\ntags:\n  - Berlin: Mitte\n  - street\n',
+    'title: ~\ncaption: "007"\nfocal_length: wide\n',
+  ])('shows what the build shows: %j', (yaml) => {
+    const editor = loadSidecarSnapshot(yaml);
+    const site = mergeMetadata({}, parseSidecar(yaml));
+    expect(editor.title).toBe(site.title);
+    expect(editor.location).toBe(site.location);
+    expect(editor.caption).toBe(site.caption);
+    expect(editor.tags).toEqual(site.tags);
+    expect(editor.focal_length).toBe(site.focal_length);
+    expect(editor.aperture).toBe(site.aperture);
+    expect(editor.lens).toBe(site.lens);
   });
 });

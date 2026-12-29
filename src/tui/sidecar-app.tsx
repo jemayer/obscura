@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Box, Text, render, useApp, useInput, useWindowSize } from 'ink';
 import { buildContextLine, type SidecarEditTarget } from '../sidecar-edit.js';
 import {
+  blockedFields,
+  blockedText,
   createSession,
   discardPending,
   fieldValues,
@@ -38,6 +40,7 @@ import {
   sortTargets,
   type SidecarSort,
 } from '../sidecar-sort.js';
+import { BlockedField } from './blocked-field.js';
 import { GalleryPicker, statusLines } from './gallery-picker.js';
 import {
   WarningsBlock,
@@ -432,16 +435,39 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
     const state = sessionRef.current;
     if (!state || current === undefined || previousIndex === undefined) return;
     const prev = fieldValues(state, previousIndex);
+    // A field that can't be read on either photo stays as it is.
+    const blocked = new Set([
+      ...blockedFields(state, previousIndex),
+      ...blockedFields(state, current),
+    ]);
+    const fields = ['location', 'tags'] as const;
+    const copied = fields.filter((f) => !blocked.has(f));
+    const left = fields.filter((f) => blocked.has(f)).join(' and ');
+    if (copied.length === 0) {
+      setStatus(`Nothing copied: ${left} can't be read`);
+      return;
+    }
     setSession(
-      setPending(state, current, { location: prev.location, tags: prev.tags }),
+      setPending(state, current, {
+        ...(blocked.has('location') ? {} : { location: prev.location }),
+        ...(blocked.has('tags') ? {} : { tags: prev.tags }),
+      }),
     );
-    setStatus('Copied location and tags from the previous photo');
+    setStatus(
+      `Copied ${copied.join(' and ')} from the previous photo` +
+        (left === '' ? '' : ` (${left} can't be read)`),
+    );
   };
 
   /** `h`: hide or show the current photo, saved like any field edit. */
   const toggleListed = (): void => {
     const state = sessionRef.current;
     if (!state || current === undefined) return;
+    if (blockedFields(state, current).has('listed')) {
+      const path = state.targets[current]?.sidecarPath ?? '';
+      setStatus(blockedText('listed', path));
+      return;
+    }
     const listed = !fieldValues(state, current).listed;
     setSession(setPending(state, current, { listed }));
     const name = state.targets[current]?.filename ?? '';
@@ -620,6 +646,23 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
   const target = current !== undefined ? session.targets[current] : undefined;
   const values =
     current !== undefined ? fieldValues(session, current) : undefined;
+  const blocked =
+    current !== undefined ? blockedFields(session, current) : new Set();
+  const blockedField = (
+    field: Exclude<Focus, 'list'>,
+    label: string,
+    value: string,
+  ): React.JSX.Element => (
+    <BlockedField
+      label={label}
+      value={value}
+      focused={focus === field}
+      onAttempt={() => {
+        setStatus(blockedText(field, target?.sidecarPath ?? ''));
+      }}
+      onNavigate={navigate}
+    />
+  );
   const previous =
     previousIndex !== undefined
       ? fieldValues(session, previousIndex)
@@ -688,80 +731,107 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
                   {target.filename} · {buildContextLine(target)}
                 </Text>
                 <Box flexDirection="column" paddingLeft={1}>
-                  <TextField
-                    key={`title-${String(current)}`}
-                    label="Title"
-                    value={values.title}
-                    focused={focus === 'title'}
-                    onChange={(title) => {
-                      edit({ title });
-                    }}
-                    onNavigate={navigate}
-                    width={fieldWidth}
-                  />
-                  <TextField
-                    key={`location-${String(current)}`}
-                    label="Location"
-                    value={values.location}
-                    focused={focus === 'location'}
-                    onChange={(location) => {
-                      edit({ location });
-                    }}
-                    onNavigate={navigate}
-                    width={fieldWidth}
-                    suggestionPool={pools.locations}
-                    slugify={slugifyLocation}
-                    {...(previous ? { previous: previous.location } : {})}
-                    {...(locationHint !== undefined &&
-                    locationHint !== values.location
-                      ? { hint: `will be saved as “${locationHint}”` }
-                      : {})}
-                  />
-                  <TextField
-                    key={`caption-${String(current)}`}
-                    label="Caption"
-                    value={values.caption}
-                    focused={focus === 'caption'}
-                    onChange={(caption) => {
-                      edit({ caption });
-                    }}
-                    onNavigate={navigate}
-                    width={fieldWidth}
-                    multiline
-                  />
-                  <TagField
-                    key={`tags-${String(current)}`}
-                    tags={values.tags}
-                    focused={focus === 'tags'}
-                    pool={pools.tags}
-                    onChange={(tags) => {
-                      edit({ tags });
-                    }}
-                    onNavigate={navigate}
-                  />
-                  <LicenseField
-                    key={`license-${String(current)}`}
-                    value={values.license}
-                    defaultLicense={defaultLicense}
-                    focused={focus === 'license'}
-                    onChange={(license) => {
-                      edit({ license });
-                    }}
-                    onNavigate={navigate}
-                  />
-                  <ListedField
-                    key={`listed-${String(current)}`}
-                    value={values.listed}
-                    {...(target.currentValues.listedUnreadable === undefined ||
-                    session.pending.get(current ?? -1)?.listed !== undefined
-                      ? {}
-                      : { unreadable: target.currentValues.listedUnreadable })}
-                    focused={focus === 'listed'}
-                    onChange={(listed) => {
-                      edit({ listed });
-                    }}
-                    onNavigate={navigate}
-                  />
+                  {blocked.has('title') ? (
+                    blockedField('title', 'Title', values.title)
+                  ) : (
+                    <TextField
+                      key={`title-${String(current)}`}
+                      label="Title"
+                      value={values.title}
+                      focused={focus === 'title'}
+                      onChange={(title) => {
+                        edit({ title });
+                      }}
+                      onNavigate={navigate}
+                      width={fieldWidth}
+                    />
+                  )}
+                  {blocked.has('location') ? (
+                    blockedField('location', 'Location', values.location)
+                  ) : (
+                    <TextField
+                      key={`location-${String(current)}`}
+                      label="Location"
+                      value={values.location}
+                      focused={focus === 'location'}
+                      onChange={(location) => {
+                        edit({ location });
+                      }}
+                      onNavigate={navigate}
+                      width={fieldWidth}
+                      suggestionPool={pools.locations}
+                      slugify={slugifyLocation}
+                      {...(previous ? { previous: previous.location } : {})}
+                      {...(locationHint !== undefined &&
+                      locationHint !== values.location
+                        ? { hint: `will be saved as “${locationHint}”` }
+                        : {})}
+                    />
+                  )}
+                  {blocked.has('caption') ? (
+                    blockedField('caption', 'Caption', values.caption)
+                  ) : (
+                    <TextField
+                      key={`caption-${String(current)}`}
+                      label="Caption"
+                      value={values.caption}
+                      focused={focus === 'caption'}
+                      onChange={(caption) => {
+                        edit({ caption });
+                      }}
+                      onNavigate={navigate}
+                      width={fieldWidth}
+                      multiline
+                    />
+                  )}
+                  {blocked.has('tags') ? (
+                    blockedField('tags', 'Tags', values.tags.join(', '))
+                  ) : (
+                    <TagField
+                      key={`tags-${String(current)}`}
+                      tags={values.tags}
+                      focused={focus === 'tags'}
+                      pool={pools.tags}
+                      onChange={(tags) => {
+                        edit({ tags });
+                      }}
+                      onNavigate={navigate}
+                    />
+                  )}
+                  {blocked.has('license') ? (
+                    blockedField('license', 'License', values.license ?? '')
+                  ) : (
+                    <LicenseField
+                      key={`license-${String(current)}`}
+                      value={values.license}
+                      defaultLicense={defaultLicense}
+                      focused={focus === 'license'}
+                      onChange={(license) => {
+                        edit({ license });
+                      }}
+                      onNavigate={navigate}
+                    />
+                  )}
+                  {blocked.has('listed') ? (
+                    blockedField('listed', 'Listed', '')
+                  ) : (
+                    <ListedField
+                      key={`listed-${String(current)}`}
+                      value={values.listed}
+                      {...(target.currentValues.listedUnreadable ===
+                        undefined ||
+                      session.pending.get(current ?? -1)?.listed !== undefined
+                        ? {}
+                        : {
+                            unreadable: target.currentValues.listedUnreadable,
+                          })}
+                      focused={focus === 'listed'}
+                      onChange={(listed) => {
+                        edit({ listed });
+                      }}
+                      onNavigate={navigate}
+                    />
+                  )}
                 </Box>
               </>
             ) : (

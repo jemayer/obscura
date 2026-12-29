@@ -2,17 +2,36 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { existsSync, readdirSync } from 'node:fs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { mergeMetadata, parseListed } from '../src/metadata.js';
-import type { ExifData } from '../src/types.js';
+import { stringify as stringifyYaml } from 'yaml';
+import { mergeMetadata } from '../src/metadata.js';
+import { build } from '../src/build.js';
+import { renderMessage } from '../src/messages.js';
+import {
+  parseListed,
+  parseSidecar,
+  unreadableValueWarning,
+} from '../src/sidecar-values.js';
+import type { ExifData, PhotoMetadata } from '../src/types.js';
+import { slugifyTag } from '../src/slugs.js';
 import {
   buildFixtureWithTheme,
   removeWorkDir,
   type FixtureBuild,
 } from './helpers/themes.js';
 
+/** mergeMetadata with the sidecar's fields written to YAML and read back. */
+function merge(
+  exif: ExifData,
+  fields?: Readonly<Record<string, unknown>>,
+  ...defaults: string[]
+): PhotoMetadata {
+  const sidecar = fields ? parseSidecar(stringifyYaml(fields)) : undefined;
+  return mergeMetadata(exif, sidecar, ...defaults);
+}
+
 describe('mergeMetadata', () => {
   it('tidies camera and lens names from EXIF', () => {
-    const result = mergeMetadata(
+    const result = merge(
       { camera: 'LEICA CAMERA AG LEICA Q2', lens: '28.0 mm' },
       undefined,
     );
@@ -21,7 +40,7 @@ describe('mergeMetadata', () => {
   });
 
   it('tidies camera and lens names stored by older builds', () => {
-    const result = mergeMetadata(
+    const result = merge(
       {},
       {
         camera: 'RICOH IMAGING COMPANY, LTD. RICOH GR III',
@@ -41,7 +60,7 @@ describe('mergeMetadata', () => {
   };
 
   it('returns EXIF data when no sidecar is provided', () => {
-    const result = mergeMetadata(baseExif, undefined);
+    const result = merge(baseExif, undefined);
     expect(result.date).toEqual(baseExif.date);
     expect(result.camera).toBe('Canon EOS R5');
     expect(result.lens).toBe('RF 50mm f/1.2L');
@@ -63,7 +82,7 @@ describe('mergeMetadata', () => {
       caption: 'A beautiful sunset',
       tags: ['sunset', 'berlin'],
     };
-    const result = mergeMetadata(emptyExif, sidecar);
+    const result = merge(emptyExif, sidecar);
     expect(result.title).toBe('Berlin Sunset');
     expect(result.camera).toBe('Leica M10');
     expect(result.lens).toBe('Summilux 35mm');
@@ -73,13 +92,18 @@ describe('mergeMetadata', () => {
     expect(result.date).toEqual(new Date('2024-07-01'));
   });
 
+  it('uses EXIF when the sidecar number cannot be read', () => {
+    const result = merge({ focal_length: 35 }, { focal_length: 'wide' });
+    expect(result.focal_length).toBe(35);
+  });
+
   it('sidecar wins on conflict', () => {
     const sidecar = {
       title: 'Overridden Title',
       camera: 'Leica M10',
       date: '2025-01-01',
     };
-    const result = mergeMetadata(baseExif, sidecar);
+    const result = merge(baseExif, sidecar);
     expect(result.camera).toBe('Leica M10');
     expect(result.date).toEqual(new Date('2025-01-01'));
     // EXIF lens should still be present (no sidecar override)
@@ -92,7 +116,7 @@ describe('mergeMetadata', () => {
       camera: '', // empty string should not override
       lens: '',
     };
-    const result = mergeMetadata(baseExif, sidecar);
+    const result = merge(baseExif, sidecar);
     // nonEmpty('') returns undefined, so EXIF camera should win
     expect(result.camera).toBe('Canon EOS R5');
     expect(result.lens).toBe('RF 50mm f/1.2L');
@@ -101,7 +125,7 @@ describe('mergeMetadata', () => {
   it('keeps the written day of a sidecar date that includes a timezone', () => {
     // Older sidecars (or PR #5's format) may hold a full timestamp; the day as
     // written wins over any conversion (ADR-017).
-    const result = mergeMetadata(baseExif, {
+    const result = merge(baseExif, {
       title: 'Photo',
       date: '2026-11-24T23:30:00-05:00',
     });
@@ -114,7 +138,7 @@ describe('mergeMetadata', () => {
       gps_lat: 48.856,
       gps_lon: 2.352,
     };
-    const result = mergeMetadata(baseExif, sidecar);
+    const result = merge(baseExif, sidecar);
     expect(result.gps_lat).toBe(48.856);
     expect(result.gps_lon).toBe(2.352);
   });
@@ -124,7 +148,7 @@ describe('mergeMetadata', () => {
       date: new Date('1970-01-01T00:00:00.000Z'),
       camera: 'Canon EOS R5',
     };
-    const result = mergeMetadata(epochExif, undefined);
+    const result = merge(epochExif, undefined);
     expect(result.date).toBeUndefined();
     expect(result.camera).toBe('Canon EOS R5');
   });
@@ -135,7 +159,7 @@ describe('mergeMetadata', () => {
       title: 'Photo',
       date: '1970-01-01',
     };
-    const result = mergeMetadata(emptyExif, sidecar);
+    const result = merge(emptyExif, sidecar);
     expect(result.date).toBeUndefined();
   });
 
@@ -145,7 +169,7 @@ describe('mergeMetadata', () => {
       title: 'Photo',
       date: new Date('1970-01-01T00:00:00.000Z'),
     };
-    const result = mergeMetadata(emptyExif, sidecar);
+    const result = merge(emptyExif, sidecar);
     expect(result.date).toBeUndefined();
   });
 
@@ -153,7 +177,7 @@ describe('mergeMetadata', () => {
     const exif: ExifData = {
       date: new Date('1970-06-15'),
     };
-    const result = mergeMetadata(exif, undefined);
+    const result = merge(exif, undefined);
     expect(result.date).toEqual(new Date('1970-06-15'));
   });
 
@@ -164,7 +188,7 @@ describe('mergeMetadata', () => {
       aperture: 2.8,
       shutter_speed: '1/250',
     };
-    const result = mergeMetadata(exif, undefined);
+    const result = merge(exif, undefined);
     expect(result.focal_length).toBe(50);
     expect(result.iso).toBe(400);
     expect(result.aperture).toBe(2.8);
@@ -185,7 +209,7 @@ describe('mergeMetadata', () => {
       aperture: 4,
       shutter_speed: '1/500',
     };
-    const result = mergeMetadata(exif, sidecar);
+    const result = merge(exif, sidecar);
     expect(result.focal_length).toBe(85);
     expect(result.iso).toBe(800);
     expect(result.aperture).toBe(4);
@@ -200,37 +224,37 @@ describe('mergeMetadata', () => {
       title: 'Photo',
       shutter_speed: '',
     };
-    const result = mergeMetadata(exif, sidecar);
+    const result = merge(exif, sidecar);
     expect(result.shutter_speed).toBe('1/250');
   });
 
   // -- License merging --
 
   it('defaults to all-rights-reserved when no sidecar and no explicit default', () => {
-    const result = mergeMetadata(baseExif, undefined);
+    const result = merge(baseExif, undefined);
     expect(result.license).toBe('all-rights-reserved');
   });
 
   it('uses the provided default license when no sidecar license', () => {
-    const result = mergeMetadata(baseExif, undefined, 'CC-BY-4.0');
+    const result = merge(baseExif, undefined, 'CC-BY-4.0');
     expect(result.license).toBe('CC-BY-4.0');
   });
 
   it('uses the provided default license when sidecar has no license field', () => {
     const sidecar = { title: 'Photo' };
-    const result = mergeMetadata(baseExif, sidecar, 'CC-BY-SA-4.0');
+    const result = merge(baseExif, sidecar, 'CC-BY-SA-4.0');
     expect(result.license).toBe('CC-BY-SA-4.0');
   });
 
   it('sidecar license overrides default license', () => {
     const sidecar = { title: 'Photo', license: 'CC0-1.0' };
-    const result = mergeMetadata(baseExif, sidecar, 'all-rights-reserved');
+    const result = merge(baseExif, sidecar, 'all-rights-reserved');
     expect(result.license).toBe('CC0-1.0');
   });
 
   it('empty sidecar license does not override default', () => {
     const sidecar = { title: 'Photo', license: '' };
-    const result = mergeMetadata(baseExif, sidecar, 'CC-BY-4.0');
+    const result = merge(baseExif, sidecar, 'CC-BY-4.0');
     expect(result.license).toBe('CC-BY-4.0');
   });
 
@@ -239,19 +263,19 @@ describe('mergeMetadata', () => {
       title: 'Photo',
       license: 'Licensed under my special terms',
     };
-    const result = mergeMetadata(baseExif, sidecar);
+    const result = merge(baseExif, sidecar);
     expect(result.license).toBe('Licensed under my special terms');
   });
 
   // -- Photographer merging --
 
   it('defaults to empty photographer when no sidecar, no EXIF, no default', () => {
-    const result = mergeMetadata(baseExif, undefined);
+    const result = merge(baseExif, undefined);
     expect(result.photographer).toBe('');
   });
 
   it('uses the provided default photographer when no sidecar and no EXIF', () => {
-    const result = mergeMetadata(
+    const result = merge(
       baseExif,
       undefined,
       'all-rights-reserved',
@@ -265,7 +289,7 @@ describe('mergeMetadata', () => {
       ...baseExif,
       photographer: 'EXIF Artist',
     };
-    const result = mergeMetadata(
+    const result = merge(
       exifWithArtist,
       undefined,
       'all-rights-reserved',
@@ -280,7 +304,7 @@ describe('mergeMetadata', () => {
       photographer: 'EXIF Artist',
     };
     const sidecar = { title: 'Photo', photographer: 'Sidecar Name' };
-    const result = mergeMetadata(
+    const result = merge(
       exifWithArtist,
       sidecar,
       'all-rights-reserved',
@@ -295,7 +319,7 @@ describe('mergeMetadata', () => {
       photographer: 'EXIF Artist',
     };
     const sidecar = { title: 'Photo', photographer: '' };
-    const result = mergeMetadata(
+    const result = merge(
       exifWithArtist,
       sidecar,
       'all-rights-reserved',
@@ -306,7 +330,7 @@ describe('mergeMetadata', () => {
 
   it('falls back to default photographer when sidecar has no photographer and EXIF has none', () => {
     const sidecar = { title: 'Photo' };
-    const result = mergeMetadata(
+    const result = merge(
       baseExif,
       sidecar,
       'all-rights-reserved',
@@ -318,7 +342,7 @@ describe('mergeMetadata', () => {
 
 describe('sidecar values YAML reads as numbers (obscura-c51x)', () => {
   it('arrive as text', () => {
-    const result = mergeMetadata(
+    const result = merge(
       {},
       {
         title: 1984,
@@ -336,7 +360,7 @@ describe('sidecar values YAML reads as numbers (obscura-c51x)', () => {
   });
 
   it('arrive as text for camera, lens, shutter speed and license (obscura-m1r2)', () => {
-    const result = mergeMetadata(
+    const result = merge(
       {},
       { camera: 5, lens: 50, shutter_speed: 2, license: 4 },
     );
@@ -347,7 +371,7 @@ describe('sidecar values YAML reads as numbers (obscura-c51x)', () => {
   });
 
   it('count blank values as missing', () => {
-    const result = mergeMetadata(
+    const result = merge(
       { camera: 'EXIF Cam', lens: 'EXIF Lens' },
       {
         camera: '  ',
@@ -367,7 +391,7 @@ describe('sidecar values YAML reads as numbers (obscura-c51x)', () => {
   });
 
   it('ignores lists and maps', () => {
-    const result = mergeMetadata({}, { lens: ['a', 'b'], camera: { x: 1 } });
+    const result = merge({}, { lens: ['a', 'b'], camera: { x: 1 } });
     expect(result.camera).toBeUndefined();
     expect(result.lens).toBeUndefined();
   });
@@ -417,15 +441,96 @@ describe('sidecar values YAML reads as numbers (obscura-c51x)', () => {
   });
 });
 
+// obscura-wa8z, ADR-023
+describe('sidecar values in a build', () => {
+  const SIDECAR = 'site/content/photos/test-gallery/test-photo.yaml';
+  // Windows line endings, comments and odd spacing: all of it must survive
+  const YAML = [
+    '# my notes',
+    'title:   007  # agent',
+    'date: 2024-06-15',
+    'camera: 0x1F',
+    'lens: 50.0',
+    'focal_length: 50mm',
+    'aperture: f/2.8',
+    'iso: 0100',
+    'location: Berlin',
+    'caption: wide open',
+    'tags: [1.10,2024,  berlin]',
+    '',
+  ].join('\r\n');
+  let site: FixtureBuild;
+  let html: string;
+
+  beforeAll(async () => {
+    site = await buildFixtureWithTheme('editorial', {
+      prepare: (workDir) => writeFile(resolve(workDir, SIDECAR), YAML),
+    });
+    const page = readdirSync(site.distDir, { recursive: true })
+      .map(String)
+      .find((f) => /test-photo[\\/]index\.html$/u.test(f));
+    html = await readFile(resolve(site.distDir, page ?? ''), 'utf8');
+  }, 120_000);
+
+  afterAll(async () => {
+    await removeWorkDir(site.workDir);
+  });
+
+  it('shows names as typed', () => {
+    expect(site.result.success).toBe(true);
+    expect(html).toMatch(/<h1[^>]*>\s*007\s*<\/h1>/u);
+    expect(html).toContain('<span class="photo-meta__value">0x1F</span>');
+    expect(html).toContain('>1.10<');
+  });
+
+  it('gives the tag 1.10 its own page', () => {
+    expect(
+      existsSync(
+        resolve(site.distDir, 'tags', slugifyTag('1.10'), 'index.html'),
+      ),
+    ).toBe(true);
+  });
+
+  it('shows each unit once', () => {
+    expect(html).toContain('50mm · f/2.8 · ISO 100');
+    expect(html).toContain('<span class="photo-meta__value">50</span>');
+  });
+
+  it('leaves the sidecar byte for byte as it was', async () => {
+    const after = await readFile(resolve(site.workDir, SIDECAR));
+    expect(after.equals(Buffer.from(YAML))).toBe(true);
+  });
+
+  it('warns about a value it cannot read, and still builds', async () => {
+    const path = resolve(site.workDir, SIDECAR);
+    await writeFile(path, `${YAML}gps_lat: north\r\n`);
+    const messages: string[] = [];
+    const result = await build(site.workDir, {
+      onEvent: (event) => {
+        if (event.type === 'message') {
+          messages.push(renderMessage(event.message));
+        }
+      },
+    });
+    await writeFile(path, YAML);
+    expect(result.success).toBe(true);
+    expect(messages).toContain(
+      renderMessage(
+        unreadableValueWarning(SIDECAR, { field: 'gps_lat', value: 'north' }),
+      ),
+    );
+  }, 60_000);
+});
+
 // listed: false in a sidecar hides the photo from every list (obscura-cgf1)
 describe('listed in the sidecar', () => {
   it('hides a photo only for listed: false', () => {
-    expect(mergeMetadata({}, { listed: false }).listed).toBe(false);
-    expect(mergeMetadata({}, { listed: true }).listed).toBeUndefined();
-    expect(mergeMetadata({}, {}).listed).toBeUndefined();
-    expect(mergeMetadata({}, undefined).listed).toBeUndefined();
-    expect(mergeMetadata({}, { listed: null }).listed).toBeUndefined();
-    expect(mergeMetadata({}, { listed: 'false' }).listed).toBeUndefined();
+    expect(merge({}, { listed: false }).listed).toBe(false);
+    expect(merge({}, { listed: true }).listed).toBeUndefined();
+    expect(merge({}, {}).listed).toBeUndefined();
+    expect(merge({}, undefined).listed).toBeUndefined();
+    expect(merge({}, { listed: null }).listed).toBeUndefined();
+    expect(merge({}, { listed: 'false' }).listed).toBeUndefined();
   });
 
   it('tells a valid listed value from an invalid one', () => {

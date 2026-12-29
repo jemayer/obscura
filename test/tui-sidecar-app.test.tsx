@@ -135,6 +135,95 @@ describe('SidecarApp', () => {
     ]);
   });
 
+  // Fields holding something the editor can't read (ADR-023)
+  const ODD_TAGS = {
+    location: 'Kiel, Germany',
+    tags: ['street'],
+    unreadable: [{ field: 'tags', value: 'Berlin: Mitte' }],
+  } as const;
+
+  it('shows a field it cannot read as such and never changes it', async () => {
+    const h = await start([target('odd', ODD_TAGS)]);
+    expect(h.frame()).toMatch(
+      /Tags +street · can't be read, fix it in the file/u,
+    );
+    // Title, Location, Caption, Tags
+    await press(h.stdin, KEYS.tab, KEYS.tab, KEYS.tab, KEYS.tab);
+    await type(h.stdin, 'night');
+    expect(h.frame()).toContain("Can't change tags here: fix it in odd.yaml");
+    expect(h.frame()).not.toContain('night');
+    await press(h.stdin, KEYS.enter, KEYS.escape, 'q');
+    expect(h.writes).toEqual([]);
+  });
+
+  it('the fields around an unreadable one still save', async () => {
+    const h = await start([target('odd', ODD_TAGS)]);
+    await press(h.stdin, KEYS.tab);
+    await type(h.stdin, 'Odd');
+    await press(h.stdin, KEYS.escape, 'q');
+    expect(h.writes).toEqual([['/p/odd.yaml', { title: 'Odd' }]]);
+  });
+
+  it('p leaves out tags it cannot read, on either photo', async () => {
+    const h = await start([
+      target('a', ODD_TAGS),
+      target('b', { tags: ['own'] }),
+      target('c', { unreadable: [{ field: 'tags', value: 'x, y' }] }),
+    ]);
+    const said = "Copied location from the previous photo (tags can't be read)";
+    await press(h.stdin, KEYS.down, 'p');
+    expect(h.frame()).toContain(said);
+    await press(h.stdin, KEYS.down, 'p');
+    expect(h.frame()).toContain(said);
+    await press(h.stdin, 'q');
+    expect(h.writes).toEqual([
+      ['/p/b.yaml', { location: 'Kiel, Germany' }],
+      ['/p/c.yaml', { location: 'Kiel, Germany' }],
+    ]);
+  });
+
+  // Review finding: the blanks of a broken sidecar were copied over
+  it('p copies nothing from a photo whose sidecar cannot be read', async () => {
+    const h = await start([
+      target('a', { problem: 'YAML error in line 1: oops' }),
+      target('b', { location: 'Berlin', tags: ['mine'] }),
+    ]);
+    expect(h.frame()).toContain('YAML error in line 1: oops');
+    expect(h.frame()).toMatch(/Listed +can't be read, fix it in the file/u);
+    await press(h.stdin, 'h');
+    expect(h.frame()).toContain("Can't change listed here: fix it in a.yaml");
+    await press(h.stdin, KEYS.down, 'p');
+    expect(h.frame()).toContain(
+      "Nothing copied: location and tags can't be read",
+    );
+    await press(h.stdin, 'q');
+    expect(h.writes).toEqual([]);
+  });
+
+  it('keeps the lines of a caption when text is added', async () => {
+    const h = await start([target('a', { caption: 'one\ntwo' })]);
+    await press(h.stdin, KEYS.tab, KEYS.tab, KEYS.tab);
+    await type(h.stdin, '!');
+    await press(h.stdin, KEYS.escape, 'q');
+    expect(h.writes).toEqual([['/p/a.yaml', { caption: 'one\ntwo!' }]]);
+  });
+
+  it('p says so when nothing can be copied', async () => {
+    const h = await start([
+      target('a', {
+        unreadable: [
+          { field: 'location', value: '[a]' },
+          { field: 'tags', value: 'x, y' },
+        ],
+      }),
+      target('b'),
+    ]);
+    await press(h.stdin, KEYS.down, 'p');
+    expect(h.frame()).toContain(
+      "Nothing copied: location and tags can't be read",
+    );
+  });
+
   it('h hides the photo, saved when moving on, and marks it', async () => {
     const h = await start(PHOTOS);
     await press(h.stdin, 'h');

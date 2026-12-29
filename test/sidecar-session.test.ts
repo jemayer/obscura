@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  blockedFields,
   createSession,
   discardPending,
   fieldValues,
@@ -69,6 +70,31 @@ describe('sidecar session', () => {
     });
     expect(hasPending(s, 0)).toBe(true);
     expect(hasPending(discardPending(s, 0), 0)).toBe(false);
+  });
+
+  it('ignores edits to fields the editor cannot read', () => {
+    const state = createSession([
+      target('c', { unreadable: [{ field: 'tags', value: 'a, b' }] }),
+    ]);
+    expect([...blockedFields(state, 0)]).toEqual(['tags']);
+    const next = setPending(state, 0, { tags: ['x'], location: 'Berlin' });
+    expect(next.pending.get(0)).toEqual({ location: 'Berlin' });
+    expect(hasPending(setPending(state, 0, { tags: ['x'] }), 0)).toBe(false);
+  });
+
+  it('changes nothing on a photo whose sidecar cannot be read', () => {
+    const state = createSession([
+      target('d', { problem: 'YAML error in line 1: …' }),
+    ]);
+    const next = setPending(state, 0, {
+      title: 'x',
+      location: 'x',
+      caption: 'x',
+      tags: ['x'],
+      license: 'x',
+      listed: false,
+    });
+    expect(next.pending.get(0)).toEqual({});
   });
 
   it('saveEdits writes only keys that differ from saved values', async () => {

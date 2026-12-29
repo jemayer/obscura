@@ -1,5 +1,6 @@
 import { relative, resolve } from 'node:path';
 import { everyPhoto, listedValueWarning } from './hidden-photos.js';
+import { unreadableValueWarning } from './sidecar-values.js';
 import {
   isDefaultGalleryConfig,
   loadGalleryConfigWithWarnings,
@@ -139,6 +140,7 @@ export async function validateContent(
       slugIndex: index,
       warnings: galleryWarnings,
       listedWarnings,
+      valueWarnings,
     } = await loadGalleries(photosDir, galleryConfig.galleries);
     slugIndex = index;
     out.log(
@@ -149,6 +151,9 @@ export async function validateContent(
     // Like the build: a listed value it can't read keeps the photo listed
     for (const { path, value } of listedWarnings) {
       warnings.push(listedValueWarning(relative(projectDir, path), value));
+    }
+    for (const { path, value } of valueWarnings) {
+      warnings.push(unreadableValueWarning(relative(projectDir, path), value));
     }
     const photos = galleries.flatMap((g) => everyPhoto(g));
     const unreadable = await findUnreadablePhotos(

@@ -103,6 +103,31 @@ describe('hidden photos', () => {
   });
 });
 
+// ADR-023: reported, not dropped
+describe('values a sidecar cannot be read for', () => {
+  it('are reported with their file, and the photo goes without them', async () => {
+    await addPhoto('odd', 'a.jpg', 'title: A\ntags: street, berlin\n');
+    await addPhoto('odd', 'b.jpg', 'title: B\nfocal_length: wide\n');
+    await addPhoto('odd', 'c.jpg', 'title: 007\ntags: [1.10]\n');
+    const { galleries, valueWarnings } = await loadGalleries(photosDir, [
+      { slug: 'odd', title: 'Odd', listed: true },
+    ]);
+    expect(valueWarnings).toEqual([
+      {
+        path: resolve(photosDir, 'odd', 'a.yaml'),
+        value: { field: 'tags', value: 'street, berlin' },
+      },
+      {
+        path: resolve(photosDir, 'odd', 'b.yaml'),
+        value: { field: 'focal_length', value: 'wide' },
+      },
+    ]);
+    const photos = galleries[0]?.photos ?? [];
+    expect(photos.map((p) => p.metadata.tags)).toEqual([[], [], ['1.10']]);
+    expect(photos[1]?.metadata.focal_length).toBeUndefined();
+  });
+});
+
 // A broken sidecar used to count as a missing one (obscura-fqlw)
 describe('unreadable sidecars', () => {
   const load = (slug: string): ReturnType<typeof loadGalleries> =>

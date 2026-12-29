@@ -5,6 +5,7 @@ import { exifWarningAfterMerge, readExif } from './exif.js';
 import type { ExifWarning } from './exif.js';
 import { loadAndMergeMetadata, UnreadableSidecarsError } from './metadata.js';
 import { isPhotoFile, sidecarPathForPhoto } from './sidecar.js';
+import type { UnreadableValue } from './sidecar-values.js';
 import { SlugIndex } from './slugs.js';
 import type { FileProblem } from './yaml-errors.js';
 
@@ -12,6 +13,12 @@ import type { FileProblem } from './yaml-errors.js';
 export interface ListedWarning {
   readonly path: string;
   readonly value: unknown;
+}
+
+/** A value in a sidecar that can't be read (ADR-023). */
+export interface ValueWarning {
+  readonly path: string;
+  readonly value: UnreadableValue;
 }
 
 /** A sidecar that can't be read, its path relative to the project. */
@@ -23,6 +30,8 @@ export interface LoadGalleriesResult {
   readonly warnings: readonly ExifWarning[];
   /** Sidecars whose `listed` can't be read; their photos stay listed. */
   readonly listedWarnings: readonly ListedWarning[];
+  /** Other sidecar values that can't be read; the photos go without. */
+  readonly valueWarnings: readonly ValueWarning[];
 }
 
 async function loadPhotosForGallery(
@@ -31,6 +40,7 @@ async function loadPhotosForGallery(
   slugIndex: SlugIndex,
   warnings: ExifWarning[],
   listedWarnings: ListedWarning[],
+  valueWarnings: ValueWarning[],
   unreadable: UnreadableSidecar[],
   defaultLicense: string,
   defaultPhotographer: string,
@@ -50,13 +60,18 @@ async function loadPhotosForGallery(
     const slug = slugIndex.register(gallerySlug, entry, sourcePath);
 
     const exifResult = await readExif(sourcePath);
-    const { metadata, invalidListed, listedValue, problem } =
-      await loadAndMergeMetadata(
-        sourcePath,
-        exifResult.data,
-        defaultLicense,
-        defaultPhotographer,
-      );
+    const {
+      metadata,
+      invalidListed,
+      listedValue,
+      unreadable: unreadableValues,
+      problem,
+    } = await loadAndMergeMetadata(
+      sourcePath,
+      exifResult.data,
+      defaultLicense,
+      defaultPhotographer,
+    );
     if (problem) {
       const file = basename(sidecarPathForPhoto(sourcePath));
       unreadable.push({
@@ -69,6 +84,9 @@ async function loadPhotosForGallery(
         path: sidecarPathForPhoto(sourcePath),
         value: listedValue,
       });
+    }
+    for (const value of unreadableValues) {
+      valueWarnings.push({ path: sidecarPathForPhoto(sourcePath), value });
     }
 
     // Warn only about what the site still lacks once the sidecar is merged
@@ -114,6 +132,7 @@ export async function loadGalleries(
   const slugIndex = new SlugIndex();
   const warnings: ExifWarning[] = [];
   const listedWarnings: ListedWarning[] = [];
+  const valueWarnings: ValueWarning[] = [];
   const unreadable: UnreadableSidecar[] = [];
   const galleries: Gallery[] = [];
 
@@ -125,6 +144,7 @@ export async function loadGalleries(
       slugIndex,
       warnings,
       listedWarnings,
+      valueWarnings,
       unreadable,
       defaultLicense,
       defaultPhotographer,
@@ -149,5 +169,5 @@ export async function loadGalleries(
 
   if (unreadable.length > 0) throw new UnreadableSidecarsError(unreadable);
 
-  return { galleries, slugIndex, warnings, listedWarnings };
+  return { galleries, slugIndex, warnings, listedWarnings, valueWarnings };
 }

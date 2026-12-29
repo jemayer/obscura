@@ -10,6 +10,7 @@ import {
 import { galleryFolderWarnings } from './gallery-folders.js';
 import { orphanedSidecarWarnings } from './orphaned-sidecars.js';
 import { everyPhoto, listedValueWarning } from './hidden-photos.js';
+import { unreadableValueWarning } from './sidecar-values.js';
 import { stage, type BuildEventSink } from './build-events.js';
 import { generateAllSidecars } from './sidecar.js';
 import { validateAllGalleryFormats } from './image-validation.js';
@@ -179,6 +180,12 @@ export async function build(
         emit({
           type: 'message',
           message: listedValueWarning(relative(projectDir, path), value),
+        });
+      }
+      for (const { path, value } of loaded.valueWarnings) {
+        emit({
+          type: 'message',
+          message: unreadableValueWarning(relative(projectDir, path), value),
         });
       }
 

@@ -1,3 +1,4 @@
+import { basename } from 'node:path';
 import * as p from '@clack/prompts';
 import { buildContextLine } from './sidecar-edit.js';
 import {
@@ -8,6 +9,9 @@ import {
 } from './sidecar-filters.js';
 import { sortTargets, type SidecarSort } from './sidecar-sort.js';
 import {
+  blockedFields,
+  blockedHint,
+  blockedText,
   createSession,
   discardPending,
   fieldValues,
@@ -79,21 +83,39 @@ export function plainMenuOptions(
 ): readonly PlainMenuOption[] {
   const index = order[cursor];
   const values = index !== undefined ? fieldValues(state, index) : undefined;
+  const blocked: ReadonlySet<string> =
+    index !== undefined ? blockedFields(state, index) : new Set();
+  const hint = (field: PlainAction, text: string): string =>
+    blocked.has(field) ? blockedHint(text) : show(text);
   const options: PlainMenuOption[] = [];
   if (values) {
     options.push(
-      { value: 'title', label: 'Edit title', hint: show(values.title) },
+      {
+        value: 'title',
+        label: 'Edit title',
+        hint: hint('title', values.title),
+      },
       {
         value: 'location',
         label: 'Edit location',
-        hint: show(values.location),
+        hint: hint('location', values.location),
       },
-      { value: 'caption', label: 'Edit caption', hint: show(values.caption) },
-      { value: 'tags', label: 'Edit tags', hint: show(values.tags.join(', ')) },
+      {
+        value: 'caption',
+        label: 'Edit caption',
+        hint: hint('caption', values.caption),
+      },
+      {
+        value: 'tags',
+        label: 'Edit tags',
+        hint: hint('tags', values.tags.join(', ')),
+      },
       {
         value: 'license',
         label: 'Edit license',
-        hint: values.license ?? 'site default',
+        hint: blocked.has('license')
+          ? blockedHint('')
+          : (values.license ?? 'site default'),
       },
       values.listed
         ? { value: 'listed', label: 'Hide photo', hint: 'listed' }
@@ -389,7 +411,22 @@ export async function runPlainEditor(
     });
     if (p.isCancel(action) || action === 'quit') break;
 
+    const blocked: ReadonlySet<string> = blockedFields(state, index);
+    if (blocked.has(action)) {
+      p.log.warn(blockedText(action, target.sidecarPath));
+      continue;
+    }
+
     const values = fieldValues(state, index);
+    // The prompts take one line and would drop the others.
+    const current =
+      action in values ? values[action as keyof typeof values] : '';
+    if (typeof current === 'string' && /[\r\n]/u.test(current.trim())) {
+      p.log.warn(
+        `Can't edit ${action} here, it has several lines: use the full-screen editor or edit ${basename(target.sidecarPath)}`,
+      );
+      continue;
+    }
     const save = async (
       edits: Parameters<typeof setPending>[2],
     ): Promise<void> => {
@@ -449,10 +486,12 @@ export async function runPlainEditor(
       case 'caption': {
         const text = await p.text({
           message: action === 'title' ? 'Title' : 'Caption',
-          initialValue: values[action],
+          initialValue: values[action].trim(),
           placeholder: 'Empty clears it',
         });
-        if (!p.isCancel(text)) await save({ [action]: text.trim() });
+        if (!p.isCancel(text) && text.trim() !== values[action].trim()) {
+          await save({ [action]: text.trim() });
+        }
         break;
       }
       case 'location': {
@@ -495,9 +534,17 @@ export async function runPlainEditor(
           defaultValue: '',
         });
         if (p.isCancel(added)) break;
-        const next = parseTagInput([...chosen, added].join(',')).map((tag) =>
-          canonicalSpelling(tags, tag, slugifyTag).toLowerCase(),
-        );
+        // The photo's own tags stay exactly as they are in the file.
+        const picked = new Set(chosen.map(slugifyTag));
+        const own = values.tags.filter((tag) => picked.has(slugifyTag(tag)));
+        const have = new Set(own.map(slugifyTag));
+        const next = [...own];
+        for (const tag of [...chosen, ...parseTagInput(added)]) {
+          const slug = slugifyTag(tag);
+          if (have.has(slug)) continue;
+          have.add(slug);
+          next.push(canonicalSpelling(tags, tag, slugifyTag).toLowerCase());
+        }
         await save({ tags: next });
         break;
       }

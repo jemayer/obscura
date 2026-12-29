@@ -20,7 +20,7 @@ import {
 import { galleryEntryWarnings, siteConfigWarnings } from './config-warnings.js';
 import { DEFAULT_LANGUAGE, checkLanguage } from './language.js';
 import { ErrorWithDetails, valueText, type Message } from './messages.js';
-import { parseListed } from './metadata.js';
+import { parseListed } from './sidecar-values.js';
 import { parseYamlFile } from './yaml-errors.js';
 import { galleryListedValueWarning } from './hidden-photos.js';
 import {
