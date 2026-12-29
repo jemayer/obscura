@@ -20,8 +20,8 @@ Each photo in a gallery can have a companion YAML sidecar file with the same nam
 | `shutter_speed` | string   | Shutter speed in seconds, `1/250`, `0.8`, `2` or `2s` (overrides EXIF) |
 | `location`      | string   | Where the photo was taken                            |
 | `caption`       | string   | Description or story behind the photo                |
-| `gps_lat`       | number   | GPS latitude (not read from the photo)               |
-| `gps_lon`       | number   | GPS longitude (not read from the photo)              |
+| `gps_lat`       | number   | GPS latitude ([from the photo only if you ask for it](#location-data-gps)) |
+| `gps_lon`       | number   | GPS longitude (likewise)                             |
 | `tags`          | string[] | Tags for categorisation, as a [list](#text-numbers-and-tags) |
 | `photographer`  | string   | Photographer name (overrides EXIF Artist and site default) |
 | `license`       | string   | License for this photo (overrides site-wide default) |
@@ -77,7 +77,7 @@ focal_length:
 iso:
 aperture:
 shutter_speed:
-gps_lat:
+gps_lat:          # only with read_gps_from_files in site.yaml
 gps_lon:
 location: ""
 caption: ""
@@ -130,9 +130,9 @@ Galleries appear in the order of `galleries.yaml`.
 
 ### Location Data (GPS)
 
-Obscura doesn't read GPS coordinates from your photos: `gps_lat` and `gps_lon` stay empty unless you fill them in. They don't appear on the site either: no built-in theme shows them, and the generated images carry no EXIF data at all.
+Obscura reads GPS coordinates from your photos only if you switch on [`read_gps_from_files`](configuration.md#gps-coordinates) in `site.yaml`. New sidecars then get them as `gps_lat` and `gps_lon`; existing ones don't change. You can also write them in yourself. The site doesn't give them away: no built-in theme shows them (a custom theme could), and the generated images carry no EXIF data at all.
 
-The sidecars themselves are plain text, though. If you fill in coordinates and commit `site/` to a public repository, anyone can read where the photo was taken, your home included.
+The sidecars themselves are plain text, though. If you commit `site/` to a public repository, anyone can read where each photo was taken, your home included. To prevent that, leave the setting off, or delete the values from the sidecar before you commit; the build doesn't add them back.
 
 ### Supported Image Formats
 

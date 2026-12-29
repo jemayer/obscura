@@ -30,6 +30,7 @@ const SETTINGS: Readonly<Record<Exclude<keyof SiteConfig, 'base_path'>, true>> =
     hero_image: true,
     license: true,
     default_photographer: true,
+    read_gps_from_files: true,
     gallery_default_layout: true,
     photo_display_fields: true,
     lightbox_display_fields: true,
@@ -228,6 +229,18 @@ function menuWarnings(settings: Mapping): Message[] {
   ];
 }
 
+function readGpsWarnings(settings: Mapping): readonly Message[] {
+  if (!('read_gps_from_files' in settings)) return [];
+  const value = settings['read_gps_from_files'];
+  if (typeof value === 'boolean') return [];
+  return [
+    warning(
+      `read_gps_from_files "${valueText(value)}" counts as false.`,
+      'GPS coordinates are not read from photos. Write true to read them, or false.',
+    ),
+  ];
+}
+
 /** `raw` is site.yaml as parsed, before defaults. */
 export function siteConfigWarnings(raw: unknown): readonly Message[] {
   if (!isMapping(raw)) return []; // allow_config_edits warns about that
@@ -238,6 +251,7 @@ export function siteConfigWarnings(raw: unknown): readonly Message[] {
       ? unknownSettings(images, Object.keys(IMAGE_SETTINGS), 'images.')
       : []),
     ...heroImageTypeWarnings(raw['hero_image']),
+    ...readGpsWarnings(raw),
     ...layoutWarnings(raw['gallery_default_layout']),
     ...displayFieldWarnings(raw, 'photo_display_fields'),
     ...displayFieldWarnings(raw, 'lightbox_display_fields'),

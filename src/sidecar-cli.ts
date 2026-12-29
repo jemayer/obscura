@@ -110,7 +110,10 @@ async function main(): Promise<void> {
     // Without --build, sidecars of new photos are created here, as before.
     if (!options.build) {
       for (const slug of slugs) {
-        await generateSidecars(resolve(photosDir, slug));
+        await generateSidecars(
+          resolve(photosDir, slug),
+          siteConfig.read_gps_from_files,
+        );
       }
     }
     return scan(slugs);

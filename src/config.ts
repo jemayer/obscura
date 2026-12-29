@@ -88,6 +88,7 @@ const DEFAULT_SITE_CONFIG: SiteConfig = {
   recent_shots_count: 12,
   images: DEFAULT_IMAGE_CONFIG,
   license: DEFAULT_LICENSE,
+  read_gps_from_files: false,
   gallery_default_layout: DEFAULT_GALLERY_LAYOUT,
   social_links: [],
   photo_display_fields: ALL_DISPLAY_FIELDS,
@@ -122,6 +123,7 @@ interface RawSiteConfig {
   recent_shots_count?: number;
   license?: string;
   default_photographer?: string;
+  read_gps_from_files?: unknown;
   gallery_default_layout?: string;
   social_links?: RawSocialLink[];
   photo_display_fields?: string[];
@@ -420,6 +422,7 @@ export async function loadSiteConfigWithNotices(
       raw.default_photographer.length > 0
         ? raw.default_photographer
         : undefined,
+    read_gps_from_files: raw.read_gps_from_files === true,
     gallery_default_layout:
       raw.gallery_default_layout === 'grid' ||
       raw.gallery_default_layout === 'masonry'

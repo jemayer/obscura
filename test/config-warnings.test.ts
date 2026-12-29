@@ -25,6 +25,7 @@ recent_shots_count: 5
 hero_image: a/b
 license: CC0-1.0
 default_photographer: P
+read_gps_from_files: true
 gallery_default_layout: grid
 photo_display_fields: [exif, tags]
 lightbox_display_fields: [-license]
@@ -63,6 +64,17 @@ allow_config_edits: false
     ]);
     expect(warnings('hero_image:\n')).toEqual([]);
   });
+
+  it.each(['yes', '"true"', '1', ''])(
+    'says that read_gps_from_files: %s counts as false',
+    (value) => {
+      const shown = value.replaceAll('"', '');
+      expect(warnings(`read_gps_from_files: ${value}\n`)).toEqual([
+        `⚠ site/config/site.yaml: read_gps_from_files "${shown}" counts as false.\n` +
+          '  GPS coordinates are not read from photos. Write true to read them, or false.',
+      ]);
+    },
+  );
 
   it('names unknown display fields and the known ones', () => {
     expect(

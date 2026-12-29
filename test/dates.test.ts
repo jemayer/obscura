@@ -120,6 +120,7 @@ describe('template date filters', () => {
     social_links: [],
     photo_display_fields: [],
     lightbox_display_fields: [],
+    read_gps_from_files: false,
     allow_config_edits: true,
   };
   const templates = resolve(

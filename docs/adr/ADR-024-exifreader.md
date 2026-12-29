@@ -48,3 +48,19 @@ default (obscura-0fku).
 - ExifReader is licensed under the MPL 2.0; Obscura uses it unmodified.
 - ADR-018 was reserved for PR #3, whose library question is settled here. The
   number stays unused.
+
+## Addendum (2026-12-29): GPS
+
+The setting is `read_gps_from_files` in `site.yaml` (obscura-0fku).
+
+- **A setting, not a file next to the photos:** it is one privacy decision for
+  the whole site.
+- **Off by default,** and anything but `true` counts as off, with a warning. No
+  sidecar contained coordinates before, and an update must not start writing
+  them unasked.
+- **The sidecar is the only way in.** Only creating a sidecar reads the
+  coordinates of a photo. Gallery loading, which falls back to EXIF for every
+  other empty field, never does; otherwise deleted coordinates would come back
+  through `photo.metadata`.
+- **Only a usable position counts:** both values, within range, rounded to 6
+  decimals. 0/0 is what some cameras write without a fix.
