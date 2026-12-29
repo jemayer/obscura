@@ -3,9 +3,9 @@
 title: 'npm audit: domutils advisories under cheerio'
 status: todo
 type: bug
-priority: high
+priority: deferred
 created_at: 2026-12-23T09:18:50Z
-updated_at: 2026-12-29T20:40:55Z
+updated_at: 2026-12-29T20:42:13Z
 ---
 
 ## Problem
