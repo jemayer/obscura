@@ -11,6 +11,7 @@ function makePost(slug: string, referencedPhotos: readonly string[]): BlogPost {
       tags: [],
     },
     content: '',
+    excerpt: '',
     renderedContent: '',
     referencedPhotos,
   };

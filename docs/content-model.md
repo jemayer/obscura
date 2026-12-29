@@ -236,7 +236,7 @@ summary: A short description for the blog index
 | `title`   | string   | yes      | Post title                            |
 | `date`    | date     | yes      | Publication date, `YYYY-MM-DD` — shown as written in any timezone |
 | `tags`    | string[] | no       | Tags, shown with the post. See [below](#tags-and-drafts) |
-| `summary` | string   | no       | Shown on blog index and RSS feed. Without it, the feed uses the first 50 words of the post |
+| `summary` | string   | no       | Shown on blog index and RSS feed. Without it, the feed uses the first 50 words of the post as plain text, without photos |
 
 ### Tags and Drafts
 

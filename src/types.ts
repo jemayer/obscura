@@ -278,6 +278,8 @@ export interface BlogPost {
   readonly slug: string;
   readonly frontmatter: BlogPostFrontmatter;
   readonly content: string;
+  /** The first 50 words as plain text; empty for a post of only photos. */
+  readonly excerpt: string;
   readonly renderedContent: string;
   readonly referencedPhotos: readonly string[];
 }

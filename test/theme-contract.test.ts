@@ -84,6 +84,15 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
           resolve(workDir, 'site/content/posts/hidden-embed.md'),
           '---\ntitle: Hidden Embed\ndate: 2024-01-02\ntags: []\n---\n\n{{< photo "post-assets/post-asset-01" >}}\n',
         );
+        // Without a summary, the feed makes an excerpt (obscura-tfa5)
+        await writeFile(
+          resolve(workDir, 'site/content/posts/no-summary.md'),
+          '---\ntitle: No Summary\ndate: 2024-01-03\n---\n\nA **bold** [link](https://example.com) & more.\n\n{{< photo "post-assets/post-asset-01" >}}\n\nWrite `{{< photo "test-gallery/test-photo" >}}`.\n',
+        );
+        await writeFile(
+          resolve(workDir, 'site/content/posts/with-summary.md'),
+          '---\ntitle: With Summary\ndate: 2024-01-04\nsummary: My own words\n---\n\nThe text.\n',
+        );
       },
     });
     // The second build also sets a language, to check themes use it, and
@@ -200,6 +209,22 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
     }
     expect(existsSync(resolve(site.distDir, '404.html'))).toBe(true);
     expect(existsSync(resolve(site.distDir, 'feed.xml'))).toBe(true);
+  });
+
+  it('describes posts in the feed in plain text (obscura-tfa5)', async () => {
+    const $ = cheerio.load(
+      await readFile(resolve(site.distDir, 'feed.xml'), 'utf-8'),
+      { xml: true },
+    );
+    const description = (title: string): string =>
+      $('item')
+        .filter((_, el) => $(el).children('title').text() === title)
+        .children('description')
+        .text();
+    expect(description('No Summary')).toBe(
+      'A bold link & more. Write {{< photo "test-gallery/test-photo" >}}.',
+    );
+    expect(description('With Summary')).toBe('My own words');
   });
 
   it('emits the generator tag on every page', async () => {
