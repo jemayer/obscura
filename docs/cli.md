@@ -58,7 +58,7 @@ Obscura — building site…
 ✓ Built 42 pages, 28 photos in 210ms
 ```
 
-Other warnings (settings in [`site.yaml`](configuration.md#all-settings) and [`galleries.yaml`](content-model.md#gallery-configuration) that have no effect, such as a misspelled name, menu links that lead nowhere, a [`hero_image`](configuration.md#hero-image) that no photo has, two tag spellings that share a URL, outdated photo addresses, image settings, photo folders that don't match `galleries.yaml`, sidecars without a photo, [file names of posts and pages](content-model.md#file-names-of-posts-and-pages) that make awkward addresses, [pages named like a section](content-model.md#pages), a `listed` in a sidecar or `galleries.yaml` that isn't `true` or `false`) are rare and each needs fixing, so they are always shown in full. Every warning starts with `⚠`, says what to do on its second line, and is set apart by an empty line:
+Other warnings (settings in [`site.yaml`](configuration.md#all-settings) and [`galleries.yaml`](content-model.md#gallery-configuration) that have no effect, such as a misspelled name, menu links that lead nowhere, a [`hero_image`](configuration.md#hero-image) that no photo has, two tag spellings that share a URL, outdated photo addresses, image settings, photo folders that don't match `galleries.yaml`, sidecars without a photo, [file names of posts and pages](content-model.md#file-names-of-posts-and-pages) that make awkward addresses, [pages named like a section](content-model.md#pages), a `listed` in a sidecar or `galleries.yaml` that isn't `true` or `false`, other [sidecar values that can't be read](content-model.md#text-numbers-and-tags)) are rare and each needs fixing, so they are always shown in full. Every warning starts with `⚠`, says what to do on its second line, and is set apart by an empty line:
 
 ```
 ⚠ Tags "black & white" and "black-white" have the same URL and are shown on one page.
@@ -184,6 +184,7 @@ Fast content validation without image processing. Checks:
 - Every sidecar has its photo (warns, like the build, about those left behind by a renamed or deleted photo)
 - Every photo is an image. It reads only the start of each file, so a photo that is cut off, for example by an interrupted copy, is found by the build instead. Photos with missing EXIF data are listed, relative to the project
 - `listed` in sidecars and `galleries.yaml` is `true` or `false` (warns, like the build, about any other value: the photo or gallery stays listed)
+- Sidecar values can be read (warns, like the build, about the wrong kind, such as `tags` that aren't a list)
 - Slug uniqueness holds
 - Photo shortcodes in posts, pages, the homepage text and gallery texts reference valid photos
 - File names of posts and pages make good addresses (warns, like the build, about spaces, umlauts and the like), and no page has the address of a section, such as `blog.md`

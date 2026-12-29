@@ -128,6 +128,24 @@ describe('validateContent', () => {
     });
   });
 
+  it('warns about a value it cannot read, like the build', async () => {
+    const dir = await site();
+    const sidecar = resolve(
+      dir,
+      'site/content/photos/test-gallery/test-photo.yaml',
+    );
+    await writeFile(sidecar, 'title: Test Photo\ntags: street, berlin\n');
+    const { valid, lines } = await run(dir);
+    expect(valid).toBe(true);
+    expect(lines).toContainEqual({
+      stream: 'warn',
+      text: [
+        '⚠ site/content/photos/test-gallery/test-photo.yaml: tags "street, berlin" can\'t be read.',
+        '  Write tags as a list, one per line: "- street". A tag with a colon needs double quotes.',
+      ].join('\n'),
+    });
+  });
+
   it('fails on a broken sidecar and names it once', async () => {
     const dir = await site();
     await writeFile(
