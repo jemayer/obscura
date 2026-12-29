@@ -40,7 +40,7 @@ Some cameras write their maker's company name into EXIF, so the camera reads "LE
 - **Names and texts show as you typed them**, without quotes too: `title: 007` shows as "007", the tag `1.10` as "1.10". This goes for title, caption, location, photographer, camera, license and tags.
 - **Lens and shutter speed:** a plain number is a measurement, so `lens: 50.0` shows as "50".
 - **Focal length, aperture and exposures of a second or more** show with at most two decimals: `8.23423451` as "8.23mm". The sidecar keeps the number you wrote.
-- **Exposures below one second** are filled in from the photo as a fraction (`1/250`, `1/2`), or in seconds if no fraction fits: `0.8`. Obscura 0.6.1 and older wrote the nearest fraction instead, `1/1` for 0.8 s, `1/2` for 0.6 s and `1/3` for 0.4 s. Existing sidecars keep that value; correct it there if it is wrong.
+- **Exposures below one second** are filled in from the photo as a fraction (`1/250`, `1/2`), or in seconds if no fraction fits: `0.8`. Obscura 0.6.1 and older wrote the nearest fraction instead, `1/1` for 0.8 s, `1/2` for 0.6 s and `1/3` for 0.4 s. Existing sidecars keep that value; correct it there if it is wrong. If the photo has no usable exposure time (`0`), the field stays empty; `1/Infinity`, which older versions wrote then, counts as empty too.
 - **Units are optional:** `50` and `50mm`, `2.8` and `f/2.8`, `200` and `ISO 200`, `1/250` and `1/250s` mean the same. Focal length, aperture and shutter speed may have a decimal comma (`f/2,8`).
 - **Tags are a list**, one per line or in brackets:
 

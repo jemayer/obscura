@@ -136,6 +136,11 @@ describe('formatShutterSpeed', () => {
   ])('keeps %d s as a fraction', (s, text) => {
     expect(formatShutterSpeed(s)).toBe(text);
   });
+
+  // EXIF 0/1, 0/0 and 1/0: the exposure time is unknown (obscura-3hqv)
+  it.each([0, NaN, Infinity, -1])('gives nothing for %d', (s) => {
+    expect(formatShutterSpeed(s)).toBeUndefined();
+  });
 });
 
 describe('readExif', () => {
@@ -210,6 +215,19 @@ describe('readExif', () => {
     expect(result.data.shutter_speed).toBe('1/250');
     expect(result.data.photographer).toBe('Jens');
     expect(result.data.date?.getUTCFullYear()).toBe(2024);
+  });
+
+  it('leaves out an exposure time of 0 (obscura-3hqv)', async () => {
+    const path = resolve(dir, 'zero-exposure.jpg');
+    await sharp({
+      create: { width: 8, height: 8, channels: 3, background: '#888888' },
+    })
+      .withExif({ IFD0: { Model: 'X' }, IFD2: { ExposureTime: '0/1' } })
+      .jpeg()
+      .toFile(path);
+    const result = await readExif(path);
+    expect(result.data.camera).toBe('X');
+    expect(result.data).not.toHaveProperty('shutter_speed');
   });
 
   it('warns without throwing when a file has no EXIF', async () => {

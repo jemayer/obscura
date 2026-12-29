@@ -74,3 +74,8 @@ Exposures from EXIF between 1/4 s and one second are written as `1/N` only if
 that is the same time to 2 decimals, otherwise in seconds, `0.8` (obscura-70m2).
 Until 0.6.1 they became the nearest fraction. Sidecars generated then keep it:
 `1/2` can also be right, so it can't be corrected on reading.
+
+An exposure time that isn't a positive number is unknown and left out
+(obscura-3hqv). Until 0.6.1 it became `1/Infinity`, `1/NaN` or `Infinitys` in
+generated sidecars. Nobody types these, so they are read as empty, without a
+warning; the file is not changed.

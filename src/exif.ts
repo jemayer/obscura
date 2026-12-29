@@ -74,8 +74,12 @@ function buildCameraString(
  * `1/N` up to 1/4 s. Above that whole denominators are too far apart (0.8 s
  * would become 1/1), so only times that match one, 1/2 and 1/3, are written
  * as a fraction, all others in seconds.
+ *
+ * Undefined when the time is unknown: some software writes 0, and a broken
+ * EXIF fraction arrives as NaN or Infinity.
  */
-export function formatShutterSpeed(seconds: number): string {
+export function formatShutterSpeed(seconds: number): string | undefined {
+  if (!Number.isFinite(seconds) || seconds <= 0) return undefined;
   const rounded = roundMeasurement(seconds);
   if (rounded >= 1) return String(rounded);
   const denominator = Math.round(1 / seconds);

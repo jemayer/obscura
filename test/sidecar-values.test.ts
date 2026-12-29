@@ -89,6 +89,12 @@ describe('parseSidecar: measurements', () => {
     expect(read('shutter_speed:\n')).not.toHaveProperty('shutter_speed');
   });
 
+  it('reads a generated "1/Infinity" as no shutter speed (obscura-3hqv)', () => {
+    const values = read('shutter_speed: 1/Infinity\n');
+    expect(values).not.toHaveProperty('shutter_speed');
+    expect(values.unreadable).toEqual([]);
+  });
+
   it('reads units and rounds focal length and aperture', () => {
     expect(read('focal_length: 50mm\n').focal_length).toBe(50);
     expect(read('focal_length: 8.23423451\n').focal_length).toBe(8.23);
