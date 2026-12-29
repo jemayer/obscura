@@ -68,6 +68,12 @@ license: all-rights-reserved
 # If omitted and no EXIF Artist or per-photo value is set, the field is hidden.
 # default_photographer: Your Name
 
+# Whether new sidecars get the GPS coordinates saved in the photo (gps_lat and
+# gps_lon). No built-in theme shows them, but in a public repository anyone can
+# read them there: where you took each photo, your home included.
+# Existing sidecars don't change. Default: false.
+# read_gps_from_files: true
+
 # --- Photos: which details to show ----------------------------------------
 
 # Which metadata fields to show on photo detail pages.

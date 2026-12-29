@@ -99,6 +99,11 @@ export interface SiteConfig {
   readonly lightbox_display_fields: readonly DisplayField[];
   /** Default photographer name for all photos (can be overridden per-photo in sidecar YAML). */
   readonly default_photographer?: string | undefined;
+  /**
+   * Whether new sidecars get the GPS coordinates of the photo (ADR-024).
+   * Default false, also when it isn't `true` or `false`.
+   */
+  readonly read_gps_from_files: boolean;
   /** Optional hero image for homepage: "gallery-slug/photo-slug" */
   readonly hero_image?: string | undefined;
   /** Optional custom navigation menu items */

@@ -27,7 +27,12 @@ const FRACTION_OF_A_SECOND = /^(\d+\/\d+)\s*s$/iu;
 const UNKNOWN_TIME = /^(?:1\/(?:Infinity|NaN)|Infinitys)$/u;
 const SECONDS = new RegExp(`^${LENS_NUMBER}\\s*s?$`, 'iu');
 
-/** Two decimals: 8.23423451 → 8.23. The only rounding of photo values. */
+/** GPS to 6 decimals, about 10 cm: 52.50833055555555 → 52.508331. */
+export function roundCoordinate(value: number): number {
+  return Math.round(value * 1e6) / 1e6;
+}
+
+/** Two decimals: 8.23423451 → 8.23. Coordinates have roundCoordinate. */
 export function roundMeasurement(value: number): number {
   return Math.round(value * 100) / 100;
 }

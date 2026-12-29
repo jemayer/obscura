@@ -26,6 +26,7 @@ The other file in `site/config/`, `galleries.yaml`, lists your galleries: see [G
 | `hero_image` | string | automatic | The [homepage's main photo](#hero-image) |
 | `license` | string | `all-rights-reserved` | Default [license](#license-and-photographer) for all photos |
 | `default_photographer` | string | — | Default [photographer](#license-and-photographer) for all photos |
+| `read_gps_from_files` | boolean | `false` | Whether new sidecars get the [GPS coordinates](#gps-coordinates) from the photo |
 | `gallery_default_layout` | string | `masonry` | [Gallery layout](#gallery-layout): `masonry` or `grid` |
 | `photo_display_fields` | string[] | all fields | [Metadata shown](#display-fields) on photo pages |
 | `lightbox_display_fields` | string[] | all fields | [Metadata shown](#display-fields) in the lightbox |
@@ -36,7 +37,7 @@ The other file in `site/config/`, `galleries.yaml`, lists your galleries: see [G
 | `images.max_dimension` | number | `2400` | [Longest side](#image-sizing) of any generated image |
 | `allow_config_edits` | boolean | `true` | Whether [tools may change](#protecting-your-configuration) files below `site/config/` |
 
-**Typos don't go unnoticed.** The build, `npm run dev`, `npm run validate` and the sidecar editor warn about a setting name that doesn't exist (`recent_shot_count`), an unknown `gallery_default_layout`, unknown names in the display fields, and incomplete entries in `navigation` and `social_links`. The rest of the file still applies.
+**Typos don't go unnoticed.** The build, `npm run dev`, `npm run validate` and the sidecar editor warn about a setting name that doesn't exist (`recent_shot_count`), an unknown `gallery_default_layout`, a `read_gps_from_files` that isn't `true` or `false`, unknown names in the display fields, and incomplete entries in `navigation` and `social_links`. The rest of the file still applies.
 
 ## Language
 
@@ -53,6 +54,22 @@ Without the setting, each build says it falls back to `en`. A malformed tag such
 `license` is one of `all-rights-reserved`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `CC-BY-NC-4.0`, `CC-BY-NC-SA-4.0`, `CC-BY-ND-4.0`, `CC-BY-NC-ND-4.0` or `CC0-1.0`, or any custom text.
 
 `license` and `default_photographer` apply to all photos; a photo's [sidecar](content-model.md#sidecar-fields) can override both. The photographer from the EXIF Artist tag also wins over `default_photographer`.
+
+## GPS Coordinates
+
+Many phones and some cameras save where a photo was taken. Obscura ignores that unless you ask for it:
+
+```yaml
+read_gps_from_files: true
+```
+
+- **`true`:** when the build or the sidecar editor creates the sidecar of a new photo, it writes the coordinates into `gps_lat` and `gps_lon`. Nothing else happens with them: no built-in theme shows them.
+- **Left out, or `false`:** they are not read. This is the default.
+- **Anything else** (`yes`, `"true"` in quotes, an empty `read_gps_from_files:`) counts as `false`, with a warning.
+
+Sidecars that already exist don't change, whatever the setting says. Coordinates you write into a sidecar yourself always count.
+
+**Think before you publish your sidecars:** they are plain text, so in a public repository anyone can read where you took each photo, your home included. See [Location Data](content-model.md#location-data-gps).
 
 ## Gallery Layout
 

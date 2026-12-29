@@ -82,8 +82,10 @@ export interface GenerateSidecarsResult {
   readonly generated: readonly string[];
 }
 
+/** `readGps` is `read_gps_from_files` from site.yaml. */
 export async function generateSidecars(
   galleryDir: string,
+  readGps: boolean,
 ): Promise<GenerateSidecarsResult> {
   let entries: string[];
   try {
@@ -104,7 +106,7 @@ export async function generateSidecars(
     }
 
     // EXIF warnings come from gallery loading, which sees the sidecar too
-    const exifResult = await readExif(photoPath);
+    const exifResult = await readExif(photoPath, { gps: readGps });
 
     const template = buildSidecarTemplate(exifResult.data);
     const yamlContent = sidecarToYaml(template);
@@ -118,12 +120,13 @@ export async function generateSidecars(
 export async function generateAllSidecars(
   photosDir: string,
   gallerySlugs: readonly string[],
+  readGps: boolean,
 ): Promise<GenerateSidecarsResult> {
   const allGenerated: string[] = [];
 
   for (const slug of gallerySlugs) {
     const galleryDir = resolve(photosDir, slug);
-    const result = await generateSidecars(galleryDir);
+    const result = await generateSidecars(galleryDir, readGps);
     allGenerated.push(...result.generated);
   }
 

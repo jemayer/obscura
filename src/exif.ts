@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { relative } from 'node:path';
 import type { ExifData, PhotoMetadata } from './types.js';
 import { parsePhotoDate } from './dates.js';
-import { roundMeasurement } from './measurements.js';
+import { roundCoordinate, roundMeasurement } from './measurements.js';
 import type { Message } from './messages.js';
 
 export interface ExifWarning {
@@ -17,6 +17,16 @@ export interface ExifResult {
 }
 
 type ExifTags = NonNullable<ExifReader.ExpandedTags['exif']>;
+type GpsTags = ExifReader.ExpandedTags['gps'];
+
+export interface ReadExifOptions {
+  /**
+   * Read the coordinates too. Only for writing a new sidecar, and only when
+   * `read_gps_from_files` is on (ADR-024): anywhere else they could reach a
+   * theme, and so the site, unasked.
+   */
+  readonly gps?: boolean;
+}
 
 /**
  * EXIF text, as the camera wrote it; dates too (ADR-017). A damaged file can
@@ -88,7 +98,22 @@ export function formatShutterSpeed(seconds: number): string | undefined {
   return `1/${String(denominator)}`;
 }
 
-function buildExifData(tags: ExifTags): ExifData {
+/**
+ * The position in decimal degrees, or nothing unless it is complete and on
+ * the globe. 0/0, in the open Atlantic, is what some cameras write without
+ * a fix.
+ */
+function position(
+  gps: GpsTags,
+): Pick<ExifData, 'gps_lat' | 'gps_lon'> | undefined {
+  const { Latitude: lat = NaN, Longitude: lon = NaN } = gps ?? {};
+  // NaN and Infinity fail these comparisons too
+  if (!(Math.abs(lat) <= 90 && Math.abs(lon) <= 180)) return undefined;
+  if (lat === 0 && lon === 0) return undefined;
+  return { gps_lat: roundCoordinate(lat), gps_lon: roundCoordinate(lon) };
+}
+
+function buildExifData(tags: ExifTags, gps: GpsTags): ExifData {
   // Placeholders like "0000:00:00 00:00:00" or 1970-01-01 fall through to
   // the second date.
   const date =
@@ -128,7 +153,7 @@ function buildExifData(tags: ExifTags): ExifData {
   if (shutter_speed !== undefined) result.shutter_speed = shutter_speed;
   if (photographer !== undefined) result.photographer = photographer;
 
-  return result;
+  return { ...result, ...position(gps) };
 }
 
 function collectIssues(tags: ExifTags): string[] {
@@ -141,28 +166,32 @@ function collectIssues(tags: ExifTags): string[] {
   return issues;
 }
 
-export async function readExif(filePath: string): Promise<ExifResult> {
+export async function readExif(
+  filePath: string,
+  { gps = false }: ReadExifOptions = {},
+): Promise<ExifResult> {
   const nothing = (issue: string): ExifResult => ({
     data: {},
     warning: { filePath, issues: [issue] },
   });
 
-  let tags: ExifTags;
+  let tags: ExifReader.ExpandedTags;
   try {
-    const file = await readFile(filePath);
-    // Only the EXIF group: GPS waits for a setting (obscura-0fku), and
-    // asking for XMP could make the library print a warning (ADR-024).
-    const options = { expanded: true, includeTags: { exif: true } } as const;
-    tags = ExifReader.load(file, options).exif ?? {};
+    // Asking for XMP could make the library print a warning (ADR-024)
+    tags = ExifReader.load(await readFile(filePath), {
+      expanded: true,
+      includeTags: { exif: true, gps },
+    });
   } catch {
     return nothing('corrupt EXIF');
   }
 
   // Tags without a use here, such as the orientation, don't count.
-  const data = buildExifData(tags);
+  const exif = tags.exif ?? {};
+  const data = buildExifData(exif, gps ? tags.gps : undefined);
   if (Object.keys(data).length === 0) return nothing('no EXIF data');
 
-  const issues = collectIssues(tags);
+  const issues = collectIssues(exif);
   return issues.length > 0 ? { data, warning: { filePath, issues } } : { data };
 }
 

@@ -39,7 +39,7 @@ describe('generateSidecars', () => {
   it('sets default title to "Untitled" in generated sidecar', async () => {
     await writeJpeg(resolve(tempDir, 'photo.jpg'));
 
-    const result = await generateSidecars(tempDir);
+    const result = await generateSidecars(tempDir, false);
     expect(result.generated).toEqual([resolve(tempDir, 'photo.yaml')]);
 
     const content = await readFile(resolve(tempDir, 'photo.yaml'), 'utf-8');
@@ -60,7 +60,7 @@ describe('generateSidecars', () => {
       },
     });
 
-    await generateSidecars(tempDir);
+    await generateSidecars(tempDir, false);
 
     const sidecar: unknown = parseYaml(
       await readFile(resolve(tempDir, 'photo.yaml'), 'utf-8'),
@@ -94,7 +94,7 @@ describe('generateSidecars', () => {
       useTimezone(tz);
       await writeJpeg(resolve(tempDir, 'photo.jpg'), { IFD2: fields });
 
-      await generateSidecars(tempDir);
+      await generateSidecars(tempDir, false);
 
       const content = await readFile(resolve(tempDir, 'photo.yaml'), 'utf-8');
       expect(content).toMatch(/^date: 2026-11-24$/mu);
@@ -116,7 +116,7 @@ tags:
 `;
     await writeFile(sidecarPath, handWritten, 'utf-8');
 
-    const result = await generateSidecars(tempDir);
+    const result = await generateSidecars(tempDir, false);
 
     expect(result.generated).toEqual([]);
     expect(await readFile(sidecarPath, 'utf-8')).toBe(handWritten);
@@ -127,7 +127,7 @@ tags:
     await writeJpeg(resolve(tempDir, 'new.jpg'));
     await writeFile(resolve(tempDir, 'old.yaml'), 'title: Kept\n', 'utf-8');
 
-    const result = await generateSidecars(tempDir);
+    const result = await generateSidecars(tempDir, false);
 
     expect(result.generated).toEqual([resolve(tempDir, 'new.yaml')]);
     expect(await readFile(resolve(tempDir, 'old.yaml'), 'utf-8')).toBe(

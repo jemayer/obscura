@@ -18,7 +18,7 @@ All of these are accepted and in force, unless marked as superseded.
 | [008](ADR-008-beans.md) | Beans tracks tickets as files; open ones live in this repository |
 | [012](ADR-012-eslint-prettier.md) | ESLint lints, Prettier formats; tests are checked too |
 | [021](ADR-021-ink.md) | Ink draws full-screen and live terminal output |
-| [024](ADR-024-exifreader.md) | ExifReader reads the metadata of photos; EXIF only for now, without GPS |
+| [024](ADR-024-exifreader.md) | ExifReader reads the metadata of photos; GPS only for new sidecars, if `read_gps_from_files` is on |
 
 ## Content and configuration
 

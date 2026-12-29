@@ -57,6 +57,7 @@ describe('formatReport', () => {
       'photo_display_fields',
       'lightbox_display_fields',
       'images',
+      'read_gps_from_files',
       'allow_config_edits',
       'layout',
     ]) {

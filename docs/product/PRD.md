@@ -55,7 +55,7 @@ site/content/photos/<gallery-slug>/<photo-filename>.{jpg,jpeg,png,tiff,tif,webp}
 
 When both sources provide a value for the same field, the sidecar wins.
 
-**Sidecar auto-generation:** At every build, Obscura generates a sidecar file for any photo that does not yet have one. The sidecar is pre-filled with EXIF data and left for the user to enrich. Existing sidecars are never overwritten.
+**Sidecar auto-generation:** At every build, Obscura generates a sidecar file for any photo that does not yet have one. The sidecar is pre-filled with EXIF data, GPS coordinates only if `read_gps_from_files` is on, and left for the user to enrich. Existing sidecars are never overwritten.
 
 All fields and the generated template: [Content Model](../content-model.md#photos-and-sidecar-files).
 
@@ -171,7 +171,7 @@ The active theme is set in `site/config/site.yaml`.
 | A setting in `site.yaml` without effect: a misspelled name, an unknown value, an incomplete menu entry or social link, a menu link to neither a section nor a page | **Warning** — build succeeds; the default applies, or the entry is left out |
 | A field in `galleries.yaml` that doesn't exist, or an unknown `layout` | **Warning** — build succeeds; the field has no effect, the default layout applies |
 | `hero_image` names no photo, or several | **Warning** — build succeeds; Obscura picks the photo |
-| `listed` or `allow_config_edits` is neither `true` nor `false` | **Warning** — build succeeds; `listed` counts as `true`, `allow_config_edits` as `false` |
+| `listed`, `allow_config_edits` or `read_gps_from_files` is neither `true` nor `false` | **Warning** — build succeeds; `listed` counts as `true`, the other two as `false` |
 | `images.max_dimension` is smaller than the smallest breakpoint | **Warning** — build succeeds; photos get a single size |
 | A photo smaller than the smallest breakpoint | **Warning** when the photo is processed — build succeeds; it is served at its own size |
 | Two spellings of a tag or location that share a URL | **Warning** — build succeeds; they share a page |

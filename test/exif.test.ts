@@ -274,22 +274,81 @@ describe('readExif', () => {
     expect((await readExif(path)).data).toEqual({ camera: 'X-T4' });
   });
 
-  // Until there is a setting for it (obscura-0fku)
-  it('does not take over GPS positions', async () => {
-    const path = resolve(dir, 'gps.jpg');
-    await photo()
-      .withExif({
-        IFD0: { Model: 'X' },
-        IFD3: {
-          GPSLatitudeRef: 'N',
-          GPSLatitude: '52/1 30/1 0/1',
-          GPSLongitudeRef: 'E',
-          GPSLongitude: '13/1 24/1 0/1',
-        },
-      })
-      .jpeg()
-      .toFile(path);
-    expect((await readExif(path)).data).toEqual({ camera: 'X' });
+  describe('GPS positions (obscura-0fku)', () => {
+    const withPosition = async (
+      name: string,
+      [latRef, lat, lonRef, lon]: readonly [string, string, string, string],
+    ): Promise<string> => {
+      const path = resolve(dir, `gps-${name}.jpg`);
+      await photo()
+        .withExif({
+          IFD0: { Model: 'X' },
+          IFD3: {
+            GPSLatitudeRef: latRef,
+            GPSLatitude: lat,
+            GPSLongitudeRef: lonRef,
+            GPSLongitude: lon,
+          },
+        })
+        .jpeg()
+        .toFile(path);
+      return path;
+    };
+    const LAT = '52/1 30/1 2999/100';
+    const LON = '13/1 24/1 0/1';
+
+    it('are not read unless asked for', async () => {
+      const path = await withPosition('off', ['N', LAT, 'E', LON]);
+      expect((await readExif(path)).data).toEqual({ camera: 'X' });
+      expect((await readExif(path, { gps: false })).data).toEqual({
+        camera: 'X',
+      });
+    });
+
+    it.each([
+      ['N', 'E', 52.508331, 13.4],
+      ['N', 'W', 52.508331, -13.4],
+      ['S', 'E', -52.508331, 13.4],
+      ['S', 'W', -52.508331, -13.4],
+    ])('are decimal, to 6 places: %s %s', async (ns, ew, lat, lon) => {
+      const path = await withPosition(ns + ew, [ns, LAT, ew, LON]);
+      expect((await readExif(path, { gps: true })).data).toEqual({
+        camera: 'X',
+        gps_lat: lat,
+        gps_lon: lon,
+      });
+    });
+
+    it('may lie on the equator or the prime meridian', async () => {
+      const path = await withPosition('meridian', [
+        'N',
+        LAT,
+        'E',
+        '0/1 0/1 0/1',
+      ]);
+      expect((await readExif(path, { gps: true })).data).toMatchObject({
+        gps_lat: 52.508331,
+        gps_lon: 0,
+      });
+    });
+
+    it.each([
+      ['0/0', '0/0 0/0 0/0', LON],
+      ['1/0', LAT, '1/0 0/1 0/1'],
+      ['out of range', '200/1 0/1 0/1', LON],
+      // Written by some cameras without a fix
+      ['both zero', '0/1 0/1 0/1', '0/1 0/1 0/1'],
+    ])('are left out when unusable: %s', async (name, lat, lon) => {
+      const path = await withPosition(name.replace('/', '-'), [
+        'N',
+        lat,
+        'E',
+        lon,
+      ]);
+      expect((await readExif(path, { gps: true })).data).toEqual({
+        camera: 'X',
+      });
+    });
   });
 
   it('leaves out an exposure time of 0 (obscura-3hqv)', async () => {

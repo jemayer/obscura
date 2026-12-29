@@ -30,6 +30,7 @@ const minimalSiteConfig: SiteConfig = {
   social_links: [],
   photo_display_fields: ['date', 'camera'],
   lightbox_display_fields: ['date'],
+  read_gps_from_files: false,
   allow_config_edits: true,
 };
 

@@ -153,7 +153,11 @@ export async function build(
 
   // -- 5. Generate sidecars for photos without them --
   await stage(emit, 'sidecars', async () => {
-    await generateAllSidecars(photosDir, gallerySlugs);
+    await generateAllSidecars(
+      photosDir,
+      gallerySlugs,
+      siteConfig.read_gps_from_files,
+    );
 
     // -- 5b. Sidecars whose photo is gone, e.g. renamed (warn) --
     for (const message of await orphanedSidecarWarnings(
