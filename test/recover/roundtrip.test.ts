@@ -23,6 +23,7 @@ import {
   parseGalleryContent,
   parseGalleryPage,
   parseGalleryIndex,
+  withoutDefaultLayout,
 } from '../../src/recover/parse-gallery.js';
 import { parsePhotoPage } from '../../src/recover/parse-photo.js';
 import { gallerySlugsFromPhotoUrls } from '../../src/recover/sitemap.js';
@@ -43,6 +44,9 @@ import {
   themeDir,
 } from '../helpers/themes.js';
 
+/** Themes with a layout of their own: they don't write the setting down. */
+const THEMES_WITHOUT_LAYOUTS: readonly string[] = ['newspaper'];
+
 const FIXTURE_DIR = resolve(import.meta.dirname, '..', 'fixtures', 'site');
 
 describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
@@ -55,10 +59,21 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
   beforeAll(async () => {
     recoverDir = await mkdtemp(resolve(tmpdir(), 'obscura-rt-recover-'));
     const fixture = await buildFixtureWithTheme(theme, {
-      siteYaml: { language: 'de' },
+      siteYaml: {
+        language: 'de',
+        gallery_default_layout: 'grid',
+      },
       // A hidden photo isn't in the sitemap; recovery finds it through the
       // post that embeds it and restores listed: false (obscura-cgf1)
       prepare: async (workDir) => {
+        const galleriesYaml = resolve(workDir, 'site/config/galleries.yaml');
+        await writeFile(
+          galleriesYaml,
+          (await readFile(galleriesYaml, 'utf-8')).replace(
+            'title: Test Gallery\n',
+            'title: Test Gallery\n    layout: masonry\n',
+          ),
+        );
         const gallery = resolve(workDir, 'site/content/photos/test-gallery');
         await copyFile(
           resolve(gallery, 'test-photo.jpg'),
@@ -238,7 +253,12 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
 
       // Site & galleries config
       await writeSiteConfig(recoverDir, siteCfg);
-      await writeGalleriesConfig(recoverDir, galleries);
+      await writeGalleriesConfig(
+        recoverDir,
+        galleries.map((g) =>
+          withoutDefaultLayout(g, siteCfg.gallery_default_layout),
+        ),
+      );
 
       // -- Assertions --
       const recoveredSite = parseYaml(
@@ -246,7 +266,12 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
           resolve(recoverDir, 'site', 'config', 'site.yaml'),
           'utf-8',
         ),
-      ) as { title: string; theme: string; language?: string };
+      ) as {
+        title: string;
+        theme: string;
+        language?: string;
+        gallery_default_layout?: string;
+      };
       const originalSite = parseYaml(
         await readFile(
           resolve(FIXTURE_DIR, 'site', 'config', 'site.yaml'),
@@ -256,6 +281,26 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
       expect(recoveredSite.theme).toBe(theme);
       expect(recoveredSite.language).toBe('de');
       expect(recoveredSite.title).toBe(originalSite.title);
+
+      // Layouts: the site default, and the one gallery that differs
+      const hasLayouts = !THEMES_WITHOUT_LAYOUTS.includes(theme);
+      expect(recoveredSite.gallery_default_layout).toBe(
+        hasLayouts ? 'grid' : undefined,
+      );
+      const recoveredGalleries = parseYaml(
+        await readFile(
+          resolve(recoverDir, 'site', 'config', 'galleries.yaml'),
+          'utf-8',
+        ),
+      ) as { galleries: GalleryEntry[] };
+      expect(
+        Object.fromEntries(
+          recoveredGalleries.galleries.map((g) => [g.slug, g.layout]),
+        ),
+      ).toEqual({
+        'test-gallery': hasLayouts ? 'masonry' : undefined,
+        'post-assets': undefined,
+      });
 
       // Every original sidecar is recovered with the same values, in listed
       // and unlisted galleries alike.
@@ -306,7 +351,10 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
           'utf-8',
         ),
       ) as Record<string, unknown>;
-      expect(hidden).toMatchObject({ title: 'Hidden Photo', listed: false });
+      expect(hidden).toMatchObject({
+        title: 'Hidden Photo',
+        listed: false,
+      });
 
       // The recovered project builds, with the same photos as the original.
       await mkdir(resolve(recoverDir, 'themes'), { recursive: true });

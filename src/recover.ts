@@ -13,6 +13,7 @@ import {
   parseGalleryIndex,
   parseGalleryOverviewContent,
   parseGalleryContent,
+  withoutDefaultLayout,
 } from './recover/parse-gallery.js';
 import { parsePhotoPage } from './recover/parse-photo.js';
 import { parseBlogPost } from './recover/parse-post.js';
@@ -314,7 +315,11 @@ async function main(): Promise<void> {
   }
 
   await writeSiteConfig(args.targetDir, siteConfig);
-  await writeGalleriesConfig(args.targetDir, galleries);
+  const siteLayout = siteConfig.gallery_default_layout;
+  await writeGalleriesConfig(
+    args.targetDir,
+    galleries.map((entry) => withoutDefaultLayout(entry, siteLayout)),
+  );
 
   const report = formatReport({
     sourceUrl: args.url,
@@ -326,6 +331,10 @@ async function main(): Promise<void> {
       photos: photoCount,
       posts: postCount,
       pages: pageCount,
+    },
+    layoutsRead: {
+      siteDefault: siteLayout !== undefined,
+      galleries: galleries.every((entry) => entry.layout !== undefined),
     },
     warnings: allWarnings,
   });

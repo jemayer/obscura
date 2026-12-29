@@ -6,6 +6,7 @@ import {
   parseGalleryIndex,
   parseGalleryContent,
   parseGalleryOverviewContent,
+  withoutDefaultLayout,
 } from '../../src/recover/parse-gallery.js';
 
 const fixture = (name: string): string =>
@@ -58,6 +59,41 @@ describe('parseGalleryPage', () => {
       new Set(['sample']),
     );
     expect(result.value.entry).not.toHaveProperty('description');
+  });
+});
+
+describe('gallery layout (obscura-72c6)', () => {
+  const layoutOf = (html: string): string | undefined =>
+    parseGalleryPage(
+      `<h1>Sample</h1>${html}`,
+      'https://example.com/photography/sample/',
+      new Set(['sample']),
+    ).value.entry.layout;
+
+  it('reads data-default-layout from the photo grid', () => {
+    expect(
+      layoutOf('<div class="gallery-grid" data-default-layout="grid"></div>'),
+    ).toBe('grid');
+    expect(
+      layoutOf(
+        '<div class="gallery-grid" data-default-layout="masonry"></div>',
+      ),
+    ).toBe('masonry');
+  });
+
+  it('finds none when the theme writes none, or an unknown one', () => {
+    expect(layoutOf('<div class="gallery-grid"></div>')).toBeUndefined();
+    expect(
+      layoutOf('<div class="gallery-grid" data-default-layout="pile"></div>'),
+    ).toBeUndefined();
+  });
+
+  it('keeps a layout only where it differs from the site default', () => {
+    const entry = { slug: 'a', title: 'A', listed: true };
+    const grid = { ...entry, layout: 'grid' as const };
+    expect(withoutDefaultLayout(grid, 'grid')).toEqual(entry);
+    expect(withoutDefaultLayout(grid, 'masonry')).toEqual(grid);
+    expect(withoutDefaultLayout(grid, undefined)).toEqual(grid);
   });
 });
 

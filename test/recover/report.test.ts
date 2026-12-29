@@ -12,6 +12,7 @@ describe('formatReport', () => {
       identifiedTheme: 'editorial',
       buildTimestamp: '20260101-12:00:00',
       counts: { galleries: 1, photos: 3, posts: 1, pages: 2 },
+      layoutsRead: { siteDefault: false, galleries: false },
       warnings: [
         {
           category: 'identify',
@@ -47,6 +48,7 @@ describe('formatReport', () => {
       identifiedVersion: '0.2.1',
       buildTimestamp: null,
       counts: { galleries: 0, photos: 0, posts: 0, pages: 0 },
+      layoutsRead: { siteDefault: false, galleries: false },
       warnings: [],
     });
     for (const setting of [
@@ -63,6 +65,21 @@ describe('formatReport', () => {
     expect(report).toContain('## Check by hand');
     expect(report).toContain('_No other problems found._');
     expect(report).not.toContain('Everything detected was extracted');
+  });
+
+  it('leaves out the layout settings that were recovered (obscura-72c6)', () => {
+    const report = formatReport({
+      sourceUrl: 'https://example.com',
+      identifiedTheme: 'editorial',
+      identifiedVersion: '0.6.1',
+      buildTimestamp: null,
+      counts: { galleries: 1, photos: 1, posts: 0, pages: 0 },
+      layoutsRead: { siteDefault: true, galleries: true },
+      warnings: [],
+    });
+    expect(report).toContain('`recent_shots_count`');
+    expect(report).not.toContain('`gallery_default_layout`');
+    expect(report).not.toContain('`galleries.yaml`');
   });
 });
 
@@ -85,6 +102,7 @@ describe('formatReport: hidden photos', () => {
       identifiedTheme: 'editorial',
       buildTimestamp: null,
       counts: { galleries: 1, photos: 1, posts: 0, pages: 0 },
+      layoutsRead: { siteDefault: false, galleries: false },
       warnings: [],
     });
     expect(report).toContain(

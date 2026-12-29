@@ -1,6 +1,7 @@
 import * as cheerio from 'cheerio';
 import { isSocialPlatform } from '../config.js';
 import { DEFAULT_LANGUAGE, checkLanguage } from '../language.js';
+import { detectLayout } from './parse-gallery.js';
 import type { NavItem, SocialPlatform } from '../types.js';
 import type {
   ParseResult,
@@ -230,6 +231,7 @@ export function parseHomepage(
   }
 
   const heroImage = detectHeroImage($);
+  const defaultLayout = detectLayout($);
   const baseUrlPath = ((): string => {
     try {
       return new URL(baseUrl).pathname.replace(/\/+$/u, '');
@@ -249,6 +251,9 @@ export function parseHomepage(
       ...(language !== undefined && { language }),
       ...(defaultPhotographer !== undefined && {
         default_photographer: defaultPhotographer,
+      }),
+      ...(defaultLayout !== undefined && {
+        gallery_default_layout: defaultLayout,
       }),
       ...(heroImage !== undefined && { hero_image: heroImage }),
       ...(navigation !== undefined && { navigation }),
