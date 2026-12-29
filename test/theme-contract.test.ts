@@ -398,7 +398,7 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
         // An empty alt marks a picture as decoration
         for (const el of $('img[srcset]:not([alt=""])').toArray()) {
           expect($(el).attr('alt'), page).toBe(
-            'Untitled. Montreal, 24 August 2024',
+            'Untitled. Montreal, 24 August 2024.',
           );
           described.push(page);
         }

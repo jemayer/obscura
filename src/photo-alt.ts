@@ -13,7 +13,9 @@ export function photoAlt(photo: Photo): string {
   const { title, location, date } = photo.metadata;
   const placeAndDate = [location, date ? formatReadable(date) : '']
     .filter(Boolean)
-    .join(', ');
+    .join(', ')
+    // A full stop at the end, but no second one: "Washington, D.C."
+    .replace(/[^.!?…]$/u, '$&.');
 
   if (!title) return placeAndDate || bareSlug(photo.slug);
   if (title.toLowerCase() !== 'untitled' || !placeAndDate) return title;

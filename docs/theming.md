@@ -198,7 +198,7 @@ In `base.html`:
 | `sizes` | Generate sizes attribute | `{{ photo \| sizes }}` |
 | `bestvariant` | Get best variant for width | `{{ variants \| bestvariant(800) }}` |
 | `responsiveimg` | Full `<img>` tag | `{{ photo \| responsiveimg("class") }}` |
-| `photoalt` | Image description of a photo: its title; for "Untitled", place and date are added; without a title, place and date alone, or else the file name | `alt="{{ photo \| photoalt }}"` → "Untitled. Montreal, 24 August 2024" |
+| `photoalt` | Image description of a photo: its title; for "Untitled", place and date are added; without a title, place and date alone, or else the file name | `alt="{{ photo \| photoalt }}"` → "Untitled. Montreal, 24 August 2024." |
 | `graphemes` | Split text into characters, keeping emoji and accents whole | `{% for ch in title \| graphemes %}` |
 | `bareslug` | Extract photo slug from namespaced slug | `{{ photo.slug \| bareslug }}` |
 | `slugifytag` | The URL slug of a tag, as its tag page uses it | `{{ ('/tags/' + (tag \| slugifytag) + '/') \| url }}` |

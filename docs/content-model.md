@@ -55,7 +55,7 @@ Some cameras write their maker's company name into EXIF, so the camera reads "LE
 
 #### Image descriptions
 
-Screen readers read out a photo's title as its description. For a photo called "Untitled" they also get its place and date: "Untitled. New York City, USA, 23 August 2026". So filling in `location` helps, even without a title. Without any title, place and date stand alone, and only if both are missing too, it is the file name. What the site shows as the title doesn't change.
+Screen readers read out a photo's title as its description. For a photo called "Untitled" they also get its place and date: "Untitled. New York City, USA, 23 August 2026." So filling in `location` helps, even without a title. Without any title, place and date stand alone, and only if both are missing too, it is the file name. What the site shows as the title doesn't change.
 
 #### Notes to yourself
 

@@ -34,23 +34,23 @@ describe('photoAlt', () => {
     [
       '"Untitled" gets place and date',
       { title: 'Untitled', location: 'Montreal', date: DATE },
-      'Untitled. Montreal, 24 August 2024',
+      'Untitled. Montreal, 24 August 2024.',
     ],
     [
       '"Untitled" gets the place alone',
       { title: 'Untitled', location: 'Montreal' },
-      'Untitled. Montreal',
+      'Untitled. Montreal.',
     ],
     [
       '"Untitled" gets the date alone',
       { title: 'Untitled', date: DATE },
-      'Untitled. 24 August 2024',
+      'Untitled. 24 August 2024.',
     ],
     ['"Untitled" with neither', { title: 'Untitled' }, 'Untitled'],
     [
       '"untitled" in lower case counts too, as written',
       { title: 'untitled', location: 'Montreal' },
-      'untitled. Montreal',
+      'untitled. Montreal.',
     ],
     [
       'a title that only starts with "Untitled" is a real one',
@@ -60,10 +60,15 @@ describe('photoAlt', () => {
     [
       'an empty title: place and date',
       { location: 'Montreal', date: DATE },
-      'Montreal, 24 August 2024',
+      'Montreal, 24 August 2024.',
     ],
-    ['an empty title: the place alone', { location: 'Montreal' }, 'Montreal'],
-    ['an empty title: the date alone', { date: DATE }, '24 August 2024'],
+    ['an empty title: the place alone', { location: 'Montreal' }, 'Montreal.'],
+    ['an empty title: the date alone', { date: DATE }, '24 August 2024.'],
+    [
+      'a place that ends in a full stop gets no second one',
+      { title: 'Untitled', location: 'Washington, D.C.' },
+      'Untitled. Washington, D.C.',
+    ],
     ['nothing at all: the file name', {}, 'p04'],
   ])('%s', (_name, metadata, expected) => {
     expect(photoAlt(photo(metadata))).toBe(expected);
@@ -76,6 +81,6 @@ describe('responsiveImg', () => {
       photo({ title: 'Untitled', location: 'Bar "Blau"' }),
       '',
     );
-    expect(img).toContain('alt="Untitled. Bar &quot;Blau&quot;"');
+    expect(img).toContain('alt="Untitled. Bar &quot;Blau&quot;."');
   });
 });

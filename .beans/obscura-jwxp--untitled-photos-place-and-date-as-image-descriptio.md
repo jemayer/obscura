@@ -30,8 +30,8 @@ One core filter, `photoalt`, for all three themes, the post photo cards and `res
 New sidecars get `title: Untitled`, so photos with an empty title are rare (none of 319 on the real site, but 160 are "Untitled"). "Untitled" stays a real title and is kept; place and date are added to it:
 
 - real title: the title, unchanged
-- "Untitled" with place and/or date: "Untitled. New York City, USA, 23 August 2026"
-- empty title with place and/or date: "New York City, USA, 23 August 2026"
+- "Untitled" with place and/or date: "Untitled. New York City, USA, 23 August 2026."
+- empty title with place and/or date: "New York City, USA, 23 August 2026."
 - neither place nor date: "Untitled", or the file name if the title is empty
 
 Only the image description changes, not the visible title.
