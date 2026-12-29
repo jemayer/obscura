@@ -113,6 +113,29 @@ describe('formatShutterSpeed', () => {
   it('handles 1/2 second', () => {
     expect(formatShutterSpeed(0.5)).toBe('1/2');
   });
+
+  it.each([
+    [0.8, '0.8'],
+    [1 / 1.3, '0.77'],
+    [0.6, '0.6'],
+    [0.4, '0.4'],
+    [0.3, '0.3'],
+    [0.999999, '1'],
+  ])(
+    'formats %d s, which is no 1/N, as a decimal (obscura-70m2)',
+    (s, text) => {
+      expect(formatShutterSpeed(s)).toBe(text);
+    },
+  );
+
+  it.each([
+    [0.2500001, '1/4'],
+    [0.2, '1/5'],
+    [1 / 6.4, '1/6'],
+    [1 / 12.5, '1/13'],
+  ])('keeps %d s as a fraction', (s, text) => {
+    expect(formatShutterSpeed(s)).toBe(text);
+  });
 });
 
 describe('readExif', () => {

@@ -69,3 +69,8 @@ Shutter speed follows the same two rules (obscura-yai2). `2s` and `1/250s` are
 read without the unit, because templates add it: until 0.6.1, generated
 sidecars contained `2s`, which showed as "2ss". Exposures of one second or
 more are rounded to 2 decimals. Text that isn't a time stays as typed.
+
+Exposures from EXIF between 1/4 s and one second are written as `1/N` only if
+that is the same time to 2 decimals, otherwise in seconds, `0.8` (obscura-70m2).
+Until 0.6.1 they became the nearest fraction. Sidecars generated then keep it:
+`1/2` can also be right, so it can't be corrected on reading.
