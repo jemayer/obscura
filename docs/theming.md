@@ -388,8 +388,10 @@ Declare the site's language on every page and in the feed, so browsers hyphenate
 `base.html` must emit the generator tag, so `npm run recover` can identify the site and its theme (ADR-015):
 
 ```html
-<meta name="generator" content="Obscura {{ build_timestamp }}" data-theme="{{ site.theme }}" data-version="{{ obscura_version }}">
+<meta name="generator" content="Obscura {{ build_timestamp }}" data-theme="{{ site.theme }}" data-version="{{ obscura_version }}"{% if site.default_photographer %} data-default-photographer="{{ site.default_photographer }}"{% endif %}>
 ```
+
+`data-default-photographer` is how recovery finds `default_photographer`. Without it, recovery only knows the name if the footer shows it (`footer .site-credit`, "Photography by …") or all photos have the same one.
 
 ### Recovery hooks
 

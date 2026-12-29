@@ -34,6 +34,7 @@ import {
   writeGalleriesConfig,
   writeSidecar,
 } from '../../src/recover/write.js';
+import { hoistCommonFields } from '../../src/recover/hoist.js';
 import { downloadImage } from '../../src/recover/download-image.js';
 import type { GalleryEntry } from '../../src/types.js';
 
@@ -61,6 +62,7 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
     const fixture = await buildFixtureWithTheme(theme, {
       siteYaml: {
         language: 'de',
+        default_photographer: 'Jane Roe',
         gallery_default_layout: 'grid',
       },
       // A hidden photo isn't in the sitemap; recovery finds it through the
@@ -81,7 +83,7 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
         );
         await writeFile(
           resolve(gallery, 'hidden-photo.yaml'),
-          'title: Hidden Photo\ndate: 2024-06-16\ntags:\n  - private-client\nlisted: false\n',
+          'title: Hidden Photo\ndate: 2024-06-16\ntags:\n  - private-client\nphotographer: John Doe\nlisted: false\n',
         );
         // And one that only the gallery's own text embeds (obscura-xrzq)
         await copyFile(
@@ -231,11 +233,22 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
       });
 
       // Photos
+      const photos = [];
       for (const u of photoUrls) {
-        const parsed = parsePhotoPage(await fetchText(u), u);
-        const { gallerySlug, photoSlug, metadata, imageUrl, imageExt } =
-          parsed.value;
-        await writeSidecar(recoverDir, gallerySlug, photoSlug, metadata);
+        photos.push(parsePhotoPage(await fetchText(u), u).value);
+      }
+      const hoist = hoistCommonFields(
+        photos.map((p) => p.metadata),
+        siteCfg.default_photographer,
+      );
+      for (const [i, photo] of photos.entries()) {
+        const { gallerySlug, photoSlug, imageUrl, imageExt } = photo;
+        await writeSidecar(
+          recoverDir,
+          gallerySlug,
+          photoSlug,
+          hoist.strippedMetadata[i] ?? {},
+        );
         if (imageUrl && imageExt) {
           await downloadImage(
             imageUrl,
@@ -270,6 +283,7 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
         title: string;
         theme: string;
         language?: string;
+        default_photographer?: string;
         gallery_default_layout?: string;
       };
       const originalSite = parseYaml(
@@ -281,6 +295,7 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
       expect(recoveredSite.theme).toBe(theme);
       expect(recoveredSite.language).toBe('de');
       expect(recoveredSite.title).toBe(originalSite.title);
+      expect(recoveredSite.default_photographer).toBe('Jane Roe');
 
       // Layouts: the site default, and the one gallery that differs
       const hasLayouts = !THEMES_WITHOUT_LAYOUTS.includes(theme);
@@ -353,6 +368,7 @@ describe.each(builtinThemes())('site recovery round-trip (%s)', (theme) => {
       ) as Record<string, unknown>;
       expect(hidden).toMatchObject({
         title: 'Hidden Photo',
+        photographer: 'John Doe',
         listed: false,
       });
 

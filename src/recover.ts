@@ -262,14 +262,14 @@ async function main(): Promise<void> {
   }
 
   // Hoist uniform license / photographer to site-level config, strip from sidecars.
-  const hoist = hoistCommonFields(photoBuffer.map((p) => p.metadata));
+  const hoist = hoistCommonFields(
+    photoBuffer.map((p) => p.metadata),
+    siteConfig.default_photographer,
+  );
   if (hoist.siteLicense !== undefined && siteConfig.license === undefined) {
     (siteConfig as { license?: string }).license = hoist.siteLicense;
   }
-  if (
-    hoist.defaultPhotographer !== undefined &&
-    siteConfig.default_photographer === undefined
-  ) {
+  if (hoist.defaultPhotographer !== undefined) {
     (siteConfig as { default_photographer?: string }).default_photographer =
       hoist.defaultPhotographer;
   }

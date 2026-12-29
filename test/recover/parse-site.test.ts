@@ -61,6 +61,21 @@ describe('parseHomepage', () => {
     });
   });
 
+  it('reads the default photographer from the generator tag before the visible credit', () => {
+    const page = (attr: string): string =>
+      '<html><head><title>T</title>' +
+      `<meta name="generator" content="Obscura x"${attr}>` +
+      '<meta property="og:url" content="https://example.com/"></head>' +
+      '<body><footer><span class="site-credit">Photography by Credit</span></footer></body></html>';
+    expect(
+      parseHomepage(page(' data-default-photographer="Jane Roe"'), 'editorial')
+        .value.default_photographer,
+    ).toBe('Jane Roe');
+    expect(
+      parseHomepage(page(''), 'newspaper').value.default_photographer,
+    ).toBe('Credit');
+  });
+
   it('reads the default gallery layout from the photo grid', () => {
     const html =
       '<html><head><title>T</title>' +

@@ -43,6 +43,38 @@ describe('hoistCommonFields', () => {
     expect(result.strippedMetadata[0]?.photographer).toBeUndefined();
   });
 
+  // The site's own default is A, but every photo says B: hoisting B away
+  // would credit them all to A (obscura-1ux5)
+  it('keeps a photographer all photos share when the site default is another', () => {
+    const result = hoistCommonFields(
+      [
+        { title: 'A', photographer: 'John Doe' },
+        { title: 'B', photographer: 'John Doe' },
+      ],
+      'Jane Roe',
+    );
+    expect(result.defaultPhotographer).toBe('Jane Roe');
+    expect(result.strippedMetadata.map((m) => m.photographer)).toEqual([
+      'John Doe',
+      'John Doe',
+    ]);
+  });
+
+  it('strips the known site default even when photographers differ', () => {
+    const result = hoistCommonFields(
+      [
+        { title: 'A', photographer: 'Jane Roe' },
+        { title: 'B', photographer: 'John Doe' },
+      ],
+      'Jane Roe',
+    );
+    expect(result.defaultPhotographer).toBe('Jane Roe');
+    expect(result.strippedMetadata.map((m) => m.photographer)).toEqual([
+      undefined,
+      'John Doe',
+    ]);
+  });
+
   it('handles an empty list', () => {
     const result = hoistCommonFields([]);
     expect(result.siteLicense).toBeUndefined();

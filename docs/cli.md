@@ -150,7 +150,7 @@ Reconstruct an editable Obscura project from a deployed site's URL. Use this whe
 
 **What recovery extracts:**
 
-- `site.yaml`: title, subtitle, description, base URL, theme, language (unless it is the default, English), social links (also on servers of their own, such as Mastodon or Bluesky instances; a link whose platform recovery can't tell is listed in `recovery-report.md`), default license and photographer (when all photos have the same one), default gallery layout, hero image, custom navigation
+- `site.yaml`: title, subtitle, description, base URL, theme, language (unless it is the default, English), social links (also on servers of their own, such as Mastodon or Bluesky instances; a link whose platform recovery can't tell is listed in `recovery-report.md`), default license (when all photos have the same one), default photographer (also when single photos name someone else; on sites built with 0.6.1 or older, Editorial and Kiezkicker only give it away when all photos have the same one), default gallery layout, hero image, custom navigation
 - `galleries.yaml`: every gallery's slug, title, description and listed flag, and its `layout` where it differs from the site's default
 - The text of the gallery overview (`site/content/photos/index.md`) and of each gallery (`site/content/photos/<gallery>/index.md`)
 - Per-photo sidecar YAML: title, caption, date, camera, lens, focal length, aperture, ISO, shutter speed, location, photographer, license, tags, and `listed: false` for hidden photos

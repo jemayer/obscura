@@ -72,3 +72,18 @@ folder is searched and themes never inherit from each other:
 - **Custom themes** never get template changes from a built-in theme. Each one
   has to emit the tag itself, as described in
   [Theming](../theming.md#generator-tag).
+
+## Addendum (2026-12-29): The default photographer
+
+The tag gets a third, optional attribute, `data-default-photographer`, with
+`default_photographer` from `site.yaml`. It is left out when that isn't set.
+Before, recovery could only guess the name when all photos had the same
+photographer, or read it from Newspaper's visible credit.
+
+- **Not `<meta name="author">`:** that names an author of the page. The default
+  photographer took the photos unless stated otherwise, which on a page with
+  someone else's photo or post isn't the same person.
+- **Not a visible credit in every theme:** what a footer shows is up to the
+  theme.
+- **Older sites** don't have the attribute; recovery falls back to the credit,
+  then to the name all photos share.

@@ -181,13 +181,17 @@ export function parseHomepage(
     }
   })();
 
+  // The generator tag names the default photographer (ADR-015, addendum).
+  // Sites built before that have at most Newspaper's visible credit.
+  const taggedPhotographer = $('meta[name="generator"]')
+    .first()
+    .attr('data-default-photographer')
+    ?.trim();
   const credit = $('footer .site-credit').first().text().trim();
   const photographerMatch =
     /^(?:Photography|Photos?|Images?)\s+by\s+(.+)$/iu.exec(credit);
   const defaultPhotographer =
-    photographerMatch && photographerMatch[1] !== undefined
-      ? photographerMatch[1].trim()
-      : undefined;
+    taggedPhotographer || photographerMatch?.[1]?.trim() || undefined;
 
   const socialLinks: {
     readonly platform: SocialPlatform;
