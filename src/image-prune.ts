@@ -9,9 +9,8 @@ import type { Message } from './messages.js';
  * folders are removed too.
  *
  * `keep` holds the web paths of everything this build wrote there
- * (`/assets/images/<gallery>/<file>`, plus logos). Deciding by this build's
- * output rather than the old cache manifest also catches files the manifest
- * never knew about.
+ * (`/assets/images/<gallery>/<file>`). Deciding by this build's output rather
+ * than the old cache manifest also catches files the manifest never knew about.
  *
  * A file is also kept if it *is* one of the produced files under another
  * spelling (same inode): on case-insensitive file systems `L1005559-400w.webp`

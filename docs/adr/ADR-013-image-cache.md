@@ -67,7 +67,7 @@ urgent: naming image files after the photo slug renamed most image files once.
 Now:
 
 - The manifest only keeps entries for photos in the current build.
-- After images and logos are written, the build deletes every file under
+- After the images are written, the build deletes every file under
   `dist/assets/images/` that **this build** did not produce, and removes
   folders left empty (`src/image-prune.ts`). Deciding by this build's output,
   not the old manifest, also catches files the manifest never knew about, such
