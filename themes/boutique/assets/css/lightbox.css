@@ -39,7 +39,7 @@
 
 @media (hover: hover) {
   .pswp-caption__link:hover {
-    background: var(--pk-signal);
+    background: var(--bq-signal);
     color: #000;
   }
 }

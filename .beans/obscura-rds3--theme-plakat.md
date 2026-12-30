@@ -1,22 +1,22 @@
 ---
 # obscura-rds3
-title: 'Theme: Plakat'
+title: 'Theme: Boutique'
 status: in-progress
 type: feature
 priority: normal
 created_at: 2026-12-30T18:37:06Z
-updated_at: 2026-12-30T18:47:18Z
+updated_at: 2026-12-30T18:56:21Z
 ---
 
-A fourth built-in theme: modern, calm, but visually strong. Working title `plakat` (German for poster), because of its large type.
+A fourth built-in theme: modern, calm, but visually strong. The first version was called Plakat.
 
 ## Design
 
 - Very large, narrow, heavy headlines and only a few type sizes. One family, Archivo, shipped with the theme
 - Calm full-width bands in white, light grey and black, with a lot of space
-- One accent colour, a film-box yellow, used sparingly. The strong element is the type
+- One accent colour, a film-box yellow, where it means something: the footer, the current page, the chosen layout, numbers of photos, links on hover, highlighted text
 - Photos are never cropped. The grid shows them in rows of equal height, titles below
-- Homepage: title, subtitle and intro beside the uncropped hero photo on black, then galleries, new photos and posts, and a black footer
+- Homepage: title, subtitle and intro beside the uncropped hero photo on black, then galleries, new photos and posts, and a yellow footer
 - Photo page: the photo on black, then title, caption and data
 - Tags and locations as a wall of large words
 - Dark mode, lightbox, grid and masonry like the other themes
@@ -29,7 +29,7 @@ Local branch only for now: not pushed until the maintainer says so.
 ## Todo
 
 - [x] First version, to look at with the example site
-- [ ] Maintainer's feedback on the look, and the final name
+- [x] Maintainer's feedback on the look, and the final name (Boutique, more yellow)
 - [ ] Check all page types at 320, 375, 768, 1024 and 1440px, light and dark
 - [ ] Slow connections in Chromium, Firefox and WebKit
 - [ ] Theme tests

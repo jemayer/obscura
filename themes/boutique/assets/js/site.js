@@ -1,4 +1,4 @@
-/* Plakat: dark mode, menu and masonry */
+/* Boutique: dark mode, menu and masonry */
 
 // Dark mode: the button overrides the system setting, and the choice is kept
 (function () {

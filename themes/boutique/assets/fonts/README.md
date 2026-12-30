@@ -1,4 +1,4 @@
-# Plakat fonts
+# Boutique fonts
 
 Bundled so the theme makes no third-party requests.
 
