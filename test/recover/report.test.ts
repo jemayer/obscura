@@ -65,7 +65,7 @@ describe('formatReport', () => {
     }
     expect(report).toContain('## Check by hand');
     expect(report).toContain(
-      "- `galleries.yaml`: `layout`\n\nSome themes, such as Newspaper, don't use the layout settings",
+      "- `galleries.yaml`: `layout`\n\nSome themes, such as Newspaper and Boutique, don't use the layout settings",
     );
     expect(report).toContain('_No other problems found._');
     expect(report).not.toContain('Everything detected was extracted');

@@ -22,7 +22,7 @@ function deriveSlug(pageUrl: string): string {
 /**
  * The layout a page's photo grid starts with: on a gallery page the gallery's
  * own or else the site default, on the homepage the site default. Undefined
- * for a theme that has no layouts (Newspaper) and for a page without photos.
+ * for a theme without layouts (Newspaper, Boutique) and for a page without photos.
  */
 export function detectLayout($: cheerio.CheerioAPI): GalleryLayout | undefined {
   const layout = $('.gallery-grid[data-default-layout]')

@@ -73,7 +73,7 @@ Sidecars that already exist don't change, whatever the setting says. Coordinates
 
 ## Gallery Layout
 
-`gallery_default_layout` is `masonry` (variable-height tiles) or `grid` (uniform cells). Single galleries can override it with `layout` in [`galleries.yaml`](content-model.md#gallery-configuration). Newspaper ignores both: it prints [picture spreads](../themes/newspaper/README.md#picture-spreads).
+`gallery_default_layout` is `masonry` (variable-height tiles) or `grid` (uniform cells). Single galleries can override it with `layout` in [`galleries.yaml`](content-model.md#gallery-configuration). Newspaper and Boutique ignore both: Newspaper prints [picture spreads](../themes/newspaper/README.md#picture-spreads), Boutique always sets rows of equal height.
 
 ## Image Sizing
 

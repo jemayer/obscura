@@ -8,12 +8,13 @@ theme: boutique
 
 ## What it looks like
 
-- **Homepage:** the site title, subtitle and a button beside the hero photo on black. The [homepage text](../../docs/content-model.md#homepage-text) stands there too if it is short (up to about 320 characters, without photos); a longer one gets a band of its own, with its first paragraph set large. Then the galleries, the newest photos and the latest posts.
+- **Homepage:** the site title, subtitle and a button beside the hero photo on black. The [homepage text](../../docs/content-model.md#homepage-text) stands there too if it is short (up to about 320 characters, without photos); a longer one gets a band of its own, with the first paragraph in the type of the headlines and the rest beside it. Then the galleries, the newest photos and the latest posts.
 - **Bands:** the page is stacked from full-width areas in white, light grey and black. No lines or boxes around the content.
-- **One accent colour,** a film-box yellow: the button on the homepage, the current page in the phone menu, the 404 page, and underlined text (`<u>`), which looks like it was marked with a highlighter.
-- **Galleries, as a grid:** photos stand in rows of equal height, whatever their shape. **As masonry:** columns of equal width, two on phones. Title and place stand below each photo. Visitors can switch between the two; the choice is kept.
+- **One accent colour,** a film-box yellow: buttons, the current page in the phone menu, the 404 page, and underlined text (`<u>`), which looks like it was marked with a highlighter.
+- **Galleries:** photos stand in rows of equal height, whatever their shape. With a mouse, title and place appear on the photo under the pointer, also in posts and pages; on touch screens they stand below it. This is the only layout, so the settings `gallery_default_layout` and `layout` don't apply.
+- **Buttons and tags:** buttons are yellow blocks in the type of the headlines, at most one per section; under the mouse they turn black or white. On the photo page, tags are small grey blocks; in blog posts they stand beside the date.
 - **Photo page:** the photo on black, below it title, caption and data.
-- **Lightbox:** [PhotoSwipe](https://photoswipe.com/), black in both modes, with the fields from `lightbox_display_fields` as caption.
+- **Lightbox:** [PhotoSwipe](https://photoswipe.com/), black in both modes. Below the photo stand the title, the caption and the fields from `lightbox_display_fields` in two lists: photographer, date, location and license; camera, lens and settings. Captions of more than six lines are cut there; the photo page has the whole text. Small windows get a short version without caption, camera, lens and settings; on phones held sideways, the text stands to the right of the photo. Tags stand only on the photo page, even if `lightbox_display_fields` lists them.
 - **Blog:** the newest post large with its first photo, the older ones below.
 - **Tags and locations:** a wall of large words, each with its number of photos.
 - **Phones and tablets** (below 60em): the menu opens as a black page with large links.

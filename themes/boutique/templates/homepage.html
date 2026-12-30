@@ -32,7 +32,7 @@
         {{ homepage_content | safe_html }}
       </section>
       {% endif %}
-      <a class="btn btn--signal" href="{{ '/photography/' | url }}">View galleries</a>
+      <a class="btn" href="{{ '/photography/' | url }}">View galleries</a>
     </div>
     {% if hero and hero.photo.variants.length %}
     {% set hero_variant = hero.photo.variants | bestvariant(2400) %}
@@ -68,11 +68,8 @@
 {% if recent_photos.length %}
 <section class="band{% if not (homepage_content and not intro_in_hero) %} band--grey{% endif %}">
   <div class="wrap">
-    <div class="band__head">
-      <h2 class="band__title">New photos</h2>
-      {% include "partials/layout-toggle.html" %}
-    </div>
-    <div class="gallery-grid" data-default-layout="{{ site.gallery_default_layout }}" data-lightbox-fields="{{ site.lightbox_display_fields | join(',') }}">
+    <h2 class="band__title">New photos</h2>
+    <div class="gallery-grid" data-lightbox-fields="{{ site.lightbox_display_fields | join(',') }}">
     {% for item in recent_photos %}
     {% set grid_photo = item.photo %}
     {% set grid_href = ('/photography/' + item.gallery.slug + '/' + (item.photo.slug | bareslug) + '/') | url %}

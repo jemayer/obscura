@@ -89,7 +89,7 @@ export function formatReport(input: ReportInput): string {
   if (!input.layoutsRead.siteDefault || !input.layoutsRead.galleries) {
     lines.push('');
     lines.push(
-      "Some themes, such as Newspaper, don't use the layout settings (`gallery_default_layout` and `layout`).",
+      "Some themes, such as Newspaper and Boutique, don't use the layout settings (`gallery_default_layout` and `layout`).",
     );
   }
   lines.push('');

@@ -9,7 +9,10 @@
  *      data-pswp-height="1600"
  *      data-pswp-title="Photo Title"
  *      data-pswp-location="Berlin, Germany"
+ *      data-pswp-caption="What the photo shows"
  *      data-pswp-camera="Leica M10"
+ *      data-pswp-lens="Summicron 35"
+ *      data-pswp-settings="35mm · f/8"
  *      data-pswp-date="2024-11-15"
  *      data-pswp-permalink="/photography/gallery/photo/">
  *     <img src="..." alt="..." />
@@ -52,7 +55,10 @@
               : '',
             title: el.getAttribute('data-pswp-title') || '',
             location: el.getAttribute('data-pswp-location') || '',
+            caption: el.getAttribute('data-pswp-caption') || '',
             camera: el.getAttribute('data-pswp-camera') || '',
+            lens: el.getAttribute('data-pswp-lens') || '',
+            settings: el.getAttribute('data-pswp-settings') || '',
             date: el.getAttribute('data-pswp-date') || '',
             license: el.getAttribute('data-pswp-license') || '',
             photographer: el.getAttribute('data-pswp-photographer') || '',
@@ -65,28 +71,138 @@
     });
   }
 
+  var PANEL_WIDTH = 240;
+
+  /**
+   * Where the text stands: below the photo with all data ("full"), below it in
+   * a short version on small windows ("short"), or to the right of it on a
+   * phone held sideways ("panel"), because height is what it lacks.
+   */
+  function textMode(viewport) {
+    if (viewport.x < 640) return 'short';
+    if (viewport.y <= 480) return 'panel';
+    return viewport.y >= 700 ? 'full' : 'short';
+  }
+
+  function setMode(el, mode) {
+    ['full', 'short', 'panel'].forEach(function (name) {
+      el.classList.toggle('pswp--' + name, name === mode);
+    });
+  }
+
+  /** Height of a photo's text, measured before the photo is placed. */
+  function textHeight(data, displayFields, mode) {
+    var box = document.createElement('div');
+    box.className = 'pswp-measure';
+    setMode(box, mode);
+    box.innerHTML =
+      '<div class="pswp-caption">' + captionHtml(data, displayFields) + '</div>';
+    document.body.appendChild(box);
+    var height = box.firstChild.offsetHeight;
+    box.remove();
+    return height;
+  }
+
+  var LICENSES = {
+    'all-rights-reserved': ['\u00A9 All Rights Reserved'],
+    'CC-BY-4.0': ['CC BY 4.0', 'https://creativecommons.org/licenses/by/4.0/'],
+    'CC-BY-SA-4.0': ['CC BY-SA 4.0', 'https://creativecommons.org/licenses/by-sa/4.0/'],
+    'CC-BY-NC-4.0': ['CC BY-NC 4.0', 'https://creativecommons.org/licenses/by-nc/4.0/'],
+    'CC-BY-NC-SA-4.0': ['CC BY-NC-SA 4.0', 'https://creativecommons.org/licenses/by-nc-sa/4.0/'],
+    'CC-BY-ND-4.0': ['CC BY-ND 4.0', 'https://creativecommons.org/licenses/by-nd/4.0/'],
+    'CC-BY-NC-ND-4.0': ['CC BY-NC-ND 4.0', 'https://creativecommons.org/licenses/by-nc-nd/4.0/'],
+    'CC0-1.0': ['CC0 1.0', 'https://creativecommons.org/publicdomain/zero/1.0/'],
+  };
+
+  // Two groups, each a list of its own: the photo, then the gear ("gear", left
+  // out in the short version). No tags: they are on the photo page.
+  var FIELDS = [
+    { name: 'photographer', label: 'Photographer' },
+    { name: 'date', label: 'Date' },
+    { name: 'location', label: 'Location' },
+    { name: 'license', label: 'License' },
+    { name: 'camera', label: 'Camera', gear: true },
+    { name: 'lens', label: 'Lens', gear: true },
+    { name: 'settings', label: 'Settings', gear: true },
+  ];
+
+  function fieldValue(name, value) {
+    if (name !== 'license') return escapeHtml(value);
+    var license = LICENSES[value] || [value];
+    return license[1]
+      ? '<a href="' + license[1] + '" target="_blank" rel="noopener noreferrer">' +
+          escapeHtml(license[0]) + '</a>'
+      : escapeHtml(license[0]);
+  }
+
+  function listHtml(data, displayFields, gear) {
+    var rows = FIELDS.filter(function (field) {
+      return !!field.gear === gear &&
+        displayFields.indexOf(field.name) !== -1 && data[field.name];
+    }).map(function (field) {
+      return '<div><dt>' + field.label + '</dt><dd>' +
+        fieldValue(field.name, data[field.name]) + '</dd></div>';
+    });
+    if (!rows.length) return '';
+    return '<dl' + (gear ? ' class="pswp-caption__gear"' : '') + '>' +
+      rows.join('') + '</dl>';
+  }
+
+  function captionHtml(data, displayFields) {
+    var html = '';
+    if (data.title) {
+      html += '<p class="pswp-caption__title">' + escapeHtml(data.title) + '</p>';
+    }
+    if (data.caption) {
+      html += '<p class="pswp-caption__text">' + escapeHtml(data.caption) + '</p>';
+    }
+    var lists = [false, true].map(function (gear) {
+      return listHtml(data, displayFields, gear);
+    }).join('');
+    if (lists) {
+      html += '<div class="pswp-caption__data">' + lists + '</div>';
+    }
+    if (data.permalink) {
+      html += '<a class="btn pswp-caption__link" href="' + escapeHtml(data.permalink) +
+        '">Open photo page</a>';
+    }
+    return html;
+  }
+
   function openLightbox(slides, index, displayFields) {
-    var pswpOptions = {
+    var lightbox = new PhotoSwipe({
       dataSource: slides,
       index: index,
       bgOpacity: 1,
       showHideAnimationType: 'fade',
-      // On phones the caption takes several lines: keep it off the photo
-      paddingFn: function (viewport) {
-        return viewport.x < 768
-          ? { top: 60, bottom: 170, left: 0, right: 0 }
-          : { top: 60, bottom: 80, left: 20, right: 20 };
+      // Keeps the text off the photo, whatever its height
+      paddingFn: function (viewport, itemData) {
+        var mode = textMode(viewport);
+        if (mode === 'panel') {
+          return { top: 12, bottom: 12, left: 20, right: PANEL_WIDTH + 20 };
+        }
+        // 76: the arrows stand beside the photo, not on it
+        var side = viewport.x < 768 ? 0 : 76;
+        return {
+          top: 60,
+          bottom: textHeight(itemData, displayFields, mode) + (side ? 8 : 0),
+          left: side,
+          right: side,
+        };
       },
       closeOnVerticalDrag: true,
+    });
 
-      // Custom caption
-      captionEl: true,
-    };
+    function placeText() {
+      setMode(
+        lightbox.element,
+        textMode({ x: window.innerWidth, y: window.innerHeight }),
+      );
+      lightbox.element.style.setProperty('--bq-panel', PANEL_WIDTH + 'px');
+    }
 
-    var lightbox = new PhotoSwipe(pswpOptions);
-
-    // Add custom caption UI
     lightbox.on('uiRegister', function () {
+      placeText();
       lightbox.ui.registerElement({
         name: 'custom-caption',
         order: 9,
@@ -94,98 +210,16 @@
         appendTo: 'root',
         onInit: function (el) {
           el.classList.add('pswp-caption');
-
           lightbox.on('change', function () {
             var slide = lightbox.currSlide;
-            if (!slide || !slide.data) {
-              el.innerHTML = '';
-              return;
-            }
-
-            var data = slide.data;
-            var parts = [];
-
-            if (data.title) {
-              parts.push(
-                '<span class="pswp-caption__title">' +
-                  escapeHtml(data.title) +
-                  '</span>',
-              );
-            }
-
-            var showDate = displayFields.indexOf('date') !== -1;
-            var showCamera = displayFields.indexOf('camera') !== -1;
-            var showLocation = displayFields.indexOf('location') !== -1;
-            var showPhotographer = displayFields.indexOf('photographer') !== -1;
-            var showLicense = displayFields.indexOf('license') !== -1;
-            var isMobile = window.matchMedia('(max-width: 48em)').matches;
-
-            var meta = [];
-            if (showLocation && data.location) meta.push(escapeHtml(data.location));
-            if (showCamera && !isMobile && data.camera) meta.push(escapeHtml(data.camera));
-            if (showDate && data.date) meta.push(escapeHtml(data.date));
-            if (showPhotographer && data.photographer) meta.push('by ' + escapeHtml(data.photographer));
-
-            if (meta.length) {
-              parts.push(
-                '<span class="pswp-caption__meta">' +
-                  meta.map(function (m) { return '<span>' + m + '</span>'; }).join('') +
-                  '</span>',
-              );
-            }
-
-            if (showLicense && data.license) {
-              var licenseLabels = {
-                'all-rights-reserved': '\u00A9 All Rights Reserved',
-                'CC-BY-4.0': 'CC BY 4.0',
-                'CC-BY-SA-4.0': 'CC BY-SA 4.0',
-                'CC-BY-NC-4.0': 'CC BY-NC 4.0',
-                'CC-BY-NC-SA-4.0': 'CC BY-NC-SA 4.0',
-                'CC-BY-ND-4.0': 'CC BY-ND 4.0',
-                'CC-BY-NC-ND-4.0': 'CC BY-NC-ND 4.0',
-                'CC0-1.0': 'CC0 1.0',
-              };
-              var licenseUrls = {
-                'CC-BY-4.0': 'https://creativecommons.org/licenses/by/4.0/',
-                'CC-BY-SA-4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
-                'CC-BY-NC-4.0': 'https://creativecommons.org/licenses/by-nc/4.0/',
-                'CC-BY-NC-SA-4.0': 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
-                'CC-BY-ND-4.0': 'https://creativecommons.org/licenses/by-nd/4.0/',
-                'CC-BY-NC-ND-4.0': 'https://creativecommons.org/licenses/by-nc-nd/4.0/',
-                'CC0-1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
-              };
-              var licenseLabel = licenseLabels[data.license] || data.license;
-              var licenseUrl = licenseUrls[data.license];
-              if (licenseUrl) {
-                parts.push(
-                  '<a class="pswp-caption__license" href="' +
-                    escapeHtml(licenseUrl) +
-                    '" target="_blank" rel="noopener noreferrer">' +
-                    escapeHtml(licenseLabel) +
-                    '</a>',
-                );
-              } else {
-                parts.push(
-                  '<span class="pswp-caption__license">' +
-                    escapeHtml(licenseLabel) +
-                    '</span>',
-                );
-              }
-            }
-
-            if (data.permalink) {
-              parts.push(
-                '<a class="pswp-caption__link" href="' +
-                  escapeHtml(data.permalink) +
-                  '">View details</a>',
-              );
-            }
-
-            el.innerHTML = parts.join('');
+            el.innerHTML =
+              slide && slide.data ? captionHtml(slide.data, displayFields) : '';
+            el.scrollTop = 0;
           });
         },
       });
     });
+    lightbox.on('resize', placeText);
 
     lightbox.init();
   }

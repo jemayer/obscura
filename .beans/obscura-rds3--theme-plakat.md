@@ -5,7 +5,7 @@ status: in-progress
 type: feature
 priority: normal
 created_at: 2026-12-30T18:37:06Z
-updated_at: 2026-12-30T19:12:42Z
+updated_at: 2026-12-30T23:42:46Z
 ---
 
 A fourth built-in theme: modern, calm, but visually strong. The first version was called Plakat.
@@ -30,8 +30,9 @@ Local branch only for now: not pushed until the maintainer says so.
 
 - [x] First version, to look at with the example site
 - [ ] Maintainer's further ideas for the look (type, yellow and the name Boutique are settled)
-- [ ] Check all page types at 320, 375, 768, 1024 and 1440px, light and dark
-- [ ] Slow connections in Chromium, Firefox and WebKit
+- [x] Check all page types at 320, 375, 768, 1024 and 1440px, light and dark
+- [x] Slow connections in Chromium and WebKit (31 December 2026)
+- [ ] The tenth version in Firefox, slow connections included
 - [ ] Theme tests
 - [ ] Docs: theme README, theming.md, configuration.md, getting-started.md, PRD, README (screenshot), example site.yaml, issue templates
 
@@ -46,3 +47,66 @@ The homepage lists posts without photos: `post_photos` exists only in the blog i
 ## Tried and dropped: more yellow
 
 Commit `7474a47` on the branch had a yellow footer, yellow labels for the numbers of photos, and yellow for the current page, the chosen layout and hover. Too much and too restless: the look went back to the first version.
+
+## Second version: strips (direction C)
+
+Chosen from three sketches (poster, shop window, film strip) after a review with Impeccable's detector (no violations) and by eye: the homepage repeated the same section four times, and galleries started slowly.
+
+- Homepage: every gallery is a strip that scrolls sideways; the first strip holds the hero and the newest photos. Yellow arrows replace the yellow button
+- Gallery, tag and location pages: title and text stay beside the photos
+- Lightbox: metadata in a panel to the right, below the photo on narrow windows
+- Photos have square corners, because rounded ones cropped them
+- The homepage has no grid any more; a hidden element keeps the default layout for `npm run recover`
+
+Still open: Firefox and WebKit, slow connections, theme tests for the strips and the panel
+
+## Third version: one layout, one language for links
+
+- Galleries only as rows of equal height: masonry and its switch are gone, so Boutique, like Newspaper, ignores the layout settings. This replaces the hidden element for `npm run recover` mentioned above
+- One rule: text leads somewhere and is underlined, a filled square moves a strip. Outlined buttons and tag pills are gone
+- Lightbox: label above value, no tags
+- Homepage: gallery titles smaller, a visible link to each gallery, "New photos" as a heading in the first strip
+
+## Fourth version: buttons and tags
+
+- Buttons are filled yellow blocks in headline type, at most one per section (black on the yellow 404 page); tags are quiet grey blocks. Idea for the type from toh.photography; outlines and pills stay out. This replaces the underlined links of the third version
+- Homepage text: the column was squeezed on windows wider than about 1600px. It now starts on the same line as the list of posts. Check wide windows (1920, 2560px) too, not only up to 1440px
+
+## Fifth version: back to the first layout, without strips
+
+The strips (direction C, second to fourth version above) are dropped, with the text column beside the photos. The layout is the one of the first version again. Kept from the later versions:
+
+- Yellow buttons in headline type; new: under the mouse, black or white runs through them from the left (at once with reduced motion)
+- Lightbox with the data to the right of the photo, below it on narrow windows; label above value, no tags
+- Rows of equal height as the only layout, no masonry; tags as quiet grey blocks
+- The fix for the homepage text on windows wider than about 1600px
+
+## Sixth version
+
+- Title and place as a white label on the photo under the mouse and on keyboard focus (galleries, new photos, posts, pages); below the photo on touch screens
+- Homepage text: first paragraph in headline type on the left, the rest beside it, in the columns of the photo page
+- Menu: yellow marker under the mouse. "Open photo page" in the lightbox is a button. No animation on the button in the homepage opening
+- [x] Post tags: beside the date below the headline (chosen from three directions), linked where a tag page exists, as docs/theming.md asks
+- Buttons change colour at once, no animation (replaces the one from the fifth version). The current page in the menu has no hover
+
+## Seventh version
+
+- Lightbox: text below the photo again, in a roomier band (title, caption and button, then the data in one line, label above value). lightbox.js measures its height for each photo, so it never covers the photo. Short version on small windows; on phones held sideways it stays to the right
+- Links in texts get the yellow marker under the mouse; the site title has no hover
+
+## Eighth version
+
+- Photo labels follow the mode: white on dark in dark mode
+- Homepage text: both columns start at the same height (measured in pixels), at the edge of the marker if there is one
+- Lightbox: data that needs several lines is spread evenly (text-wrap: balance)
+
+## Ninth version
+
+- Lightbox data in two fixed rows with common columns (photographer, date, location, license; camera, lens, settings), on wide windows beside title, caption and button. Replaces text-wrap: balance from the eighth version, which left one item alone in the second row in the maintainer's browser
+- Homepage text and lightbox also checked in WebKit
+- [x] Homepage text stays left-aligned (justified text compared and dropped)
+
+## Tenth version
+
+- Lightbox text on one line grid: title and button on top; below, caption and two lists (photo, gear) start on the same line, label and value side by side as on the photo page. Columns keep their place from photo to photo. Replaces the two rows of the ninth version
+- Captions are cut after six lines in the lightbox (not on phones held sideways, where the text scrolls); the photo page has all of it

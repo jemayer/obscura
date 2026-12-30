@@ -24,20 +24,22 @@
 {% block content %}
 <article class="band">
   <header class="wrap wrap--text post-header">
-    <time class="post-header__date" datetime="{{ post.frontmatter.date | isodate }}">{{ post.frontmatter.date | datereadable }}</time>
     <h1 class="page-title">{{ post.frontmatter.title }}</h1>
+    <div class="post-header__data">
+      <time class="post-header__date" datetime="{{ post.frontmatter.date | isodate }}">{{ post.frontmatter.date | datereadable }}</time>
+      {% if post.frontmatter.tags.length %}
+      <div class="post-list__tags">
+        {% for tag in post.frontmatter.tags %}
+        {% if (tag | slugifytag) in tag_page_slugs %}<a class="tag" href="{{ ('/tags/' + (tag | slugifytag) + '/') | url }}">{{ tag }}</a>{% else %}<span class="tag">{{ tag }}</span>{% endif %}
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
   </header>
   <div class="wrap wrap--text">
     <div class="post-body prose">
       {{ post.renderedContent | safe_html }}
     </div>
-    {% if post.frontmatter.tags.length %}
-    <div class="post-list__tags">
-      {% for tag in post.frontmatter.tags %}
-      <span class="tag">{{ tag }}</span>
-      {% endfor %}
-    </div>
-    {% endif %}
     <a class="btn" href="{{ '/blog/' | url }}">All posts</a>
   </div>
 </article>
