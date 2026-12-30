@@ -1,0 +1,45 @@
+/* The lightbox is black in both modes, like the band behind the photo page */
+.pswp {
+  --pswp-bg: #000;
+}
+
+.pswp-caption {
+  position: absolute;
+  inset: auto 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.5rem;
+  padding: 1rem var(--gutter);
+  background: #000;
+  color: #fff;
+  font-size: 1rem;
+}
+
+.pswp-caption__title {
+  font-weight: 700;
+}
+
+.pswp-caption__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+
+.pswp-caption__meta,
+.pswp-caption__license {
+  color: #c8c8c8;
+}
+
+.pswp-caption__link {
+  margin-left: auto;
+  color: #fff;
+  text-underline-offset: 0.2em;
+}
+
+@media (hover: hover) {
+  .pswp-caption__link:hover {
+    background: var(--pk-signal);
+    color: #000;
+  }
+}

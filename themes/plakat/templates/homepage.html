@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+
+{% block title %}{{ site.title }}{% if site.subtitle %} - {{ site.subtitle }}{% endif %}{% endblock %}
+
+{% block og_meta %}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ site.title }}">
+{% if site.description %}
+<meta property="og:description" content="{{ site.description }}">
+{% endif %}
+{% if hero and hero.photo.variants.length %}
+{% set og_variant = hero.photo.variants | bestvariant(1200) %}
+<meta property="og:image" content="{{ og_variant.path | absurl }}">
+<meta property="og:image:width" content="{{ og_variant.width }}">
+<meta property="og:image:height" content="{{ og_variant.height }}">
+<meta name="twitter:card" content="summary_large_image">
+{% endif %}
+<meta property="og:url" content="{{ '/' | absurl }}">
+{% endblock %}
+
+{% block content %}
+{# A short intro stands beside the hero photo; a long one, or one with photos, gets its own band #}
+{% set intro_in_hero = homepage_content and (homepage_content | striptags | length) <= 320 and 'photo-card' not in homepage_content %}
+
+<section class="band band--black hero{% if not hero or not hero.photo.variants.length %} hero--text-only{% endif %}">
+  <div class="wrap hero__inner">
+    <div class="hero__text">
+      <h1 class="hero__title">{{ site.title }}</h1>
+      {% if site.subtitle %}<p class="hero__subtitle">{{ site.subtitle }}</p>{% endif %}
+      {% if intro_in_hero %}
+      <section class="homepage-intro prose">
+        {{ homepage_content | safe_html }}
+      </section>
+      {% endif %}
+      <a class="btn btn--signal" href="{{ '/photography/' | url }}">View galleries</a>
+    </div>
+    {% if hero and hero.photo.variants.length %}
+    {% set hero_variant = hero.photo.variants | bestvariant(2400) %}
+    <a class="hero__photo" href="{{ ('/photography/' + hero.gallery.slug + '/' + (hero.photo.slug | bareslug) + '/') | url }}" style="--ratio: {{ hero_variant.width }} / {{ hero_variant.height }}">
+      <img class="hero__image"
+           src="{{ hero_variant.path | url }}"
+           width="{{ hero_variant.width }}" height="{{ hero_variant.height }}"
+           srcset="{{ hero.photo.variants | srcset }}"
+           sizes="(max-width: 60em) 100vw, 60vw"
+           alt="{{ hero.photo | photoalt }}"
+           decoding="async">
+    </a>
+    {% endif %}
+  </div>
+</section>
+
+{% if homepage_content and not intro_in_hero %}
+<section class="band homepage-intro prose prose--intro">
+  {{ homepage_content | safe_html }}
+</section>
+{% endif %}
+
+{% if galleries.length %}
+<section class="band{% if homepage_content and not intro_in_hero %} band--grey{% endif %}">
+  <div class="wrap">
+    <h2 class="band__title">Galleries</h2>
+    {% set card_heading = 'h3' %}
+    {% include "partials/gallery-cards.html" %}
+  </div>
+</section>
+{% endif %}
+
+{% if recent_photos.length %}
+<section class="band{% if not (homepage_content and not intro_in_hero) %} band--grey{% endif %}">
+  <div class="wrap">
+    <div class="band__head">
+      <h2 class="band__title">New photos</h2>
+      {% include "partials/layout-toggle.html" %}
+    </div>
+    <div class="gallery-grid" data-default-layout="{{ site.gallery_default_layout }}" data-lightbox-fields="{{ site.lightbox_display_fields | join(',') }}">
+    {% for item in recent_photos %}
+    {% set grid_photo = item.photo %}
+    {% set grid_href = ('/photography/' + item.gallery.slug + '/' + (item.photo.slug | bareslug) + '/') | url %}
+    {% include "partials/photo.html" %}
+    {% endfor %}
+  </div>
+  </div>
+</section>
+{% endif %}
+
+{% if recent_posts.length %}
+<section class="band{% if homepage_content and not intro_in_hero %} band--grey{% endif %}">
+  <div class="wrap">
+    <h2 class="band__title">Blog</h2>
+    <ul class="post-rows" role="list">
+      {% for post in recent_posts %}
+      <li>
+        <a class="post-row" href="{{ ('/blog/' + post.slug + '/') | url }}">
+          <span class="post-row__title">{{ post.frontmatter.title }}</span>
+          <time class="post-row__date" datetime="{{ post.frontmatter.date | isodate }}">{{ post.frontmatter.date | datereadable }}</time>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    <a class="btn" href="{{ '/blog/' | url }}">All posts</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

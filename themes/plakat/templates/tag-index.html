@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% set nav_current = 'tags' %}
+
+{% block title %}Tags — {{ site.title }}{% endblock %}
+
+{% block content %}
+<div class="band">
+  <div class="wrap">
+    <h1 class="page-title page-title--small">Tags</h1>
+    {% if tag_pages.length %}
+    <ul class="word-wall" role="list">
+      {% for entry in tag_pages | sort(true, false, "photos.length") %}
+      <li><a href="{{ ('/tags/' + entry.slug + '/') | url }}">{{ entry.tag }}<span class="word-wall__count"><span class="visually-hidden">, </span>{{ entry.photos.length }}<span class="visually-hidden"> photo{{ 's' if entry.photos.length != 1 }}</span></span></a></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
