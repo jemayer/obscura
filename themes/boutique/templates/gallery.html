@@ -35,7 +35,7 @@
 
     {% if gallery.photos.length %}
     <div class="grid-tools">
-      <span class="grid-tools__count">{{ gallery.photos.length }} photo{{ 's' if gallery.photos.length != 1 }}</span>
+      <span>{{ gallery.photos.length }} photo{{ 's' if gallery.photos.length != 1 }}</span>
       {% include "partials/layout-toggle.html" %}
     </div>
     <div class="gallery-grid" data-default-layout="{{ gallery.layout or site.gallery_default_layout }}" data-lightbox-fields="{{ site.lightbox_display_fields | join(',') }}">

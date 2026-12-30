@@ -10,7 +10,7 @@
     <h1 class="page-title">{{ location_page.location }}</h1>
     {% if location_page.photos.length %}
     <div class="grid-tools">
-      <span class="grid-tools__count">{{ location_page.photos.length }} photo{{ 's' if location_page.photos.length != 1 }}</span>
+      <span>{{ location_page.photos.length }} photo{{ 's' if location_page.photos.length != 1 }}</span>
       {% include "partials/layout-toggle.html" %}
     </div>
     <div class="gallery-grid" data-default-layout="{{ site.gallery_default_layout }}" data-lightbox-fields="{{ site.lightbox_display_fields | join(',') }}">
