@@ -5,7 +5,7 @@ status: todo
 type: feature
 priority: low
 created_at: 2026-12-28T21:37:03Z
-updated_at: 2026-12-28T21:37:03Z
+updated_at: 2026-12-30T01:02:22Z
 ---
 
 Since obscura-f9m9, a failed build keeps the last good site in `dist/`, with two exceptions. One is an error inside a theme template (missing template, unclosed `{% if %}`): it only shows up while the pages are written, when the old ones are already gone. It mainly affects people who write or change a theme; `npm run build && …` already prevents deploying the result.
