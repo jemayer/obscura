@@ -65,11 +65,42 @@ describe('sidecar session', () => {
       location: 'Hamburg, Germany',
       caption: 'Rain',
       tags: ['street'],
+      photographer: '',
       license: undefined,
       listed: true,
     });
     expect(hasPending(s, 0)).toBe(true);
     expect(hasPending(discardPending(s, 0), 0)).toBe(false);
+  });
+
+  it('saves a photographer and undoes it (obscura-umji)', async () => {
+    const { writes, write } = recorder();
+    const start = createSession([target('a', { photographer: 'Jane' })]);
+    const saved = await saveEdits(
+      setPending(start, 0, { photographer: 'Kim' }),
+      0,
+      write,
+    );
+    expect(fieldValues(saved, 0).photographer).toBe('Kim');
+    expect(hasNetChanges(saved)).toBe(true);
+    const undone = await undoLast(saved, write);
+    expect(writes).toEqual([
+      ['/g/a.yaml', { photographer: 'Kim' }],
+      ['/g/a.yaml', { photographer: 'Jane' }],
+    ]);
+    expect(undone && fieldValues(undone.state, 0).photographer).toBe('Jane');
+    expect(undone && hasNetChanges(undone.state)).toBe(false);
+  });
+
+  it('clearing the photographer leaves none (obscura-umji)', async () => {
+    const { write } = recorder();
+    const start = createSession([target('a', { photographer: 'Jane' })]);
+    const saved = await saveEdits(
+      setPending(start, 0, { photographer: '' }),
+      0,
+      write,
+    );
+    expect(saved.targets[0]?.currentValues).not.toHaveProperty('photographer');
   });
 
   it('ignores edits to fields the editor cannot read', () => {
@@ -180,6 +211,7 @@ describe('sidecar session', () => {
         location: 'L',
         caption: 'C',
         tags: ['t'],
+        photographer: '',
         license: undefined,
         listed: false,
       }),
@@ -225,6 +257,7 @@ describe('sidecar session', () => {
       location: 'l',
       caption: 'c',
       tags: ['x'],
+      photographer: '',
       license: undefined,
       listed: true,
     };

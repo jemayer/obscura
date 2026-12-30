@@ -17,6 +17,8 @@ export interface FieldValues {
   readonly location: string;
   readonly caption: string;
   readonly tags: readonly string[];
+  /** Empty when the sidecar names none, see photographerFallback. */
+  readonly photographer: string;
   readonly license: string | undefined;
   /** False for a hidden photo (`listed: false`). */
   readonly listed: boolean;
@@ -48,6 +50,7 @@ const FIELDS: readonly Field[] = [
   'location',
   'caption',
   'tags',
+  'photographer',
   'license',
   'listed',
 ];
@@ -58,6 +61,7 @@ function valuesOf(snapshot: SidecarSnapshot): FieldValues {
     location: snapshot.location,
     caption: snapshot.caption,
     tags: snapshot.tags,
+    photographer: snapshot.photographer ?? '',
     license: snapshot.license,
     listed: snapshot.listed !== false,
   };
@@ -85,6 +89,7 @@ function withEdits(values: FieldValues, edits: SidecarEdits): FieldValues {
     location: edits.location ?? values.location,
     caption: edits.caption ?? values.caption,
     tags: edits.tags ?? values.tags,
+    photographer: edits.photographer ?? values.photographer,
     license:
       edits.license === null ? undefined : (edits.license ?? values.license),
     listed: edits.listed ?? values.listed,
@@ -103,7 +108,8 @@ function changedEdits(
   listedUnreadable = false,
 ): SidecarEdits {
   const result: MutableEdits = {};
-  const { title, location, caption, tags, license, listed } = edits;
+  const { title, location, caption, tags, photographer, license, listed } =
+    edits;
   if (title !== undefined && title !== values.title) result.title = title;
   if (location !== undefined && location !== values.location) {
     result.location = location;
@@ -112,6 +118,9 @@ function changedEdits(
     result.caption = caption;
   }
   if (tags !== undefined && !sameValue(tags, values.tags)) result.tags = tags;
+  if (photographer !== undefined && photographer !== values.photographer) {
+    result.photographer = photographer;
+  }
   if (license !== undefined && !sameValue(license, values.license)) {
     result.license = license;
   }
@@ -128,6 +137,9 @@ function previousFor(values: FieldValues, edits: SidecarEdits): SidecarEdits {
   if (edits.location !== undefined) result.location = values.location;
   if (edits.caption !== undefined) result.caption = values.caption;
   if (edits.tags !== undefined) result.tags = values.tags;
+  if (edits.photographer !== undefined) {
+    result.photographer = values.photographer;
+  }
   if (edits.license !== undefined) result.license = values.license ?? null;
   if (edits.listed !== undefined) result.listed = values.listed;
   return result;
@@ -142,6 +154,7 @@ function withSaved(
     if (i !== index) return t;
     const next = withEdits(valuesOf(t.currentValues), edits);
     const rest = { ...t.currentValues };
+    delete rest.photographer;
     delete rest.license;
     delete rest.listed;
     if (edits.listed !== undefined) delete rest.listedUnreadable;
@@ -153,6 +166,9 @@ function withSaved(
         location: next.location,
         caption: next.caption,
         tags: next.tags,
+        ...(next.photographer.trim() !== ''
+          ? { photographer: next.photographer }
+          : {}),
         ...(next.license !== undefined ? { license: next.license } : {}),
         ...(next.listed ? {} : { listed: false as const }),
       },
@@ -195,6 +211,13 @@ export function blockedFields(
   const { unreadable = [], problem } = targetAt(state, index).currentValues;
   if (problem !== undefined) return new Set(FIELDS);
   return new Set(unreadable.map(({ field }) => field));
+}
+
+/** What both editors show instead of an empty photographer: who applies. */
+export function photographerFallback(defaultPhotographer = ''): string {
+  return defaultPhotographer === ''
+    ? 'from EXIF, if any'
+    : `from EXIF, or site default (${defaultPhotographer})`;
 }
 
 /** What both editors show for a blocked field, after what they could read. */

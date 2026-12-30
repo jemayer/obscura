@@ -16,18 +16,20 @@ import {
   discardPending,
   fieldValues,
   hasNetChanges,
+  photographerFallback,
   saveEdits,
   setPending,
   undoLast,
   type SessionState,
 } from './sidecar-session.js';
 import { errorText } from './messages.js';
-import { slugifyLocation, slugifyTag } from './slugs.js';
+import { slugify, slugifyLocation, slugifyTag } from './slugs.js';
 import {
   canonicalSpelling,
   parseTagInput,
   poolsFromTargets,
   rankSuggestions,
+  type Slugify,
   type Suggestion,
 } from './suggestions.js';
 import {
@@ -59,6 +61,7 @@ export type PlainAction =
   | 'location'
   | 'caption'
   | 'tags'
+  | 'photographer'
   | 'license'
   | 'listed'
   | 'next'
@@ -80,6 +83,7 @@ export function plainMenuOptions(
   state: SessionState,
   order: readonly number[],
   cursor: number,
+  defaultPhotographer?: string,
 ): readonly PlainMenuOption[] {
   const index = order[cursor];
   const values = index !== undefined ? fieldValues(state, index) : undefined;
@@ -111,6 +115,17 @@ export function plainMenuOptions(
         hint: hint('tags', values.tags.join(', ')),
       },
       {
+        value: 'photographer',
+        label: 'Edit photographer',
+        hint: hint(
+          'photographer',
+          values.photographer ||
+            (blocked.has('photographer')
+              ? ''
+              : photographerFallback(defaultPhotographer)),
+        ),
+      },
+      {
         value: 'license',
         label: 'Edit license',
         hint: blocked.has('license')
@@ -134,18 +149,21 @@ export function plainMenuOptions(
   return options;
 }
 
-/** Options for the location prompt: what was typed, then matches. */
-export function locationOptions(
+/** Options for a prompt with suggestions: what was typed, then matches. */
+export function suggestionOptions(
   pool: readonly Suggestion[],
   input: string,
+  slug: Slugify,
+  /** Label of the choice that clears the field. */
+  none: string,
 ): readonly { readonly value: string; readonly label: string }[] {
   const typed = input.trim();
-  const matches = rankSuggestions(pool, typed, slugifyLocation, { limit: 8 });
+  const matches = rankSuggestions(pool, typed, slug, { limit: 8 });
   const listed = matches.map((s) => ({
     value: s.value,
     label: `${s.value} (${String(s.count)})`,
   }));
-  if (typed === '') return [{ value: '', label: '(no location)' }, ...listed];
+  if (typed === '') return [{ value: '', label: none }, ...listed];
   if (matches.some((s) => s.value === typed)) {
     return matches
       .filter((s) => s.value === typed)
@@ -407,7 +425,9 @@ export async function runPlainEditor(
 
     const action = await p.select({
       message: 'What now?',
-      options: [...plainMenuOptions(state, order, cursor)],
+      options: [
+        ...plainMenuOptions(state, order, cursor, props.defaultPhotographer),
+      ],
     });
     if (p.isCancel(action) || action === 'quit') break;
 
@@ -503,7 +523,14 @@ export async function runPlainEditor(
         const picked = await p.autocomplete({
           message: 'Location (type to search; first entry uses what you typed)',
           options(): { value: string; label: string }[] {
-            return [...locationOptions(locations, this.userInput)];
+            return [
+              ...suggestionOptions(
+                locations,
+                this.userInput,
+                slugifyLocation,
+                '(no location)',
+              ),
+            ];
           },
           filter: () => true,
           initialUserInput: values.location || previous,
@@ -512,6 +539,29 @@ export async function runPlainEditor(
           await save({
             location: canonicalSpelling(locations, picked, slugifyLocation),
           });
+        }
+        break;
+      }
+      case 'photographer': {
+        const { photographers } = pools();
+        const picked = await p.autocomplete({
+          message:
+            'Photographer (type to search; first entry uses what you typed)',
+          options(): { value: string; label: string }[] {
+            return [
+              ...suggestionOptions(
+                photographers,
+                this.userInput,
+                slugify,
+                `(${photographerFallback(props.defaultPhotographer)})`,
+              ),
+            ];
+          },
+          filter: () => true,
+          initialUserInput: values.photographer,
+        });
+        if (!p.isCancel(picked) && picked !== values.photographer.trim()) {
+          await save({ photographer: picked });
         }
         break;
       }

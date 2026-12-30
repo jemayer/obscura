@@ -151,4 +151,22 @@ describe('poolsFromTargets', () => {
     ]);
     expect(values(pools.tags)).toEqual(['street', 'people']);
   });
+
+  it('collects photographers, most used first (obscura-umji)', () => {
+    const t = (photographer?: string): SidecarEditTarget => ({
+      photoPath: '/p.jpg',
+      sidecarPath: '/p.yaml',
+      gallerySlug: 'g',
+      filename: 'p.jpg',
+      currentValues: {
+        title: '',
+        location: '',
+        caption: '',
+        tags: [],
+        ...(photographer === undefined ? {} : { photographer }),
+      },
+    });
+    const pools = poolsFromTargets([t('Kim Lee'), t(), t('Jane'), t('Jane')]);
+    expect(values(pools.photographers)).toEqual(['Jane', 'Kim Lee']);
+  });
 });

@@ -280,6 +280,28 @@ tags:
     expect(snapshot.title).toBe('Red Umbrella');
   });
 
+  it('sets and clears the photographer, changing nothing else (obscura-umji)', async () => {
+    const before = 'title: A\nphotographer:     # EXIF\ntags: []\n';
+    await writeFile(path, before, 'utf-8');
+    await writeSidecarEdits(path, { photographer: 'Kim: Lee' });
+    const set = await readFile(path, 'utf-8');
+    expect(loadSidecarSnapshot(set).photographer).toBe('Kim: Lee');
+    expect(set).toMatch(/^title: A\nphotographer: .*\ntags: \[\]\n$/u);
+    await writeSidecarEdits(path, { photographer: '' });
+    const cleared = await readFile(path, 'utf-8');
+    expect(loadSidecarSnapshot(cleared)).not.toHaveProperty('photographer');
+    // Empty lets the EXIF artist, then the site default, apply again
+    expect(
+      mergeMetadata({}, parseSidecar(cleared), 'x', 'Default').photographer,
+    ).toBe('Default');
+  });
+
+  it('adds the photographer to a sidecar without one (obscura-umji)', async () => {
+    await writeFile(path, 'title: A\n', 'utf-8');
+    await writeSidecarEdits(path, { photographer: 'Kim' });
+    expect(await readFile(path, 'utf-8')).toBe('title: A\nphotographer: Kim\n');
+  });
+
   it('removes the license key on null', async () => {
     await writeSidecarEdits(path, { license: null });
     const content = await readFile(path, 'utf-8');

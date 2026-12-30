@@ -22,17 +22,22 @@ export interface TextFieldProps {
   readonly onNavigate: (to: Navigate) => void;
   /** Wraps over several lines (captions). */
   readonly multiline?: boolean;
+  /** Fewer lines than usual for a multiline field, when space is short. */
+  readonly maxLines?: number;
   /** Width of the whole field including the label. */
   readonly width?: number;
   readonly suggestionPool?: readonly Suggestion[];
   readonly slugify?: Slugify;
   /** Suggested first when the field is empty: the previous photo's value. */
   readonly previous?: string;
+  /** Shown dimmed while the field is empty: what applies then. */
+  readonly placeholder?: string;
   /** A note under the field, e.g. that an existing spelling will be used. */
   readonly hint?: string;
 }
 
-const MAX_LINES = 3;
+/** Lines a multiline field shows at most. */
+export const MAX_LINES = 3;
 
 /** Text with the cursor drawn as an inverted cell. */
 export function withCursor(
@@ -50,7 +55,7 @@ export function withCursor(
   );
 }
 
-/** One editable field: title, location or caption. */
+/** One editable field: title, location, caption or photographer. */
 export function TextField({
   label,
   value,
@@ -58,10 +63,12 @@ export function TextField({
   onChange,
   onNavigate,
   multiline = false,
+  maxLines = MAX_LINES,
   width = 70,
   suggestionPool,
   slugify,
   previous,
+  placeholder,
   hint,
 }: TextFieldProps): React.JSX.Element {
   // The latest text and cursor, ahead of the parent's next render, so fast
@@ -176,13 +183,13 @@ export function TextField({
     const first = focused
       ? Math.max(
           0,
-          Math.min(cursorLine - MAX_LINES + 1, lines.length - MAX_LINES),
+          Math.min(cursorLine - maxLines + 1, lines.length - maxLines),
         )
       : 0;
     let start = lines.slice(0, first).join('').length;
     body = (
       <Box flexDirection="column">
-        {lines.slice(first, first + MAX_LINES).map((line, i) => {
+        {lines.slice(first, first + maxLines).map((line, i) => {
           const lineStart = start;
           start += line.length;
           const here =
@@ -200,7 +207,16 @@ export function TextField({
     );
   } else {
     body = (
-      <Box width={textWidth}>{withCursor(shown, shownCursor, focused)}</Box>
+      <Box width={textWidth}>
+        {placeholder !== undefined && shown === '' ? (
+          <Text wrap="truncate">
+            {focused ? <Text inverse> </Text> : null}
+            <Text dimColor>{placeholder}</Text>
+          </Text>
+        ) : (
+          withCursor(shown, shownCursor, focused)
+        )}
+      </Box>
     );
   }
 

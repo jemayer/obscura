@@ -6,7 +6,7 @@ import {
   galleryQuestionOptions,
   toggleQuestionOptions,
   plainMenuOptions,
-  locationOptions,
+  suggestionOptions,
   savePhoto,
   filterOptions,
   plainOrder,
@@ -83,6 +83,18 @@ describe('plainMenuOptions', () => {
     expect(options.find((o) => o.value === 'tags')?.hint).toBe('street');
   });
 
+  it('says where an empty photographer comes from (obscura-umji)', () => {
+    const hint = (state: typeof SESSION, defaultPhotographer?: string) =>
+      plainMenuOptions(state, ORDER, 0, defaultPhotographer).find(
+        (o) => o.value === 'photographer',
+      )?.hint;
+    expect(hint(SESSION, 'Jane')).toBe('from EXIF, or site default (Jane)');
+    expect(hint(SESSION)).toBe('from EXIF, if any');
+    expect(hint(setPending(SESSION, 0, { photographer: 'Kim' }), 'Jane')).toBe(
+      'Kim',
+    );
+  });
+
   it('says which field it cannot read', () => {
     const odd = t('odd');
     const state = createSession([
@@ -106,6 +118,7 @@ describe('plainMenuOptions', () => {
       'location',
       'caption',
       'tags',
+      'photographer',
       'license',
       'jump',
       'quit',
@@ -115,27 +128,36 @@ describe('plainMenuOptions', () => {
   });
 });
 
-describe('locationOptions', () => {
+describe('suggestionOptions', () => {
   const pool = buildPool(
     ['Hamburg, Germany', 'Hamburg, Germany', 'Berlin'],
     slugifyLocation,
   );
 
   it('offers the typed text first, then matching locations', () => {
-    expect(locationOptions(pool, 'Lüb').map((o) => o.value)).toEqual(['Lüb']);
-    expect(locationOptions(pool, 'ham').map((o) => o.label)).toEqual([
-      'Use “ham”',
-      'Hamburg, Germany (2)',
-    ]);
+    expect(
+      suggestionOptions(pool, 'Lüb', slugifyLocation, '(no location)').map(
+        (o) => o.value,
+      ),
+    ).toEqual(['Lüb']);
+    expect(
+      suggestionOptions(pool, 'ham', slugifyLocation, '(no location)').map(
+        (o) => o.label,
+      ),
+    ).toEqual(['Use “ham”', 'Hamburg, Germany (2)']);
   });
 
   it('does not repeat an existing value as "Use …", and offers clearing when empty', () => {
-    expect(locationOptions(pool, 'Berlin').map((o) => o.value)).toEqual([
-      'Berlin',
-    ]);
-    expect(locationOptions(pool, '').map((o) => o.label)[0]).toBe(
-      '(no location)',
-    );
+    expect(
+      suggestionOptions(pool, 'Berlin', slugifyLocation, '(no location)').map(
+        (o) => o.value,
+      ),
+    ).toEqual(['Berlin']);
+    expect(
+      suggestionOptions(pool, '', slugifyLocation, '(no location)').map(
+        (o) => o.label,
+      )[0],
+    ).toBe('(no location)');
   });
 });
 
