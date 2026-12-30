@@ -299,6 +299,55 @@ describe('SidecarApp', () => {
     expect(h.writes).toEqual([['/p/solo.yaml', { photographer: 'Jane Doe' }]]);
   });
 
+  it('suggests photographers, the one above first (obscura-umji)', async () => {
+    const h = await start([
+      target('a', { photographer: 'Jane Doe' }),
+      target('b', { photographer: 'Jane Doe' }),
+      target('c', { photographer: 'Kim Lee' }),
+      target('d'),
+    ]);
+    await press(h.stdin, KEYS.down, KEYS.down, KEYS.down);
+    await press(h.stdin, KEYS.tab, KEYS.tab, KEYS.tab, KEYS.tab, KEYS.tab);
+    expect(h.frame()).toMatch(/Kim Lee \(1\)[\s\S]*Jane Doe \(2\)/u);
+    await type(h.stdin, 'ja');
+    await press(h.stdin, KEYS.enter, KEYS.escape, 'q');
+    expect(h.writes).toEqual([['/p/d.yaml', { photographer: 'Jane Doe' }]]);
+  });
+
+  it('keeps a photographer as typed with Tab (obscura-umji)', async () => {
+    const h = await start([
+      target('a'),
+      target('b', { photographer: 'Jane Doe' }),
+    ]);
+    await press(h.stdin, KEYS.tab, KEYS.tab, KEYS.tab, KEYS.tab, KEYS.tab);
+    await type(h.stdin, 'jane doe');
+    await press(h.stdin, KEYS.tab, KEYS.escape, 'q');
+    expect(h.writes).toEqual([['/p/a.yaml', { photographer: 'jane doe' }]]);
+  });
+
+  it('at 80×24, photographer suggestions fit below a long caption (obscura-umji)', async () => {
+    const names = ['Ann', 'Ben', 'Cat', 'Dan', 'Eve'];
+    const h = await start(
+      [
+        target('alpha', { title: 'Alpha', caption: 'word '.repeat(60) }),
+        ...names.map((n) => target(`z${n}`, { photographer: `${n} Doe` })),
+      ],
+      {},
+      [80, 24],
+    );
+    await press(h.stdin, KEYS.tab, KEYS.tab, KEYS.tab, KEYS.tab, KEYS.tab);
+    for (const label of [
+      'Title +Alpha',
+      'Caption +word',
+      'Photo by +from EXIF',
+      ...names.map((n) => `${n} Doe \\(1\\)`),
+      'License +site default',
+      'Listed +yes',
+    ]) {
+      expect(h.frame()).toMatch(new RegExp(label, 'u'));
+    }
+  });
+
   it('says where an empty photographer comes from (obscura-umji)', async () => {
     const h = await start([target('solo')], { defaultPhotographer: 'Jane' });
     expect(h.frame()).toMatch(/Photo by +from EXIF, or site default \(Jane\)/u);

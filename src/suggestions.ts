@@ -1,8 +1,8 @@
-import { slugifyLocation, slugifyTag } from './slugs.js';
+import { slugify, slugifyLocation, slugifyTag } from './slugs.js';
 import type { SidecarEditTarget } from './sidecar-edit.js';
 
 /**
- * Tag and location suggestions for the sidecar editors. Values are grouped
+ * Tag, location and photographer suggestions for the sidecar editors. Grouped
  * by slug, the way the build groups them into tag and location pages, so
  * "Berlin" and "berlin" are one suggestion in the spelling most photos use.
  */
@@ -146,10 +146,11 @@ export function parseTagInput(input: string): readonly string[] {
   return tags;
 }
 
-/** Tag and location pools from every photo's sidecar. */
+/** The pools from every photo's sidecar. */
 export function poolsFromTargets(targets: readonly SidecarEditTarget[]): {
   readonly tags: readonly Suggestion[];
   readonly locations: readonly Suggestion[];
+  readonly photographers: readonly Suggestion[];
 } {
   return {
     tags: buildPool(
@@ -159,6 +160,10 @@ export function poolsFromTargets(targets: readonly SidecarEditTarget[]): {
     locations: buildPool(
       targets.map((t) => t.currentValues.location),
       slugifyLocation,
+    ),
+    photographers: buildPool(
+      targets.map((t) => t.currentValues.photographer ?? ''),
+      slugify,
     ),
   };
 }

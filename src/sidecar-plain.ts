@@ -23,12 +23,13 @@ import {
   type SessionState,
 } from './sidecar-session.js';
 import { errorText } from './messages.js';
-import { slugifyLocation, slugifyTag } from './slugs.js';
+import { slugify, slugifyLocation, slugifyTag } from './slugs.js';
 import {
   canonicalSpelling,
   parseTagInput,
   poolsFromTargets,
   rankSuggestions,
+  type Slugify,
   type Suggestion,
 } from './suggestions.js';
 import {
@@ -148,18 +149,21 @@ export function plainMenuOptions(
   return options;
 }
 
-/** Options for the location prompt: what was typed, then matches. */
-export function locationOptions(
+/** Options for a prompt with suggestions: what was typed, then matches. */
+export function suggestionOptions(
   pool: readonly Suggestion[],
   input: string,
+  slug: Slugify,
+  /** Label of the choice that clears the field. */
+  none: string,
 ): readonly { readonly value: string; readonly label: string }[] {
   const typed = input.trim();
-  const matches = rankSuggestions(pool, typed, slugifyLocation, { limit: 8 });
+  const matches = rankSuggestions(pool, typed, slug, { limit: 8 });
   const listed = matches.map((s) => ({
     value: s.value,
     label: `${s.value} (${String(s.count)})`,
   }));
-  if (typed === '') return [{ value: '', label: '(no location)' }, ...listed];
+  if (typed === '') return [{ value: '', label: none }, ...listed];
   if (matches.some((s) => s.value === typed)) {
     return matches
       .filter((s) => s.value === typed)
@@ -499,10 +503,9 @@ export async function runPlainEditor(
         break;
       }
       case 'title':
-      case 'caption':
-      case 'photographer': {
+      case 'caption': {
         const text = await p.text({
-          message: `${action.charAt(0).toUpperCase()}${action.slice(1)}`,
+          message: action === 'title' ? 'Title' : 'Caption',
           initialValue: values[action].trim(),
           placeholder: 'Empty clears it',
         });
@@ -520,7 +523,14 @@ export async function runPlainEditor(
         const picked = await p.autocomplete({
           message: 'Location (type to search; first entry uses what you typed)',
           options(): { value: string; label: string }[] {
-            return [...locationOptions(locations, this.userInput)];
+            return [
+              ...suggestionOptions(
+                locations,
+                this.userInput,
+                slugifyLocation,
+                '(no location)',
+              ),
+            ];
           },
           filter: () => true,
           initialUserInput: values.location || previous,
@@ -529,6 +539,29 @@ export async function runPlainEditor(
           await save({
             location: canonicalSpelling(locations, picked, slugifyLocation),
           });
+        }
+        break;
+      }
+      case 'photographer': {
+        const { photographers } = pools();
+        const picked = await p.autocomplete({
+          message:
+            'Photographer (type to search; first entry uses what you typed)',
+          options(): { value: string; label: string }[] {
+            return [
+              ...suggestionOptions(
+                photographers,
+                this.userInput,
+                slugify,
+                `(${photographerFallback(props.defaultPhotographer)})`,
+              ),
+            ];
+          },
+          filter: () => true,
+          initialUserInput: values.photographer,
+        });
+        if (!p.isCancel(picked) && picked !== values.photographer.trim()) {
+          await save({ photographer: picked });
         }
         break;
       }

@@ -206,12 +206,15 @@ describe('plain sidecar editor session', () => {
 
   it('edits the photographer (obscura-umji)', async () => {
     const writes: [string, SidecarEdits][] = [];
-    script.push('sea', 'all', 'photographer', ' Kim Lee ', 'quit');
+    script.push('sea', 'all', 'photographer', 'Kim Lee', 'quit');
     await run((path, edits) => {
       writes.push([path, edits]);
       return Promise.resolve();
     });
-    expect(asked.map((a) => a.message)).toContain('Photographer');
+    expect(asked).toContainEqual({
+      kind: 'autocomplete',
+      message: 'Photographer (type to search; first entry uses what you typed)',
+    });
     expect(writes).toEqual([
       ['/p/sea/gamma.yaml', { photographer: 'Kim Lee' }],
     ]);

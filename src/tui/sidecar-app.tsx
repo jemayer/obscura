@@ -17,7 +17,7 @@ import {
   type SessionState,
   type WriteFn,
 } from '../sidecar-session.js';
-import { slugifyLocation } from '../slugs.js';
+import { slugify, slugifyLocation } from '../slugs.js';
 import { canonicalSpelling, poolsFromTargets } from '../suggestions.js';
 import {
   MIN_COLUMNS,
@@ -659,7 +659,7 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
   };
   // In a short window, suggestions need the rows of a long caption.
   const captionLines =
-    (focus === 'location' || focus === 'tags') &&
+    (focus === 'location' || focus === 'tags' || focus === 'photographer') &&
     bodyRows < FIELDS_RESERVE + MIN_PREVIEW_ROWS + 2
       ? 1
       : MAX_LINES;
@@ -833,6 +833,9 @@ export function SidecarApp(props: SidecarAppProps): React.JSX.Element {
                       onNavigate={navigate}
                       width={fieldWidth}
                       placeholder={photographerFallback(defaultPhotographer)}
+                      suggestionPool={pools.photographers}
+                      slugify={slugify}
+                      {...(previous ? { previous: previous.photographer } : {})}
                     />
                   )}
                   {blocked.has('license') ? (

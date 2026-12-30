@@ -2,6 +2,9 @@ import { EventEmitter } from 'node:events';
 import { render as inkRender, type Instance } from 'ink';
 import type { ReactElement } from 'react';
 
+// eslint-disable-next-line no-control-regex -- the escape character itself
+const PASTE_MODE = /^\x1b\[\?2004[hl]$/u;
+
 /** A terminal of a given size that records frames and can be resized. */
 class SizedStdout extends EventEmitter {
   columns: number;
@@ -18,7 +21,9 @@ class SizedStdout extends EventEmitter {
     done?.(); // Ink waits for this before it settles waitUntilExit
     return true;
   };
-  lastFrame = (): string => this.frames.at(-1) ?? '';
+  /** The last screen; switching bracketed paste on or off isn't one. */
+  lastFrame = (): string =>
+    this.frames.filter((f) => !PASTE_MODE.test(f)).at(-1) ?? '';
 }
 
 class FakeStdin extends EventEmitter {

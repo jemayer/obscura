@@ -209,7 +209,9 @@ Tags      street  harbour  night  peo▏
 Photo by  from EXIF, or site default (Jane Doe)
 ```
 
-Plain text, for photos somebody else took. While it is empty, the site shows the name from the photo's EXIF (Artist), or else `default_photographer` from [`site.yaml`](configuration.md#license-and-photographer); the editor says so in the field. New sidecars get the EXIF name filled in, so clearing it doesn't remove it from the site: type the name you want instead.
+For photos somebody else took. The editor suggests names your photos already use, as for the [location](#location): with the field empty, the previous photo's name comes first; once you type, **Enter** takes the best match and **Tab** keeps exactly what you typed. A name is always saved the way you wrote it.
+
+While it is empty, the site shows the name from the photo's EXIF (Artist), or else `default_photographer` from [`site.yaml`](configuration.md#license-and-photographer); the editor says so in the field. New sidecars get the EXIF name filled in, so clearing it doesn't remove it from the site: type the name you want instead.
 
 The photographer is optional: *incomplete* doesn't ask for it, and **p** doesn't copy it.
 
@@ -300,7 +302,7 @@ On a terminal smaller than 80×24, with `TERM=dumb`, or with `--plain`, the edit
 └
 ```
 
-It starts by asking which gallery (unless there's only one or you named it with `--gallery`) and which photos to edit, with counts (`Missing caption (9)`); `--filter` with anything but `all` skips that question. Each change is saved right away. The location prompt suggests existing locations and offers what you typed as the first choice; the tag prompt lets you pick existing tags and then add new ones, comma-separated. A caption or other text over several lines can't be edited here, because the prompts take only one line; the full-screen editor can. **Hide photo** (or **Show photo** for a hidden one) saves at once. In the gallery question, unlisted galleries are marked `⊘ unlisted`, and **Hide or show a gallery…** at the end unlists or lists one, as **h** does in the full-screen editor. When that isn't possible (`allow_config_edits: false`, or no `galleries:` list), it is marked `not available`, and choosing it says why.
+It starts by asking which gallery (unless there's only one or you named it with `--gallery`) and which photos to edit, with counts (`Missing caption (9)`); `--filter` with anything but `all` skips that question. Each change is saved right away. The location and photographer prompts suggest what your photos already use and offer what you typed as the first choice; the tag prompt lets you pick existing tags and then add new ones, comma-separated. A caption or other text over several lines can't be edited here, because the prompts take only one line; the full-screen editor can. **Hide photo** (or **Show photo** for a hidden one) saves at once. In the gallery question, unlisted galleries are marked `⊘ unlisted`, and **Hide or show a gallery…** at the end unlists or lists one, as **h** does in the full-screen editor. When that isn't possible (`allow_config_edits: false`, or no `galleries:` list), it is marked `not available`, and choosing it says why.
 
 ## Options
 
@@ -327,7 +329,7 @@ npm run sidecar -- [options]
 - **Photo list:** 30 characters wide at 80, a third of a wider window, up to 44.
 - **Info line:** the end is cut off, never the file name.
 - **Key bar:** wraps onto a second line.
-- **Caption:** in a window about 80×24, it shrinks to one line while you're in the location or the tags, to make room for the suggestions.
+- **Caption:** in a window about 80×24, it shrinks to one line while you're in the location, the tags or the photographer, to make room for the suggestions.
 - **Warnings** take rows from the editor. In a window too short for them, the status line counts them instead (`⚠ 2 warnings: enlarge the window to see them, or run npm run validate.`).
 - **Gallery question:** the bars are left out when they don't fit next to the counts.
 
