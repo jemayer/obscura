@@ -8,7 +8,7 @@ theme: boutique
 
 ## What it looks like
 
-- **Homepage:** the site title, subtitle and a button beside the hero photo on black. The [homepage text](../../docs/content-model.md#homepage-text) stands there too if it is short (up to about 320 characters, without photos); a longer one gets a band of its own, with the first paragraph in the type of the headlines and the rest beside it. Then the galleries, the newest photos and the latest posts.
+- **Homepage:** the site title, subtitle and a button beside the hero photo on black. The [homepage text](../../docs/content-model.md#homepage-text) stands there too if it is short (up to about 320 characters, without photos); a longer one gets a band of its own, with the first paragraph in the type of the headlines and the rest beside it; a single paragraph uses the full width. Then the galleries, the newest photos and the latest posts.
 - **Bands:** the page is stacked from full-width areas in white, light grey and black. No lines or boxes around the content.
 - **One accent colour,** a film-box yellow: buttons, the current page in the phone menu, the 404 page, and underlined text (`<u>`), which looks like it was marked with a highlighter.
 - **Galleries:** photos stand in rows of equal height, whatever their shape. With a mouse, title and place appear on the photo under the pointer, also in posts and pages; on touch screens they stand below it. This is the only layout, so the settings `gallery_default_layout` and `layout` don't apply.

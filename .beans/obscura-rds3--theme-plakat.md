@@ -5,7 +5,7 @@ status: in-progress
 type: feature
 priority: normal
 created_at: 2026-12-30T18:37:06Z
-updated_at: 2026-12-30T23:48:58Z
+updated_at: 2026-12-30T23:58:01Z
 ---
 
 A fourth built-in theme: modern, calm, but visually strong. The first version was called Plakat.
@@ -24,7 +24,7 @@ A fourth built-in theme: modern, calm, but visually strong. The first version wa
 
 Alternatives considered: recolouring Editorial (its structure doesn't fit the bands), and a custom theme in `site/themes/` (would not get the shared theme tests).
 
-Local branch only for now: not pushed until the maintainer says so.
+Pushed as `theme-boutique-playground` on 31 December 2026; no pull request yet.
 
 ## Todo
 

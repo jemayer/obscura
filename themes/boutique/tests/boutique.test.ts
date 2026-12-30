@@ -83,6 +83,16 @@ describe('the homepage text', () => {
     expect($('.prose--intro .photo-card')).toHaveLength(1);
   }, 60_000);
 
+  it('uses the full width if it is a single paragraph', () => {
+    const wide = mediaBlocks(css, '@media (min-width: 60em) {');
+    const statement = /\.prose--intro > p:first-child \{([^}]*)\}/u.exec(css);
+    expect(statement?.[1]).toContain('max-width: none;');
+    // Only a statement with text after it shares the width
+    expect(wide).toMatch(
+      /\.prose--intro > p:first-child:not\(:only-child\) \{\s*float: left;/u,
+    );
+  });
+
   it('is not missed if there is none', async () => {
     const $ = await page(site, 'index.html');
     expect($('.homepage-intro')).toHaveLength(0);

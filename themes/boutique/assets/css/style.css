@@ -1019,7 +1019,7 @@ a.tag {
 }
 
 .prose--intro > p:first-child {
-  max-width: 60rem;
+  max-width: none; /* alone, it is as wide as the galleries */
   font-family: var(--font-display);
   font-size: var(--statement-size);
   font-stretch: var(--bq-display-width);
