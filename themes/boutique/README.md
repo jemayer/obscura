@@ -41,3 +41,10 @@ Colours, type and spacing are custom properties at the top of `assets/css/style.
 Dark mode sets the colours again, inside `@media (prefers-color-scheme: dark)` and for the button's choice.
 
 To change the theme, copy it to `site/themes/boutique/`: see [Customising a Built-in Theme](../../docs/theming.md#customising-a-built-in-theme).
+
+## Tests
+
+- `tests/boutique.test.ts`: the homepage with a short, a long and no text, galleries without a layout setting, titles and places on the photo with a mouse and below it on touch screens, buttons and menu, post tags, uncropped photos and the colour contrast.
+- `tests/lightbox.test.ts`: the text of the lightbox, where it stands in which window, and that the photo leaves room for it.
+
+The shared checks in `test/theme-contract.test.ts` and the recovery round trip run against this theme too.

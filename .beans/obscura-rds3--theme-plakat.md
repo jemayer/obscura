@@ -5,7 +5,7 @@ status: in-progress
 type: feature
 priority: normal
 created_at: 2026-12-30T18:37:06Z
-updated_at: 2026-12-30T23:42:46Z
+updated_at: 2026-12-30T23:48:58Z
 ---
 
 A fourth built-in theme: modern, calm, but visually strong. The first version was called Plakat.
@@ -33,8 +33,8 @@ Local branch only for now: not pushed until the maintainer says so.
 - [x] Check all page types at 320, 375, 768, 1024 and 1440px, light and dark
 - [x] Slow connections in Chromium and WebKit (31 December 2026)
 - [ ] The tenth version in Firefox, slow connections included
-- [ ] Theme tests
-- [ ] Docs: theme README, theming.md, configuration.md, getting-started.md, PRD, README (screenshot), example site.yaml, issue templates
+- [x] Theme tests
+- [ ] Docs: theme README, theming.md, configuration.md, getting-started.md, content-model.md (homepage text), PRD, README (screenshot), example site.yaml, issue templates
 
 ## State after the first version
 

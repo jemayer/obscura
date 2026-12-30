@@ -1,0 +1,215 @@
+/**
+ * Checks that hold for Boutique alone. What every theme must do is in
+ * test/theme-contract.test.ts (see ADR-020).
+ */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import {
+  buildFixtureWithTheme,
+  contrast,
+  mediaBlocks,
+  outsideMedia,
+  page,
+  removeWorkDir,
+  themeCss,
+  type FixtureBuild,
+} from '../../../test/helpers/themes.js';
+
+const MOUSE = '@media (hover: hover) and (pointer: fine) {';
+const HOVER = '@media (hover: hover) {';
+const LABELS = /\.gallery-item__text,\s*\.photo-card__info \{[^}]*\}/u;
+
+const builds: FixtureBuild[] = [];
+
+/** The fixture site in Boutique, with a homepage text and post tags of choice. */
+async function boutique(
+  homepageText?: string,
+  postTags?: readonly string[],
+): Promise<FixtureBuild> {
+  const site = await buildFixtureWithTheme('boutique', {
+    prepare: async (workDir) => {
+      const content = resolve(workDir, 'site', 'content');
+      if (homepageText !== undefined) {
+        await writeFile(resolve(content, 'pages', 'index.md'), homepageText);
+      }
+      if (postTags) {
+        const post = resolve(content, 'posts', 'hello-world.md');
+        const text = await readFile(post, 'utf-8');
+        await writeFile(
+          post,
+          text.replace('tags:\n  - test\n', `tags: [${postTags.join(', ')}]\n`),
+        );
+      }
+    },
+  });
+  builds.push(site);
+  return site;
+}
+
+let site: FixtureBuild;
+let css: string;
+
+beforeAll(async () => {
+  site = await boutique(undefined, ['test', 'only in posts']);
+  css = await themeCss(site);
+}, 60_000);
+
+afterAll(async () => {
+  await Promise.all(builds.map((b) => removeWorkDir(b.workDir)));
+});
+
+describe('the homepage text', () => {
+  const LONG = `${'A long statement. '.repeat(20)}\n\nThe rest.\n`;
+
+  it('stands in the opening if it is short', async () => {
+    const $ = await page(await boutique('A short text.\n'), 'index.html');
+    expect($('.hero .homepage-intro').text()).toContain('A short text.');
+    expect($('.prose--intro')).toHaveLength(0);
+  }, 60_000);
+
+  it('gets a band of its own if it is long', async () => {
+    const $ = await page(await boutique(LONG), 'index.html');
+    expect($('.hero .homepage-intro')).toHaveLength(0);
+    expect($('section.prose--intro > p')).toHaveLength(2);
+  }, 60_000);
+
+  it('gets a band of its own if it has a photo', async () => {
+    const $ = await page(
+      await boutique('Short. {{< photo "test-photo" >}}\n'),
+      'index.html',
+    );
+    expect($('.hero .homepage-intro')).toHaveLength(0);
+    expect($('.prose--intro .photo-card')).toHaveLength(1);
+  }, 60_000);
+
+  it('is not missed if there is none', async () => {
+    const $ = await page(site, 'index.html');
+    expect($('.homepage-intro')).toHaveLength(0);
+    expect($('.hero .btn').text()).toBe('View galleries');
+  });
+});
+
+describe('galleries', () => {
+  it.each([
+    ['gallery', 'photography/test-gallery/index.html'],
+    ['tag', 'tags/test/index.html'],
+    ['location', 'locations/berlin-germany/index.html'],
+  ])('have one layout and nothing to switch (%s page)', async (_, path) => {
+    const $ = await page(site, path);
+    expect($('.gallery-grid .gallery-item').length).toBeGreaterThan(0);
+    // `npm run recover` reads the attribute as the site's setting
+    expect($('[data-default-layout]')).toHaveLength(0);
+    expect($('.gallery-layout-toggle, [data-layout]')).toHaveLength(0);
+    expect($('.photo-count').text()).toMatch(/^\d+ photos?$/u);
+  });
+
+  it('give each photo its shape before it has loaded', async () => {
+    const $ = await page(site, 'photography/test-gallery/index.html');
+    const item = $('.gallery-item').first();
+    const img = item.find('img');
+    expect(item.attr('style')).toBe(
+      `--ratio: ${img.attr('width') ?? ''} / ${img.attr('height') ?? ''}`,
+    );
+  });
+
+  it('hand the lightbox caption, readable date and camera', async () => {
+    const $ = await page(site, 'photography/test-gallery/index.html');
+    const item = $('.gallery-item').first();
+    expect(item.attr('data-pswp-caption')).toBe('A photo for testing');
+    expect(item.attr('data-pswp-date')).toBe('15 June 2024');
+    expect(item.attr('data-pswp-camera')).toBe('Test Camera');
+  });
+
+  it('never crop a photo', () => {
+    expect(css).not.toContain('object-fit');
+  });
+});
+
+describe('title and place of a photo', () => {
+  it('appear on it under the mouse and on keyboard focus', () => {
+    const mouse = mediaBlocks(css, MOUSE);
+    expect(LABELS.exec(mouse)?.[0]).toMatch(
+      /position: absolute;[^}]*opacity: 0;/u,
+    );
+    expect(mouse).toMatch(
+      /:is\(\.gallery-item, \.photo-card a\):is\(:hover, :focus-visible\)\s+:is\(\.gallery-item__text, \.photo-card__info\) \{\s*opacity: 1;/u,
+    );
+  });
+
+  it('stay visible on touch screens', () => {
+    const touch = outsideMedia(css, MOUSE);
+    for (const rule of touch.matchAll(
+      /[^{}]*(?:gallery-item__|photo-card__)[^{}]*\{([^}]*)\}/gu,
+    )) {
+      expect(rule[1]).not.toMatch(
+        /opacity:|absolute|display: none|visibility/u,
+      );
+    }
+  });
+
+  it('follow dark mode', () => {
+    const label = LABELS.exec(mediaBlocks(css, MOUSE))?.[0];
+    expect(label).toContain('background: var(--color-bg);');
+    expect(label).toContain('color: var(--color-text);');
+  });
+});
+
+describe('buttons and menu', () => {
+  it('change without an animation', () => {
+    for (const rule of css.matchAll(/([^{}]*)\{[^{}]*transition[^{}]*\}/gu)) {
+      expect(rule[1]).not.toMatch(/\.btn|\.site-nav/u);
+    }
+  });
+
+  it('mark menu items under the mouse, but not the current page or the title', () => {
+    const hover = mediaBlocks(css, HOVER);
+    expect(hover).toContain('.site-nav a:not([aria-current]):hover');
+    expect(css).not.toMatch(/\.site-nav a:hover/u);
+    expect(css).not.toMatch(/\.site-title a:hover/u);
+  });
+});
+
+describe('the tags of a post', () => {
+  it('stand beside the date, linked only if they have a page', async () => {
+    const $ = await page(site, 'blog/hello-world/index.html');
+    const data = $('.post-header .post-header__data');
+    expect(data.find('time').text()).toBe('20 June 2024');
+    expect(data.find('a.tag').attr('href')).toBe('/tags/test/');
+    expect(data.find('a.tag').text()).toBe('test');
+    expect(data.find('span.tag').text()).toBe('only in posts');
+    expect($('.tag')).toHaveLength(2);
+  });
+});
+
+describe('the colours', () => {
+  const token = (head: string, name: string): string => {
+    const start = css.indexOf(head);
+    expect(start, head).toBeGreaterThanOrEqual(0);
+    const block = css.slice(start, css.indexOf('}', start));
+    const hex = new RegExp(`--${name}: #([0-9a-f]+);`, 'u').exec(block)?.[1];
+    if (hex === undefined) throw new Error(`--${name} not found in ${head}`);
+    return `#${hex.length === 3 ? hex.replace(/./gu, '$&$&') : hex}`;
+  };
+
+  it.each([
+    ['light', ':root {'],
+    ['dark, from the system', ":root:not([data-theme='light']) {"],
+    ['dark, from the button', ":root[data-theme='dark'] {"],
+  ])('are easy to read on every band (%s)', (_, head) => {
+    for (const text of ['color-text', 'color-text-secondary']) {
+      for (const band of ['color-bg', 'color-bg-subtle']) {
+        expect(
+          contrast(token(head, text), token(head, band)),
+          `${text} on ${band}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+
+  it('keep black text readable on the yellow', () => {
+    expect(
+      contrast('#000000', token(':root {', 'bq-signal')),
+    ).toBeGreaterThanOrEqual(7);
+  });
+});

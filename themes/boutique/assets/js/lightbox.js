@@ -90,6 +90,22 @@
     });
   }
 
+  /** The space around a photo; `measure` gives the height of its text. */
+  function photoPadding(viewport, measure) {
+    var mode = textMode(viewport);
+    if (mode === 'panel') {
+      return { top: 12, bottom: 12, left: 20, right: PANEL_WIDTH + 20 };
+    }
+    // 76: the arrows stand beside the photo, not on it
+    var side = viewport.x < 768 ? 0 : 76;
+    return {
+      top: 60,
+      bottom: measure(mode) + (side ? 8 : 0),
+      left: side,
+      right: side,
+    };
+  }
+
   /** Height of a photo's text, measured before the photo is placed. */
   function textHeight(data, displayFields, mode) {
     var box = document.createElement('div');
@@ -177,18 +193,9 @@
       showHideAnimationType: 'fade',
       // Keeps the text off the photo, whatever its height
       paddingFn: function (viewport, itemData) {
-        var mode = textMode(viewport);
-        if (mode === 'panel') {
-          return { top: 12, bottom: 12, left: 20, right: PANEL_WIDTH + 20 };
-        }
-        // 76: the arrows stand beside the photo, not on it
-        var side = viewport.x < 768 ? 0 : 76;
-        return {
-          top: 60,
-          bottom: textHeight(itemData, displayFields, mode) + (side ? 8 : 0),
-          left: side,
-          right: side,
-        };
+        return photoPadding(viewport, function (mode) {
+          return textHeight(itemData, displayFields, mode);
+        });
       },
       closeOnVerticalDrag: true,
     });
@@ -225,10 +232,19 @@
   }
 
   function escapeHtml(str) {
-    var div = document.createElement('div');
-    div.appendChild(document.createTextNode(str));
-    return div.innerHTML;
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
   }
+
+  // For the theme's tests
+  window.BQLightbox = {
+    textMode: textMode,
+    photoPadding: photoPadding,
+    caption: captionHtml,
+  };
 
   // Init on DOM ready
   if (document.readyState === 'loading') {
