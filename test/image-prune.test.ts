@@ -60,19 +60,18 @@ describe('pruneOrphanedImages', () => {
     const removed = await pruneOrphanedImages(distDir, [
       '/assets/images/keep/a-400w.webp',
       '/assets/images/keep/a-thumb.webp',
-      '/assets/images/logo-light.svg',
     ]);
 
     expect(removed).toEqual([
       'assets/images/gone/b-400w.webp',
       'assets/images/keep/old-400w.webp',
+      'assets/images/logo-light.svg',
     ]);
     expect(await readdir(images('keep'))).toEqual([
       'a-400w.webp',
       'a-thumb.webp',
     ]);
     expect(existsSync(images('gone'))).toBe(false);
-    expect(existsSync(images('logo-light.svg'))).toBe(true);
   });
 
   it('keeps the images folder itself, even when everything is removed', async () => {
@@ -177,8 +176,10 @@ describe('incremental build removes orphaned images', () => {
       resolve(siteDir, 'site', 'content', 'images', 'logo-light.svg'),
       '<svg/>',
     );
-    // A leftover from before ADR-019, named after the source file.
+    // Older versions copied logo files here, though no theme showed them.
     await mkdir(images('test-gallery'), { recursive: true });
+    await writeFile(images('logo-light.svg'), '<svg/>');
+    // A leftover from before ADR-019, named after the source file.
     await writeFile(images('test-gallery', 'IMG_1234-400w.webp'), '');
 
     await build(siteDir);
@@ -194,7 +195,7 @@ describe('incremental build removes orphaned images', () => {
       false,
     );
     expect(existsSync(images('test-gallery', 'extra-100w.webp'))).toBe(true);
-    expect(existsSync(images('logo-light.svg'))).toBe(true);
+    expect(existsSync(images('logo-light.svg'))).toBe(false);
   });
 
   it('removes the images of a deleted photo and drops it from the cache', async () => {
@@ -275,12 +276,7 @@ describe('incremental build removes orphaned images', () => {
     expect(existsSync(images('test-gallery'))).toBe(true);
   }, 60_000);
 
-  it('removes a logo once its source is gone, and is silent when nothing changes', async () => {
-    await rm(resolve(siteDir, 'site', 'content', 'images', 'logo-light.svg'));
-    expect((await build(siteDir)).prunedImages).toEqual([
-      'assets/images/logo-light.svg',
-    ]);
-
+  it('is silent when nothing changes', async () => {
     const events: BuildEvent[] = [];
     expect(
       (await build(siteDir, { onEvent: (e) => events.push(e) })).prunedImages,

@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
-import { basename, relative, resolve } from 'node:path';
-import { cp, mkdir, readdir, rm } from 'node:fs/promises';
+import { relative, resolve } from 'node:path';
+import { mkdir, readdir, rm } from 'node:fs/promises';
 import {
   imageConfigWarnings,
   isDefaultGalleryConfig,
@@ -309,31 +309,14 @@ export async function build(
     },
   );
 
-  const contentImagesDir = resolve(siteDir, 'content', 'images');
-  const logoLightSrc = resolve(contentImagesDir, 'logo-light.svg');
-  const logoDarkSrc = resolve(contentImagesDir, 'logo-dark.svg');
-
   await stage(emit, 'assets', async () => {
     // -- 12. Replace the last build's pages and assets --
     await clearAllButImages(distDir);
     await copyThemeAssets(theme, distDir);
     await copyPhotoSwipeAssets(distDir);
-
-    // -- 12b. Copy user logo files if present --
-    const hasLogo = existsSync(logoLightSrc) || existsSync(logoDarkSrc);
-    if (hasLogo) {
-      const logoDestDir = resolve(distDir, 'assets', 'images');
-      await mkdir(logoDestDir, { recursive: true });
-      if (existsSync(logoLightSrc)) {
-        await cp(logoLightSrc, resolve(logoDestDir, 'logo-light.svg'));
-      }
-      if (existsSync(logoDarkSrc)) {
-        await cp(logoDarkSrc, resolve(logoDestDir, 'logo-dark.svg'));
-      }
-    }
   });
 
-  // -- 12c. Remove images no current photo produced --
+  // -- 12b. Remove images no current photo produced --
   // Incremental builds keep dist/assets/images/ for cache hits, so images of
   // deleted, renamed or moved photos would otherwise linger and be deployed.
   const prunedImages = await stage(emit, 'prune', async () => {
@@ -341,13 +324,7 @@ export async function build(
       ...r.variants.map((v) => v.path),
       r.thumbnailPath,
     ]);
-    const copiedLogos = [logoLightSrc, logoDarkSrc]
-      .filter((src) => existsSync(src))
-      .map((src) => `/assets/images/${basename(src)}`);
-    const pruned = await pruneOrphanedImages(distDir, [
-      ...producedImages,
-      ...copiedLogos,
-    ]);
+    const pruned = await pruneOrphanedImages(distDir, producedImages);
     if (pruned.length > 0) emit({ type: 'pruned', files: pruned });
     return pruned;
   });
@@ -355,8 +332,6 @@ export async function build(
   const { tagPages, locationPages } = await stage(emit, 'render', async () => {
     // -- 13. Render all pages --
     const engine = createRenderingEngine(theme.templatesDir, siteConfig);
-    engine.env.addGlobal('has_logo_light', existsSync(logoLightSrc));
-    engine.env.addGlobal('has_logo_dark', existsSync(logoDarkSrc));
 
     // -- Tag and location pages, from the photos the galleries show: a
     // hidden photo is in no list (obscura-cgf1) --
