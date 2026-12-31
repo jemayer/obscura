@@ -317,7 +317,7 @@ ul[role='list'] {
   text-decoration-line: underline;
 }
 
-/* Under the mouse: the marker pen, as for <u> and tags. Not for the current
+/* Under the mouse: the marker pen, as for quotes and tags. Not for the current
    page, which is underlined already. */
 @media (hover: hover) {
   .theme-toggle:hover,
@@ -902,8 +902,8 @@ a.tag {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
-  /* Posts side by side share two rows of the list: photos of any shape stand on
-     the same bottom edge, and the texts below start level. The template says
+  /* Posts side by side share two rows of the list: photos of any shape are
+     centred on the same line, and the texts below start level. The template says
      which rows. No subgrid: Firefox (162) makes the list too short with it,
      and the last text runs into the footer. */
   .post-list {
@@ -921,7 +921,7 @@ a.tag {
   .post-list__item:not(.post-list__item--lead) .post-list__photo {
     grid-row: var(--row);
     grid-column: var(--column);
-    align-self: end;
+    align-self: center;
     margin-bottom: 1.25rem;
   }
 
@@ -1049,25 +1049,61 @@ a.tag {
   margin-top: 0.4rem;
 }
 
+/* A quote is marked line by line, its source stands on a label below. The
+   marker sticks out to the left, so that the words line up with the text. */
 .prose blockquote {
-  margin: 2.5rem 0;
-  font-size: var(--size-lead);
-  font-weight: 700;
-  line-height: 1.35;
+  position: relative;
+  left: -0.3em;
+  margin: 3.5rem 0;
+  font-size: clamp(1.375rem, 1.15rem + 1vw, 1.9375rem);
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.prose blockquote p + p {
+  margin-top: 0.6em;
+}
+
+.prose .quote-text {
+  padding: 0.08em 0.3em;
+  background: var(--bq-signal);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: #000;
+}
+
+.prose .quote-dash {
+  display: none;
+}
+
+.prose .quote-source {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-size: 1rem;
+  line-height: 1.4;
 }
 
 .page-lead blockquote {
   margin: 0;
 }
 
-/* <u> is the marker pen */
+/* <u> is the same pen, used lightly: a thick line under the words */
 :is(.prose, .page-lead) u {
-  padding-inline: 0.15em;
-  background: var(--bq-signal);
-  box-decoration-break: clone;
-  -webkit-box-decoration-break: clone;
-  color: #000;
-  text-decoration: none;
+  text-decoration: underline 0.36em var(--bq-signal);
+  text-decoration-skip-ink: none;
+  text-underline-offset: -0.02em;
+}
+
+/* Yellow on yellow would not show */
+.prose .quote-text u {
+  text-decoration: underline 0.14em currentColor;
+  text-underline-offset: 0.12em;
 }
 
 @media (hover: hover) {
@@ -1164,15 +1200,11 @@ a.tag {
     margin-left: calc((100% - var(--gutter)) * 7 / 12 + var(--gutter));
   }
 
-  /* Both columns start at the same height: at the top of the capitals, or at
-     the edge of the marker if the statement starts with one (<u>). The numbers
-     are the space above them in a line, from Archivo's measurements. */
+  /* Both columns start at the same height, at the top of the capitals (a quote
+     at the edge of its marker). The numbers are the space above them in a
+     line, from Archivo's measurements. */
   .prose--intro {
     --statement-top: calc(0.228 * var(--statement-size));
-  }
-
-  .prose--intro:has(> p:first-child > u:first-child) {
-    --statement-top: calc(0.075 * var(--statement-size));
   }
 
   .prose--intro > p:first-child + * {
@@ -1185,7 +1217,7 @@ a.tag {
   }
 
   .prose--intro > p:first-child + blockquote {
-    --space-above: 0.323em;
+    --space-above: 0.126em;
   }
 
   .prose--intro > p:first-child + .photo-card {

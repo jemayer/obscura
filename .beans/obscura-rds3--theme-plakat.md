@@ -5,7 +5,7 @@ status: in-progress
 type: feature
 priority: normal
 created_at: 2026-12-30T18:37:06Z
-updated_at: 2026-12-31T15:11:00Z
+updated_at: 2026-12-31T16:36:02Z
 ---
 
 A fourth built-in theme: modern, calm, but visually strong. The first version was called Plakat.
@@ -137,3 +137,10 @@ Decided by the maintainer on 31 December 2026: black in light mode too, like the
 - The homepage text always has its own band
 - Footer: copyright line closer to the title
 - [ ] Take new screenshots for docs/assets/boutique-01.jpg and update their alt texts in README.md and docs/theming.md: they still show the old opening
+
+## Thirteenth version
+
+- Quotes are marked line by line in yellow, the source stands on a label below (obscura-42ds). Chosen from about 20 styles, among them boxes, a black band and a second font (Bodoni Moda)
+- `<u>` has a thick yellow line under the words instead of the full marker, which now belongs to the quotes. Links and their hover stay
+- Quotes above a gallery and on the gallery overview stay plain text
+- Blog list: photos side by side are centred on one line instead of standing on the same bottom edge; still uncropped

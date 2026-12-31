@@ -410,8 +410,33 @@ describe('the blog list', () => {
     ]);
   }, 60_000);
 
+  it('centres photos of different shapes on one line', () => {
+    expect(css).toMatch(
+      /__item--lead\) \.post-list__photo \{[^}]*align-self: center/u,
+    );
+  });
+
   it('does without subgrid, which makes the list too short in Firefox', () => {
     expect(css).not.toMatch(/:\s*subgrid/u);
+  });
+});
+
+describe('quotes and underlined text', () => {
+  const rule = (selector: string): string =>
+    css.split(`\n${selector} {`)[1]?.split('}')[0] ?? '';
+
+  it('prints the source on a label instead of after a dash', () => {
+    expect(rule('.prose .quote-dash')).toContain('display: none');
+    expect(rule('.prose .quote-source')).toContain('display: block');
+  });
+
+  it('marks quotes line by line, <u> only with a line', () => {
+    expect(rule('.prose .quote-text')).toContain('box-decoration-break: clone');
+    expect(rule(':is(.prose, .page-lead) u')).not.toContain('background');
+  });
+
+  it('shows <u> in a quote, where yellow would vanish', () => {
+    expect(rule('.prose .quote-text u')).toContain('currentColor');
   });
 });
 
