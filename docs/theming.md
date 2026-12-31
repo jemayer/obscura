@@ -56,7 +56,7 @@ A classical broadsheet set in type: warm newsprint, press ink, heavy serif headl
 theme: boutique
 ```
 
-![The Boutique homepage: a black opening with the site title in very large, narrow type, a yellow button and the uncropped hero photo beside it](assets/boutique-01.jpg)
+![The Boutique homepage: a landscape photo and an upright one side by side across the whole width, uncropped, and below them on black the site title in heavy, narrow type and a yellow button](assets/boutique-01.jpg)
 
 A poster: very large, narrow headlines, calm full-width bands in white, grey and black, and a film-box yellow used sparingly. Photos are never cropped, except in the blog overview: galleries set them in rows of equal height, whatever their shape. This is the only layout, so `gallery_default_layout` and `layout` don't apply. With a mouse, title and place appear on the photo; on touch screens they stand below it. Photo page and lightbox show the photo on black, in light mode too. The font ships with the theme. More in its [README](../themes/boutique/README.md).
 

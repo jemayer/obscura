@@ -6,7 +6,7 @@ A poster: very large, narrow type, calm bands in white, grey and black, and phot
 theme: boutique
 ```
 
-![The Boutique homepage: a black opening with the site title in very large, narrow type, a yellow button and the uncropped hero photo beside it](../../docs/assets/boutique-01.jpg)
+![The Boutique homepage: a landscape photo and an upright one side by side across the whole width, uncropped, and below them on black the site title in heavy, narrow type and a yellow button](../../docs/assets/boutique-01.jpg)
 
 ## What it looks like
 

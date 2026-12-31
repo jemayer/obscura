@@ -5,7 +5,7 @@ status: in-progress
 type: feature
 priority: normal
 created_at: 2026-12-30T18:37:06Z
-updated_at: 2026-12-31T16:44:43Z
+updated_at: 2026-12-31T16:49:28Z
 ---
 
 A fourth built-in theme: modern, calm, but visually strong. The first version was called Plakat.
@@ -136,7 +136,7 @@ Decided by the maintainer on 31 December 2026: black in light mode too, like the
 - Opening with one or two photos edge to edge, title and button below (chosen from five openings and about 25 pairs). Uses the list in `hero_image` (obscura-ymqx)
 - The homepage text always has its own band
 - Footer: copyright line closer to the title
-- [ ] Take new screenshots for docs/assets/boutique-01.jpg and update their alt texts in README.md and docs/theming.md: they still show the old opening
+- [x] Take new screenshots for docs/assets/boutique-01.jpg and update their alt texts in README.md, docs/theming.md and the theme README
 
 ## Thirteenth version
 
