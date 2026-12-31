@@ -5,7 +5,7 @@ status: completed
 type: feature
 priority: normal
 created_at: 2026-12-31T09:15:43Z
-updated_at: 2026-12-31T09:58:53Z
+updated_at: 2026-12-31T14:07:58Z
 ---
 
 From the review of Kiezkicker with impeccable (2026-12-31).
@@ -30,3 +30,7 @@ Also: wider index card on the photo page (5:6 beside the text, stacked below 70e
 - Larger small text, more contrast for the licence and other dim text.
 - Galleries: five tilts, seven ways to hold a print in eleven turns (three plain tapes, three with torn masking tape, two staples).
 - Photo page: wider index card. Footer: signal red on hover (keyboard focus gets the readable red). Stickers keep their text colour on hover.
+
+## Declined: other backgrounds
+
+Tried as mocks: other papers (recycled, photocopy, kraft, squared, folded) and tables (wood, cutting mats, pavement, pitch, old football motifs). The maintainer keeps today's paper and plain desk: the theme is playful enough, and textures distract from the photos. The closest candidate was today's paper with fine copier edges on a black cutting mat.
