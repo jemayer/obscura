@@ -77,9 +77,9 @@
   }
 
   function openLightbox(slides, index, displayFields) {
-    // The caption takes one line or several, depending on the photo and the
-    // window: each photo leaves exactly the room its own caption needs, so
-    // the paper strip never covers it.
+    // The caption is one line. What fits depends on the photo and the window,
+    // so it is measured here before it is shown. Each photo leaves exactly the
+    // room its caption needs, so the paper strip never covers it.
     var ruler = document.createElement('div');
     ruler.className = 'pswp-caption';
     ruler.style.cssText = 'position: fixed; visibility: hidden';
@@ -87,7 +87,23 @@
     document.body.appendChild(ruler);
 
     function captionFor(data) {
-      return captionHtml(data, displayFields, window.matchMedia(PHONE).matches);
+      var isPhone = window.matchMedia(PHONE).matches;
+      return (
+        shortenCaption(displayFields, function (fields) {
+          ruler.innerHTML = captionHtml(data, fields, isPhone);
+          return fitsOneLine(ruler) ? ruler.innerHTML : null;
+        }) || ruler.innerHTML
+      );
+    }
+
+    function showCaption(el) {
+      var slide = lightbox.currSlide;
+      el.innerHTML = slide && slide.data ? captionFor(slide.data) : '';
+      // With a mouse, a title cut off by dots can still be read
+      var title = el.querySelector('.pswp-caption__title');
+      if (title && title.scrollWidth > title.clientWidth) {
+        title.title = slide.data.title;
+      }
     }
 
     function padding(viewport, data) {
@@ -126,13 +142,10 @@
           el.classList.add('pswp-caption');
 
           lightbox.on('change', function () {
-            var slide = lightbox.currSlide;
-            if (!slide || !slide.data) {
-              el.innerHTML = '';
-              return;
-            }
-
-            el.innerHTML = captionFor(slide.data);
+            showCaption(el);
+          });
+          lightbox.on('resize', function () {
+            showCaption(el);
           });
         },
       });
@@ -189,7 +202,7 @@
   /**
    * The caption under the photo, as HTML. `displayFields` is the site's
    * lightbox_display_fields. On phones the caption is just the title and
-   * the link to the photo page, which lists everything else.
+   * a short link to the photo page, which lists everything else.
    */
   function captionHtml(data, displayFields, isPhone) {
     var parts = [];
@@ -210,11 +223,48 @@
       parts.push(
         '<a class="pswp-caption__link" href="' +
           escapeHtml(data.permalink) +
-          '">View details &rarr;</a>',
+          '">' +
+          (isPhone ? 'Details' : 'View details') +
+          ' &rarr;</a>',
       );
     }
 
     return parts.join('');
+  }
+
+  // What the caption leaves out first if it doesn't fit; the photo page has it
+  var LESS_IMPORTANT_FIRST = [
+    'camera',
+    'date',
+    'photographer',
+    'license',
+    'location',
+  ];
+
+  /**
+   * Tries the caption with all fields, then with one less at a time.
+   * `attempt` gets the fields and returns the caption, or null if it is too
+   * long. Null if not even the title alone fits: then the CSS cuts it.
+   */
+  function shortenCaption(displayFields, attempt) {
+    var fields = displayFields.slice();
+    var caption = attempt(fields);
+    LESS_IMPORTANT_FIRST.forEach(function (field) {
+      if (caption !== null || fields.indexOf(field) === -1) return;
+      fields = fields.filter(function (name) {
+        return name !== field;
+      });
+      caption = attempt(fields);
+    });
+    return caption;
+  }
+
+  function fitsOneLine(el) {
+    var title = el.querySelector('.pswp-caption__title');
+    return (
+      el.scrollWidth <= el.clientWidth &&
+      (!title || title.scrollWidth <= title.clientWidth)
+    );
   }
 
   // Place, camera, date, photographer and licence, as far as chosen
@@ -273,7 +323,7 @@
       .replace(/'/g, '&#39;');
   }
 
-  window.KKLightbox = { caption: captionHtml };
+  window.KKLightbox = { caption: captionHtml, shorten: shortenCaption };
 
   // Init on DOM ready
   if (document.readyState === 'loading') {

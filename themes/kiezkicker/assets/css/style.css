@@ -2148,6 +2148,13 @@ body {
   font-family: var(--kk-font-type);
 }
 
+/* On phones the version, which can be long, and the motto get a line each */
+@media (max-width: 47.999em) {
+  .kk-footer__motto {
+    display: block;
+  }
+}
+
 /* --------------------------------------------------------------------------
    Shared zine pieces
    -------------------------------------------------------------------------- */
@@ -2607,9 +2614,9 @@ a.kk-sticker:focus-visible {
   transform: rotate(-0.3deg);
 }
 
-/* Five tilts, and eleven turns of tape and staples (below): neither number is
+/* Five tilts, and seven turns of tape and staples (below): neither number is
    a multiple of the two or three columns, so nothing lines up in a column,
-   and a gallery only repeats itself after 55 photos. By position, not
+   and a gallery only repeats itself after 35 photos. By position, not
    random: the same gallery looks the same on every visit. */
 @media (min-width: 40em) {
   .gallery-item.kk-thumb:nth-child(5n + 1) { transform: rotate(-1.6deg); }
@@ -2633,27 +2640,23 @@ a.kk-sticker:focus-visible {
   outline-offset: 3px;
 }
 
-/* What holds a print: plain strips of tape, strips of torn masking tape or
-   staples; the torn tape and the staples are drawings in assets/images/. No
-   drawn side mirrors the other, as if done by hand. Eleven turns, so with
-   two or three columns nothing lines up. Tape reaches at most 16px over the
-   paper, half the space between two columns: neighbours never touch. Not on
-   phones, where the prints are frames on a contact sheet. */
+/* What holds a print: strips of clear tape or two staples, set a little
+   differently each time, as if done by hand. Seven turns, so with two or three
+   columns nothing lines up. Tape reaches at most 16px over the paper, half the
+   space between two columns: neighbours never touch. Not on phones, where the
+   prints are frames on a contact sheet. */
 .gallery-item.kk-thumb::before,
 .gallery-item.kk-thumb::after {
   content: '';
   position: absolute;
   z-index: 1;
-  background: center / 100% 100% no-repeat;
   pointer-events: none;
 }
 
 @media (min-width: 48em) {
-  /* 1st and 6th: two pale strips along the top */
-  .gallery-item.kk-thumb:nth-child(11n + 1)::before,
-  .gallery-item.kk-thumb:nth-child(11n + 1)::after,
-  .gallery-item.kk-thumb:nth-child(11n + 6)::before,
-  .gallery-item.kk-thumb:nth-child(11n + 6)::after {
+  /* Clear tape: two strips along the top, unless a turn below says otherwise */
+  .gallery-item.kk-thumb::before,
+  .gallery-item.kk-thumb::after {
     top: -0.75rem;
     width: 4.5rem;
     height: 1.35rem;
@@ -2662,179 +2665,103 @@ a.kk-sticker:focus-visible {
     border-right: 1px dashed var(--kk-shadow-color);
   }
 
-  .gallery-item.kk-thumb:nth-child(11n + 1)::before,
-  .gallery-item.kk-thumb:nth-child(11n + 6)::before {
+  .gallery-item.kk-thumb::before {
     left: 1rem;
     transform: rotate(-5deg);
   }
 
-  .gallery-item.kk-thumb:nth-child(11n + 1)::after,
-  .gallery-item.kk-thumb:nth-child(11n + 6)::after {
+  .gallery-item.kk-thumb::after {
     right: 1rem;
     transform: rotate(4deg);
   }
 
-  /* 4th: one long strip in the middle; 9th: a strip across each top corner */
-  .gallery-item.kk-thumb:nth-child(11n + 4)::before,
-  .gallery-item.kk-thumb:nth-child(11n + 9)::before,
-  .gallery-item.kk-thumb:nth-child(11n + 9)::after {
-    background: var(--kk-tape-strong);
-    border-left: 1px dashed var(--kk-tape-edge);
-    border-right: 1px dashed var(--kk-tape-edge);
+  /* 3rd and 6th: the same two strips, tilted and placed differently */
+  .gallery-item.kk-thumb:nth-child(7n + 3)::before {
+    left: 1.6rem;
+    transform: rotate(3deg);
   }
 
-  .gallery-item.kk-thumb:nth-child(11n + 4)::before {
-    top: -0.75rem;
-    left: calc(50% - 3.25rem);
-    width: 6.5rem;
-    height: 1.35rem;
+  .gallery-item.kk-thumb:nth-child(7n + 3)::after {
+    right: 0.7rem;
+    transform: rotate(-6deg);
+  }
+
+  .gallery-item.kk-thumb:nth-child(7n + 6)::before {
+    left: 0.6rem;
+    transform: rotate(-8deg);
+  }
+
+  .gallery-item.kk-thumb:nth-child(7n + 6)::after {
+    right: 1.9rem;
     transform: rotate(-2deg);
   }
 
-  .gallery-item.kk-thumb:nth-child(11n + 4)::after {
+  /* 4th: one long strip in the middle */
+  .gallery-item.kk-thumb:nth-child(7n + 4)::before {
+    left: calc(50% - 3.25rem);
+    width: 6.5rem;
+    transform: rotate(-2deg);
+  }
+
+  .gallery-item.kk-thumb:nth-child(7n + 4)::after {
     content: none;
   }
 
-  .gallery-item.kk-thumb:nth-child(11n + 9)::before,
-  .gallery-item.kk-thumb:nth-child(11n + 9)::after {
+  /* 2nd and 5th: two staples, drawings in assets/images/ */
+  .gallery-item.kk-thumb:nth-child(7n + 2)::before,
+  .gallery-item.kk-thumb:nth-child(7n + 2)::after,
+  .gallery-item.kk-thumb:nth-child(7n + 5)::before,
+  .gallery-item.kk-thumb:nth-child(7n + 5)::after {
+    width: 60px;
+    height: 36px;
+    border: 0;
+    background: center / 100% 100% no-repeat;
+  }
+
+  .gallery-item.kk-thumb:nth-child(7n + 2)::before {
+    top: -3px;
+    left: -14px;
+    background-image: url('../images/staple-1.svg');
+    transform: rotate(-56deg);
+  }
+
+  .gallery-item.kk-thumb:nth-child(7n + 2)::after {
+    top: -9px;
+    right: -7px;
+    background-image: url('../images/staple-2.svg');
+    transform: rotate(29deg);
+  }
+
+  .gallery-item.kk-thumb:nth-child(7n + 5)::before {
+    top: -9px;
+    left: -6px;
+    background-image: url('../images/staple-2.svg');
+    transform: rotate(-24deg);
+  }
+
+  .gallery-item.kk-thumb:nth-child(7n + 5)::after {
+    top: -2px;
+    right: -15px;
+    background-image: url('../images/staple-1.svg');
+    transform: rotate(58deg);
+  }
+
+  /* 7th: a strip across each top corner */
+  .gallery-item.kk-thumb:nth-child(7n)::before,
+  .gallery-item.kk-thumb:nth-child(7n)::after {
     top: -0.35rem;
     width: 4rem;
     height: 1.2rem;
   }
 
-  .gallery-item.kk-thumb:nth-child(11n + 9)::before {
+  .gallery-item.kk-thumb:nth-child(7n)::before {
     left: -1.1rem;
     transform: rotate(-42deg);
   }
 
-  .gallery-item.kk-thumb:nth-child(11n + 9)::after {
+  .gallery-item.kk-thumb:nth-child(7n)::after {
     right: -1.1rem;
     transform: rotate(39deg);
-  }
-
-  /* one long, one short strip */
-  .gallery-item.kk-thumb:nth-child(11n + 3)::before {
-    top: -13px;
-    left: -22px;
-    width: 72px;
-    height: 26px;
-    background-image: url('../images/tape-long.svg');
-    transform: rotate(-48deg);
-  }
-  .gallery-item.kk-thumb:nth-child(11n + 3)::after {
-    top: -11px;
-    right: -18px;
-    width: 56px;
-    height: 26px;
-    background-image: url('../images/tape-short.svg');
-    transform: rotate(35deg);
-  }
-
-  /* two staples */
-  .gallery-item.kk-thumb:nth-child(11n + 2)::before {
-    top: -3px;
-    left: -14px;
-    width: 60px;
-    height: 36px;
-    background-image: url('../images/staple-1.svg');
-    transform: rotate(-56deg);
-  }
-  .gallery-item.kk-thumb:nth-child(11n + 2)::after {
-    top: -9px;
-    right: -7px;
-    width: 60px;
-    height: 36px;
-    background-image: url('../images/staple-2.svg');
-    transform: rotate(29deg);
-  }
-
-  /* two opposite corners */
-  .gallery-item.kk-thumb:nth-child(11n + 5)::before {
-    top: -12px;
-    left: -22px;
-    width: 72px;
-    height: 26px;
-    background-image: url('../images/tape-long.svg');
-    transform: rotate(-45deg);
-  }
-  .gallery-item.kk-thumb:nth-child(11n + 5)::after {
-    bottom: -7px;
-    right: -18px;
-    width: 56px;
-    height: 26px;
-    background-image: url('../images/tape-short.svg');
-    transform: rotate(-25deg);
-  }
-
-  /* one corner taped twice, one strip */
-  .gallery-item.kk-thumb:nth-child(11n + 8)::before {
-    top: -42px;
-    left: -42px;
-    width: 90px;
-    height: 90px;
-    background-image: url('../images/tape-double.svg');
-  }
-  .gallery-item.kk-thumb:nth-child(11n + 8)::after {
-    top: -13px;
-    right: -22px;
-    width: 72px;
-    height: 26px;
-    background-image: url('../images/tape-long.svg');
-    transform: rotate(38deg);
-  }
-
-  /* two staples, set differently */
-  .gallery-item.kk-thumb:nth-child(11n + 7)::before {
-    top: -9px;
-    left: -6px;
-    width: 60px;
-    height: 36px;
-    background-image: url('../images/staple-2.svg');
-    transform: rotate(-24deg);
-  }
-  .gallery-item.kk-thumb:nth-child(11n + 7)::after {
-    top: -2px;
-    right: -15px;
-    width: 60px;
-    height: 36px;
-    background-image: url('../images/staple-1.svg');
-    transform: rotate(58deg);
-  }
-
-  /* one short, one long strip */
-  .gallery-item.kk-thumb:nth-child(11n + 10)::before {
-    top: -11px;
-    left: -18px;
-    width: 56px;
-    height: 26px;
-    background-image: url('../images/tape-short.svg');
-    transform: rotate(-37deg);
-  }
-  .gallery-item.kk-thumb:nth-child(11n + 10)::after {
-    top: -13px;
-    right: -22px;
-    width: 72px;
-    height: 26px;
-    background-image: url('../images/tape-long.svg');
-    transform: rotate(50deg);
-  }
-
-  /* two opposite corners, the other way round */
-  .gallery-item.kk-thumb:nth-child(11n)::before {
-    top: -12px;
-    right: -22px;
-    width: 72px;
-    height: 26px;
-    background-image: url('../images/tape-long.svg');
-    transform: rotate(44deg);
-  }
-  .gallery-item.kk-thumb:nth-child(11n)::after {
-    bottom: -7px;
-    left: -18px;
-    width: 56px;
-    height: 26px;
-    background-image: url('../images/tape-short.svg');
-    transform: rotate(28deg);
   }
 }
 
