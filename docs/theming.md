@@ -273,6 +273,13 @@ The fields of the objects above. `src/types.ts` is the source of truth.
 
 HTML such as `renderedContent` and `homepage_content` needs the `safe_html` filter, or it shows up as text. Paths such as `variants[0].path` need `url`.
 
+#### Quotes
+
+Inside the `<blockquote>` of a Markdown text, the parts of a quote have classes. Without styles for them, the quote looks as it was typed.
+
+- `.quote-text`: the text of a paragraph. An inline element, so a background can follow the lines. A paragraph with a photo has none
+- `.quote-dash` and `.quote-source`: the dash and the name after the closing quotation mark, if there is a source (see [Markdown](./content-model.md#markdown)). Hide the dash if the source gets its own line
+
 #### Hidden photos
 
 A photo with `listed: false` in its sidecar is in no list (see [Unlisted galleries and hidden photos](./content-model.md#unlisted-galleries-and-hidden-photos)). Obscura does the work, so a theme needs nothing for the lists:

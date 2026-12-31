@@ -16,6 +16,7 @@ import type {
 import type { SlugIndex } from './slugs.js';
 import { parseContentDate } from './dates.js';
 import { excerpt } from './excerpt.js';
+import { rehypeQuotes } from './quotes.js';
 import { parseYamlFile } from './yaml-errors.js';
 
 // ---------------------------------------------------------------------------
@@ -172,6 +173,7 @@ function createMarkdownProcessor(basePath: string) {
     .use(remarkFrontmatter, ['yaml'])
     .use(remarkRehype, { allowDangerousHtml: true })
     .use(rehypeBasePath(basePath))
+    .use(rehypeQuotes)
     .use(rehypeStringify, { allowDangerousHtml: true });
 }
 
