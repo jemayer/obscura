@@ -36,7 +36,7 @@
   --color-surface: #fffdf8;
   --color-text: #3f3125;
   --color-text-secondary: #6b5a48;
-  --color-text-tertiary: #7a6753;
+  --color-text-tertiary: #6b5a48;
   --color-border: #cfc5b4;
   --color-border-subtle: #e2dacb;
   --color-accent: #604734;
@@ -59,7 +59,8 @@
   --kk-paper: #f6f3ed;
   --kk-paper-light: #fffdf8;
   --kk-ink: #3f3125;
-  --kk-ink-dim: #7a6753;
+  /* dark enough to stay above WCAG AA where a letter crosses the speckle */
+  --kk-ink-dim: #6b5a48;
   --kk-brown: #604734;
   --kk-red: #e2001a;
   --kk-red-text: #c00016;
@@ -72,7 +73,7 @@
   --kk-print: #fbf9f4;
   --kk-speckle: rgba(63, 49, 32, 0.14);
   --kk-shadow-color: rgba(63, 49, 37, 0.24);
-  /* the desk the magazine lies on (wide screens only) */
+  /* the desk: around the magazine (wide screens) and in the lightbox */
   --kk-desk: #d9d3c7;
   /* the dark strip of a contact sheet (phones), the same in Flutlicht */
   --kk-contact: #16110d;
@@ -554,13 +555,15 @@ a:hover {
   max-width: var(--content-narrow);
 }
 
-/* The index card beside the text only from 70em: narrower, the card is
-   under ~380px, so its values wrap and the date stamp leaves the header
-   (the 21rem container query below). Below 70em it sits under the text. */
+/* The index card beside the text only from 70em, and wider than the text:
+   many photos have no caption or a short one. There the text gets at least
+   ~435px and the card ~525px, so neither is squeezed. Below 70em the card
+   sits under the text. */
 @media (min-width: 70em) {
   .photo-detail__body {
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
     grid-template-rows: auto 1fr;
+    column-gap: var(--space-xl);
     max-width: none;
   }
 
@@ -2127,6 +2130,20 @@ body {
   color: var(--kk-ink-dim);
 }
 
+.site-footer__inner {
+  font-size: var(--font-size-sm);
+}
+
+/* The signal red of the stickers, in both modes. Keyboard focus, which stays
+   on the link, gets the red that small text can be read in. */
+.site-footer a:focus-visible {
+  color: var(--kk-red-text);
+}
+
+.site-footer a:hover {
+  color: var(--kk-red);
+}
+
 .kk-footer__zine {
   font-family: var(--kk-font-type);
 }
@@ -2172,8 +2189,8 @@ body {
   color: #f4f4f4;
   font-family: var(--kk-font-body);
   font-weight: 700;
-  font-size: 0.78rem;
-  letter-spacing: 0.16em;
+  font-size: 0.85rem;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   line-height: 1.35;
   padding: 0.2em 0.7em 0.15em;
@@ -2191,7 +2208,8 @@ body {
 .kk-label--brown {
   background: #604734;
   color: #f6f3ed;
-  font-size: 0.68rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
 }
 
 /* Die-cut sticker */
@@ -2231,6 +2249,12 @@ body {
   border-color: #604734;
   border-radius: 4px;
 }
+
+/* Hovering lifts a sticker, its text keeps its colour (the general a:hover
+   would turn it dark on red and brown) */
+a.kk-sticker:hover { color: var(--kk-ink); }
+a.kk-sticker--red:hover { color: var(--kk-on-red); }
+a.kk-sticker--brown:hover { color: #f6f3ed; }
 
 a.kk-sticker:hover,
 a.kk-sticker:focus-visible {
@@ -2541,7 +2565,7 @@ a.kk-sticker:focus-visible {
 
 /* --------------------------------------------------------------------------
    Pasted-in thumbnails
-   Paper with a hard shadow, two strips of tape, label-maker captions. The
+   Paper with a hard shadow, tape or staples, label-maker captions. The
    paper tilts a little; the photo inside is never transformed or filtered.
    -------------------------------------------------------------------------- */
 
@@ -2583,10 +2607,16 @@ a.kk-sticker:focus-visible {
   transform: rotate(-0.3deg);
 }
 
+/* Five tilts, and eleven turns of tape and staples (below): neither number is
+   a multiple of the two or three columns, so nothing lines up in a column,
+   and a gallery only repeats itself after 55 photos. By position, not
+   random: the same gallery looks the same on every visit. */
 @media (min-width: 40em) {
-  .gallery-item.kk-thumb:nth-child(3n + 1) { transform: rotate(-1.6deg); }
-  .gallery-item.kk-thumb:nth-child(3n + 2) { transform: rotate(1.1deg); }
-  .gallery-item.kk-thumb:nth-child(3n) { transform: rotate(-0.6deg); }
+  .gallery-item.kk-thumb:nth-child(5n + 1) { transform: rotate(-1.6deg); }
+  .gallery-item.kk-thumb:nth-child(5n + 2) { transform: rotate(1.1deg); }
+  .gallery-item.kk-thumb:nth-child(5n + 3) { transform: rotate(-0.5deg); }
+  .gallery-item.kk-thumb:nth-child(5n + 4) { transform: rotate(1.7deg); }
+  .gallery-item.kk-thumb:nth-child(5n) { transform: rotate(-1deg); }
 }
 
 /* Straighten on hover: a desktop extra, nothing depends on it */
@@ -2603,28 +2633,209 @@ a.kk-sticker:focus-visible {
   outline-offset: 3px;
 }
 
+/* What holds a print: plain strips of tape, strips of torn masking tape or
+   staples; the torn tape and the staples are drawings in assets/images/. No
+   drawn side mirrors the other, as if done by hand. Eleven turns, so with
+   two or three columns nothing lines up. Tape reaches at most 16px over the
+   paper, half the space between two columns: neighbours never touch. Not on
+   phones, where the prints are frames on a contact sheet. */
 .gallery-item.kk-thumb::before,
 .gallery-item.kk-thumb::after {
   content: '';
   position: absolute;
   z-index: 1;
-  top: -0.75rem;
-  width: 4.5rem;
-  height: 1.35rem;
-  background: var(--kk-tape);
-  border-left: 1px dashed var(--kk-shadow-color);
-  border-right: 1px dashed var(--kk-shadow-color);
+  background: center / 100% 100% no-repeat;
   pointer-events: none;
 }
 
-.gallery-item.kk-thumb::before {
-  left: 1rem;
-  transform: rotate(-5deg);
-}
+@media (min-width: 48em) {
+  /* 1st and 6th: two pale strips along the top */
+  .gallery-item.kk-thumb:nth-child(11n + 1)::before,
+  .gallery-item.kk-thumb:nth-child(11n + 1)::after,
+  .gallery-item.kk-thumb:nth-child(11n + 6)::before,
+  .gallery-item.kk-thumb:nth-child(11n + 6)::after {
+    top: -0.75rem;
+    width: 4.5rem;
+    height: 1.35rem;
+    background: var(--kk-tape);
+    border-left: 1px dashed var(--kk-shadow-color);
+    border-right: 1px dashed var(--kk-shadow-color);
+  }
 
-.gallery-item.kk-thumb::after {
-  right: 1rem;
-  transform: rotate(4deg);
+  .gallery-item.kk-thumb:nth-child(11n + 1)::before,
+  .gallery-item.kk-thumb:nth-child(11n + 6)::before {
+    left: 1rem;
+    transform: rotate(-5deg);
+  }
+
+  .gallery-item.kk-thumb:nth-child(11n + 1)::after,
+  .gallery-item.kk-thumb:nth-child(11n + 6)::after {
+    right: 1rem;
+    transform: rotate(4deg);
+  }
+
+  /* 4th: one long strip in the middle; 9th: a strip across each top corner */
+  .gallery-item.kk-thumb:nth-child(11n + 4)::before,
+  .gallery-item.kk-thumb:nth-child(11n + 9)::before,
+  .gallery-item.kk-thumb:nth-child(11n + 9)::after {
+    background: var(--kk-tape-strong);
+    border-left: 1px dashed var(--kk-tape-edge);
+    border-right: 1px dashed var(--kk-tape-edge);
+  }
+
+  .gallery-item.kk-thumb:nth-child(11n + 4)::before {
+    top: -0.75rem;
+    left: calc(50% - 3.25rem);
+    width: 6.5rem;
+    height: 1.35rem;
+    transform: rotate(-2deg);
+  }
+
+  .gallery-item.kk-thumb:nth-child(11n + 4)::after {
+    content: none;
+  }
+
+  .gallery-item.kk-thumb:nth-child(11n + 9)::before,
+  .gallery-item.kk-thumb:nth-child(11n + 9)::after {
+    top: -0.35rem;
+    width: 4rem;
+    height: 1.2rem;
+  }
+
+  .gallery-item.kk-thumb:nth-child(11n + 9)::before {
+    left: -1.1rem;
+    transform: rotate(-42deg);
+  }
+
+  .gallery-item.kk-thumb:nth-child(11n + 9)::after {
+    right: -1.1rem;
+    transform: rotate(39deg);
+  }
+
+  /* one long, one short strip */
+  .gallery-item.kk-thumb:nth-child(11n + 3)::before {
+    top: -13px;
+    left: -22px;
+    width: 72px;
+    height: 26px;
+    background-image: url('../images/tape-long.svg');
+    transform: rotate(-48deg);
+  }
+  .gallery-item.kk-thumb:nth-child(11n + 3)::after {
+    top: -11px;
+    right: -18px;
+    width: 56px;
+    height: 26px;
+    background-image: url('../images/tape-short.svg');
+    transform: rotate(35deg);
+  }
+
+  /* two staples */
+  .gallery-item.kk-thumb:nth-child(11n + 2)::before {
+    top: -3px;
+    left: -14px;
+    width: 60px;
+    height: 36px;
+    background-image: url('../images/staple-1.svg');
+    transform: rotate(-56deg);
+  }
+  .gallery-item.kk-thumb:nth-child(11n + 2)::after {
+    top: -9px;
+    right: -7px;
+    width: 60px;
+    height: 36px;
+    background-image: url('../images/staple-2.svg');
+    transform: rotate(29deg);
+  }
+
+  /* two opposite corners */
+  .gallery-item.kk-thumb:nth-child(11n + 5)::before {
+    top: -12px;
+    left: -22px;
+    width: 72px;
+    height: 26px;
+    background-image: url('../images/tape-long.svg');
+    transform: rotate(-45deg);
+  }
+  .gallery-item.kk-thumb:nth-child(11n + 5)::after {
+    bottom: -7px;
+    right: -18px;
+    width: 56px;
+    height: 26px;
+    background-image: url('../images/tape-short.svg');
+    transform: rotate(-25deg);
+  }
+
+  /* one corner taped twice, one strip */
+  .gallery-item.kk-thumb:nth-child(11n + 8)::before {
+    top: -42px;
+    left: -42px;
+    width: 90px;
+    height: 90px;
+    background-image: url('../images/tape-double.svg');
+  }
+  .gallery-item.kk-thumb:nth-child(11n + 8)::after {
+    top: -13px;
+    right: -22px;
+    width: 72px;
+    height: 26px;
+    background-image: url('../images/tape-long.svg');
+    transform: rotate(38deg);
+  }
+
+  /* two staples, set differently */
+  .gallery-item.kk-thumb:nth-child(11n + 7)::before {
+    top: -9px;
+    left: -6px;
+    width: 60px;
+    height: 36px;
+    background-image: url('../images/staple-2.svg');
+    transform: rotate(-24deg);
+  }
+  .gallery-item.kk-thumb:nth-child(11n + 7)::after {
+    top: -2px;
+    right: -15px;
+    width: 60px;
+    height: 36px;
+    background-image: url('../images/staple-1.svg');
+    transform: rotate(58deg);
+  }
+
+  /* one short, one long strip */
+  .gallery-item.kk-thumb:nth-child(11n + 10)::before {
+    top: -11px;
+    left: -18px;
+    width: 56px;
+    height: 26px;
+    background-image: url('../images/tape-short.svg');
+    transform: rotate(-37deg);
+  }
+  .gallery-item.kk-thumb:nth-child(11n + 10)::after {
+    top: -13px;
+    right: -22px;
+    width: 72px;
+    height: 26px;
+    background-image: url('../images/tape-long.svg');
+    transform: rotate(50deg);
+  }
+
+  /* two opposite corners, the other way round */
+  .gallery-item.kk-thumb:nth-child(11n)::before {
+    top: -12px;
+    right: -22px;
+    width: 72px;
+    height: 26px;
+    background-image: url('../images/tape-long.svg');
+    transform: rotate(44deg);
+  }
+  .gallery-item.kk-thumb:nth-child(11n)::after {
+    bottom: -7px;
+    left: -18px;
+    width: 56px;
+    height: 26px;
+    background-image: url('../images/tape-short.svg');
+    transform: rotate(28deg);
+  }
 }
 
 .kk-thumb__inner {
@@ -3124,7 +3335,7 @@ a.tag.kk-sticker--brown:hover {
 
 .kk-sticker__count {
   font-family: var(--kk-font-type);
-  font-size: 0.7em;
+  font-size: 0.8em;
 }
 
 @media (hover: hover) {
@@ -3548,6 +3759,7 @@ a.tag.kk-sticker--brown:hover {
 
 .photo-card__meta {
   font-family: var(--kk-font-type);
+  font-size: var(--font-size-sm);
   color: var(--kk-ink-dim);
   white-space: normal;
 }

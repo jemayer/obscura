@@ -120,3 +120,41 @@ describe('kiezkicker lightbox caption', () => {
     expect(js).not.toContain('(max-width: 48em)');
   });
 });
+
+describe('kiezkicker lightbox look', () => {
+  const css = readFileSync(
+    resolve(import.meta.dirname, '..', 'assets', 'css', 'lightbox.css'),
+    'utf-8',
+  );
+  const js = readFileSync(SCRIPT, 'utf-8');
+  /** The last rule for exactly this selector wins. */
+  const lastRule = (selector: string): string =>
+    css
+      .split('}')
+      .filter((rule) =>
+        (rule.split('{')[0] ?? '')
+          .replace(/\/\*[\s\S]*?\*\//gu, '')
+          .split(',')
+          .some((part) => part.trim() === selector),
+      )
+      .pop() ?? '';
+
+  it('lays the photo on the solid desk, in both modes', () => {
+    expect(lastRule('.pswp')).toMatch(/--pswp-bg:\s*var\(--kk-desk\)/u);
+    expect(js).toMatch(/bgOpacity:\s*1,/u);
+  });
+
+  it('types the caption on paper, with a readable licence', () => {
+    expect(lastRule('.pswp-caption')).toMatch(
+      /background:\s*var\(--kk-paper\)/u,
+    );
+    expect(lastRule('.pswp-caption__license')).toMatch(
+      /color:\s*var\(--kk-ink-dim\)/u,
+    );
+  });
+
+  it('leaves every photo the room its own caption needs', () => {
+    expect(js).toMatch(/paddingFn:\s*padding/u);
+    expect(js).toMatch(/bottom:\s*ruler\.offsetHeight/u);
+  });
+});

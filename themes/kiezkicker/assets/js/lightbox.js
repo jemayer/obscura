@@ -32,7 +32,18 @@
     grids.forEach(function (grid) {
       // Read display-field config from data attribute (default: show all)
       var fieldsAttr = grid.getAttribute('data-lightbox-fields') || '';
-      var displayFields = fieldsAttr ? fieldsAttr.split(',') : ['date', 'camera', 'lens', 'settings', 'location', 'tags', 'photographer', 'license'];
+      var displayFields = fieldsAttr
+        ? fieldsAttr.split(',')
+        : [
+            'date',
+            'camera',
+            'lens',
+            'settings',
+            'location',
+            'tags',
+            'photographer',
+            'license',
+          ];
 
       grid.addEventListener('click', function (e) {
         var item = e.target.closest('.gallery-item');
@@ -66,12 +77,36 @@
   }
 
   function openLightbox(slides, index, displayFields) {
+    // The caption takes one line or several, depending on the photo and the
+    // window: each photo leaves exactly the room its own caption needs, so
+    // the paper strip never covers it.
+    var ruler = document.createElement('div');
+    ruler.className = 'pswp-caption';
+    ruler.style.cssText = 'position: fixed; visibility: hidden';
+    ruler.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(ruler);
+
+    function captionFor(data) {
+      return captionHtml(data, displayFields, window.matchMedia(PHONE).matches);
+    }
+
+    function padding(viewport, data) {
+      ruler.innerHTML = captionFor(data);
+      return {
+        top: 60,
+        bottom: ruler.offsetHeight + 20,
+        left: 20,
+        right: 20,
+      };
+    }
+
     var pswpOptions = {
       dataSource: slides,
       index: index,
-      bgOpacity: 0.95,
+      // the desk is solid: the gallery never shows through
+      bgOpacity: 1,
       showHideAnimationType: 'fade',
-      padding: { top: 60, bottom: 80, left: 20, right: 20 },
+      paddingFn: padding,
       closeOnVerticalDrag: true,
 
       // Custom caption
@@ -97,11 +132,7 @@
               return;
             }
 
-            el.innerHTML = captionHtml(
-              slide.data,
-              displayFields,
-              window.matchMedia(PHONE).matches,
-            );
+            el.innerHTML = captionFor(slide.data);
           });
         },
       });
@@ -122,6 +153,10 @@
       }
       tape.style.width = e.width + 'px';
       tape.style.height = e.height + 'px';
+    });
+
+    lightbox.on('destroy', function () {
+      ruler.remove();
     });
 
     lightbox.init();
@@ -161,7 +196,9 @@
 
     if (data.title) {
       parts.push(
-        '<span class="pswp-caption__title">' + escapeHtml(data.title) + '</span>',
+        '<span class="pswp-caption__title">' +
+          escapeHtml(data.title) +
+          '</span>',
       );
     }
 
@@ -197,7 +234,9 @@
 
     if (meta.length) {
       parts.push(
-        '<span class="pswp-caption__meta">' + meta.join(' &middot; ') + '</span>',
+        '<span class="pswp-caption__meta">' +
+          meta.join(' &middot; ') +
+          '</span>',
       );
     }
 

@@ -177,7 +177,7 @@ Only for sites from early versions of Obscura that have `config/` and `content/`
 Fast content validation without image processing. Checks:
 
 - Config files parse correctly (warns, like the build, about misspelled setting names, unknown names in lists and incomplete entries in `site.yaml`, and unknown fields and layouts in `galleries.yaml`)
-- `hero_image` names a photo (warns, like the build, if it doesn't)
+- `hero_image` names one photo, or two different ones (warns, like the build, if it doesn't)
 - Theme exists and has a valid manifest
 - All image formats are supported
 - Photo folders and `galleries.yaml` line up (warns, like the build, about a folder without an entry, an entry without a folder, or names that differ only in case)

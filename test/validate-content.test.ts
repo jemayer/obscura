@@ -250,6 +250,26 @@ describe('validateContent', () => {
     }
   });
 
+  it('checks both photos of a hero_image list', async () => {
+    const { valid, screen } = await run(
+      await siteWith(
+        'hero_image:\n  - test-gallery/test-photo\n  - test-gallery/nope\n',
+      ),
+    );
+    expect(valid).toBe(true);
+    expect(screen).toContain(
+      '⚠ site/config/site.yaml: hero_image can\'t be used. Photo not found: "test-gallery/nope"',
+    );
+    const twice = await run(
+      await siteWith(
+        'hero_image: [test-gallery/test-photo, test-gallery/Test-Photo.jpg]\n',
+      ),
+    );
+    expect(twice.screen).toContain(
+      '⚠ site/config/site.yaml: hero_image names the photo "test-gallery/Test-Photo.jpg" twice.',
+    );
+  });
+
   it('fails on a menu link to a missing page, like the build', async () => {
     const { valid, screen } = await run(
       await siteWith('navigation:\n  - label: FAQ\n    url: page:faq\n'),

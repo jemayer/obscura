@@ -38,6 +38,7 @@ import { truncateWords } from './excerpt.js';
 import { photoAlt } from './photo-alt.js';
 import { byDateDesc } from './photo-groups.js';
 import { getBackLinks } from './crossref.js';
+import { heroImages } from './hero-image.js';
 import { everyPhoto } from './hidden-photos.js';
 import { obscuraVersion } from './obscura-version.js';
 
@@ -289,32 +290,65 @@ export async function renderToFile(
 // Page renderers — each corresponds to a route
 // ---------------------------------------------------------------------------
 
+/** A photo with the gallery it stands in, as templates get it. */
+interface PhotoEntry {
+  readonly photo: Photo;
+  readonly gallery: Gallery;
+}
+
+export interface HeroPhotos {
+  readonly main?: PhotoEntry | undefined;
+  /** For themes that show a second photo beside the main one. */
+  readonly second?: PhotoEntry | undefined;
+}
+
+/** Width divided by height; undefined for a photo without image files. */
+function aspectRatio(photo: Photo): number | undefined {
+  const [first, ...rest] = photo.variants;
+  if (first === undefined) return undefined;
+  const largest = rest.reduce((a, b) => (a.width > b.width ? a : b), first);
+  return largest.width / largest.height;
+}
+
 /**
- * Select the hero image for the homepage.
- * If `hero_image` is configured (as "gallery-slug/photo-slug"), look it up.
- * Otherwise, pick the first landscape photo from the recent photos list.
+ * Select the photos that open the homepage.
+ *
+ * The ones `hero_image` names (as "gallery-slug/photo-slug") are looked up; a
+ * single one stays alone. Whatever is not named or not found is picked from
+ * the recent photos: the first landscape photo as the main one, the first
+ * upright one as the second.
  */
-export function selectHeroImage(
-  recentPhotos: readonly { readonly photo: Photo; readonly gallery: Gallery }[],
+export function selectHeroPhotos(
+  recentPhotos: readonly PhotoEntry[],
   galleries: readonly Gallery[],
-  heroImageConfig: string | undefined,
-): { readonly photo: Photo; readonly gallery: Gallery } | undefined {
-  // Configured hero image: look up by "gallery-slug/photo-slug"
-  if (heroImageConfig) {
-    const photoIndex = buildPhotoIndex(galleries);
-    // Same rules as SlugIndex.resolve: the file name works too (obscura-zvsy)
-    const entry = photoIndex.get(normalizeReference(heroImageConfig));
-    if (entry) return entry;
+  configured: SiteConfig['hero_image'],
+): HeroPhotos {
+  const [mainReference, secondReference] = heroImages(configured);
+  const photoIndex = buildPhotoIndex(galleries);
+  // Same rules as SlugIndex.resolve: the file name works too (obscura-zvsy)
+  const named = (reference: string | undefined): PhotoEntry | undefined =>
+    reference === undefined
+      ? undefined
+      : photoIndex.get(normalizeReference(reference));
+
+  const main =
+    named(mainReference) ??
+    recentPhotos.find((item) => (aspectRatio(item.photo) ?? 0) > 1);
+  if (main === undefined) return {};
+  if (mainReference !== undefined && secondReference === undefined) {
+    return { main };
   }
 
-  // Auto-select: first landscape photo (width > height) from recent photos
-  return recentPhotos.find((item) => {
-    const variants = item.photo.variants;
-    if (variants.length === 0) return false;
-    // Use the largest variant to determine aspect ratio
-    const largest = variants.reduce((a, b) => (a.width > b.width ? a : b));
-    return largest.width > largest.height;
-  });
+  const second =
+    named(secondReference) ??
+    recentPhotos.find(
+      (item) =>
+        item.photo.slug !== main.photo.slug &&
+        (aspectRatio(item.photo) ?? 1) < 1,
+    );
+  return second === undefined || second.photo.slug === main.photo.slug
+    ? { main }
+    : { main, second };
 }
 
 /** Render the homepage (/) */
@@ -332,7 +366,7 @@ export async function renderHomepage(
     .sort(byDateDesc)
     .slice(0, engine.siteConfig.recent_shots_count);
 
-  const heroImage = selectHeroImage(
+  const heroPhotos = selectHeroPhotos(
     allPhotos,
     galleries,
     engine.siteConfig.hero_image,
@@ -350,7 +384,8 @@ export async function renderHomepage(
       recent_photos: allPhotos,
       galleries: galleries.filter((g) => g.listed),
       homepage_content: processedContent,
-      hero: heroImage,
+      hero: heroPhotos.main,
+      hero_second: heroPhotos.second,
       recent_posts: recentPosts,
     },
     distDir,

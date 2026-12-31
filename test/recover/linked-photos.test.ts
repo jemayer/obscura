@@ -63,5 +63,16 @@ describe('photoUrlsToRecover', () => {
         heroImage: 'post-assets/köln',
       }),
     ).toEqual(['https://example.com/sub/photography/post-assets/k%C3%B6ln/']);
+    expect(
+      photoUrlsToRecover({
+        baseUrl: 'https://example.com',
+        sitemapPhotos: [],
+        pages: [],
+        heroImage: ['a/one', 'a/two'],
+      }),
+    ).toEqual([
+      'https://example.com/photography/a/one/',
+      'https://example.com/photography/a/two/',
+    ]);
   });
 });
