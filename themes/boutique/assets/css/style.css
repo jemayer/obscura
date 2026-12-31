@@ -31,6 +31,7 @@
   --gap: clamp(0.75rem, 1.4vw, 1.25rem);
   --content-width: 92rem;
   --text-width: 44rem;
+  --article-width: 52rem; /* posts and pages, in slightly larger type */
 
   /* Height a grid row aims for; photos grow from there to fill the row */
   --bq-row: clamp(13rem, 24vw, 21rem);
@@ -188,7 +189,7 @@ ul[role='list'] {
 }
 
 .wrap--text {
-  max-width: calc(var(--text-width) + 2 * var(--gutter));
+  max-width: calc(var(--article-width) + 2 * var(--gutter));
 }
 
 .band__title {
@@ -936,11 +937,36 @@ a.tag {
   }
 }
 
+/* ---------- Dark mode floods the page ----------
+   site.js opens the new mode as a circle from the button (view transition).
+   Without this, the browser would fade between the two. */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
 /* ---------- Written text ---------- */
+
+/* Larger along with the column, so a line doesn't get too long to read */
+.wrap--text .prose {
+  font-size: clamp(1.1875rem, 0.98rem + 0.55vw, 1.375rem);
+}
+
+/* A photo narrower than the text (portrait, square) stands in the middle */
+.wrap--text .prose :is(.photo-card a, img) {
+  margin-inline: auto;
+}
 
 .prose > * + *,
 .page-lead > * + * {
   margin-top: 1.25rem;
+}
+
+/* The same space above a photo as below it */
+:is(.prose, .page-lead) > :is(.photo-card, p:has(> img)) {
+  margin-block: 2.5rem;
 }
 
 .prose h2 {

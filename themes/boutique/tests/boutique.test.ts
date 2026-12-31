@@ -5,6 +5,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { runInNewContext } from 'node:vm';
 import {
   buildFixtureWithTheme,
   contrast,
@@ -13,6 +14,7 @@ import {
   page,
   removeWorkDir,
   themeCss,
+  themeDir,
   type FixtureBuild,
 } from '../../../test/helpers/themes.js';
 
@@ -162,6 +164,131 @@ describe('title and place of a photo', () => {
     const label = LABELS.exec(mediaBlocks(css, MOUSE))?.[0];
     expect(label).toContain('background: var(--color-bg);');
     expect(label).toContain('color: var(--color-text);');
+  });
+});
+
+describe('posts and pages', () => {
+  it('have the same space above a photo as below it', () => {
+    const rule =
+      /:is\(\.prose, \.page-lead\) > :is\(\.photo-card, p:has\(> img\)\) \{\s*margin-block:/u;
+    expect(css).toMatch(rule);
+    // after the general rule for paragraphs, which would win otherwise
+    expect(css.search(rule)).toBeGreaterThan(css.indexOf('.prose > * + *'));
+  });
+
+  it('put a photo narrower than the text in the middle', () => {
+    expect(css).toMatch(
+      /\.wrap--text \.prose :is\(\.photo-card a, img\) \{\s*margin-inline: auto;/u,
+    );
+  });
+});
+
+describe('the dark mode button', () => {
+  interface Press {
+    readonly mode: string | null;
+    readonly saved: string | null;
+    readonly animations: readonly {
+      frames: { clipPath: string[] };
+      pseudo: string;
+    }[];
+  }
+
+  /** Presses the button once, in a light page with the button at (1360, 40). */
+  async function press(browser: {
+    transitions: boolean;
+    reducedMotion: boolean;
+  }): Promise<Press> {
+    let mode: string | null = null;
+    let saved: string | null = null;
+    let click = (): void => undefined;
+    const animations: Press['animations'][number][] = [];
+    const root = {
+      getAttribute: () => mode,
+      setAttribute: (_name: string, value: string) => {
+        mode = value;
+      },
+      animate: (
+        frames: { clipPath: string[] },
+        options: { pseudoElement: string },
+      ) => {
+        animations.push({ frames, pseudo: options.pseudoElement });
+      },
+    };
+    const button = {
+      addEventListener: (_type: string, handler: () => void) => {
+        click = handler;
+      },
+      getBoundingClientRect: () => ({
+        left: 1340,
+        top: 20,
+        width: 40,
+        height: 40,
+      }),
+    };
+    const code = await readFile(
+      resolve(themeDir('boutique'), 'assets', 'js', 'site.js'),
+      'utf-8',
+    );
+    runInNewContext(code, {
+      document: {
+        documentElement: root,
+        querySelector: (selector: string) =>
+          selector === '.theme-toggle' ? button : null,
+        getElementById: () => null,
+        ...(browser.transitions && {
+          startViewTransition: (apply: () => void) => {
+            apply();
+            return { ready: Promise.resolve() };
+          },
+        }),
+      },
+      window: {
+        innerWidth: 1440,
+        innerHeight: 900,
+        matchMedia: (query: string) => ({
+          matches: query.includes('reduced-motion') && browser.reducedMotion,
+        }),
+      },
+      localStorage: {
+        setItem: (_key: string, value: string) => {
+          saved = value;
+        },
+      },
+    });
+    click();
+    await new Promise((done) => setTimeout(done, 0));
+    return { mode, saved, animations };
+  }
+
+  it('floods the page with the new mode, from the button to the far corner', async () => {
+    const { mode, saved, animations } = await press({
+      transitions: true,
+      reducedMotion: false,
+    });
+    expect([mode, saved]).toEqual(['dark', 'dark']);
+    expect(animations).toHaveLength(1);
+    expect(animations[0]?.pseudo).toBe('::view-transition-new(root)');
+    const [from, to] = animations[0]?.frames.clipPath ?? [];
+    expect(from).toBe('circle(0px at 1360px 40px)');
+    const radius = Number(
+      /^circle\(([\d.]+)px at 1360px 40px\)$/u.exec(to ?? '')?.[1],
+    );
+    expect(radius).toBeCloseTo(Math.hypot(1360, 860));
+    // the browser's own fade would lie over it
+    expect(css).toMatch(
+      /::view-transition-old\(root\),\s*::view-transition-new\(root\) \{\s*animation: none;/u,
+    );
+  });
+
+  it.each([
+    ['with reduced motion', { transitions: true, reducedMotion: true }],
+    ['without view transitions', { transitions: false, reducedMotion: false }],
+  ])('changes the mode at once %s', async (_case, browser) => {
+    expect(await press(browser)).toEqual({
+      mode: 'dark',
+      saved: 'dark',
+      animations: [],
+    });
   });
 });
 

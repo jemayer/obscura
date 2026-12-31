@@ -18,10 +18,11 @@ theme: boutique
 - **Photo page:** the photo on black, below it title, caption and data.
 - **Lightbox:** [PhotoSwipe](https://photoswipe.com/), black in both modes. Below the photo stand the title, the caption and the fields from `lightbox_display_fields` in two lists: photographer, date, location and license; camera, lens and settings. Captions of more than six lines are cut there; the photo page has the whole text. Small windows get a short version without caption, camera, lens and settings; on phones held sideways, the text stands to the right of the photo. Tags stand only on the photo page, even if `lightbox_display_fields` lists them.
 - **Blog:** the newest post large with its first photo, the older ones below.
+- **Posts and pages:** a text column of 52rem in larger type, on wide windows 22px. Photos are at most 85% of the window high; narrower ones stand in the middle.
 - **Tags and locations:** a wall of large words, each with its number of photos.
 - **Phones and tablets** (below 60em): the menu opens as a black page with large links.
 - **Footer:** title and copyright line with the social icons below, beside the menu and the line about Obscura.
-- **Dark mode:** follows the system setting; the button in the header overrides it, and the choice is kept.
+- **Dark mode:** follows the system setting; the button in the header overrides it, and the choice is kept. The new mode floods the page from the button; it changes at once with reduced motion or in browsers without view transitions.
 
 The font, Archivo, ships with the theme (licence in `assets/fonts/`), so the theme makes no third-party requests.
 
@@ -38,6 +39,7 @@ Colours, type and spacing are custom properties at the top of `assets/css/style.
   --bq-display-width: 62%;    /* headlines: 62% (narrowest) to 125% */
   --bq-display-weight: 900;   /* headlines: 100 to 900 */
   --bq-row: clamp(13rem, 24vw, 21rem); /* height a grid row aims for */
+  --article-width: 52rem;     /* text column of posts and pages */
 }
 ```
 
@@ -47,7 +49,7 @@ To change the theme, copy it to `site/themes/boutique/`: see [Customising a Buil
 
 ## Tests
 
-- `tests/boutique.test.ts`: the homepage with a short, a long and no text, galleries without a layout setting, titles and places on the photo with a mouse and below it on touch screens, buttons and menu, post tags, the footer, uncropped photos and the colour contrast.
+- `tests/boutique.test.ts`: the homepage with a short, a long and no text, galleries without a layout setting, titles and places on the photo with a mouse and below it on touch screens, photos in posts and pages, the dark mode button, buttons and menu, post tags, the footer, uncropped photos and the colour contrast.
 - `tests/lightbox.test.ts`: the text of the lightbox, where it stands in which window, and that the photo leaves room for it.
 
 The shared checks in `test/theme-contract.test.ts` and the recovery round trip run against this theme too.
