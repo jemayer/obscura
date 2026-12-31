@@ -65,6 +65,23 @@ allow_config_edits: false
     expect(warnings('hero_image:\n')).toEqual([]);
   });
 
+  it('checks a list of hero images (obscura-ymqx)', () => {
+    expect(warnings('hero_image: [a/b, a/c]\n')).toEqual([]);
+    expect(warnings('hero_image: [a/b]\n')).toEqual([]);
+    expect(warnings('hero_image: [48, a/b, a/c]\n')).toEqual([
+      '⚠ site/config/site.yaml: hero_image "48" is not a text and has no effect.\n' +
+        '  Write it as "gallery-slug/photo-slug", in quotes.',
+    ]);
+    expect(warnings('hero_image:\n  - a/b\n  -\n')).toEqual([
+      '⚠ site/config/site.yaml: hero_image has an empty entry, which has no effect.\n' +
+        '  Name a photo there, or remove the line.',
+    ]);
+    expect(warnings('hero_image: [a/b, a/c, a/d]\n')).toEqual([
+      '⚠ site/config/site.yaml: hero_image lists 3 photos, only the first 2 are used.\n' +
+        '  Name the main photo and one to stand beside it.',
+    ]);
+  });
+
   it.each(['yes', '"true"', '1', ''])(
     'says that read_gps_from_files: %s counts as false',
     (value) => {

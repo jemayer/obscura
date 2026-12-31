@@ -116,6 +116,17 @@ describe('parseHomepage', () => {
     expect(result.value.hero_image).toBe('sample/sample-01');
   });
 
+  it('extracts both hero images from a theme that shows a pair', () => {
+    const img = (name: string, slug: string): string =>
+      `<img class="${name}" src="/assets/images/sample/${slug}-800w.webp">`;
+    const html = `<html><head><title>T</title><meta property="og:url" content="https://example.com/"></head><body>${img('hero__image', 'sample-01')}${img('hero__second-image', 'sample-02')}</body></html>`;
+    const result = parseHomepage(html, 'editorial');
+    expect(result.value.hero_image).toEqual([
+      'sample/sample-01',
+      'sample/sample-02',
+    ]);
+  });
+
   it('omits hero_image when no hero section is present', () => {
     const html = fixture('homepage-bare.html');
     const result = parseHomepage(html, 'editorial');

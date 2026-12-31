@@ -227,7 +227,7 @@ The lightbox reads its field list from the `data-lightbox-fields` attribute on t
 
 | Template | Variables |
 |---|---|
-| `homepage.html` | `hero` (an [entry](#objects), or not set when there is no suitable photo), `recent_photos` (entries, newest first), `galleries`, `recent_posts` (the five newest posts), `homepage_content` (HTML of the [homepage text](./content-model.md#homepage-text), if any) |
+| `homepage.html` | `hero` (an [entry](#objects), or not set when there is no suitable photo), `hero_second` (an entry for a photo beside it; not set when `hero_image` names a single photo or there is no suitable one), `recent_photos` (entries, newest first), `galleries`, `recent_posts` (the five newest posts), `homepage_content` (HTML of the [homepage text](./content-model.md#homepage-text), if any) |
 | `gallery-index.html` | `galleries`, `gallery_index_content` (HTML of `site/content/photos/index.md`, if any) |
 | `gallery.html` | `gallery`, `galleries` |
 | `photo.html` | `photo`, `gallery`, `back_links` (the posts that show this photo) |
@@ -411,7 +411,7 @@ Declare the site's language on every page and in the feed, so browsers hyphenate
 | Page | Selectors |
 |---|---|
 | every page | `meta[name="generator"]`, `meta[name="description"]`, `meta[property="og:url"]`, `title`, `header .site-title`, `header .site-title a`, `.site-title__separator`, `.site-title__subtitle`, `nav.site-nav > a[href]`, `footer .site-credit`, `footer .social-links a[href]` |
-| homepage | `.gallery-grid[data-default-layout]` (`site.gallery_default_layout`), `img.hero__image`, `.hero__subtitle`, `section.homepage-intro` |
+| homepage | `.gallery-grid[data-default-layout]` (`site.gallery_default_layout`), `img.hero__image`, `img.hero__second-image` (only if the theme shows `hero_second`), `.hero__subtitle`, `section.homepage-intro` |
 | gallery index | `.gallery-index-content` (the overview's own text, `gallery_index_content`) |
 | gallery | `.gallery-grid[data-default-layout]` (`gallery.layout or site.gallery_default_layout`; leave the attribute out if the theme has no layouts) |
 | gallery index and gallery | `.gallery`, `.gallery-content`, `.page-subtitle`, `meta[property="og:description"]` (the gallery's description, also when `.page-subtitle` isn't shown), `h1`, `a` |

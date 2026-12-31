@@ -18,6 +18,7 @@ import {
   SOCIAL_PLATFORMS,
 } from './types.js';
 import { galleryEntryWarnings, siteConfigWarnings } from './config-warnings.js';
+import { parseHeroImage } from './hero-image.js';
 import { DEFAULT_LANGUAGE, checkLanguage } from './language.js';
 import { ErrorWithDetails, valueText, type Message } from './messages.js';
 import { parseListed } from './sidecar-values.js';
@@ -128,7 +129,7 @@ interface RawSiteConfig {
   social_links?: RawSocialLink[];
   photo_display_fields?: string[];
   lightbox_display_fields?: string[];
-  hero_image?: string;
+  hero_image?: unknown;
   navigation?: Array<{ label?: string; url?: string }>;
   images?: RawImageConfig;
 }
@@ -431,10 +432,7 @@ export async function loadSiteConfigWithNotices(
     social_links: parseSocialLinks(raw.social_links),
     photo_display_fields: parseDisplayFields(raw.photo_display_fields),
     lightbox_display_fields: parseDisplayFields(raw.lightbox_display_fields),
-    hero_image:
-      typeof raw.hero_image === 'string' && raw.hero_image.length > 0
-        ? raw.hero_image
-        : undefined,
+    hero_image: parseHeroImage(raw.hero_image),
     navigation: parseNavigation(raw.navigation),
     images: parseImageConfig(raw.images),
     allow_config_edits: configEdits === 'on',

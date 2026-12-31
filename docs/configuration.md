@@ -23,7 +23,7 @@ The other file in `site/config/`, `galleries.yaml`, lists your galleries: see [G
 | `language` | string | `en` | [Language](#language) of your texts, such as `en`, `de` or `de-CH` |
 | `theme` | string | `editorial` | `editorial`, `kiezkicker`, `newspaper` or a [custom theme](theming.md#built-in-vs-custom-themes) |
 | `recent_shots_count` | number | `12` | Number of photos in the homepage's "Recent Shots" |
-| `hero_image` | string | automatic | The [homepage's main photo](#hero-image) |
+| `hero_image` | string or list | automatic | The [homepage's main photo](#hero-image), or two |
 | `license` | string | `all-rights-reserved` | Default [license](#license-and-photographer) for all photos |
 | `default_photographer` | string | — | Default [photographer](#license-and-photographer) for all photos |
 | `read_gps_from_files` | boolean | `false` | Whether new sidecars get the [GPS coordinates](#gps-coordinates) from the photo |
@@ -48,6 +48,16 @@ Without the setting, each build says it falls back to `en`. A malformed tag such
 ## Hero Image
 
 `hero_image` is a photo as `gallery-slug/photo-slug` or `gallery-slug/file-name.jpg`, for example `landscapes/golden-hour`. Without it, the homepage uses the first landscape photo from the recent shots. The same happens if no photo has that name; the build and `npm run validate` then warn.
+
+It can also be a list of two photos, the main one first:
+
+```yaml
+hero_image:
+  - landscapes/golden-hour
+  - street/IMG_1234.jpg
+```
+
+Themes that open the homepage with two photos show the second one beside the first; an upright one fits best beside a landscape one. The other themes show only the first. No built-in theme uses the second photo yet. If you name a single photo, it stands alone. Without the setting, such a theme gets the newest upright photo from the recent shots as the second one.
 
 ## License and Photographer
 
