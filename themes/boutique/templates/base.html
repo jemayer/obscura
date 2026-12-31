@@ -54,7 +54,8 @@
   <footer class="site-footer">
     <div class="wrap site-footer__inner">
       <div class="site-footer__name">
-        <p class="site-footer__title">{{ site.title }}</p>
+        {#- The copyright line moves closer if no letter reaches below the line -#}
+        <p class="site-footer__title{% if site.title == site.title | replace(r/[gjpqyQJ,;ßçşţąęįų()]/g, '') %} site-footer__title--flat{% endif %}">{{ site.title }}</p>
         <p class="site-footer__fine">&copy; {{ current_year }} {{ site.title }}</p>
       </div>
       <ul class="site-footer__nav" role="list">

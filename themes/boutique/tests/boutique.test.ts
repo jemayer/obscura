@@ -365,6 +365,19 @@ describe('the footer', () => {
     expect($('.site-footer__title + p').text()).toBe(`© ${year} Test Site`);
   });
 
+  it('moves the copyright line up only below a title without descenders', async () => {
+    const isFlat = async (build: FixtureBuild): Promise<boolean> => {
+      const $ = await page(build, 'index.html');
+      return $('.site-footer__title').hasClass('site-footer__title--flat');
+    };
+    expect(await isFlat(site)).toBe(true);
+    const low = await buildFixtureWithTheme('boutique', {
+      siteYaml: { title: 'Photography' },
+    });
+    builds.push(low);
+    expect(await isFlat(low)).toBe(false);
+  }, 60_000);
+
   it('keeps its order with and without social links', async () => {
     const parts = async (build: FixtureBuild): Promise<string[]> => {
       const $ = await page(build, 'index.html');

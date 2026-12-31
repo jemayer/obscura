@@ -1219,7 +1219,12 @@ a.tag {
 }
 
 .site-footer__title + .site-footer__fine {
-  margin-top: 0.4rem;
+  margin-top: 0;
+  color: #8c8c8c;
+}
+
+.site-footer__title--flat + .site-footer__fine {
+  margin-top: -0.3rem;
 }
 
 /* The second sentence never breaks in the middle, and has its own line on phones */
