@@ -1142,8 +1142,10 @@ a.tag {
 
 /* ---------- Footer ---------- */
 
+/* Two columns with one left edge each: name and other places on the left, menu
+   and colophon on the right */
 .site-footer {
-  padding-block: var(--band-space) 2rem;
+  padding-block: var(--band-space) 2.5rem;
   background: var(--bq-band);
   color: var(--bq-band-text);
 }
@@ -1158,6 +1160,15 @@ a.tag {
   font-size: var(--size-title);
 }
 
+.site-footer__fine {
+  color: #b4b4b4;
+  font-size: 0.9375rem;
+}
+
+.site-footer__title + .site-footer__fine {
+  margin-top: 0.4rem;
+}
+
 .site-footer__nav {
   columns: 8rem 2;
 }
@@ -1168,10 +1179,11 @@ a.tag {
   text-decoration: none;
 }
 
+/* The icons stand in the middle of 44px: the first one starts at the edge */
 .site-footer .social-links {
   display: flex;
   flex-wrap: wrap;
-  margin: 1rem 0 0 -0.625rem;
+  margin: 0 0 0 -0.6875rem;
 }
 
 .social-links__link {
@@ -1187,19 +1199,6 @@ a.tag {
   height: 1.375rem;
 }
 
-.site-footer__fine {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0.25rem 2rem;
-  color: #b4b4b4;
-  font-size: 0.9375rem;
-}
-
-.site-footer__fine span {
-  min-width: 0;
-}
-
 @media (hover: hover) {
   .site-footer a:hover {
     text-decoration: underline;
@@ -1213,11 +1212,22 @@ a.tag {
 @media (min-width: 60em) {
   .site-footer__inner {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
-    align-items: end;
+    align-items: start;
+    row-gap: clamp(3rem, 5vw, 4.5rem);
   }
 
-  .site-footer__fine {
-    grid-column: 1 / -1;
-    margin-top: 2rem;
+  /* Starts at the top of the title's capitals: 0.123em and 0.423em are the
+     space above them in a line, 0.5rem is the padding of a link */
+  .site-footer .site-footer__nav {
+    margin-top: calc(0.123 * var(--size-title) - 0.423em - 0.5rem);
+  }
+
+  .site-footer .social-links {
+    grid-area: 2 / 1;
+  }
+
+  .site-footer__built {
+    grid-area: 2 / 2;
+    align-self: center;
   }
 }

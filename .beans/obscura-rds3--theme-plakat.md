@@ -5,7 +5,7 @@ status: in-progress
 type: feature
 priority: normal
 created_at: 2026-12-30T18:37:06Z
-updated_at: 2026-12-30T23:58:01Z
+updated_at: 2026-12-31T00:08:37Z
 ---
 
 A fourth built-in theme: modern, calm, but visually strong. The first version was called Plakat.
@@ -110,3 +110,7 @@ The strips (direction C, second to fourth version above) are dropped, with the t
 
 - Lightbox text on one line grid: title and button on top; below, caption and two lists (photo, gear) start on the same line, label and value side by side as on the photo page. Columns keep their place from photo to photo. Replaces the two rows of the ninth version
 - Captions are cut after six lines in the lightbox (not on phones held sideways, where the text scrolls); the photo page has all of it
+
+## Footer
+
+- Two columns with one left edge each: title with the copyright line directly below, social icons under them; menu, and the line about Obscura under it

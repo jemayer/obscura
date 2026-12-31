@@ -18,6 +18,7 @@ theme: boutique
 - **Blog:** the newest post large with its first photo, the older ones below.
 - **Tags and locations:** a wall of large words, each with its number of photos.
 - **Phones and tablets** (below 60em): the menu opens as a black page with large links.
+- **Footer:** title and copyright line with the social icons below, beside the menu and the line about Obscura.
 - **Dark mode:** follows the system setting; the button in the header overrides it, and the choice is kept.
 
 The font, Archivo, ships with the theme (licence in `assets/fonts/`), so the theme makes no third-party requests.
@@ -44,7 +45,7 @@ To change the theme, copy it to `site/themes/boutique/`: see [Customising a Buil
 
 ## Tests
 
-- `tests/boutique.test.ts`: the homepage with a short, a long and no text, galleries without a layout setting, titles and places on the photo with a mouse and below it on touch screens, buttons and menu, post tags, uncropped photos and the colour contrast.
+- `tests/boutique.test.ts`: the homepage with a short, a long and no text, galleries without a layout setting, titles and places on the photo with a mouse and below it on touch screens, buttons and menu, post tags, the footer, uncropped photos and the colour contrast.
 - `tests/lightbox.test.ts`: the text of the lightbox, where it stands in which window, and that the photo leaves room for it.
 
 The shared checks in `test/theme-contract.test.ts` and the recovery round trip run against this theme too.

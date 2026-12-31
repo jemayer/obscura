@@ -53,19 +53,17 @@
 
   <footer class="site-footer">
     <div class="wrap site-footer__inner">
-      <p class="site-footer__title">{{ site.title }}</p>
-      <div class="site-footer__links">
-        <ul class="site-footer__nav" role="list">
-          {% for item in nav_items %}
-          <li><a href="{{ item.href }}"{% if item.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a></li>
-          {% endfor %}
-        </ul>
-        {% include "partials/social-icons.html" %}
+      <div class="site-footer__name">
+        <p class="site-footer__title">{{ site.title }}</p>
+        <p class="site-footer__fine">&copy; {{ current_year }} {{ site.title }}</p>
       </div>
-      <p class="site-footer__fine">
-        <span>&copy; {{ current_year }} {{ site.title }}</span>
-        <span>Built with <a href="https://github.com/jemayer/obscura">Obscura</a> {{ obscura_version_full }}. Less webpack, more f‑stop!</span>
-      </p>
+      <ul class="site-footer__nav" role="list">
+        {% for item in nav_items %}
+        <li><a href="{{ item.href }}"{% if item.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a></li>
+        {% endfor %}
+      </ul>
+      {% include "partials/social-icons.html" %}
+      <p class="site-footer__fine site-footer__built">Built with <a href="https://github.com/jemayer/obscura">Obscura</a> {{ obscura_version_full }}. Less webpack, more f‑stop!</p>
     </div>
   </footer>
 

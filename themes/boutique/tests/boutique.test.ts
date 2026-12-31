@@ -192,6 +192,41 @@ describe('the tags of a post', () => {
   });
 });
 
+describe('the footer', () => {
+  it('has the copyright line directly below the title', async () => {
+    const $ = await page(site, 'index.html');
+    const year = String(new Date().getFullYear());
+    expect($('.site-footer__title + p').text()).toBe(`© ${year} Test Site`);
+  });
+
+  it('keeps its order with and without social links', async () => {
+    const parts = async (build: FixtureBuild): Promise<string[]> => {
+      const $ = await page(build, 'index.html');
+      return $('.site-footer__inner')
+        .children()
+        .toArray()
+        .map((el) => ($(el).attr('class') ?? '').split(' ').pop() ?? '');
+    };
+    expect(await parts(site)).toEqual([
+      'site-footer__name',
+      'site-footer__nav',
+      'site-footer__built',
+    ]);
+    const social = await buildFixtureWithTheme('boutique', {
+      siteYaml: {
+        social_links: [{ platform: 'github', url: 'https://github.com/x' }],
+      },
+    });
+    builds.push(social);
+    expect(await parts(social)).toEqual([
+      'site-footer__name',
+      'site-footer__nav',
+      'social-links',
+      'site-footer__built',
+    ]);
+  }, 60_000);
+});
+
 describe('the colours', () => {
   const token = (head: string, name: string): string => {
     const start = css.indexOf(head);
