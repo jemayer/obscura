@@ -540,6 +540,16 @@ describe('the colours', () => {
     }
   });
 
+  // Black on black around the yellow buttons, once: the ring had the colour of
+  // the text (found in the keyboard check)
+  it('give the focus ring a colour that shows on each background', () => {
+    expect(css).toContain('outline: 3px solid var(--bq-focus)');
+    expect(css).not.toMatch(/outline[^;]*currentColor/u);
+    expect(css).toMatch(
+      /\.band--black,\n\.site-footer,\n\.nav-open \.site-header \{\n\s*--bq-focus: #fff/u,
+    );
+  });
+
   it('keep black text readable on the yellow', () => {
     expect(
       contrast('#000000', token(':root {', 'bq-signal')),

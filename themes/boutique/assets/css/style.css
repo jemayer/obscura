@@ -116,8 +116,25 @@ ul[role='list'] {
   color: #000;
 }
 
+/* The ring around what the keyboard has reached. It stands on the background,
+   so its colour depends on that and not on the text: a black ring around the
+   black text of a yellow button would vanish on black. */
+:root {
+  --bq-focus: var(--color-text);
+}
+
+.band--black,
+.site-footer,
+.nav-open .site-header {
+  --bq-focus: #fff;
+}
+
+.error-page {
+  --bq-focus: #000;
+}
+
 :focus-visible {
-  outline: 3px solid currentColor;
+  outline: 3px solid var(--bq-focus);
   outline-offset: 3px;
 }
 
@@ -462,10 +479,19 @@ ul[role='list'] {
   min-width: 0;
 }
 
-/* At the edge of the window, an outline outside the photo would be cut off */
+/* At the edge of the window, an outline outside the photo would be cut off.
+   Yellow with black inside: one of them shows on any photo. */
 .hero__photos a:focus-visible {
+  position: relative;
   outline-color: var(--bq-signal);
   outline-offset: -3px;
+}
+
+.hero__photos a:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 3px solid #000;
 }
 
 .hero__image,
@@ -1086,6 +1112,8 @@ a.tag {
 }
 
 .prose .quote-text {
+  --bq-focus: #000;
+
   padding: 0.08em 0.3em;
   background: var(--bq-signal);
   box-decoration-break: clone;
@@ -1093,11 +1121,19 @@ a.tag {
   color: #000;
 }
 
+/* Inside the marker and the label, whose edges are close */
+.prose :is(.quote-text, .quote-source) a:focus-visible {
+  outline-width: 2px;
+  outline-offset: 0;
+}
+
 .prose .quote-dash {
   display: none;
 }
 
 .prose .quote-source {
+  --bq-focus: var(--color-bg);
+
   display: block;
   width: fit-content;
   max-width: 100%;

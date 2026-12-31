@@ -3,6 +3,12 @@
    the photo, .pswp--panel to the right of it on phones held sideways. */
 .pswp {
   --pswp-bg: #000;
+  --bq-focus: #fff;
+}
+
+/* The arrows and buttons touch the edge of the window */
+.pswp__button:focus-visible {
+  outline-offset: -3px;
 }
 
 /* Used by lightbox.js to measure the text of a photo */

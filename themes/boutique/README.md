@@ -49,7 +49,7 @@ To change the theme, copy it to `site/themes/boutique/`: see [Customising a Buil
 
 ## Tests
 
-- `tests/boutique.test.ts`: the opening with one and two photos, the homepage text, galleries without a layout setting, titles and places on the photo with a mouse and below it on touch screens, photos in posts and pages, the dark mode button, buttons and menu, quotes and underlined text, post tags, the blog list, the footer, uncropped photos and the colour contrast.
-- `tests/lightbox.test.ts`: the text of the lightbox, where it stands in which window, and that the photo leaves room for it.
+- `tests/boutique.test.ts`: the opening with one and two photos, the homepage text, galleries without a layout setting, titles and places on the photo with a mouse and below it on touch screens, photos in posts and pages, the dark mode button, buttons and menu, quotes and underlined text, post tags, the blog list, the footer, uncropped photos, the colour contrast and the focus ring.
+- `tests/lightbox.test.ts`: the text of the lightbox, what a screen reader says for the next photo, where the text stands in which window, and that the photo leaves room for it.
 
 The shared checks in `test/theme-contract.test.ts` and the recovery round trip run against this theme too.

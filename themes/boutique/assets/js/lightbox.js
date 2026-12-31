@@ -185,6 +185,12 @@
     return html;
   }
 
+  /** What a screen reader says when another photo appears. */
+  function announcement(data, position, count) {
+    return 'Photo ' + position + ' of ' + count +
+      (data.alt || data.title ? ': ' + (data.alt || data.title) : '');
+  }
+
   function openLightbox(slides, index, displayFields) {
     var lightbox = new PhotoSwipe({
       dataSource: slides,
@@ -210,6 +216,25 @@
 
     lightbox.on('uiRegister', function () {
       placeText();
+      // Without these, a screen reader announces a dialog without a name and
+      // may go on reading the page behind it
+      lightbox.element.setAttribute('aria-label', 'Photo viewer');
+      lightbox.element.setAttribute('aria-modal', 'true');
+      lightbox.ui.registerElement({
+        name: 'announcement',
+        isButton: false,
+        appendTo: 'root',
+        onInit: function (el) {
+          el.className = 'visually-hidden';
+          el.setAttribute('role', 'status');
+          lightbox.on('change', function () {
+            var slide = lightbox.currSlide;
+            el.textContent = slide && slide.data
+              ? announcement(slide.data, lightbox.currIndex + 1, slides.length)
+              : '';
+          });
+        },
+      });
       lightbox.ui.registerElement({
         name: 'custom-caption',
         order: 9,
@@ -244,6 +269,7 @@
     textMode: textMode,
     photoPadding: photoPadding,
     caption: captionHtml,
+    announcement: announcement,
   };
 
   // Init on DOM ready

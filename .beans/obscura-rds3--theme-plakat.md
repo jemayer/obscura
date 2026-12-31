@@ -5,7 +5,7 @@ status: in-progress
 type: feature
 priority: normal
 created_at: 2026-12-30T18:37:06Z
-updated_at: 2026-12-31T16:49:28Z
+updated_at: 2026-12-31T17:00:00Z
 ---
 
 A fourth built-in theme: modern, calm, but visually strong. The first version was called Plakat.
@@ -145,3 +145,13 @@ Decided by the maintainer on 31 December 2026: black in light mode too, like the
 - Quotes above a gallery and on the gallery overview stay plain text
 - Blog list: the photos below the newest post fill equal 3:2 tiles, enlarged by 10% (chosen from five crops; centring uncropped photos still looked uneven). The enlargement cuts off the transparent margin of screenshots. Decided by the maintainer: the blog overview is the one exception from "never cropped"
 - A quote or photo at the end of a text adds no space below
+
+## Keyboard, screen reader, contrast
+
+Checked on 31 December 2026 with the maintainer's site, light and dark, 390 and 1440px, in Chromium:
+
+- axe-core 4.14 on 12 pages, the open menu and the lightbox: nothing left. Texts have a contrast of at least 6.2:1
+- Tabbed through 9 page types: order, skip link, menu and lightbox (Escape returns to the photo) work
+- Found and fixed: the focus ring had the colour of the text, so it was invisible around yellow buttons on black and in the lightbox in light mode, and weak on the 404 page. It now depends on the background (`--bq-focus`)
+- Found and fixed: the lightbox had no name for screen readers, didn't say that it covers the page, and was silent when the photo changed
+- Not done: listening with a real screen reader. The lightboxes of the other three themes have no name either

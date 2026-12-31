@@ -33,6 +33,11 @@ interface Lightbox {
     data: Readonly<Record<string, string>>,
     displayFields: readonly string[],
   ) => string;
+  readonly announcement: (
+    data: Readonly<Record<string, string>>,
+    position: number,
+    count: number,
+  ) => string;
 }
 
 const ASSETS = resolve(import.meta.dirname, '..', 'assets');
@@ -54,7 +59,7 @@ function loadLightbox(): Lightbox {
   return sandbox.window.BQLightbox;
 }
 
-const { textMode, photoPadding, caption } = loadLightbox();
+const { textMode, photoPadding, caption, announcement } = loadLightbox();
 
 const ALL = [
   'date',
@@ -202,5 +207,17 @@ describe('the space around the photo', () => {
     });
     expect(padding.right).toBeGreaterThanOrEqual(240);
     expect(padding.bottom).toBeLessThan(20);
+  });
+});
+
+describe('what a screen reader says for the next photo', () => {
+  it('names position and photo', () => {
+    expect(announcement({ title: 'Rain', alt: 'Rain. Berlin.' }, 2, 9)).toBe(
+      'Photo 2 of 9: Rain. Berlin.',
+    );
+    expect(announcement({ title: 'Rain', alt: '' }, 2, 9)).toBe(
+      'Photo 2 of 9: Rain',
+    );
+    expect(announcement({}, 2, 9)).toBe('Photo 2 of 9');
   });
 });
