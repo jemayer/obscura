@@ -10,7 +10,7 @@ theme: boutique
 
 ## What it looks like
 
-- **Homepage:** the site title, subtitle and a button beside the hero photo on black. The [homepage text](../../docs/content-model.md#homepage-text) stands there too if it is short (up to about 320 characters, without photos); a longer one gets a band of its own, with the first paragraph in the type of the headlines and the rest beside it; a single paragraph uses the full width. Then the galleries, the newest photos and the latest posts.
+- **Homepage:** opens with one or two photos on black, as wide as the window and never cropped, with the site title, subtitle and a button below. [`hero_image`](../../docs/configuration.md#hero-image) names them: a landscape photo with an upright one beside it works best, a single one stands alone. Without the setting, Obscura picks both. On phones, the second photo stands beside the title. The [homepage text](../../docs/content-model.md#homepage-text) follows in a band of its own, with the first paragraph in the type of the headlines and the rest beside it; a single paragraph uses the full width. Then the galleries, the newest photos and the latest posts.
 - **Bands:** the page is stacked from full-width areas in white, light grey and black. No lines or boxes around the content.
 - **One accent colour,** a film-box yellow: buttons, the current page in the phone menu, the 404 page, and underlined text (`<u>`), which looks like it was marked with a highlighter.
 - **Galleries:** photos stand in rows of equal height, whatever their shape. With a mouse, title and place appear on the photo under the pointer, also in posts and pages; on touch screens they stand below it. This is the only layout, so the settings `gallery_default_layout` and `layout` don't apply.
@@ -49,7 +49,7 @@ To change the theme, copy it to `site/themes/boutique/`: see [Customising a Buil
 
 ## Tests
 
-- `tests/boutique.test.ts`: the homepage with a short, a long and no text, galleries without a layout setting, titles and places on the photo with a mouse and below it on touch screens, photos in posts and pages, the dark mode button, buttons and menu, post tags, the footer, uncropped photos and the colour contrast.
+- `tests/boutique.test.ts`: the opening with one and two photos, the homepage text, galleries without a layout setting, titles and places on the photo with a mouse and below it on touch screens, photos in posts and pages, the dark mode button, buttons and menu, post tags, the footer, uncropped photos and the colour contrast.
 - `tests/lightbox.test.ts`: the text of the lightbox, where it stands in which window, and that the photo leaves room for it.
 
 The shared checks in `test/theme-contract.test.ts` and the recovery round trip run against this theme too.

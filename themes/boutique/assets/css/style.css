@@ -437,60 +437,122 @@ ul[role='list'] {
 /* ---------- Homepage ---------- */
 
 .hero {
-  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+  padding-block: 0;
 }
 
-.hero__inner {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2.5rem var(--gutter);
+/* One photo, or two of the same height, never cropped: as wide as the window,
+   unless they would then be higher than it. A single photo leaves room for the
+   title below it. */
+.hero__photos {
+  display: flex;
+  gap: 6px;
+  width: min(100%, max(24rem, 100svh - 13.5rem) * var(--ratios));
+  margin-inline: auto;
 }
 
-.hero__text {
+.hero--pair .hero__photos {
+  width: min(100%, max(24rem, 100svh - 5rem) * var(--ratios));
+}
+
+.hero__photo,
+.hero__second {
+  display: block;
+  flex: calc(var(--ratio)) 1 0;
   min-width: 0;
 }
 
+/* At the edge of the window, an outline outside the photo would be cut off */
+.hero__photos a:focus-visible {
+  outline-color: var(--bq-signal);
+  outline-offset: -3px;
+}
+
+.hero__image,
+.hero__second-image {
+  width: 100%;
+  height: auto;
+}
+
+.hero__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  padding-block: 1.75rem;
+}
+
 .hero__title {
-  font-size: var(--size-poster);
-  line-height: 0.86;
+  min-width: 0;
+  font-size: clamp(2.75rem, 5vw, 4.5rem);
+  line-height: 0.9;
   letter-spacing: -0.01em;
 }
 
 .hero__subtitle {
   max-width: 30rem;
-  margin-top: 1.5rem;
   font-size: var(--size-lead);
   line-height: 1.35;
 }
 
-.hero .homepage-intro {
-  max-width: 34rem;
-  margin-top: 1.25rem;
+.hero .btn {
+  margin-block-start: 0;
+  margin-inline-start: auto;
 }
 
-/* As large as fits the window, never cropped */
-.hero__photo {
-  display: block;
-  width: min(100%, calc(82vh * (var(--ratio))));
+.hero--text-only .hero__text {
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
 }
 
-.hero__image {
-  width: 100%;
-  height: auto;
+.hero--text-only .hero__title {
+  font-size: var(--size-poster);
+  line-height: 0.86;
 }
 
-@media (min-width: 60em) {
-  .hero__inner {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    align-items: end;
+@media (max-width: 39.99em) {
+  .hero .btn {
+    margin-block-start: 0.5rem;
+    margin-inline-start: 0;
   }
 
-  .hero--text-only .hero__inner {
-    grid-template-columns: minmax(0, 1fr);
+  .hero:not(.hero--pair) .hero__title {
+    flex-basis: 100%;
   }
 
-  .hero__photo {
-    justify-self: end;
+  /* The main photo across the window, the second one beside the title */
+  .hero--pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 6px;
+  }
+
+  .hero--pair .hero__photos {
+    display: contents;
+  }
+
+  .hero--pair .hero__photo {
+    grid-area: 1 / 1 / 2 / 3;
+    width: min(100%, 75svh * (var(--ratio)));
+    margin-inline: auto;
+  }
+
+  .hero--pair .hero__second {
+    grid-area: 2 / 2;
+    align-self: end;
+  }
+
+  .hero--pair .hero__text {
+    grid-area: 2 / 1;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 1.25rem 0.75rem 1.25rem var(--gutter);
+  }
+
+  /* Half the window wide: the longest word of the title still fits */
+  .hero--pair .hero__title {
+    max-width: 100%;
+    font-size: min(2.75rem, 76vw / var(--longest-word));
   }
 }
 

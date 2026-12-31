@@ -19,44 +19,48 @@
 {% endblock %}
 
 {% block content %}
-{# A short intro stands beside the hero photo; a long one, or one with photos, gets its own band #}
-{% set intro_in_hero = homepage_content and (homepage_content | striptags | length) <= 320 and 'photo-card' not in homepage_content %}
-
-<section class="band band--black hero{% if not hero or not hero.photo.variants.length %} hero--text-only{% endif %}">
-  <div class="wrap hero__inner">
-    <div class="hero__text">
-      <h1 class="hero__title">{{ site.title }}</h1>
-      {% if site.subtitle %}<p class="hero__subtitle">{{ site.subtitle }}</p>{% endif %}
-      {% if intro_in_hero %}
-      <section class="homepage-intro prose">
-        {{ homepage_content | safe_html }}
-      </section>
-      {% endif %}
-      <a class="btn" href="{{ '/photography/' | url }}">View galleries</a>
-    </div>
-    {% if hero and hero.photo.variants.length %}
-    {% set hero_variant = hero.photo.variants | bestvariant(2400) %}
-    <a class="hero__photo" href="{{ ('/photography/' + hero.gallery.slug + '/' + (hero.photo.slug | bareslug) + '/') | url }}" style="--ratio: {{ hero_variant.width }} / {{ hero_variant.height }}">
-      <img class="hero__image"
-           src="{{ hero_variant.path | url }}"
-           width="{{ hero_variant.width }}" height="{{ hero_variant.height }}"
-           srcset="{{ hero.photo.variants | srcset }}"
-           sizes="(max-width: 60em) 100vw, 60vw"
-           alt="{{ hero.photo | photoalt }}"
+{% macro hero_link(entry, variant, link_class, image_class, share, phone) %}
+    <a class="{{ link_class }}" href="{{ ('/photography/' + entry.gallery.slug + '/' + (entry.photo.slug | bareslug) + '/') | url }}" style="--ratio: {{ variant.width }} / {{ variant.height }}">
+      <img class="{{ image_class }}"
+           src="{{ variant.path | url }}"
+           width="{{ variant.width }}" height="{{ variant.height }}"
+           srcset="{{ entry.photo.variants | srcset }}"
+           sizes="(max-width: 40em) {{ phone }}vw, {{ share }}vw"
+           alt="{{ entry.photo | photoalt }}"
            decoding="async">
     </a>
-    {% endif %}
+{% endmacro %}
+{% set main = hero.photo.variants | bestvariant(2400) if hero and hero.photo.variants.length %}
+{% set second = hero_second.photo.variants | bestvariant(2400) if main and hero_second and hero_second.photo.variants.length %}
+{% set main_ratio = main.width / main.height if main else 0 %}
+{% set second_ratio = second.width / second.height if second else 0 %}
+{% set longest = 1 %}
+{% for word in site.title.split(' ') %}{% if word.length > longest %}{% set longest = word.length %}{% endif %}{% endfor %}
+
+<section class="band band--black hero{% if second %} hero--pair{% elif not main %} hero--text-only{% endif %}" style="--ratios: {{ (main_ratio + second_ratio) | round(4) }}; --longest-word: {{ longest }}">
+  {% if main %}
+  {# Both photos have the same height, so their widths share the window by their ratios #}
+  {% set main_share = (100 * main_ratio / (main_ratio + second_ratio)) | round %}
+  <div class="hero__photos">
+    {{ hero_link(hero, main, 'hero__photo', 'hero__image', main_share, 100) }}
+    {% if second %}{{ hero_link(hero_second, second, 'hero__second', 'hero__second-image', 100 - main_share, 50) }}{% endif %}
+  </div>
+  {% endif %}
+  <div class="wrap hero__text">
+    <h1 class="hero__title">{{ site.title }}</h1>
+    {% if site.subtitle %}<p class="hero__subtitle">{{ site.subtitle }}</p>{% endif %}
+    <a class="btn" href="{{ '/photography/' | url }}">View galleries</a>
   </div>
 </section>
 
-{% if homepage_content and not intro_in_hero %}
+{% if homepage_content %}
 <section class="band homepage-intro prose prose--intro">
   {{ homepage_content | safe_html }}
 </section>
 {% endif %}
 
 {% if galleries.length %}
-<section class="band{% if homepage_content and not intro_in_hero %} band--grey{% endif %}">
+<section class="band{% if homepage_content %} band--grey{% endif %}">
   <div class="wrap">
     <h2 class="band__title">Galleries</h2>
     {% set card_heading = 'h3' %}
@@ -66,7 +70,7 @@
 {% endif %}
 
 {% if recent_photos.length %}
-<section class="band{% if not (homepage_content and not intro_in_hero) %} band--grey{% endif %}">
+<section class="band{% if not homepage_content %} band--grey{% endif %}">
   <div class="wrap">
     <h2 class="band__title">New photos</h2>
     <div class="gallery-grid" data-lightbox-fields="{{ site.lightbox_display_fields | join(',') }}">
@@ -81,7 +85,7 @@
 {% endif %}
 
 {% if recent_posts.length %}
-<section class="band{% if homepage_content and not intro_in_hero %} band--grey{% endif %}">
+<section class="band{% if homepage_content %} band--grey{% endif %}">
   <div class="wrap">
     <h2 class="band__title">Blog</h2>
     <ul class="post-rows" role="list">

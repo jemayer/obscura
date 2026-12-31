@@ -55,7 +55,8 @@ recent_shots_count: 10
 # If omitted, the first landscape photo from recent shots is used
 # automatically.
 # hero_image: usa/l1004811
-# A list of two adds a photo for themes that show a pair; others use the first:
+# The Boutique theme can show two, best a landscape and an upright one; the
+# other themes use the first:
 # hero_image: [usa/l1004811, usa/l1005554]
 
 # --- Photos: license and credits ------------------------------------------

@@ -57,7 +57,7 @@ hero_image:
   - street/IMG_1234.jpg
 ```
 
-Themes that open the homepage with two photos show the second one beside the first; an upright one fits best beside a landscape one. The other themes show only the first. No built-in theme uses the second photo yet. If you name a single photo, it stands alone. Without the setting, such a theme gets the newest upright photo from the recent shots as the second one.
+Boutique shows the second one beside the first; an upright one fits best beside a landscape one. The other built-in themes show only the first. If you name a single photo, it stands alone. Without the setting, Boutique adds the newest upright photo from the recent shots.
 
 ## License and Photographer
 

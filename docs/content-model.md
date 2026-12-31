@@ -322,7 +322,7 @@ title: About
 
 ### Homepage Text
 
-`site/content/pages/index.md` is special: it isn't a page of its own. Its text appears on the homepage, as an introduction in Editorial and Kiezkicker and as a note "From the editor" in Newspaper. In Boutique, a short text stands beside the hero photo; a longer one gets its own band, with the first paragraph set large. The file is optional, and so is its frontmatter; a `title` there isn't shown.
+`site/content/pages/index.md` is special: it isn't a page of its own. Its text appears on the homepage, as an introduction in Editorial and Kiezkicker and as a note "From the editor" in Newspaper. In Boutique, it gets its own band, with the first paragraph set large. The file is optional, and so is its frontmatter; a `title` there isn't shown.
 
 ## Site Configuration
 

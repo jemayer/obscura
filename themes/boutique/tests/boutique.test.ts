@@ -6,6 +6,8 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
+import type * as cheerio from 'cheerio';
+import sharp from 'sharp';
 import {
   buildFixtureWithTheme,
   contrast,
@@ -61,29 +63,84 @@ afterAll(async () => {
   await Promise.all(builds.map((b) => removeWorkDir(b.workDir)));
 });
 
+describe('the opening of the homepage', () => {
+  /** The fixture site with a second photo, 200 by 300 pixels. */
+  const withTwoPhotos = async (
+    heroImage: string | readonly string[] | undefined,
+  ): Promise<cheerio.CheerioAPI> => {
+    const build = await buildFixtureWithTheme('boutique', {
+      siteYaml: heroImage === undefined ? {} : { hero_image: heroImage },
+      prepare: async (workDir) => {
+        const gallery = resolve(workDir, 'site/content/photos/test-gallery');
+        for (const [name, width, height] of [
+          ['upright', 200, 300],
+          ['wide', 300, 200],
+        ] as const) {
+          await sharp({
+            create: { width, height, channels: 3, background: '#777' },
+          })
+            .jpeg()
+            .toFile(resolve(gallery, `${name}.jpg`));
+        }
+      },
+    });
+    builds.push(build);
+    return page(build, 'index.html');
+  };
+
+  it('shows both photos of hero_image, sharing the window by their shapes', async () => {
+    const $ = await withTwoPhotos([
+      'test-gallery/wide',
+      'test-gallery/upright',
+    ]);
+    expect($('.hero--pair .hero__photos > a')).toHaveLength(2);
+    expect($('.hero__image').attr('src')).toContain('/wide-');
+    expect($('.hero__second-image').attr('src')).toContain('/upright-');
+    expect($('.hero').attr('style')).toContain('--ratios: 2.1667');
+    expect($('.hero__image').attr('sizes')).toContain('69vw');
+    expect($('.hero__second-image').attr('sizes')).toContain('31vw');
+    expect($('.hero__second').attr('href')).toContain(
+      '/photography/test-gallery/upright/',
+    );
+  }, 60_000);
+
+  it('shows a single one alone', async () => {
+    const $ = await withTwoPhotos('test-gallery/wide');
+    expect($('.hero--pair, .hero__second')).toHaveLength(0);
+    expect($('.hero__image').attr('src')).toContain('/wide-');
+  }, 60_000);
+
+  it('adds an upright photo by itself without the setting', async () => {
+    const $ = await withTwoPhotos(undefined);
+    expect($('.hero__second-image').attr('src')).toContain('/upright-');
+  }, 60_000);
+
+  it('gives phones the length of the longest word, so the title fits', async () => {
+    const $ = await page(site, 'index.html');
+    expect($('.hero__title').text()).toBe('Test Site');
+    expect($('.hero').attr('style')).toContain('--longest-word: 4');
+  });
+});
+
 describe('the homepage text', () => {
   const LONG = `${'A long statement. '.repeat(20)}\n\nThe rest.\n`;
 
-  it('stands in the opening if it is short', async () => {
-    const $ = await page(await boutique('A short text.\n'), 'index.html');
-    expect($('.hero .homepage-intro').text()).toContain('A short text.');
-    expect($('.prose--intro')).toHaveLength(0);
-  }, 60_000);
-
-  it('gets a band of its own if it is long', async () => {
-    const $ = await page(await boutique(LONG), 'index.html');
-    expect($('.hero .homepage-intro')).toHaveLength(0);
-    expect($('section.prose--intro > p')).toHaveLength(2);
-  }, 60_000);
-
-  it('gets a band of its own if it has a photo', async () => {
-    const $ = await page(
-      await boutique('Short. {{< photo "test-photo" >}}\n'),
-      'index.html',
-    );
-    expect($('.hero .homepage-intro')).toHaveLength(0);
-    expect($('.prose--intro .photo-card')).toHaveLength(1);
-  }, 60_000);
+  it.each([
+    ['short', 'A short text.\n', 1, 0],
+    ['long', LONG, 2, 0],
+    ['with a photo', 'Short. {{< photo "test-photo" >}}\n', 1, 1],
+  ])(
+    'has a band of its own (%s)',
+    async (_case, text, paragraphs, photos) => {
+      const $ = await page(await boutique(text), 'index.html');
+      expect($('.hero .homepage-intro')).toHaveLength(0);
+      expect($('section.prose--intro > p').length).toBeGreaterThanOrEqual(
+        paragraphs,
+      );
+      expect($('.prose--intro .photo-card')).toHaveLength(photos);
+    },
+    60_000,
+  );
 
   it('uses the full width if it is a single paragraph', () => {
     const wide = mediaBlocks(css, '@media (min-width: 60em) {');

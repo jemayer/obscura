@@ -5,7 +5,7 @@ status: in-progress
 type: feature
 priority: normal
 created_at: 2026-12-30T18:37:06Z
-updated_at: 2026-12-31T14:41:19Z
+updated_at: 2026-12-31T15:11:00Z
 ---
 
 A fourth built-in theme: modern, calm, but visually strong. The first version was called Plakat.
@@ -130,3 +130,10 @@ Decided by the maintainer on 31 December 2026: black in light mode too, like the
 - Dark mode wipe: the new mode floods the page from the button (view transition, 0.65 s). At once with reduced motion and in browsers without view transitions
 - Posts and pages: column 52rem instead of 44rem, text up to 22px (chosen from 20, 21 and 22px). Narrow photos are centred, with the same space above and below
 - Tried and dropped: other fonts for texts (Instrument Sans, Familjen Grotesk, Barlow Semi Condensed, Bricolage Grotesque, Newsreader). Archivo stays
+
+## Twelfth version
+
+- Opening with one or two photos edge to edge, title and button below (chosen from five openings and about 25 pairs). Uses the list in `hero_image` (obscura-ymqx)
+- The homepage text always has its own band
+- Footer: copyright line closer to the title
+- [ ] Take new screenshots for docs/assets/boutique-01.jpg and update their alt texts in README.md and docs/theming.md: they still show the old opening
