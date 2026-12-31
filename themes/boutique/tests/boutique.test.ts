@@ -193,21 +193,41 @@ describe('the tags of a post', () => {
 });
 
 describe('the blog list', () => {
-  it('lines up posts side by side, whatever the shape of their photos', () => {
-    const wide = mediaBlocks(css, '@media (min-width: 48em) {');
-    const item = String.raw`\.post-list__item:not\(\.post-list__item--lead\)`;
-    expect(wide).toMatch(
-      new RegExp(
-        `${item} \\{[^}]*grid-row: span 2;\\s*grid-template-rows: subgrid;`,
-        'u',
-      ),
-    );
-    expect(wide).toMatch(
-      new RegExp(`${item} \\.post-list__photo \\{\\s*align-self: end;`, 'u'),
-    );
-    expect(wide).toMatch(
-      new RegExp(`${item} \\.post-list__text \\{\\s*grid-row: 2;`, 'u'),
-    );
+  it('gives posts side by side the same rows, with two and three columns', async () => {
+    const build = await buildFixtureWithTheme('boutique', {
+      prepare: async (workDir) => {
+        const posts = resolve(workDir, 'site', 'content', 'posts');
+        for (const day of ['01', '02', '03', '04', '05', '06']) {
+          await writeFile(
+            resolve(posts, `older-${day}.md`),
+            `---\ntitle: Older ${day}\ndate: 2001-01-${day}\n---\n\nText.\n`,
+          );
+        }
+      },
+    });
+    builds.push(build);
+    const $ = await page(build, 'blog/index.html');
+    const items = $('.post-list__item').toArray();
+    expect($(items[0]).attr('style')).toBeUndefined();
+    const places = items
+      .slice(1, 6)
+      .map((el) =>
+        [...($(el).attr('style') ?? '').matchAll(/: (\d+)/gu)].map((m) =>
+          Number(m[1]),
+        ),
+      );
+    // Row and column with two posts side by side, then with three
+    expect(places).toEqual([
+      [2, 1, 2, 1],
+      [2, 4, 2, 3],
+      [4, 1, 2, 5],
+      [4, 4, 4, 1],
+      [6, 1, 4, 3],
+    ]);
+  }, 60_000);
+
+  it('does without subgrid, which makes the list too short in Firefox', () => {
+    expect(css).not.toMatch(/:\s*subgrid/u);
   });
 });
 

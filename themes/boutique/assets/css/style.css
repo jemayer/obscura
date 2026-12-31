@@ -839,27 +839,33 @@ a.tag {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
-  .post-list__item {
-    grid-column: span 3;
+  /* Posts side by side share two rows of the list: photos of any shape stand on
+     the same bottom edge, and the texts below start level. The template says
+     which rows. No subgrid: Firefox (162) makes the list too short with it,
+     and the last text runs into the footer. */
+  .post-list {
+    --space-below: clamp(3rem, 6vw, 5rem);
+    row-gap: 0;
+    margin-bottom: calc(-1 * var(--space-below));
   }
 
-  /* Posts side by side share two lines: photos of any shape stand on the same
-     bottom edge, and the texts below start level */
   .post-list__item:not(.post-list__item--lead) {
-    display: grid;
-    grid-row: span 2;
-    grid-template-rows: subgrid;
-    grid-template-columns: minmax(0, 1fr);
-    row-gap: 1.25rem;
+    --row: var(--row-of-2);
+    --column: var(--column-of-2) / span 3;
+    display: contents;
   }
 
   .post-list__item:not(.post-list__item--lead) .post-list__photo {
+    grid-row: var(--row);
+    grid-column: var(--column);
     align-self: end;
-    margin-bottom: 0;
+    margin-bottom: 1.25rem;
   }
 
   .post-list__item:not(.post-list__item--lead) .post-list__text {
-    grid-row: 2;
+    grid-row: calc(var(--row) + 1);
+    grid-column: var(--column);
+    padding-bottom: var(--space-below);
   }
 
   .post-list__item--lead {
@@ -867,6 +873,7 @@ a.tag {
     display: flex;
     gap: var(--gutter);
     align-items: end;
+    margin-bottom: var(--space-below);
   }
 
   .post-list__item--lead .post-list__photo {
@@ -887,7 +894,8 @@ a.tag {
 
 @media (min-width: 80em) {
   .post-list__item:not(.post-list__item--lead) {
-    grid-column: span 2;
+    --row: var(--row-of-3);
+    --column: var(--column-of-3) / span 2;
   }
 }
 
