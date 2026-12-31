@@ -1,5 +1,6 @@
 /* ==========================================================================
-   Boutique: large narrow type, calm bands, uncropped photos
+   Boutique: large narrow type, calm bands, photos uncropped (except in
+   the blog list)
    ========================================================================== */
 
 :root {
@@ -883,6 +884,26 @@ a.tag {
   margin-bottom: 1.25rem;
 }
 
+/* The one place where photos are cropped: below the newest post, all fill tiles
+   of the same shape, a little enlarged. That also cuts off the transparent
+   margin around a screenshot, which would look like a smaller photo. */
+.post-list__tile {
+  width: min(100%, calc(75vh * 1.5));
+  aspect-ratio: 3 / 2;
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+  border-radius: var(--bq-radius);
+}
+
+.post-list__tile .post-list__photo {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  object-fit: cover;
+  scale: 1.1;
+}
+
 .post-list__title {
   margin-top: 0.5rem;
   font-size: var(--size-heading);
@@ -902,8 +923,9 @@ a.tag {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
 
-  /* Posts side by side share two rows of the list: photos of any shape are
-     centred on the same line, and the texts below start level. The template says
+  /* Posts side by side share two rows of the list: a row for the
+     photos and one for the texts, so that a post without a photo has its text
+     level with the others. The template says
      which rows. No subgrid: Firefox (162) makes the list too short with it,
      and the last text runs into the footer. */
   .post-list {
@@ -918,11 +940,9 @@ a.tag {
     display: contents;
   }
 
-  .post-list__item:not(.post-list__item--lead) .post-list__photo {
+  .post-list__item:not(.post-list__item--lead) .post-list__tile {
     grid-row: var(--row);
     grid-column: var(--column);
-    align-self: center;
-    margin-bottom: 1.25rem;
   }
 
   .post-list__item:not(.post-list__item--lead) .post-list__text {
@@ -1091,6 +1111,12 @@ a.tag {
 
 .page-lead blockquote {
   margin: 0;
+}
+
+/* What follows a text brings its own space: a quote or photo at the end adds
+   none */
+:is(.prose, .page-lead) > :last-child {
+  margin-bottom: 0;
 }
 
 /* <u> is the same pen, used lightly: a thick line under the words */

@@ -190,8 +190,10 @@ describe('galleries', () => {
     expect(item.attr('data-pswp-camera')).toBe('Test Camera');
   });
 
-  it('never crop a photo', () => {
-    expect(css).not.toContain('object-fit');
+  it('never crop a photo: only the tiles of the blog list do', () => {
+    expect(css.match(/[^}]*\{[^}]*object-fit[^}]*\}/gu)).toEqual([
+      expect.stringContaining('.post-list__tile .post-list__photo {'),
+    ]);
   });
 });
 
@@ -410,11 +412,30 @@ describe('the blog list', () => {
     ]);
   }, 60_000);
 
-  it('centres photos of different shapes on one line', () => {
-    expect(css).toMatch(
-      /__item--lead\) \.post-list__photo \{[^}]*align-self: center/u,
-    );
-  });
+  it('puts all photos in equal tiles, except the newest', async () => {
+    const photoPost = (title: string, day: string): string =>
+      `---\ntitle: ${title}\ndate: ${day}\n---\n\n{{< photo "test-photo" >}}\n`;
+    const build = await buildFixtureWithTheme('boutique', {
+      prepare: async (workDir) => {
+        const posts = resolve(workDir, 'site', 'content', 'posts');
+        await writeFile(
+          resolve(posts, 'new.md'),
+          photoPost('New', '2030-01-02'),
+        );
+        await writeFile(
+          resolve(posts, 'old.md'),
+          photoPost('Old', '2030-01-01'),
+        );
+      },
+    });
+    builds.push(build);
+    const $ = await page(build, 'blog/index.html');
+    const items = $('.post-list__item');
+    expect(items.eq(0).find('.post-list__photo').length).toBe(1);
+    expect(items.eq(0).find('.post-list__tile').length).toBe(0);
+    expect(items.eq(1).find('.post-list__tile > img').length).toBe(1);
+    expect(css).toMatch(/\.post-list__tile \{[^}]*aspect-ratio: 3 \/ 2/u);
+  }, 60_000);
 
   it('does without subgrid, which makes the list too short in Firefox', () => {
     expect(css).not.toMatch(/:\s*subgrid/u);
@@ -433,6 +454,12 @@ describe('quotes and underlined text', () => {
   it('marks quotes line by line, <u> only with a line', () => {
     expect(rule('.prose .quote-text')).toContain('box-decoration-break: clone');
     expect(rule(':is(.prose, .page-lead) u')).not.toContain('background');
+  });
+
+  it('add no space at the end of a text', () => {
+    expect(rule(':is(.prose, .page-lead) > :last-child')).toContain(
+      'margin-bottom: 0',
+    );
   });
 
   it('shows <u> in a quote, where yellow would vanish', () => {

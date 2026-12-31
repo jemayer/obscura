@@ -1,6 +1,6 @@
 # Boutique
 
-A poster: very large, narrow type, calm bands in white, grey and black, and photos that are never cropped.
+A poster: very large, narrow type, calm bands in white, grey and black, and photos that are never cropped, except in the blog overview.
 
 ```yaml
 theme: boutique
@@ -17,7 +17,7 @@ theme: boutique
 - **Buttons and tags:** buttons are yellow blocks in the type of the headlines, at most one per section; under the mouse they turn black or white. On the photo page, tags are small grey blocks; in blog posts they stand beside the date.
 - **Photo page:** the photo on black, below it title, caption and data.
 - **Lightbox:** [PhotoSwipe](https://photoswipe.com/), black in both modes. Below the photo stand the title, the caption and the fields from `lightbox_display_fields` in two lists: photographer, date, location and license; camera, lens and settings. Captions of more than six lines are cut there; the photo page has the whole text. Small windows get a short version without caption, camera, lens and settings; on phones held sideways, the text stands to the right of the photo. Tags stand only on the photo page, even if `lightbox_display_fields` lists them.
-- **Blog:** the newest post large with its first photo, the older ones below, their photos centred on one line.
+- **Blog:** the newest post large with its first photo, the older ones below. Their photos fill tiles of the same shape (3:2), cropped and slightly enlarged, so that the row looks even; the photo of the newest post keeps its shape.
 - **Posts and pages:** a text column of 52rem in larger type, on wide windows 22px. Photos are at most 85% of the window high; narrower ones stand in the middle. The [source of a quote](../../docs/content-model.md#markdown) (a dash and a name after the closing quotation mark) stands on a small label below it. Quotes above a gallery stay plain text.
 - **Tags and locations:** a wall of large words, each with its number of photos.
 - **Phones and tablets** (below 60em): the menu opens as a black page with large links.

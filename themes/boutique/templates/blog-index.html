@@ -19,12 +19,15 @@
       {% set n = loop.index0 - 1 %}
       <article class="post-list__item{% if loop.first %} post-list__item--lead{% endif %}{% if not post_variant %} post-list__item--text{% endif %}"{% if not loop.first %} style="--row-of-2: {{ (n // 2) * 2 + 2 }}; --column-of-2: {{ (n % 2) * 3 + 1 }}; --row-of-3: {{ (n // 3) * 2 + 2 }}; --column-of-3: {{ (n % 3) * 2 + 1 }}"{% endif %}>
         {% if post_variant %}
+        {# The newest post's photo keeps its shape, the others fill equal tiles #}
+        {% if not loop.first %}<div class="post-list__tile">{% endif %}
         <img class="post-list__photo" src="{{ post_variant.path | url }}"
              width="{{ post_variant.width }}" height="{{ post_variant.height }}"
              srcset="{{ post_photo.variants | srcset }}"
-             sizes="(max-width: 48em) 100vw, {{ '60vw' if loop.first else '30vw' }}"
+             sizes="(max-width: 48em) 100vw, {{ '60vw' if loop.first else '(max-width: 80em) 50vw, 33vw' }}"
              style="--ratio: {{ post_variant.width }} / {{ post_variant.height }}"
              alt="" decoding="async"{% if not loop.first %} loading="lazy"{% endif %}>
+        {% if not loop.first %}</div>{% endif %}
         {% endif %}
         <div class="post-list__text">
           <time class="post-list__date" datetime="{{ post.frontmatter.date | isodate }}">{{ post.frontmatter.date | datereadable }}</time>
