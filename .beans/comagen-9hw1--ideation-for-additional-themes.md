@@ -1,11 +1,11 @@
 ---
 # comagen-9hw1
 title: Ideation for additional themes
-status: completed
+status: scrapped
 type: task
-priority: normal
+priority: deferred
 created_at: 2026-03-01T10:58:46Z
-updated_at: 2026-12-18T23:11:49Z
+updated_at: 2026-12-30T22:30:21Z
 ---
 
 Go into a discovery for additional theme ideas. Ask for examples for
