@@ -1119,6 +1119,11 @@ a.tag {
   margin-bottom: 0;
 }
 
+/* As much as above a quote: less looks cramped if the text ends with one */
+.post-body + .btn {
+  margin-top: 3.5rem;
+}
+
 /* <u> is the same pen, used lightly: a thick line under the words */
 :is(.prose, .page-lead) u {
   text-decoration: underline 0.36em var(--bq-signal);
