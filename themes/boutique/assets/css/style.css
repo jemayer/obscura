@@ -843,6 +843,25 @@ a.tag {
     grid-column: span 3;
   }
 
+  /* Posts side by side share two lines: photos of any shape stand on the same
+     bottom edge, and the texts below start level */
+  .post-list__item:not(.post-list__item--lead) {
+    display: grid;
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 1.25rem;
+  }
+
+  .post-list__item:not(.post-list__item--lead) .post-list__photo {
+    align-self: end;
+    margin-bottom: 0;
+  }
+
+  .post-list__item:not(.post-list__item--lead) .post-list__text {
+    grid-row: 2;
+  }
+
   .post-list__item--lead {
     grid-column: 1 / -1;
     display: flex;

@@ -192,6 +192,25 @@ describe('the tags of a post', () => {
   });
 });
 
+describe('the blog list', () => {
+  it('lines up posts side by side, whatever the shape of their photos', () => {
+    const wide = mediaBlocks(css, '@media (min-width: 48em) {');
+    const item = String.raw`\.post-list__item:not\(\.post-list__item--lead\)`;
+    expect(wide).toMatch(
+      new RegExp(
+        `${item} \\{[^}]*grid-row: span 2;\\s*grid-template-rows: subgrid;`,
+        'u',
+      ),
+    );
+    expect(wide).toMatch(
+      new RegExp(`${item} \\.post-list__photo \\{\\s*align-self: end;`, 'u'),
+    );
+    expect(wide).toMatch(
+      new RegExp(`${item} \\.post-list__text \\{\\s*grid-row: 2;`, 'u'),
+    );
+  });
+});
+
 describe('the footer', () => {
   it('has the copyright line directly below the title', async () => {
     const $ = await page(site, 'index.html');
