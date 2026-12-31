@@ -1,11 +1,11 @@
 ---
 # obscura-rds3
 title: 'Theme: Boutique'
-status: in-progress
+status: completed
 type: feature
 priority: normal
 created_at: 2026-12-30T18:37:06Z
-updated_at: 2026-12-31T17:00:00Z
+updated_at: 2026-12-31T17:46:33Z
 ---
 
 A fourth built-in theme: modern, calm, but visually strong. The first version was called Plakat.
@@ -24,17 +24,17 @@ A fourth built-in theme: modern, calm, but visually strong. The first version wa
 
 Alternatives considered: recolouring Editorial (its structure doesn't fit the bands), and a custom theme in `site/themes/` (would not get the shared theme tests).
 
-Pushed as `theme-boutique-playground` on 31 December 2026; no pull request yet.
+Merged on 31 December 2026 (#153).
 
 ## Todo
 
 - [x] First version, to look at with the example site
-- [ ] Maintainer's further ideas for the look (type, yellow and the name Boutique are settled)
+- [x] Maintainer's further ideas for the look (type, yellow and the name Boutique are settled)
 - [x] Check all page types at 320, 375, 768, 1024 and 1440px, light and dark
 - [x] Slow connections in Chromium and WebKit (31 December 2026)
 - [x] The current version in Firefox 162, slow connections included (31 December 2026, dark mode)
 - [x] Theme tests
-- [ ] Live demo at obscura.md/demo/boutique/ (404 on 31 December 2026); then link it in the README like the other three
+- [x] Live demo at obscura.md/demo/boutique/, linked in the README like the other three
 - [x] Docs: theme README, theming.md, configuration.md, getting-started.md, content-model.md (homepage text), PRD, README (screenshot), example site.yaml, issue templates
 
 ## State after the first version
@@ -155,3 +155,7 @@ Checked on 31 December 2026 with the maintainer's site, light and dark, 390 and 
 - Found and fixed: the focus ring had the colour of the text, so it was invisible around yellow buttons on black and in the lightbox in light mode, and weak on the 404 page. It now depends on the background (`--bq-focus`)
 - Found and fixed: the lightbox had no name for screen readers, didn't say that it covers the page, and was silent when the photo changed
 - Not done: listening with a real screen reader. The lightboxes of the other three themes have no name either
+
+## Summary of Changes
+
+Boutique is the fourth built-in theme (#153), with a live demo linked in the README. It brought two additions to the core: two photos in `hero_image` (obscura-ymqx) and the marked source of a quote (obscura-42ds). Not tried with a real screen reader.
