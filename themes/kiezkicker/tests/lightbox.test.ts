@@ -7,7 +7,7 @@ import { runInNewContext } from 'node:vm';
  * The Kiezkicker lightbox caption: built by a pure function the script
  * exposes as `window.KKLightbox.caption`, so it can be checked without a
  * browser. On phones the caption is the title and the link to the photo
- * page, nothing else.
+ * page, nothing else. `window.KKLightbox.shorten` chooses the fields that fit.
  */
 
 interface CaptionData {
@@ -26,6 +26,16 @@ type Caption = (
   isPhone: boolean,
 ) => string;
 
+type Shorten = (
+  displayFields: readonly string[],
+  attempt: (fields: readonly string[]) => string | null,
+) => string | null;
+
+interface Helpers {
+  readonly caption: Caption;
+  readonly shorten: Shorten;
+}
+
 const SCRIPT = resolve(
   import.meta.dirname,
   '..',
@@ -34,9 +44,9 @@ const SCRIPT = resolve(
   'lightbox.js',
 );
 
-function loadCaption(): Caption {
+function loadHelpers(): Helpers {
   const sandbox: {
-    window: { KKLightbox?: { caption: Caption } };
+    window: { KKLightbox?: Helpers };
     document: { readyState: string; querySelectorAll: () => never[] };
   } = {
     window: {},
@@ -44,9 +54,9 @@ function loadCaption(): Caption {
     document: { readyState: 'complete', querySelectorAll: () => [] },
   };
   runInNewContext(readFileSync(SCRIPT, 'utf-8'), sandbox);
-  const caption = sandbox.window.KKLightbox?.caption;
-  if (!caption) throw new Error('KKLightbox.caption not exposed');
-  return caption;
+  const helpers = sandbox.window.KKLightbox;
+  if (!helpers) throw new Error('KKLightbox not exposed');
+  return helpers;
 }
 
 const ALL = [
@@ -71,7 +81,27 @@ const photo: CaptionData = {
 };
 
 describe('kiezkicker lightbox caption', () => {
-  const caption = loadCaption();
+  const { caption, shorten } = loadHelpers();
+
+  it('leaves out the least important data until the caption fits', () => {
+    const tried: string[] = [];
+    const room =
+      (max: number) =>
+      (fields: readonly string[]): string | null => {
+        tried.push(fields.join());
+        return fields.length <= max ? fields.join() : null;
+      };
+    const fields = ['date', 'camera', 'location', 'license'];
+    expect(shorten(fields, room(4))).toBe('date,camera,location,license');
+    expect(shorten(fields, room(3))).toBe('date,location,license');
+    expect(shorten(fields, room(1))).toBe('location');
+    // the site's own list stays as it was, for the next photo
+    expect(fields).toHaveLength(4);
+    // a field the site doesn't show needs no attempt of its own
+    tried.length = 0;
+    expect(shorten(['location'], room(-1))).toBeNull();
+    expect(tried).toEqual(['location', '']);
+  });
 
   it('shows every chosen field on wider screens', () => {
     const html = caption(photo, ALL, false);
@@ -87,7 +117,7 @@ describe('kiezkicker lightbox caption', () => {
   it('shows only the title and the details link on phones', () => {
     expect(caption(photo, ALL, true)).toBe(
       '<span class="pswp-caption__title">Spiral</span>' +
-        '<a class="pswp-caption__link" href="/photography/sample/spiral/">View details &rarr;</a>',
+        '<a class="pswp-caption__link" href="/photography/sample/spiral/">Details &rarr;</a>',
     );
     expect(caption({ title: 'Spiral' }, ALL, true)).toBe(
       '<span class="pswp-caption__title">Spiral</span>',
@@ -150,6 +180,14 @@ describe('kiezkicker lightbox look', () => {
     );
     expect(lastRule('.pswp-caption__license')).toMatch(
       /color:\s*var\(--kk-ink-dim\)/u,
+    );
+  });
+
+  it('keeps the caption on one line, a long title ends in dots', () => {
+    expect(lastRule('.pswp-caption')).not.toMatch(/flex-wrap:\s*wrap/u);
+    expect(css).toMatch(/\.pswp-caption \{[^}]*flex-wrap:\s*nowrap/u);
+    expect(css).toMatch(
+      /\.pswp-caption__title \{[^}]*text-overflow:\s*ellipsis;\s*white-space:\s*nowrap/u,
     );
   });
 

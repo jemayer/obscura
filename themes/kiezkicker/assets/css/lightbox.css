@@ -164,7 +164,8 @@
 .pswp-caption {
   font-family: 'Courier Prime', 'Courier New', monospace;
   align-items: center;
-  gap: 0.5rem 1rem;
+  flex-wrap: nowrap;
+  gap: 1rem;
   padding: 0.9rem 1.5rem;
   background: var(--kk-paper);
   backdrop-filter: none;
@@ -172,8 +173,13 @@
 }
 
 .pswp-caption__title {
-  display: inline-block;
-  max-width: 100%;
+  /* always one line: lightbox.js leaves out data until the title fits, and
+     only a title that is too long by itself ends in dots */
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   background: var(--kk-red);
   color: #fff;
   font-weight: 700;
@@ -183,12 +189,13 @@
   padding: 0.2em 0.75em 0.15em;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25), 0 -1px 0 rgba(0, 0, 0, 0.5);
   clip-path: polygon(0 0, 100% 0, 98.5% 50%, 100% 100%, 0 100%, 1.5% 50%);
-  overflow-wrap: anywhere;
 }
 
 .pswp-caption__meta,
 .pswp-caption__license,
 .pswp-caption__link {
+  flex: none;
+  white-space: nowrap;
   font-family: 'Special Elite', 'Courier Prime', monospace;
   font-size: 0.875rem;
   letter-spacing: 0;
@@ -211,4 +218,16 @@ a.pswp-caption__license:hover,
 .pswp-caption__link:hover {
   color: var(--kk-red-text);
   border-color: var(--kk-red-text);
+}
+
+/* Phones: set closer, so that more titles fit */
+@media (max-width: 47.999em) {
+  .pswp-caption {
+    gap: 0.75rem;
+    padding-inline: 1rem;
+  }
+
+  .pswp-caption__title {
+    letter-spacing: 0.04em;
+  }
 }

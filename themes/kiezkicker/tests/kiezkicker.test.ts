@@ -324,17 +324,26 @@ describe('kiezkicker theme', () => {
       const cycles = [
         ...css.matchAll(/\.gallery-item\.kk-thumb:nth-child\((\d+)n/gu),
       ].map((m) => Number(m[1]));
-      expect(new Set(cycles)).toEqual(new Set([3, 5, 11]));
+      expect(new Set(cycles)).toEqual(new Set([3, 5, 7]));
       // the old three-step tilt is only the fallback below two columns
       const wide = css.slice(css.indexOf('/* Five tilts'));
       expect(wide).not.toMatch(/kk-thumb:nth-child\(3n/u);
-      // tape and staples are drawings that ship with the theme
+      // the staples are drawings that ship with the theme; the tape is CSS
       const drawings = [
         ...css.matchAll(
-          /kk-thumb:nth-child\(11n[^{]*\{[^}]*url\('\.\.\/images\/([\w-]+\.svg)'\)/gu,
+          /kk-thumb:nth-child\(7n[^{]*\{[^}]*url\('\.\.\/images\/([\w-]+\.svg)'\)/gu,
         ),
       ].map((m) => String(m[1]));
-      expect(drawings.length).toBe(14);
+      expect(new Set(drawings)).toEqual(
+        new Set(['staple-1.svg', 'staple-2.svg']),
+      );
+      // only clear tape: anything opaque makes the gallery restless
+      const prints = css.slice(
+        css.indexOf('/* What holds a print'),
+        css.indexOf('.kk-thumb__inner {'),
+      );
+      expect(prints).toContain('background: var(--kk-tape);');
+      expect(prints).not.toContain('--kk-tape-strong');
       const shipped = await readdir(
         resolve(site.distDir, 'assets', 'theme', 'images'),
       );
@@ -565,8 +574,8 @@ describe('kiezkicker theme', () => {
           ''
         );
       };
-      expect(last(lightbox, '.pswp-caption__title')).toMatch(
-        /background:\s*var\(--kk-red\)/u,
+      expect(lightbox).toMatch(
+        /\.pswp-caption__title\s*\{[^}]*background:\s*var\(--kk-red\)/u,
       );
       expect(last(style, '.photo-detail__title')).toMatch(
         /color:\s*var\(--kk-red/u,
