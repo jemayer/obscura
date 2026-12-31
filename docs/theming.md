@@ -295,7 +295,7 @@ These rules apply to every theme, built-in or custom. `npm test` checks the test
 
 How built-in themes are tested:
 
-- **Shared checks, for every theme:** `test/theme-contract.test.ts` and the recovery round trip in `test/recover/roundtrip.test.ts` find the built-in themes through their `manifest.yaml`, so a new theme is checked without writing a test. They check that all required templates exist and the build succeeds, that every sitemap URL renders, the generator and viewport tags on every page, the site language on every page and in the feed, that long words may break (`overflow-wrap` on `body`), that the photo page's photo and the photos in posts carry their size, that no requests go to third parties, relative asset URLs in the CSS, that sidecar text can't break out of the photo page's JSON-LD script, the recovery hooks on every page type, and that `npm run recover` rebuilds the site.
+- **Shared checks, for every theme:** `test/theme-contract.test.ts` and the recovery round trip in `test/recover/roundtrip.test.ts` find the built-in themes through their `manifest.yaml`, so a new theme is checked without writing a test. They check that all required templates exist and the build succeeds, that every sitemap URL renders, the generator and viewport tags on every page, the site language on every page and in the feed, that long words may break (`overflow-wrap` on `body`), that the photo page's photo and the photos in posts carry their size, that no requests go to third parties, relative asset URLs in the CSS, that sidecar text can't break out of the photo page's JSON-LD script, the recovery hooks on every page type, that the lightbox has a name and announces each photo, and that `npm run recover` rebuilds the site.
 - **Theme-specific tests, in the theme's folder:** each built-in theme keeps the tests that hold for it alone in `themes/<name>/tests/`, like Kiezkicker's phone layout, menu, lightbox caption and scripts, or Editorial's subtitle in the header. `npm test`, the type check, lint and format cover them like `test/`. Core behaviour that merely renders through the default theme stays in `test/`. The theme contract also checks that every built-in theme has a `README.md`, keeps its tests in `tests/`, and ships neither into `dist/`. See [ADR-020](adr/ADR-020-self-contained-themes.md).
 
 ### Text inside a script
@@ -340,6 +340,13 @@ Screen readers read out the `alt` text of a photo. Take it from the `photoalt` f
 ```
 
 If the photo is only decoration, because a link next to it already says the same, use an empty `alt=""`. The built-in themes do this for some covers.
+
+### Lightbox and screen readers
+
+PhotoSwipe opens a dialog without a name and says nothing when the photo changes. The built-in themes add both in `assets/js/lightbox.js`:
+
+- `aria-label="Photo viewer"` and `aria-modal="true"` on `lightbox.element`: the dialog has a name, and screen readers leave out the page behind it.
+- A visually hidden element with `role="status"` that gets a new text with every photo: "Photo 2 of 9: Rain. Berlin, 2024.", from the photo's `alt` text.
 
 ### Space for photos
 

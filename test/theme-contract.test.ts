@@ -7,6 +7,7 @@ import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { existsSync } from 'node:fs';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { relative, resolve } from 'node:path';
+import { runInNewContext } from 'node:vm';
 import * as cheerio from 'cheerio';
 import {
   REQUIRED_TEMPLATES,
@@ -27,6 +28,148 @@ const HOSTILE_TITLE = 'Title </SCRIPT><script>alert(2)</script>';
 
 /** A default photographer that needs escaping in an attribute. */
 const PHOTOGRAPHER = 'Jane "JR" Roe & Co';
+
+/** As much of a DOM element as the lightbox scripts use. */
+class FakeElement {
+  readonly attributes = new Map<string, string>();
+  readonly children: FakeElement[] = [];
+  readonly style = { setProperty: (): void => undefined };
+  readonly classList = {
+    add: (name: string): void => {
+      this.className += ` ${name}`;
+    },
+    toggle: (): void => undefined,
+  };
+  className = '';
+  innerHTML = '';
+  textContent = '';
+
+  constructor(attributes: Readonly<Record<string, string>> = {}) {
+    for (const [name, value] of Object.entries(attributes)) {
+      this.setAttribute(name, value);
+    }
+  }
+
+  getAttribute(name: string): string | null {
+    return this.attributes.get(name) ?? null;
+  }
+
+  setAttribute(name: string, value: string): void {
+    this.attributes.set(name, value);
+  }
+
+  appendChild(child: FakeElement): void {
+    this.children.push(child);
+  }
+
+  querySelector(): FakeElement | null {
+    return this.children[0] ?? null;
+  }
+
+  remove(): void {
+    // nothing to take it out of
+  }
+}
+
+interface OpenLightbox {
+  readonly dialog: FakeElement;
+  readonly parts: readonly FakeElement[];
+  /** Shows the photo at this index, as the arrow keys do. */
+  readonly show: (index: number) => void;
+}
+
+/** Runs a theme's lightbox script and clicks the first of these photos. */
+async function openLightbox(
+  theme: string,
+  photos: readonly { readonly title: string; readonly alt: string }[],
+): Promise<OpenLightbox> {
+  const dialog = new FakeElement();
+  const parts: FakeElement[] = [];
+  const handlers = new Map<string, (() => void)[]>();
+  const emit = (event: string): void => {
+    handlers.get(event)?.forEach((handler) => {
+      handler();
+    });
+  };
+  let show: ((index: number) => void) | undefined;
+
+  class FakePhotoSwipe {
+    readonly element = dialog;
+    readonly ui = {
+      registerElement: (part: { onInit: (el: FakeElement) => void }): void => {
+        const el = new FakeElement();
+        parts.push(el);
+        part.onInit(el);
+      },
+    };
+    currIndex: number;
+    currSlide: { readonly data: unknown } | undefined;
+
+    constructor(
+      readonly options: {
+        readonly dataSource: readonly unknown[];
+        readonly index: number;
+      },
+    ) {
+      this.currIndex = options.index;
+    }
+
+    on(event: string, handler: () => void): void {
+      handlers.set(event, [...(handlers.get(event) ?? []), handler]);
+    }
+
+    init(): void {
+      emit('uiRegister');
+      show = (index): void => {
+        this.currIndex = index;
+        this.currSlide = { data: this.options.dataSource[index] };
+        emit('change');
+      };
+      show(this.options.index);
+    }
+  }
+
+  const items = photos.map(({ title, alt }) => {
+    const item = new FakeElement({ 'data-pswp-title': title });
+    item.appendChild(new FakeElement({ alt }));
+    return item;
+  });
+  let click: ((event: unknown) => void) | undefined;
+  const grid = {
+    getAttribute: (): null => null,
+    querySelectorAll: (): readonly FakeElement[] => items,
+    addEventListener: (_: string, handler: (event: unknown) => void): void => {
+      click = handler;
+    },
+  };
+  runInNewContext(
+    await readFile(
+      resolve(themeDir(theme), 'assets', 'js', 'lightbox.js'),
+      'utf-8',
+    ),
+    {
+      window: {
+        innerWidth: 1280,
+        innerHeight: 800,
+        matchMedia: () => ({ matches: false }),
+      },
+      document: {
+        readyState: 'complete',
+        body: new FakeElement(),
+        querySelectorAll: () => [grid],
+        createElement: () => new FakeElement(),
+        createTextNode: () => new FakeElement(),
+      },
+      PhotoSwipe: FakePhotoSwipe,
+    },
+  );
+  click?.({
+    target: { closest: () => items[0] },
+    preventDefault: () => undefined,
+  });
+  if (!show) throw new Error('the lightbox did not open');
+  return { dialog, parts, show };
+}
 
 async function filesUnder(dir: string, ext: string): Promise<string[]> {
   const entries = await readdir(dir, { recursive: true, withFileTypes: true });
@@ -417,6 +560,29 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
       await removeWorkDir(untitled.workDir);
     }
   }, 120_000);
+
+  it('names the lightbox and announces each photo to screen readers (obscura-qrbv)', async () => {
+    const { dialog, parts, show } = await openLightbox(theme, [
+      { title: 'Rain', alt: 'Rain. Berlin, 2024.' },
+      { title: 'Snow', alt: '' },
+    ]);
+    expect(dialog.getAttribute('aria-label')).toBe('Photo viewer');
+    expect(dialog.getAttribute('aria-modal')).toBe('true');
+
+    const status = parts.filter((el) => el.getAttribute('role') === 'status');
+    expect(status.length).toBe(1);
+    expect(status[0]?.textContent).toBe('Photo 1 of 2: Rain. Berlin, 2024.');
+    show(1);
+    expect(status[0]?.textContent).toBe('Photo 2 of 2: Snow');
+
+    // heard, not seen
+    expect(status[0]?.className).toBe('visually-hidden');
+    const css = await readFile(
+      resolve(themeDir(theme), 'assets', 'css', 'style.css'),
+      'utf-8',
+    );
+    expect(css).toMatch(/\.visually-hidden\s*\{[^}]*position:\s*absolute/u);
+  });
 
   it('never leaves the width of a large photo to the browser (obscura-muxk)', async () => {
     // With width: auto, Chromium and Firefox reserve no space for a photo

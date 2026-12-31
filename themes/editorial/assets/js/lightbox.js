@@ -65,6 +65,12 @@
     });
   }
 
+  /** What a screen reader says when another photo appears. */
+  function announcement(data, position, count) {
+    var text = data.alt || data.title;
+    return 'Photo ' + position + ' of ' + count + (text ? ': ' + text : '');
+  }
+
   function openLightbox(slides, index, displayFields) {
     var pswpOptions = {
       dataSource: slides,
@@ -82,6 +88,30 @@
 
     // Add custom caption UI
     lightbox.on('uiRegister', function () {
+      // Without these, a screen reader announces a dialog without a name and
+      // may go on reading the page behind it
+      lightbox.element.setAttribute('aria-label', 'Photo viewer');
+      lightbox.element.setAttribute('aria-modal', 'true');
+      lightbox.ui.registerElement({
+        name: 'announcement',
+        isButton: false,
+        appendTo: 'root',
+        onInit: function (el) {
+          el.className = 'visually-hidden';
+          el.setAttribute('role', 'status');
+          lightbox.on('change', function () {
+            var slide = lightbox.currSlide;
+            el.textContent =
+              slide && slide.data
+                ? announcement(
+                    slide.data,
+                    lightbox.currIndex + 1,
+                    slides.length,
+                  )
+                : '';
+          });
+        },
+      });
       lightbox.ui.registerElement({
         name: 'custom-caption',
         order: 9,
