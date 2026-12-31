@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="36" viewBox="0 0 60 36">
+  <!-- a staple; the paper dips where its legs go in -->
+  <defs>
+    <radialGradient id="d"><stop offset="0" stop-opacity=".38"/><stop offset=".55" stop-opacity=".1"/><stop offset="1" stop-opacity="0"/></radialGradient>
+    <filter id="b" x="-30%" y="-300%" width="160%" height="700%"><feGaussianBlur stdDeviation=".8"/></filter>
+  </defs>
+  <ellipse cx="16.5" cy="19.2" rx="6.5" ry="4.6" fill="url(#d)"/><ellipse cx="16.5" cy="18.4" rx="2.1" ry="1.7" opacity=".6"/>
+  <ellipse cx="43.5" cy="19.2" rx="6.5" ry="4.6" fill="url(#d)"/><ellipse cx="43.5" cy="18.4" rx="2.1" ry="1.7" opacity=".6"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M16.5 18Q30 17.4 43.5 18" stroke="#000" stroke-opacity=".5" stroke-width="3.2" transform="translate(1 1.8)" filter="url(#b)"/>
+    <path d="M16.5 18Q30 17.4 43.5 18" stroke="#5a6067" stroke-width="3.2"/>
+    <path d="M16.5 18Q30 17.4 43.5 18" stroke="#bcc2c8" stroke-width="2.1" transform="translate(0 -.25)"/>
+    <path d="M16.5 18Q30 17.4 43.5 18" stroke="#fff" stroke-width=".8" transform="translate(-.3 -.8)" stroke-dasharray="14.9 3 27"/>
+  </g>
+</svg>

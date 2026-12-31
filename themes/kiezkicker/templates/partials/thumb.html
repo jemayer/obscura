@@ -4,6 +4,8 @@
     thumb_photo  — the Photo
     thumb_href   — its permalink (already passed through | url)
     thumb_index  — position in the grid (loop.index), picks the label colour
+                   (every fifth is red: with three columns, every third
+                   would paint the middle column)
   The element stays editorial's a.gallery-item with every data-pswp-*
   attribute, so the lightbox and the masonry script work unchanged.
 -#}
@@ -34,7 +36,7 @@
     {% endif %}
     <span class="kk-thumb__labels">
       {% if thumb_photo.metadata.title %}
-      <span class="kk-label{% if thumb_index % 3 == 2 %} kk-label--red{% endif %}">{{ thumb_photo.metadata.title }}</span>
+      <span class="kk-label{% if thumb_index % 5 == 2 %} kk-label--red{% endif %}">{{ thumb_photo.metadata.title }}</span>
       {% endif %}
       {% if thumb_photo.metadata.location or thumb_photo.metadata.date %}
       <span class="kk-label kk-label--brown">{{ thumb_photo.metadata.location }}{% if thumb_photo.metadata.location and thumb_photo.metadata.date %} · {% endif %}{% if thumb_photo.metadata.date %}{{ thumb_photo.metadata.date | dateformat("YYYY") }}{% endif %}</span>

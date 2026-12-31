@@ -314,6 +314,33 @@ describe('kiezkicker theme', () => {
       }
     }, 60_000);
 
+    it('holds the prints in ways that never line up in a column', async () => {
+      const site = await buildKk();
+      const css = await readFile(
+        resolve(site.distDir, 'assets', 'theme', 'css', 'style.css'),
+        'utf-8',
+      );
+      // the cycles share no factor with two or three columns
+      const cycles = [
+        ...css.matchAll(/\.gallery-item\.kk-thumb:nth-child\((\d+)n/gu),
+      ].map((m) => Number(m[1]));
+      expect(new Set(cycles)).toEqual(new Set([3, 5, 11]));
+      // the old three-step tilt is only the fallback below two columns
+      const wide = css.slice(css.indexOf('/* Five tilts'));
+      expect(wide).not.toMatch(/kk-thumb:nth-child\(3n/u);
+      // tape and staples are drawings that ship with the theme
+      const drawings = [
+        ...css.matchAll(
+          /kk-thumb:nth-child\(11n[^{]*\{[^}]*url\('\.\.\/images\/([\w-]+\.svg)'\)/gu,
+        ),
+      ].map((m) => String(m[1]));
+      expect(drawings.length).toBe(14);
+      const shipped = await readdir(
+        resolve(site.distDir, 'assets', 'theme', 'images'),
+      );
+      expect(shipped).toEqual(expect.arrayContaining([...new Set(drawings)]));
+    });
+
     it('reserves the thumbnail space before the photo loads', async () => {
       // Without a known size, masonry measures empty cards first and the
       // thumbnails jump between rows and columns while photos arrive.
@@ -431,13 +458,12 @@ describe('kiezkicker theme', () => {
     }, 60_000);
 
     it('keeps the card under the text until the screen is 70em wide', async () => {
-      // Beside the text the card needs about 380px, or its values wrap and
-      // the stamp leaves the header: on a tablet in portrait (820px) it got
-      // 280px, at 1024px still 355px.
+      // Side by side, the card is the wider one (many photos have no caption),
+      // and the text still needs a readable width: below 70em they stack.
       const css = await kkCss(await buildKk());
       const wide = mediaBlocks(css, '@media (min-width: 70em) {');
       expect(wide).toMatch(
-        /\.photo-detail__body\s*\{[^}]*grid-template-columns:\s*minmax\(0, 3fr\) minmax\(0, 2fr\)/u,
+        /\.photo-detail__body\s*\{[^}]*grid-template-columns:\s*minmax\(0, 5fr\) minmax\(0, 6fr\)/u,
       );
       expect(wide).toMatch(
         /\.photo-detail__body > \.kk-card\s*\{[^}]*grid-column:\s*2/u,
@@ -1054,6 +1080,28 @@ describe('kiezkicker theme', () => {
       expect(
         $('.kk-sticker-wall a.kk-sticker[href$="/tags/test/"]').length,
       ).toBe(1);
+    }, 60_000);
+
+    it('keeps the text colour of a sticker on hover', async () => {
+      // the general a:hover is dark brown in light mode: unreadable on red
+      const css = await kkCss(await buildKk());
+      for (const [sticker, colour] of [
+        ['a.kk-sticker', 'var(--kk-ink)'],
+        ['a.kk-sticker--red', 'var(--kk-on-red)'],
+        ['a.kk-sticker--brown', '#f6f3ed'],
+      ] as const) {
+        expect(css).toContain(`${sticker}:hover { color: ${colour}; }`);
+      }
+    }, 60_000);
+
+    it('turns footer links and social icons signal red on hover', async () => {
+      const css = await kkCss(await buildKk());
+      expect(css).toMatch(
+        /\.site-footer a:hover\s*\{\s*color:\s*var\(--kk-red\)/u,
+      );
+      expect(css).toMatch(
+        /\.site-footer a:focus-visible\s*\{\s*color:\s*var\(--kk-red-text\)/u,
+      );
     }, 60_000);
 
     it('renders the location index as a sticker wall', async () => {

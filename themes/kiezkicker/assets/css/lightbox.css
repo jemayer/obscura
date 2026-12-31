@@ -152,13 +152,23 @@
 }
 
 /* ==========================================================================
-   Kiezkicker: the lightbox stays dark and calm for viewing. Only the
-   caption is label-maker tape. The image itself is never touched.
+   Kiezkicker: the photo lies on the desk, light by day and dark in Flutlicht,
+   held by two strips of tape. The caption is a strip of typed paper with the
+   header's double rule. The image itself is never touched.
    ========================================================================== */
+
+.pswp {
+  --pswp-bg: var(--kk-desk);
+}
 
 .pswp-caption {
   font-family: 'Courier Prime', 'Courier New', monospace;
   align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.9rem 1.5rem;
+  background: var(--kk-paper);
+  backdrop-filter: none;
+  border-top: 3px double var(--kk-ink);
 }
 
 .pswp-caption__title {
@@ -172,18 +182,33 @@
   text-transform: uppercase;
   padding: 0.2em 0.75em 0.15em;
   text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25), 0 -1px 0 rgba(0, 0, 0, 0.5);
-  border: 1px solid rgba(255, 255, 255, 0.25);
   clip-path: polygon(0 0, 100% 0, 98.5% 50%, 100% 100%, 0 100%, 1.5% 50%);
   overflow-wrap: anywhere;
 }
 
-.pswp-caption__meta {
+.pswp-caption__meta,
+.pswp-caption__license,
+.pswp-caption__link {
   font-family: 'Special Elite', 'Courier Prime', monospace;
-  font-size: 0.8rem;
-  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.875rem;
+  letter-spacing: 0;
+  color: var(--kk-ink);
+}
+
+.pswp-caption__license {
+  text-transform: none;
+  color: var(--kk-ink-dim);
+  border: 1px solid var(--kk-ink-dim);
+  border-radius: 0;
+  padding: 0.25rem 0.5rem 0.15rem;
 }
 
 .pswp-caption__link {
-  color: rgba(255, 255, 255, 0.8);
-  border-bottom-width: 2px;
+  border-bottom: 2px solid var(--kk-ink);
+}
+
+a.pswp-caption__license:hover,
+.pswp-caption__link:hover {
+  color: var(--kk-red-text);
+  border-color: var(--kk-red-text);
 }
