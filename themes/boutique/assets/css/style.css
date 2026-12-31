@@ -1169,6 +1169,17 @@ a.tag {
   margin-top: 0.4rem;
 }
 
+/* The second sentence never breaks in the middle, and has its own line on phones */
+.site-footer__built span {
+  display: inline-block;
+}
+
+@media (max-width: 39.99em) {
+  .site-footer__built span {
+    display: block;
+  }
+}
+
 .site-footer__nav {
   columns: 8rem 2;
 }
