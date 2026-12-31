@@ -5,7 +5,7 @@ status: in-progress
 type: feature
 priority: normal
 created_at: 2026-12-30T18:37:06Z
-updated_at: 2026-12-31T00:08:37Z
+updated_at: 2026-12-31T00:52:13Z
 ---
 
 A fourth built-in theme: modern, calm, but visually strong. The first version was called Plakat.
@@ -32,7 +32,7 @@ Pushed as `theme-boutique-playground` on 31 December 2026; no pull request yet.
 - [ ] Maintainer's further ideas for the look (type, yellow and the name Boutique are settled)
 - [x] Check all page types at 320, 375, 768, 1024 and 1440px, light and dark
 - [x] Slow connections in Chromium and WebKit (31 December 2026)
-- [ ] The tenth version in Firefox, slow connections included
+- [x] The current version in Firefox 162, slow connections included (31 December 2026, dark mode)
 - [x] Theme tests
 - [ ] Docs: theme README, theming.md, configuration.md, getting-started.md, content-model.md (homepage text), PRD, README (screenshot), example site.yaml, issue templates
 
@@ -114,3 +114,8 @@ The strips (direction C, second to fourth version above) are dropped, with the t
 ## Footer
 
 - Two columns with one left edge each: title with the copyright line directly below, social icons under them; menu, and the line about Obscura under it
+
+## Firefox
+
+- The blog list ran into the footer: Firefox made it too short with subgrid. Now a plain grid, with rows and columns set in the template
+- Checked after that: 17 pages at six widths against Chromium, lightbox in ten window sizes, hovers, photos on a slow server. Nothing else found
