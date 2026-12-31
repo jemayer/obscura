@@ -4,12 +4,11 @@
 
 Put your photos into folders, run one command, and get a fast portfolio site with galleries, a lightbox and a blog. It's plain files: host them anywhere, and keep them for good.
 
-[![The Editorial theme: a light header with the title and menu, and a photo of the New York skyline across the full width with the site title set over it](docs/assets/editorial-01.jpg)](https://obscura.md/demo/editorial/)
-
-| [![The Kiezkicker theme: a zine cover with a ransom-note title, a big masthead and the hero photo with a NEU! sticker](docs/assets/kiezkicker-01.jpg)](https://obscura.md/demo/kiezkicker/) | [![The Newspaper theme: a front page with a masthead, the hero photo as the lead story with headline and standfirst, and the galleries in a side column](docs/assets/newspaper-01.jpg)](https://obscura.md/demo/newspaper/) |
+| [![The Editorial theme: a light header with the title and menu, and a photo of the New York skyline across the full width with the site title set over it](docs/assets/editorial-01.jpg)](https://obscura.md/demo/editorial/) | [![The Kiezkicker theme: a zine cover with a ransom-note title, a big masthead and the hero photo with a NEU! sticker](docs/assets/kiezkicker-01.jpg)](https://obscura.md/demo/kiezkicker/) |
 |---|---|
+| [![The Newspaper theme: a front page with a masthead, the hero photo as the lead story with headline and standfirst, and the galleries in a side column](docs/assets/newspaper-01.jpg)](https://obscura.md/demo/newspaper/) | [![The Boutique theme: a black opening with the site title in very large, narrow type, a yellow button and the uncropped hero photo beside it](docs/assets/boutique-01.jpg)](docs/theming.md#boutique) |
 
-One site, three built-in themes, each with a light and a dark mode. **Click a screenshot to open its live demo on obscura.md,** or pick one here: [Editorial](https://obscura.md/demo/editorial/), quiet and magazine-like · [Kiezkicker](https://obscura.md/demo/kiezkicker/), a 90s fanzine · [Newspaper](https://obscura.md/demo/newspaper/), a classical broadsheet. Switching is one line in your config.
+One site, four built-in themes, each with a light and a dark mode. **Click a screenshot to see more,** or open a live demo on obscura.md: [Editorial](https://obscura.md/demo/editorial/), quiet and magazine-like · [Kiezkicker](https://obscura.md/demo/kiezkicker/), a 90s fanzine · [Newspaper](https://obscura.md/demo/newspaper/), a classical broadsheet. New: [Boutique](docs/theming.md#boutique), a poster in very large type. Switching is one line in your config.
 
 More about the project: [obscura.md](https://obscura.md). A real site built with it: [coma.photography](https://coma.photography).
 

@@ -21,7 +21,7 @@ The other file in `site/config/`, `galleries.yaml`, lists your galleries: see [G
 | `subtitle` | string | — | Tagline: below the title on the homepage hero, and after it ("Title - Subtitle") in the nav bar and browser title |
 | `description` | string | — | Short description for OpenGraph and SEO meta tags; not displayed on the page |
 | `language` | string | `en` | [Language](#language) of your texts, such as `en`, `de` or `de-CH` |
-| `theme` | string | `editorial` | `editorial`, `kiezkicker`, `newspaper` or a [custom theme](theming.md#built-in-vs-custom-themes) |
+| `theme` | string | `editorial` | `editorial`, `kiezkicker`, `newspaper`, `boutique` or a [custom theme](theming.md#built-in-vs-custom-themes) |
 | `recent_shots_count` | number | `12` | Number of photos in the homepage's "Recent Shots" |
 | `hero_image` | string | automatic | The [homepage's main photo](#hero-image) |
 | `license` | string | `all-rights-reserved` | Default [license](#license-and-photographer) for all photos |

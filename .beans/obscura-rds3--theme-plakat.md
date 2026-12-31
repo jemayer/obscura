@@ -5,7 +5,7 @@ status: in-progress
 type: feature
 priority: normal
 created_at: 2026-12-30T18:37:06Z
-updated_at: 2026-12-31T00:52:13Z
+updated_at: 2026-12-31T00:55:30Z
 ---
 
 A fourth built-in theme: modern, calm, but visually strong. The first version was called Plakat.
@@ -34,7 +34,8 @@ Pushed as `theme-boutique-playground` on 31 December 2026; no pull request yet.
 - [x] Slow connections in Chromium and WebKit (31 December 2026)
 - [x] The current version in Firefox 162, slow connections included (31 December 2026, dark mode)
 - [x] Theme tests
-- [ ] Docs: theme README, theming.md, configuration.md, getting-started.md, content-model.md (homepage text), PRD, README (screenshot), example site.yaml, issue templates
+- [ ] Live demo at obscura.md/demo/boutique/ (404 on 31 December 2026); then link it in the README like the other three
+- [x] Docs: theme README, theming.md, configuration.md, getting-started.md, content-model.md (homepage text), PRD, README (screenshot), example site.yaml, issue templates
 
 ## State after the first version
 
@@ -119,3 +120,7 @@ The strips (direction C, second to fourth version above) are dropped, with the t
 
 - The blog list ran into the footer: Firefox made it too short with subgrid. Now a plain grid, with rows and columns set in the template
 - Checked after that: 17 pages at six widths against Chromium, lightbox in ten window sizes, hovers, photos on a slow server. Nothing else found
+
+## Lightbox stays black
+
+Decided by the maintainer on 31 December 2026: black in light mode too, like the hero and the photo page, although the lightbox of the other themes follows the page background.

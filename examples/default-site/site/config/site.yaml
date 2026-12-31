@@ -36,7 +36,7 @@ subtitle: "A Static Site Generator for Photographers only"
 
 # --- Look -----------------------------------------------------------------
 
-# Theme: editorial, kiezkicker or newspaper. A custom theme goes in
+# Theme: editorial, kiezkicker, newspaper or boutique. A custom theme goes in
 # site/themes/<name>/ and is chosen by its folder name.
 theme: editorial
 

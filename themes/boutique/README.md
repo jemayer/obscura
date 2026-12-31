@@ -6,6 +6,8 @@ A poster: very large, narrow type, calm bands in white, grey and black, and phot
 theme: boutique
 ```
 
+![The Boutique homepage: a black opening with the site title in very large, narrow type, a yellow button and the uncropped hero photo beside it](../../docs/assets/boutique-01.jpg)
+
 ## What it looks like
 
 - **Homepage:** the site title, subtitle and a button beside the hero photo on black. The [homepage text](../../docs/content-model.md#homepage-text) stands there too if it is short (up to about 320 characters, without photos); a longer one gets a band of its own, with the first paragraph in the type of the headlines and the rest beside it; a single paragraph uses the full width. Then the galleries, the newest photos and the latest posts.

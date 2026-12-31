@@ -134,11 +134,12 @@ Clicking a photo in a gallery grid opens a **PhotoSwipe** lightbox — full-scre
 
 Themes are based on CSS custom properties and a theme manifest file. Built-in themes live in `themes/<theme-name>/`; custom themes go in `site/themes/<theme-name>/` (checked first).
 
-Obscura ships with three themes, described in [Theming](../theming.md#built-in-themes):
+Obscura ships with four themes, described in [Theming](../theming.md#built-in-themes):
 
 - **`editorial`** (default) — light background, strong typography, inspired by Foam magazine and LensCulture
 - **`kiezkicker`** — a photocopied 90s fanzine
 - **`newspaper`** — a printed newspaper
+- **`boutique`** — a poster: very large type, uncropped photos
 
 Every theme has to work on phones, from 320px up.
 

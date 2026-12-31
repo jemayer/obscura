@@ -16,7 +16,7 @@ Only the active theme's `templates/` folder is searched: a theme must bring ever
 
 ## Built-in Themes
 
-Obscura ships with three themes. Switch between them with one line in `site/config/site.yaml`. Each theme describes itself in a `README.md` in its folder: what it looks like, which custom properties to tweak, and its tests.
+Obscura ships with four themes. Switch between them with one line in `site/config/site.yaml`. Each theme describes itself in a `README.md` in its folder: what it looks like, which custom properties to tweak, and its tests.
 
 ### Editorial (default)
 
@@ -49,6 +49,16 @@ theme: newspaper
 ![The Newspaper front page: a masthead with the site title and its tagline over a dateline between double rules, the hero photo as the lead story with headline and standfirst, and "In this edition" in a side column](assets/newspaper-01.jpg)
 
 A classical broadsheet set in type: warm newsprint, press ink, heavy serif headlines, double rules and a press-red accent, with small monospace labels. The front page has a masthead and a lead photo, the journal reads like a newspaper's pages with drop caps and pull quotes, and the dark mode is the paper's Late Edition. Galleries are printed as picture spreads: blocks of six photos in a large and a small row, numbered, with a captions block under each. Every page also works without photo titles: captions fall back to place and date. Photos are never filtered, and the fonts ship with the theme. More in its [README](../themes/newspaper/README.md).
+
+### Boutique
+
+```yaml
+theme: boutique
+```
+
+![The Boutique homepage: a black opening with the site title in very large, narrow type, a yellow button and the uncropped hero photo beside it](assets/boutique-01.jpg)
+
+A poster: very large, narrow headlines, calm full-width bands in white, grey and black, and a film-box yellow used sparingly. Photos are never cropped: galleries set them in rows of equal height, whatever their shape. This is the only layout, so `gallery_default_layout` and `layout` don't apply. With a mouse, title and place appear on the photo; on touch screens they stand below it. Photo page and lightbox show the photo on black, in light mode too. The font ships with the theme. More in its [README](../themes/boutique/README.md).
 
 ## Switching Themes
 
@@ -157,7 +167,7 @@ Link a tag or location only when its page exists, both on photo pages and for po
 {% if (photo.metadata.location | slugifylocation) in location_page_slugs %}<a href="{{ ('/locations/' + (photo.metadata.location | slugifylocation) + '/') | url }}">{{ photo.metadata.location }}</a>{% else %}{{ photo.metadata.location }}{% endif %}
 ```
 
-On photo pages, the built-in themes show a tag without a page muted (`tag--no-page`, no hover) and a location without a page as plain text; Newspaper shows post tags without a page as a plain `<span class="tag">`. A theme that always links them links hidden photos to pages that don't exist.
+On photo pages, the built-in themes show a tag without a page muted (`tag--no-page`, no hover) and a location without a page as plain text; Newspaper and Boutique show post tags without a page as a plain `<span class="tag">`. A theme that always links them links hidden photos to pages that don't exist.
 
 What each template gets on top of that is listed under [Page-Specific Variables](#page-specific-variables).
 
@@ -244,7 +254,7 @@ The lightbox reads its field list from the `data-lightbox-fields` attribute on t
 
 `galleries` are the listed galleries in the order of `galleries.yaml`. Only in `sitemap.xml` they are all galleries: list a gallery's own page there only when `gallery.listed` is true.
 
-`post_photos` holds, for each post, by slug, the first photo embedded in it (the one used as its social preview image), or `null`. Kiezkicker and Newspaper show it on the lead story; a theme can ignore it.
+`post_photos` holds, for each post, by slug, the first photo embedded in it (the one used as its social preview image), or `null`. Kiezkicker and Newspaper show it on the lead story, Boutique on every post of the blog index; a theme can ignore it.
 
 In `gallery.html`, `galleries` is the same list the gallery index gets. A theme can use it to number galleries or link the previous and next one (Newspaper does), or ignore it. Unlisted galleries get a page too, but they aren't in `galleries`, so their page has no previous or next gallery.
 

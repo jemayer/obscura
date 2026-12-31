@@ -17,7 +17,7 @@ body:
     id: theme
     attributes:
       label: Theme
-      description: editorial, kiezkicker, newspaper or your own.
+      description: editorial, kiezkicker, newspaper, boutique or your own.
   - type: input
     id: link
     attributes:
