@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% set nav_current = 'blog' %}
+
+{% block title %}Blog — {{ site.title }}{% endblock %}
+{% block description %}Blog posts from {{ site.title }}{% endblock %}
+
+{% block content %}
+<div class="band">
+  <div class="wrap">
+    <h1 class="page-title">Blog</h1>
+    {% if posts.length %}
+    <div class="post-list">
+      {% for post in posts %}
+      {% set post_photo = post_photos[post.slug] %}
+      {% set post_variant = post_photo.variants | bestvariant(1200) if post_photo and post_photo.variants.length else null %}
+      {# Place in the grid with two and with three posts side by side: the first
+         post has row 1 to itself, then photos and texts have a row each #}
+      {% set n = loop.index0 - 1 %}
+      <article class="post-list__item{% if loop.first %} post-list__item--lead{% endif %}{% if not post_variant %} post-list__item--text{% endif %}"{% if not loop.first %} style="--row-of-2: {{ (n // 2) * 2 + 2 }}; --column-of-2: {{ (n % 2) * 3 + 1 }}; --row-of-3: {{ (n // 3) * 2 + 2 }}; --column-of-3: {{ (n % 3) * 2 + 1 }}"{% endif %}>
+        {% if post_variant %}
+        {# The newest post's photo keeps its shape, the others fill equal tiles #}
+        {% if not loop.first %}<div class="post-list__tile">{% endif %}
+        <img class="post-list__photo" src="{{ post_variant.path | url }}"
+             width="{{ post_variant.width }}" height="{{ post_variant.height }}"
+             srcset="{{ post_photo.variants | srcset }}"
+             sizes="(max-width: 48em) 100vw, {{ '60vw' if loop.first else '(max-width: 80em) 50vw, 33vw' }}"
+             style="--ratio: {{ post_variant.width }} / {{ post_variant.height }}"
+             alt="" decoding="async"{% if not loop.first %} loading="lazy"{% endif %}>
+        {% if not loop.first %}</div>{% endif %}
+        {% endif %}
+        <div class="post-list__text">
+          <time class="post-list__date" datetime="{{ post.frontmatter.date | isodate }}">{{ post.frontmatter.date | datereadable }}</time>
+          <h2 class="post-list__title"><a href="{{ ('/blog/' + post.slug + '/') | url }}">{{ post.frontmatter.title }}</a></h2>
+          {% if post.frontmatter.summary %}
+          <p class="post-list__summary">{{ post.frontmatter.summary }}</p>
+          {% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{#- The listed galleries as large covers. Set before including: card_heading ("h2" or "h3") -#}
+<div class="cover-row">
+  {% for gallery in galleries %}
+  {% set cover = gallery.photos[0].variants | bestvariant(1200) if gallery.photos.length and gallery.photos[0].variants.length else null %}
+  <a class="cover" href="{{ ('/photography/' + gallery.slug + '/') | url }}"{% if cover %} style="--ratio: {{ cover.width }} / {{ cover.height }}"{% endif %}>
+    {% if cover %}
+    <img src="{{ cover.path | url }}"
+         width="{{ cover.width }}" height="{{ cover.height }}"
+         srcset="{{ gallery.photos[0].variants | srcset }}"
+         sizes="(max-width: 40em) 100vw, 50vw"
+         alt="" loading="lazy" decoding="async">
+    {% endif %}
+    <{{ card_heading }} class="cover__title">{{ gallery.title }}</{{ card_heading }}>
+    <span class="cover__count">{{ gallery.photos.length }} photo{{ 's' if gallery.photos.length != 1 }}</span>
+  </a>
+  {% endfor %}
+</div>

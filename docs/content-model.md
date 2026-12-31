@@ -254,6 +254,7 @@ Posts, pages, the homepage text and a gallery's `index.md` are written in standa
 
 - **Not supported:** the extensions known from GitHub, such as tables, `~~strikethrough~~`, footnotes, task lists and bare web addresses as links. Write `<https://example.com>` or `[text](https://example.com)` for a link.
 - **HTML works** and is passed through unchanged, so a table can be written as `<table>`.
+- **Quotes with a source:** write a dash and the name after the closing quotation mark, on the same line or a new one: `> „Color is joy.“ — Ernst Haas`. The page shows it as you typed it, but a theme can set the name apart ([how](./theming.md#quotes)). A dash that doesn't follow a quotation mark is part of the text.
 - **Pictures:** only photos in galleries are published; the build doesn't copy other image files from `site/`. Put a picture for a post into a gallery, for example the unlisted `post-assets`, and use the [photo shortcode](#photo-shortcode).
 
 ### Photo Shortcode
@@ -322,7 +323,7 @@ title: About
 
 ### Homepage Text
 
-`site/content/pages/index.md` is special: it isn't a page of its own. Its text appears on the homepage, as an introduction in Editorial and Kiezkicker and as a note "From the editor" in Newspaper. The file is optional, and so is its frontmatter; a `title` there isn't shown.
+`site/content/pages/index.md` is special: it isn't a page of its own. Its text appears on the homepage, as an introduction in Editorial and Kiezkicker and as a note "From the editor" in Newspaper. In Boutique, it gets its own band, with the first paragraph set large. The file is optional, and so is its frontmatter; a `title` there isn't shown.
 
 ## Site Configuration
 

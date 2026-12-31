@@ -1,3 +1,4 @@
+import { MAX_HERO_IMAGES, heroImages, isHeroReference } from './hero-image.js';
 import { errorText, valueText, type Message } from './messages.js';
 import type { SlugIndex } from './slugs.js';
 import {
@@ -123,9 +124,40 @@ function layoutWarnings(value: unknown): Message[] {
 
 /** A photo called 48.jpg, written without quotes, is a number in YAML. */
 function heroImageTypeWarnings(value: unknown): Message[] {
-  if (value === undefined || value === null || typeof value === 'string') {
-    return [];
-  }
+  if (value === undefined || value === null) return [];
+  if (!Array.isArray(value)) return heroImageEntryWarnings(value);
+  const entries: readonly unknown[] = value;
+  const references = entries.filter(isHeroReference).length;
+  return [
+    ...entries.flatMap((entry) =>
+      isEmpty(entry)
+        ? [
+            warning(
+              'hero_image has an empty entry, which has no effect.',
+              'Name a photo there, or remove the line.',
+            ),
+          ]
+        : heroImageEntryWarnings(entry),
+    ),
+    ...(references > MAX_HERO_IMAGES
+      ? [
+          warning(
+            `hero_image lists ${String(references)} photos, only the first ${String(MAX_HERO_IMAGES)} are used.`,
+            'Name the main photo and one to stand beside it.',
+          ),
+        ]
+      : []),
+  ];
+}
+
+function isEmpty(value: unknown): boolean {
+  return (
+    value === null || (typeof value === 'string' && value.trim().length === 0)
+  );
+}
+
+function heroImageEntryWarnings(value: unknown): Message[] {
+  if (typeof value === 'string') return [];
   return [
     warning(
       `hero_image "${valueText(value)}" is not a text and has no effect.`,
@@ -297,19 +329,31 @@ export function galleryEntryWarnings(raw: unknown): readonly Message[] {
  * in the index, which warns about it on its own.
  */
 export function heroImageWarnings(
-  heroImage: string | undefined,
+  heroImage: SiteConfig['hero_image'],
   slugIndex: SlugIndex,
 ): readonly Message[] {
-  if (heroImage === undefined) return [];
-  try {
-    slugIndex.resolve(heroImage);
-    return [];
-  } catch (error: unknown) {
-    return [
-      warning(
-        `hero_image can't be used. ${errorText(error)}`,
-        'The homepage shows a photo Obscura picks until you correct it.',
-      ),
-    ];
+  const warnings: Message[] = [];
+  const found = new Set<string>();
+  for (const reference of heroImages(heroImage)) {
+    try {
+      const slug = slugIndex.resolve(reference);
+      if (found.has(slug)) {
+        warnings.push(
+          warning(
+            `hero_image names the photo "${reference}" twice.`,
+            'The homepage shows it once.',
+          ),
+        );
+      }
+      found.add(slug);
+    } catch (error: unknown) {
+      warnings.push(
+        warning(
+          `hero_image can't be used. ${errorText(error)}`,
+          'The homepage shows a photo Obscura picks until you correct it.',
+        ),
+      );
+    }
   }
+  return warnings;
 }

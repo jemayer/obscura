@@ -130,7 +130,7 @@ my-portfolio/
 │   │   ├── posts/         #    Blog posts (Markdown)
 │   │   └── pages/         #    Static pages (about, contact, homepage)
 │   └── themes/            #    Your custom themes (override built-in ones)
-├── themes/                # Built-in themes: editorial (default), kiezkicker, newspaper
+├── themes/                # Built-in themes: editorial (default), kiezkicker, newspaper, boutique
 ├── src/                   # Obscura engine (TypeScript)
 ├── dist/                  # Generated site (gitignored)
 └── .cache/                # Build cache (gitignored)

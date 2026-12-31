@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% set nav_current = 'tags' %}
+
+{% block title %}{{ tag_page.tag }} — {{ site.title }}{% endblock %}
+
+{% block content %}
+<div class="band">
+  <div class="wrap">
+    <h1 class="page-title">{{ tag_page.tag }}</h1>
+    {% if tag_page.photos.length %}
+    <p class="photo-count">{{ tag_page.photos.length }} photo{{ 's' if tag_page.photos.length != 1 }}</p>
+    <div class="gallery-grid" data-lightbox-fields="{{ site.lightbox_display_fields | join(',') }}">
+    {% for item in tag_page.photos %}
+    {% set grid_photo = item.photo %}
+    {% set grid_href = ('/photography/' + item.gallery.slug + '/' + (item.photo.slug | bareslug) + '/') | url %}
+    {% include "partials/photo.html" %}
+    {% endfor %}
+  </div>
+    {% endif %}
+    <a class="btn" href="{{ '/tags/' | url }}">All tags</a>
+  </div>
+</div>
+{% endblock %}

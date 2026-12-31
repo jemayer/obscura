@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% set nav_current = 'locations' %}
+
+{% block title %}{{ location_page.location }} — {{ site.title }}{% endblock %}
+
+{% block content %}
+<div class="band">
+  <div class="wrap">
+    <h1 class="page-title">{{ location_page.location }}</h1>
+    {% if location_page.photos.length %}
+    <p class="photo-count">{{ location_page.photos.length }} photo{{ 's' if location_page.photos.length != 1 }}</p>
+    <div class="gallery-grid" data-lightbox-fields="{{ site.lightbox_display_fields | join(',') }}">
+    {% for item in location_page.photos %}
+    {% set grid_photo = item.photo %}
+    {% set grid_href = ('/photography/' + item.gallery.slug + '/' + (item.photo.slug | bareslug) + '/') | url %}
+    {% include "partials/photo.html" %}
+    {% endfor %}
+  </div>
+    {% endif %}
+    <a class="btn" href="{{ '/locations/' | url }}">All locations</a>
+  </div>
+</div>
+{% endblock %}

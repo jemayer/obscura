@@ -104,8 +104,11 @@ export interface SiteConfig {
    * Default false, also when it isn't `true` or `false`.
    */
   readonly read_gps_from_files: boolean;
-  /** Optional hero image for homepage: "gallery-slug/photo-slug" */
-  readonly hero_image?: string | undefined;
+  /**
+   * The homepage's main photo as "gallery-slug/photo-slug", or a list of two:
+   * the main one and one to stand beside it. Read it with heroImages().
+   */
+  readonly hero_image?: string | readonly string[] | undefined;
   /** Optional custom navigation menu items */
   readonly navigation?: readonly NavItem[] | undefined;
   /**

@@ -1,0 +1,1463 @@
+/* ==========================================================================
+   Boutique: large narrow type, calm bands, photos uncropped (except in
+   the blog list)
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Colours */
+  --color-bg: #fff;
+  --color-bg-subtle: #f1f1f1; /* the grey band */
+  --color-text: #000;
+  --color-text-secondary: #555;
+  --color-border: #c9c9c9;
+  --bq-band: #000; /* the black band: hero, photo page, footer */
+  --bq-band-text: #fff;
+  --bq-signal: #ffd60a; /* the one accent: buttons, marker, 404 */
+
+  /* Type: one family, narrow and heavy for headlines */
+  --font-body: 'Archivo', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-display: 'Archivo', 'Arial Narrow', 'Helvetica Neue', sans-serif;
+  --bq-display-width: 62%;
+  --bq-display-weight: 900;
+  --size-poster: clamp(4rem, 2rem + 8.5vw, 9.5rem);
+  --size-title: clamp(3rem, 2rem + 4.2vw, 6rem);
+  --size-heading: clamp(1.875rem, 1.6rem + 1.1vw, 2.5rem);
+  --size-lead: clamp(1.1875rem, 1.1rem + 0.4vw, 1.4375rem);
+
+  /* Space */
+  --gutter: clamp(1.25rem, 4vw, 4rem);
+  --band-space: clamp(3.5rem, 8vw, 7.5rem);
+  --gap: clamp(0.75rem, 1.4vw, 1.25rem);
+  --content-width: 92rem;
+  --text-width: 44rem;
+  --article-width: 52rem; /* posts and pages, in slightly larger type */
+
+  /* Height a grid row aims for; photos grow from there to fill the row */
+  --bq-row: clamp(13rem, 24vw, 21rem);
+  --bq-radius: 3px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --color-bg: #191919;
+    --color-bg-subtle: #242424;
+    --color-text: #fff;
+    --color-text-secondary: #b4b4b4;
+    --color-border: #4a4a4a;
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-bg: #191919;
+  --color-bg-subtle: #242424;
+  --color-text: #fff;
+  --color-text-secondary: #b4b4b4;
+  --color-border: #4a4a4a;
+}
+
+/* ---------- Base ---------- */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.55;
+  overflow-wrap: break-word;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+img {
+  border-radius: var(--bq-radius);
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+}
+
+ul[role='list'] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+::selection {
+  background: var(--bq-signal);
+  color: #000;
+}
+
+/* The ring around what the keyboard has reached. It stands on the background,
+   so its colour depends on that and not on the text: a black ring around the
+   black text of a yellow button would vanish on black. */
+:root {
+  --bq-focus: var(--color-text);
+}
+
+.band--black,
+.site-footer,
+.nav-open .site-header {
+  --bq-focus: #fff;
+}
+
+.error-page {
+  --bq-focus: #000;
+}
+
+:focus-visible {
+  outline: 3px solid var(--bq-focus);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 20;
+  top: 0;
+  left: var(--gutter);
+  padding: 0.75rem 1rem;
+  background: var(--bq-signal);
+  color: #000;
+  transform: translateY(-110%);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+/* Every headline: one voice, different sizes */
+.hero__title,
+.band__title,
+.page-title,
+.photo-detail__title,
+.cover__title,
+.post-row__title,
+.post-list__title,
+.word-wall,
+.site-title,
+.site-footer__title,
+.error-page__code,
+.prose h2,
+.prose h3 {
+  font-family: var(--font-display);
+  font-stretch: var(--bq-display-width);
+  font-weight: var(--bq-display-weight);
+  line-height: 0.95;
+  text-wrap: balance;
+  hyphens: auto;
+  hyphenate-limit-chars: 12 5 5;
+}
+
+/* ---------- Bands and widths ---------- */
+
+.band {
+  padding-block: var(--band-space);
+}
+
+.band--grey {
+  background: var(--color-bg-subtle);
+}
+
+.band--black {
+  background: var(--bq-band);
+  color: var(--bq-band-text);
+}
+
+.wrap {
+  max-width: calc(var(--content-width) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.wrap--text {
+  max-width: calc(var(--article-width) + 2 * var(--gutter));
+}
+
+.band__title {
+  margin-bottom: 2rem;
+  font-size: var(--size-title);
+}
+
+.page-title {
+  margin-bottom: 1.5rem;
+  font-size: var(--size-title);
+}
+
+.page-title--small {
+  font-size: var(--size-heading);
+}
+
+.page-title + :is(.cover-row, .post-list, .word-wall, .photo-count) {
+  margin-top: 2.5rem;
+}
+
+.page-lead {
+  max-width: var(--text-width);
+  margin-bottom: 3rem;
+  font-size: var(--size-lead);
+  line-height: 1.45;
+}
+
+.photo-count {
+  margin-bottom: 1rem;
+}
+
+/* ---------- Buttons ----------
+   Yellow blocks in the type of the headlines, at most one per section. They
+   turn black or white under the mouse. */
+
+.btn {
+  --btn-bg: var(--bq-signal);
+  --btn-text: #000;
+  --btn-hover-bg: var(--color-text);
+  --btn-hover-text: var(--color-bg);
+
+  display: inline-flex;
+  align-items: center;
+  min-height: 3.25rem;
+  margin-top: 2.5rem;
+  padding: 0.5rem 1.375rem;
+  border-radius: var(--bq-radius);
+  background: var(--btn-bg);
+  color: var(--btn-text);
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  font-stretch: var(--bq-display-width);
+  font-weight: var(--bq-display-weight);
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.band--black .btn {
+  --btn-hover-bg: #fff;
+  --btn-hover-text: #000;
+}
+
+/* Pressed: the same on touch screens, which have no hover */
+.btn:active {
+  background: var(--btn-hover-bg);
+  color: var(--btn-hover-text);
+}
+
+@media (hover: hover) {
+  .btn:hover {
+    background: var(--btn-hover-bg);
+    color: var(--btn-hover-text);
+  }
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.icon-btn svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+/* ---------- Header ---------- */
+
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  max-width: calc(var(--content-width) + 2 * var(--gutter));
+  min-height: 5rem;
+  margin-inline: auto;
+  padding: 0.75rem var(--gutter);
+}
+
+.site-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 1.75rem;
+}
+
+.site-title a {
+  text-decoration: none;
+}
+
+.site-nav a {
+  text-decoration: none;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 0.4em;
+}
+
+.site-nav a[aria-current='page'] {
+  text-decoration-line: underline;
+}
+
+/* Under the mouse: the marker pen, as for quotes and tags. Not for the current
+   page, which is underlined already. */
+@media (hover: hover) {
+  .theme-toggle:hover,
+  .nav-toggle:hover {
+    background: var(--bq-signal);
+    color: #000;
+  }
+
+  .site-nav a:not([aria-current]):hover {
+    background: linear-gradient(var(--bq-signal), var(--bq-signal)) no-repeat
+      center / 100% 1.7em;
+    color: #000;
+  }
+}
+
+.nav-toggle,
+.nav-toggle__close {
+  display: none;
+}
+
+@media (min-width: 60em) {
+  .site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: end;
+    gap: 0 0.75rem;
+    margin-right: 0.5rem;
+  }
+
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.5rem;
+  }
+}
+
+@media (max-width: 59.99em) {
+  .site-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 1.25rem;
+  }
+
+  /* Without JavaScript the links simply stand below the title */
+  html:not(.js) .site-header {
+    flex-wrap: wrap;
+  }
+
+  html:not(.js) .site-nav {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .js .nav-toggle {
+    display: inline-flex;
+    margin-right: -0.625rem;
+  }
+
+  .js .site-nav {
+    display: none;
+  }
+
+  .nav-open,
+  .nav-open body {
+    overflow: hidden;
+  }
+
+  .nav-open .site-header {
+    position: relative;
+    z-index: 11;
+    color: var(--bq-band-text);
+  }
+
+  .nav-open .site-nav {
+    position: fixed;
+    z-index: -1;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 0;
+    padding: 6.5rem var(--gutter) 2rem;
+    overflow-y: auto;
+    background: var(--bq-band);
+  }
+
+  .nav-open .site-nav a {
+    padding-block: 0.3rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 13vw, 4.5rem);
+    font-stretch: var(--bq-display-width);
+    font-weight: var(--bq-display-weight);
+    line-height: 1;
+    text-underline-offset: 0.12em;
+  }
+
+  .nav-open .site-nav a:not([aria-current]):hover {
+    background: none;
+    color: var(--bq-signal);
+  }
+
+  .nav-open .site-nav a[aria-current='page'] {
+    color: var(--bq-signal);
+    text-decoration-line: none;
+  }
+
+  .nav-open .nav-toggle__open {
+    display: none;
+  }
+
+  .nav-open .nav-toggle__close {
+    display: inline;
+  }
+}
+
+/* ---------- Homepage ---------- */
+
+.hero {
+  padding-block: 0;
+}
+
+/* One photo, or two of the same height, never cropped: as wide as the window,
+   unless they would then be higher than it. A single photo leaves room for the
+   title below it. */
+.hero__photos {
+  display: flex;
+  gap: 6px;
+  width: min(100%, max(24rem, 100svh - 13.5rem) * var(--ratios));
+  margin-inline: auto;
+}
+
+.hero--pair .hero__photos {
+  width: min(100%, max(24rem, 100svh - 5rem) * var(--ratios));
+}
+
+.hero__photo,
+.hero__second {
+  display: block;
+  flex: calc(var(--ratio)) 1 0;
+  min-width: 0;
+}
+
+/* At the edge of the window, an outline outside the photo would be cut off.
+   Yellow with black inside: one of them shows on any photo. */
+.hero__photos a:focus-visible {
+  position: relative;
+  outline-color: var(--bq-signal);
+  outline-offset: -3px;
+}
+
+.hero__photos a:focus-visible::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 3px solid #000;
+}
+
+.hero__image,
+.hero__second-image {
+  width: 100%;
+  height: auto;
+}
+
+.hero__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 2rem;
+  padding-block: 1.75rem;
+}
+
+.hero__title {
+  min-width: 0;
+  font-size: clamp(2.75rem, 5vw, 4.5rem);
+  line-height: 0.9;
+  letter-spacing: -0.01em;
+}
+
+.hero__subtitle {
+  max-width: 30rem;
+  font-size: var(--size-lead);
+  line-height: 1.35;
+}
+
+.hero .btn {
+  margin-block-start: 0;
+  margin-inline-start: auto;
+}
+
+.hero--text-only .hero__text {
+  padding-block: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.hero--text-only .hero__title {
+  font-size: var(--size-poster);
+  line-height: 0.86;
+}
+
+@media (max-width: 39.99em) {
+  .hero .btn {
+    margin-block-start: 0.5rem;
+    margin-inline-start: 0;
+  }
+
+  .hero:not(.hero--pair) .hero__title {
+    flex-basis: 100%;
+  }
+
+  /* The main photo across the window, the second one beside the title */
+  .hero--pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 6px;
+  }
+
+  .hero--pair .hero__photos {
+    display: contents;
+  }
+
+  .hero--pair .hero__photo {
+    grid-area: 1 / 1 / 2 / 3;
+    width: min(100%, 75svh * (var(--ratio)));
+    margin-inline: auto;
+  }
+
+  .hero--pair .hero__second {
+    grid-area: 2 / 2;
+    align-self: end;
+  }
+
+  .hero--pair .hero__text {
+    grid-area: 2 / 1;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: flex-start;
+    justify-content: flex-end;
+    padding: 1.25rem 0.75rem 1.25rem var(--gutter);
+  }
+
+  /* Half the window wide: the longest word of the title still fits */
+  .hero--pair .hero__title {
+    max-width: 100%;
+    font-size: min(2.75rem, 76vw / var(--longest-word));
+  }
+}
+
+/* ---------- Photos in rows: equal height, never cropped ----------
+   Each photo gets a share of the row that matches its shape, so all photos in
+   a row end up equally high. The empty last item keeps the final row from
+   being stretched. */
+
+.gallery-grid,
+.cover-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--gap) * 1.75) var(--gap);
+}
+
+.gallery-grid::after {
+  content: '';
+  flex: 100000 1 0;
+}
+
+.gallery-item,
+.cover {
+  /* times 100: shares that add up to less than 1 would not fill the row */
+  flex: calc((var(--ratio, 1.5)) * 100) 1 calc((var(--ratio, 1.5)) * var(--bq-row));
+  min-width: 0;
+  max-width: 100%;
+  text-decoration: none;
+}
+
+.gallery-item img,
+.cover img {
+  width: 100%;
+  height: auto;
+  background: var(--color-bg-subtle);
+}
+
+.band--grey .gallery-item img,
+.band--grey .cover img {
+  background: var(--color-border);
+}
+
+.gallery-item__text {
+  display: block;
+  padding-top: 0.625rem;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.gallery-item__title,
+.gallery-item__location {
+  display: block;
+}
+
+.gallery-item__location {
+  color: var(--color-text-secondary);
+}
+
+/* Photos from the photo shortcode, shown as wide as their shape allows */
+.photo-card {
+  margin-block: 2.5rem;
+}
+
+.photo-card a {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  text-decoration: none;
+}
+
+.photo-card img {
+  width: calc(85vh * var(--photo-ratio));
+  max-width: 100%;
+  height: auto;
+}
+
+.photo-card__info {
+  padding-top: 0.625rem;
+  font-size: 1rem;
+  line-height: 1.35;
+}
+
+.photo-card__title,
+.photo-card__meta {
+  display: block;
+}
+
+.photo-card__meta {
+  color: var(--color-text-secondary);
+}
+
+/* With a mouse, title and place are a label on the photo, shown under the
+   pointer and on keyboard focus. Touch screens keep them below the photo. */
+@media (hover: hover) and (pointer: fine) {
+  .gallery-grid {
+    row-gap: var(--gap);
+  }
+
+  .gallery-item,
+  .photo-card a {
+    position: relative;
+  }
+
+  .gallery-item__text,
+  .photo-card__info {
+    position: absolute;
+    bottom: 0.75rem;
+    left: 0.75rem;
+    max-width: calc(100% - 1.5rem);
+    max-height: calc(100% - 1.5rem);
+    padding: 0.5rem 0.75rem;
+    overflow: hidden;
+    border-radius: var(--bq-radius);
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-size: 0.9375rem;
+    opacity: 0;
+  }
+
+  .gallery-item__title,
+  .photo-card__title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-stretch: var(--bq-display-width);
+    font-weight: var(--bq-display-weight);
+    line-height: 1.1;
+  }
+
+  :is(.gallery-item, .photo-card a):is(:hover, :focus-visible)
+    :is(.gallery-item__text, .photo-card__info) {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .gallery-item__text,
+  .photo-card__info {
+    transition: opacity 0.15s;
+  }
+}
+
+/* Covers fill their row, up to a height that still fits the window */
+.cover-row {
+  --bq-row: clamp(14rem, 26vw, 25rem);
+  row-gap: 3rem;
+}
+
+.cover {
+  max-width: min(100%, calc((var(--ratio, 1.5)) * 38rem));
+}
+
+/* A last cover alone in its row gets no larger than two side by side */
+@media (min-width: 48em) {
+  .cover:last-child:nth-child(n + 3) {
+    max-width: calc((50% - var(--gap) / 2) * (var(--ratio, 1.5)) / 1.5);
+  }
+}
+
+.cover__title {
+  margin-top: 1rem;
+  font-size: var(--size-heading);
+}
+
+.cover__count {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+}
+
+@media (hover: hover) {
+  .cover:hover .cover__title,
+  .post-row:hover .post-row__title,
+  .post-list__title a:hover,
+  .word-wall a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 0.09em;
+    text-underline-offset: 0.12em;
+  }
+}
+
+/* ---------- Photo page ---------- */
+
+.photo-detail__image {
+  padding: clamp(0rem, 2.5vw, 2.5rem);
+  background: var(--bq-band);
+}
+
+.photo-detail__image img {
+  width: min(100%, calc(88vh * (var(--ratio))));
+  height: auto;
+  margin-inline: auto;
+}
+
+.photo-detail .band {
+  padding-top: clamp(2.5rem, 5vw, 4.5rem);
+}
+
+.photo-detail__body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3rem var(--gutter);
+}
+
+.photo-detail__text,
+.photo-detail__data {
+  min-width: 0;
+}
+
+.photo-detail__title {
+  font-size: var(--size-title);
+}
+
+.photo-detail__caption {
+  max-width: var(--text-width);
+  margin-top: 1.5rem;
+  font-size: var(--size-lead);
+  line-height: 1.45;
+}
+
+.photo-meta {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.photo-meta li {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  gap: 1rem;
+  padding-block: 0.375rem;
+}
+
+.photo-meta__label {
+  color: var(--color-text-secondary);
+}
+
+.photo-meta__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.375rem;
+}
+
+.tag {
+  min-width: 0;
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: 1.125rem;
+  font-stretch: var(--bq-display-width);
+  font-weight: 800;
+  letter-spacing: 0.015em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+a.tag {
+  padding: 0.3125rem 0.625rem;
+  border-radius: var(--bq-radius);
+  background: var(--color-bg-subtle);
+  text-decoration: none;
+}
+
+/* A tag without a page is no link, so it is no block either */
+.photo-meta__tags span.tag:has(+ span.tag)::after {
+  content: ',';
+}
+
+@media (hover: hover) {
+  a.tag:hover {
+    background: var(--bq-signal);
+    color: #000;
+  }
+}
+
+.photo-backlinks {
+  margin-top: 2rem;
+}
+
+.photo-backlinks__title {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+@media (min-width: 64em) {
+  .photo-detail__body {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+/* ---------- Blog ---------- */
+
+.post-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding-block: 0.75rem;
+  text-decoration: none;
+}
+
+.post-row__title {
+  flex: 1 1 20rem;
+  min-width: 0;
+  font-size: var(--size-heading);
+}
+
+.post-row__date,
+.post-list__date,
+.post-header__date {
+  color: var(--color-text-secondary);
+  font-size: 1rem;
+}
+
+.post-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(3rem, 6vw, 5rem) var(--gutter);
+}
+
+.post-list__item {
+  min-width: 0;
+}
+
+.post-list__photo {
+  width: min(100%, calc(75vh * (var(--ratio))));
+  height: auto;
+  margin-bottom: 1.25rem;
+}
+
+/* The one place where photos are cropped: below the newest post, all fill tiles
+   of the same shape, a little enlarged. That also cuts off the transparent
+   margin around a screenshot, which would look like a smaller photo. */
+.post-list__tile {
+  width: min(100%, calc(75vh * 1.5));
+  aspect-ratio: 3 / 2;
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+  border-radius: var(--bq-radius);
+}
+
+.post-list__tile .post-list__photo {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border-radius: 0;
+  object-fit: cover;
+  scale: 1.1;
+}
+
+.post-list__title {
+  margin-top: 0.5rem;
+  font-size: var(--size-heading);
+}
+
+.post-list__title a {
+  text-decoration: none;
+}
+
+.post-list__summary {
+  max-width: 36rem;
+  margin-top: 0.75rem;
+}
+
+@media (min-width: 48em) {
+  .post-list {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  /* Posts side by side share two rows of the list: a row for the
+     photos and one for the texts, so that a post without a photo has its text
+     level with the others. The template says
+     which rows. No subgrid: Firefox (162) makes the list too short with it,
+     and the last text runs into the footer. */
+  .post-list {
+    --space-below: clamp(3rem, 6vw, 5rem);
+    row-gap: 0;
+    margin-bottom: calc(-1 * var(--space-below));
+  }
+
+  .post-list__item:not(.post-list__item--lead) {
+    --row: var(--row-of-2);
+    --column: var(--column-of-2) / span 3;
+    display: contents;
+  }
+
+  .post-list__item:not(.post-list__item--lead) .post-list__tile {
+    grid-row: var(--row);
+    grid-column: var(--column);
+  }
+
+  .post-list__item:not(.post-list__item--lead) .post-list__text {
+    grid-row: calc(var(--row) + 1);
+    grid-column: var(--column);
+    padding-bottom: var(--space-below);
+  }
+
+  .post-list__item--lead {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: var(--gutter);
+    align-items: end;
+    margin-bottom: var(--space-below);
+  }
+
+  .post-list__item--lead .post-list__photo {
+    flex: none;
+    width: min(58%, calc(75vh * (var(--ratio))));
+    margin-bottom: 0;
+  }
+
+  .post-list__item--lead .post-list__text {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .post-list__item--lead .post-list__title {
+    font-size: var(--size-title);
+  }
+}
+
+@media (min-width: 80em) {
+  .post-list__item:not(.post-list__item--lead) {
+    --row: var(--row-of-3);
+    --column: var(--column-of-3) / span 2;
+  }
+}
+
+/* Date and tags of a post: one quiet line below the headline */
+.post-header__data,
+.post-list__tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  min-width: 0;
+}
+
+.post-header__data {
+  margin-bottom: 2.5rem;
+}
+
+.post-list__tags .tag {
+  padding: 0;
+  background: none;
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: 1rem;
+  font-stretch: inherit;
+  font-weight: inherit;
+  letter-spacing: normal;
+}
+
+.post-list__tags a.tag {
+  color: var(--color-text);
+  text-decoration: underline;
+}
+
+@media (hover: hover) {
+  .post-list__tags a.tag:hover {
+    background: var(--bq-signal);
+    color: #000;
+  }
+}
+
+/* ---------- Dark mode floods the page ----------
+   site.js opens the new mode as a circle from the button (view transition).
+   Without this, the browser would fade between the two. */
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* ---------- Written text ---------- */
+
+/* Larger along with the column, so a line doesn't get too long to read */
+.wrap--text .prose {
+  font-size: clamp(1.1875rem, 0.98rem + 0.55vw, 1.375rem);
+}
+
+/* A photo narrower than the text (portrait, square) stands in the middle */
+.wrap--text .prose :is(.photo-card a, img) {
+  margin-inline: auto;
+}
+
+.prose > * + *,
+.page-lead > * + * {
+  margin-top: 1.25rem;
+}
+
+/* The same space above a photo as below it */
+:is(.prose, .page-lead) > :is(.photo-card, p:has(> img)) {
+  margin-block: 2.5rem;
+}
+
+.prose h2 {
+  margin-top: 3rem;
+  font-size: var(--size-heading);
+}
+
+.prose h3 {
+  margin-top: 2.25rem;
+  font-size: 1.625rem;
+}
+
+.prose :is(ul, ol) {
+  padding-left: 1.4rem;
+}
+
+.prose li + li {
+  margin-top: 0.4rem;
+}
+
+/* A quote is marked line by line, its source stands on a label below. The
+   marker sticks out to the left, so that the words line up with the text. */
+.prose blockquote {
+  position: relative;
+  left: -0.3em;
+  margin: 3.5rem 0;
+  font-size: clamp(1.375rem, 1.15rem + 1vw, 1.9375rem);
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.prose blockquote p + p {
+  margin-top: 0.6em;
+}
+
+.prose .quote-text {
+  --bq-focus: #000;
+
+  padding: 0.08em 0.3em;
+  background: var(--bq-signal);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  color: #000;
+}
+
+/* Inside the marker and the label, whose edges are close */
+.prose :is(.quote-text, .quote-source) a:focus-visible {
+  outline-width: 2px;
+  outline-offset: 0;
+}
+
+.prose .quote-dash {
+  display: none;
+}
+
+.prose .quote-source {
+  --bq-focus: var(--color-bg);
+
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 0.5rem;
+  padding: 0.3rem 0.6rem;
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.page-lead blockquote {
+  margin: 0;
+}
+
+/* What follows a text brings its own space: a quote or photo at the end adds
+   none */
+:is(.prose, .page-lead) > :last-child {
+  margin-bottom: 0;
+}
+
+/* As much as above a quote: less looks cramped if the text ends with one */
+.post-body + .btn {
+  margin-top: 3.5rem;
+}
+
+/* <u> is the same pen, used lightly: a thick line under the words */
+:is(.prose, .page-lead) u {
+  text-decoration: underline 0.36em var(--bq-signal);
+  text-decoration-skip-ink: none;
+  text-underline-offset: -0.02em;
+}
+
+/* Yellow on yellow would not show */
+.prose .quote-text u {
+  text-decoration: underline 0.14em currentColor;
+  text-underline-offset: 0.12em;
+}
+
+@media (hover: hover) {
+  :is(.prose, .page-lead, .photo-meta, .photo-backlinks, .photo-detail__caption)
+    a:not(.tag, .photo-card a):hover {
+    background: var(--bq-signal);
+    color: #000;
+  }
+}
+
+.prose hr {
+  margin-block: 3rem;
+  border: 0;
+  border-top: 2px solid var(--color-border);
+}
+
+.prose img {
+  height: auto;
+}
+
+:is(.prose, .page-lead) :is(code, pre) {
+  background: var(--color-bg-subtle);
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+:is(.prose, .page-lead) code {
+  padding: 0.1em 0.3em;
+}
+
+:is(.prose, .page-lead) pre {
+  padding: 1.25rem;
+  overflow-x: auto;
+}
+
+:is(.prose, .page-lead) pre code {
+  padding: 0;
+  background: none;
+  font-size: 1em;
+}
+
+.prose table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+}
+
+.prose :is(th, td) {
+  padding: 0.5rem 1rem 0.5rem 0;
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+/* A long homepage text: the first paragraph is the statement, in the type of
+   the headlines. On wide windows the rest stands beside it, in the columns of
+   the photo page and the footer. */
+.prose--intro {
+  --statement-size: clamp(1.875rem, 1.45rem + 1.7vw, 3rem);
+  padding-inline: max(var(--gutter), calc((100% - var(--content-width)) / 2));
+}
+
+.prose--intro > * {
+  max-width: var(--text-width);
+}
+
+.prose--intro > p:first-child {
+  max-width: none; /* alone, it is as wide as the galleries */
+  font-family: var(--font-display);
+  font-size: var(--statement-size);
+  font-stretch: var(--bq-display-width);
+  font-weight: 800;
+  line-height: 1.16;
+  text-wrap: pretty;
+}
+
+.prose--intro > p:first-child + * {
+  margin-top: 2rem;
+}
+
+@media (min-width: 60em) {
+  .prose--intro:has(> p:first-child:not(:only-child)) {
+    display: flow-root;
+  }
+
+  /* A float, not a grid: the statement may be taller than the rest without
+     pulling its paragraphs apart */
+  .prose--intro > p:first-child:not(:only-child) {
+    float: left;
+    width: calc((100% - var(--gutter)) * 7 / 12);
+    padding-right: var(--gutter);
+  }
+
+  .prose--intro > p:first-child ~ * {
+    margin-left: calc((100% - var(--gutter)) * 7 / 12 + var(--gutter));
+  }
+
+  /* Both columns start at the same height, at the top of the capitals (a quote
+     at the edge of its marker). The numbers are the space above them in a
+     line, from Archivo's measurements. */
+  .prose--intro {
+    --statement-top: calc(0.228 * var(--statement-size));
+  }
+
+  .prose--intro > p:first-child + * {
+    --space-above: 0.423em;
+    margin-top: calc(var(--statement-top) - var(--space-above));
+  }
+
+  .prose--intro > p:first-child + :is(h2, h3) {
+    --space-above: 0.123em;
+  }
+
+  .prose--intro > p:first-child + blockquote {
+    --space-above: 0.126em;
+  }
+
+  .prose--intro > p:first-child + .photo-card {
+    --space-above: 0px;
+  }
+}
+
+/* ---------- Tags and locations: a wall of words ---------- */
+
+.word-wall {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.18em 0.42em;
+  font-size: var(--size-title);
+}
+
+.word-wall li {
+  min-width: 0;
+}
+
+.word-wall a {
+  text-decoration: none;
+}
+
+.word-wall__count {
+  display: inline-block;
+  margin-left: 0.3em;
+  color: var(--color-text-secondary);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-stretch: 100%;
+  font-weight: 400;
+  vertical-align: super;
+}
+
+/* ---------- 404 ---------- */
+
+.error-page {
+  background: var(--bq-signal);
+  color: #000;
+}
+
+.error-page__code {
+  font-size: clamp(11rem, 42vw, 34rem);
+  line-height: 0.75;
+}
+
+.error-page__message {
+  margin-top: 3rem;
+  font-size: var(--size-lead);
+}
+
+.error-page__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.error-page__links .btn {
+  margin-top: 1.5rem;
+}
+
+.error-page .btn {
+  --btn-bg: #000;
+  --btn-text: #fff;
+  --btn-hover-bg: #fff;
+  --btn-hover-text: #000;
+}
+
+/* ---------- Footer ---------- */
+
+/* Two columns with one left edge each: name and other places on the left, menu
+   and colophon on the right */
+.site-footer {
+  padding-block: var(--band-space) 2.5rem;
+  background: var(--bq-band);
+  color: var(--bq-band-text);
+}
+
+.site-footer__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem var(--gutter);
+}
+
+.site-footer__title {
+  font-size: var(--size-title);
+}
+
+.site-footer__fine {
+  color: #b4b4b4;
+  font-size: 0.9375rem;
+}
+
+.site-footer__title + .site-footer__fine {
+  margin-top: 0;
+  color: #8c8c8c;
+}
+
+.site-footer__title--flat + .site-footer__fine {
+  margin-top: -0.3rem;
+}
+
+/* The second sentence never breaks in the middle, and has its own line on phones */
+.site-footer__built span {
+  display: inline-block;
+}
+
+@media (max-width: 39.99em) {
+  .site-footer__built span {
+    display: block;
+  }
+}
+
+.site-footer__nav {
+  columns: 8rem 2;
+}
+
+.site-footer__nav a {
+  display: block;
+  padding-block: 0.5rem;
+  text-decoration: none;
+}
+
+/* The icons stand in the middle of 44px: the first one starts at the edge */
+.site-footer .social-links {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 0 0 -0.6875rem;
+}
+
+.social-links__link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
+.social-links__icon {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+@media (hover: hover) {
+  .site-footer a:hover {
+    text-decoration: underline;
+  }
+
+  .social-links__link:hover {
+    color: var(--bq-signal);
+  }
+}
+
+@media (min-width: 60em) {
+  .site-footer__inner {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    row-gap: clamp(3rem, 5vw, 4.5rem);
+  }
+
+  /* Starts at the top of the title's capitals: 0.123em and 0.423em are the
+     space above them in a line, 0.5rem is the padding of a link */
+  .site-footer .site-footer__nav {
+    margin-top: calc(0.123 * var(--size-title) - 0.423em - 0.5rem);
+  }
+
+  .site-footer .social-links {
+    grid-area: 2 / 1;
+  }
+
+  .site-footer__built {
+    grid-area: 2 / 2;
+    align-self: center;
+  }
+}

@@ -28,7 +28,7 @@ The shortcode pulls in the photo as a styled card with its metadata. You can use
 
 While you work, `npm run dev` serves your site at [localhost:3000](http://localhost:3000/) and rebuilds it every time you change a file. Reload the page to see the result.
 
-You may also try out other themes by setting `theme:` in `site/config/site.yaml` to `editorial` (the default), `kiezkicker` or `newspaper`. Then rebuild and see which one suits your photos best.
+You may also try out other themes by setting `theme:` in `site/config/site.yaml` to `editorial` (the default), `kiezkicker`, `newspaper` or `boutique`. Then rebuild and see which one suits your photos best.
 
 Check out the [Getting Started guide](https://github.com/jemayer/obscura/blob/main/docs/getting-started.md) for more details. Happy shooting.
 

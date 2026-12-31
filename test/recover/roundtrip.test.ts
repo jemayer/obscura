@@ -46,7 +46,7 @@ import {
 } from '../helpers/themes.js';
 
 /** Themes with a layout of their own: they don't write the setting down. */
-const THEMES_WITHOUT_LAYOUTS: readonly string[] = ['newspaper'];
+const THEMES_WITHOUT_LAYOUTS: readonly string[] = ['boutique', 'newspaper'];
 
 const FIXTURE_DIR = resolve(import.meta.dirname, '..', 'fixtures', 'site');
 

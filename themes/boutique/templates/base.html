@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="{{ site.language }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ site.title }}{% if site.subtitle %} - {{ site.subtitle }}{% endif %}{% endblock %}</title>
+  <meta name="description" content="{% block description %}{{ site.description or site.title }}{% endblock %}">
+  <meta name="generator" content="Obscura {{ build_timestamp }}" data-theme="{{ site.theme }}" data-version="{{ obscura_version }}"{% if site.default_photographer %} data-default-photographer="{{ site.default_photographer }}"{% endif %}>
+
+  {% block og_meta %}{% endblock %}
+
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/theme/images/favicon.svg' | url }}">
+  <link rel="alternate" type="application/rss+xml" title="{{ site.title }} RSS" href="{{ '/feed.xml' | url }}">
+  <link rel="preload" href="{{ '/assets/theme/fonts/archivo-latin.woff2' | url }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ '/assets/theme/css/fonts.css' | url }}">
+  <link rel="stylesheet" href="{{ '/assets/theme/css/style.css' | url }}">
+  <link rel="stylesheet" href="{{ '/assets/vendor/photoswipe/photoswipe.css' | url }}">
+  <link rel="stylesheet" href="{{ '/assets/theme/css/lightbox.css' | url }}">
+
+  <script>
+    // Before the first paint, so the page doesn't flash in the wrong mode
+    (function() {
+      var root = document.documentElement;
+      root.classList.add('js');
+      var saved = localStorage.getItem('theme');
+      if (saved) root.setAttribute('data-theme', saved);
+    })();
+  </script>
+
+  {% block head_extra %}{% endblock %}
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="site-title"><a href="{{ '/' | url }}">{{ site.title }}</a></div>
+    <nav class="site-nav" id="site-nav" aria-label="Main">
+      {% for item in nav_items %}
+      <a href="{{ item.href }}"{% if item.navKey and nav_current == item.navKey %} aria-current="page"{% endif %}{% if item.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
+      {% endfor %}
+    </nav>
+    <button class="icon-btn theme-toggle" type="button" aria-label="Toggle dark mode">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>
+    </button>
+    <button class="icon-btn nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Open menu">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path class="nav-toggle__open" d="M3 8h18M3 16h18"/><path class="nav-toggle__close" d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
+  </header>
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap site-footer__inner">
+      <div class="site-footer__name">
+        {#- The copyright line moves closer if no letter reaches below the line -#}
+        <p class="site-footer__title{% if site.title == site.title | replace(r/[gjpqyQJ,;ßçşţąęįų()]/g, '') %} site-footer__title--flat{% endif %}">{{ site.title }}</p>
+        <p class="site-footer__fine">&copy; {{ current_year }} {{ site.title }}</p>
+      </div>
+      <ul class="site-footer__nav" role="list">
+        {% for item in nav_items %}
+        <li><a href="{{ item.href }}"{% if item.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a></li>
+        {% endfor %}
+      </ul>
+      {% include "partials/social-icons.html" %}
+      <p class="site-footer__fine site-footer__built">Built with <a href="https://github.com/jemayer/obscura">Obscura</a> {{ obscura_version_full }}. <span>Less webpack, more f‑stop!</span></p>
+    </div>
+  </footer>
+
+  <script type="module">
+    import PhotoSwipe from '{{ '/assets/vendor/photoswipe/photoswipe.esm.min.js' | url }}';
+    window.PhotoSwipe = PhotoSwipe;
+  </script>
+  <script src="{{ '/assets/theme/js/lightbox.js' | url }}" defer></script>
+  <script src="{{ '/assets/theme/js/site.js' | url }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>{{ '/' | absurl }}</loc>
+  </url>
+  <url>
+    <loc>{{ '/photography/' | absurl }}</loc>
+  </url>
+  {% for gallery in galleries %}
+  {% if gallery.listed %}
+  <url>
+    <loc>{{ ('/photography/' + gallery.slug + '/') | absurl }}</loc>
+  </url>
+  {% endif %}
+  {% for photo in gallery.photos %}
+  <url>
+    <loc>{{ ('/photography/' + gallery.slug + '/' + (photo.slug | bareslug) + '/') | absurl }}</loc>
+  </url>
+  {% endfor %}
+  {% endfor %}
+  <url>
+    <loc>{{ '/blog/' | absurl }}</loc>
+  </url>
+  {% for post in posts %}
+  <url>
+    <loc>{{ ('/blog/' + post.slug + '/') | absurl }}</loc>
+  </url>
+  {% endfor %}
+  {% for page in pages %}
+  <url>
+    <loc>{{ ('/' + page.slug + '/') | absurl }}</loc>
+  </url>
+  {% endfor %}
+  {% if tag_pages.length %}
+  <url>
+    <loc>{{ '/tags/' | absurl }}</loc>
+  </url>
+  {% for tp in tag_pages %}
+  <url>
+    <loc>{{ ('/tags/' + tp.slug + '/') | absurl }}</loc>
+  </url>
+  {% endfor %}
+  {% endif %}
+  {% if location_pages.length %}
+  <url>
+    <loc>{{ '/locations/' | absurl }}</loc>
+  </url>
+  {% for lp in location_pages %}
+  <url>
+    <loc>{{ ('/locations/' + lp.slug + '/') | absurl }}</loc>
+  </url>
+  {% endfor %}
+  {% endif %}
+</urlset>

@@ -1,5 +1,7 @@
 import * as cheerio from 'cheerio';
 import type { Element } from 'domhandler';
+import { heroImages } from '../hero-image.js';
+import type { SiteConfig } from '../types.js';
 
 const PLACEHOLDER_PREFIX = '~~~PHOTOCARD~~~';
 const PLACEHOLDER_SUFFIX = '~~~END~~~';
@@ -67,13 +69,13 @@ export interface PhotoUrlSources {
    * included.
    */
   readonly pages: Iterable<readonly [string, string]>;
-  /** `hero_image` from site.yaml, `gallery/slug`; it may be unlisted. */
-  readonly heroImage?: string | undefined;
+  /** `hero_image` from site.yaml, `gallery/slug` each; may be unlisted. */
+  readonly heroImage?: SiteConfig['hero_image'];
 }
 
 /**
  * Every photo page to recover, each once: the sitemap's, those linked from
- * posts, pages, gallery texts and the homepage, and the configured hero image.
+ * posts, pages, gallery texts and the homepage, and the configured hero images.
  * Hidden photos aren't in the sitemap (obscura-cgf1); one that nothing links
  * to can't be found.
  */
@@ -82,10 +84,8 @@ export function photoUrlsToRecover(sources: PhotoUrlSources): string[] {
   for (const [url, html] of sources.pages) {
     for (const photo of linkedPhotoUrls(html, url)) urls.add(photo);
   }
-  if (sources.heroImage !== undefined) {
-    urls.add(
-      new URL(`photography/${sources.heroImage}/`, `${sources.baseUrl}/`).href,
-    );
+  for (const slug of heroImages(sources.heroImage)) {
+    urls.add(new URL(`photography/${slug}/`, `${sources.baseUrl}/`).href);
   }
   return [...urls];
 }

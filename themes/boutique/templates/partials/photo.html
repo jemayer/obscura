@@ -1,0 +1,46 @@
+{#-
+  One photo in a grid: uncropped, with title and place, which the CSS puts on
+  the photo (mouse) or below it (touch screen).
+  Set before including:
+    grid_photo — the Photo
+    grid_href  — its page (already passed through | url)
+  --ratio gives the photo its share of the row before it has loaded.
+-#}
+{% set grid_large = grid_photo.variants | bestvariant(2400) if grid_photo.variants.length %}
+{% set grid_thumb = grid_photo.variants | bestvariant(800) if grid_photo.variants.length %}
+{% set grid_settings = [] %}
+{% if grid_photo.metadata.focal_length %}{% set _ = grid_settings.push(grid_photo.metadata.focal_length + "mm") %}{% endif %}
+{% if grid_photo.metadata.aperture %}{% set _ = grid_settings.push("f/" + grid_photo.metadata.aperture) %}{% endif %}
+{% if grid_photo.metadata.iso %}{% set _ = grid_settings.push("ISO " + grid_photo.metadata.iso) %}{% endif %}
+{% if grid_photo.metadata.shutter_speed %}{% set _ = grid_settings.push(grid_photo.metadata.shutter_speed + "s") %}{% endif %}
+<a class="gallery-item"
+   {%- if grid_thumb %} style="--ratio: {{ grid_thumb.width }} / {{ grid_thumb.height }}"{% endif %}
+   href="{{ grid_href }}"
+   data-pswp-src="{% if grid_large %}{{ grid_large.path | url }}{% endif %}"
+   data-pswp-width="{{ grid_large.width }}"
+   data-pswp-height="{{ grid_large.height }}"
+   data-pswp-title="{{ grid_photo.metadata.title }}"
+   data-pswp-location="{{ grid_photo.metadata.location }}"
+   data-pswp-caption="{{ grid_photo.metadata.caption }}"
+   data-pswp-camera="{{ grid_photo.metadata.camera }}"
+   data-pswp-lens="{{ grid_photo.metadata.lens }}"
+   data-pswp-settings="{{ grid_settings | join(' · ') }}"
+   data-pswp-date="{% if grid_photo.metadata.date %}{{ grid_photo.metadata.date | datereadable }}{% endif %}"
+   data-pswp-license="{{ grid_photo.metadata.license }}"
+   data-pswp-photographer="{{ grid_photo.metadata.photographer }}"
+   data-pswp-permalink="{{ grid_href }}">
+  {% if grid_thumb %}
+  <img src="{{ grid_thumb.path | url }}"
+       width="{{ grid_thumb.width }}" height="{{ grid_thumb.height }}"
+       srcset="{{ grid_photo.variants | srcset }}"
+       sizes="(max-width: 40em) 100vw, (max-width: 64em) 60vw, 45vw"
+       alt="{{ grid_photo | photoalt }}"
+       loading="lazy" decoding="async">
+  {% endif %}
+  <span class="gallery-item__text">
+    <span class="gallery-item__title">{{ grid_photo.metadata.title }}</span>
+    {% if grid_photo.metadata.location %}
+    <span class="gallery-item__location">{{ grid_photo.metadata.location }}</span>
+    {% endif %}
+  </span>
+</a>

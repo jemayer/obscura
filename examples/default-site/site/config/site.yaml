@@ -36,7 +36,7 @@ subtitle: "A Static Site Generator for Photographers only"
 
 # --- Look -----------------------------------------------------------------
 
-# Theme: editorial, kiezkicker or newspaper. A custom theme goes in
+# Theme: editorial, kiezkicker, newspaper or boutique. A custom theme goes in
 # site/themes/<name>/ and is chosen by its folder name.
 theme: editorial
 
@@ -55,6 +55,9 @@ recent_shots_count: 10
 # If omitted, the first landscape photo from recent shots is used
 # automatically.
 # hero_image: usa/l1004811
+# The Boutique theme can show two, best a landscape and an upright one; the
+# other themes use the first:
+# hero_image: [usa/l1004811, usa/l1005554]
 
 # --- Photos: license and credits ------------------------------------------
 

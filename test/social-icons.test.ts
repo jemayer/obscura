@@ -7,7 +7,7 @@ import * as cheerio from 'cheerio';
 // site owner's own profile: it gets the Obscura mark and no rel="me", while
 // every other platform keeps rel="me" (Mastodon verification needs it).
 
-const THEMES = ['editorial', 'kiezkicker', 'newspaper'] as const;
+const THEMES = ['editorial', 'kiezkicker', 'newspaper', 'boutique'] as const;
 
 function renderIcons(theme: string): cheerio.CheerioAPI {
   const env = new nunjucks.Environment(

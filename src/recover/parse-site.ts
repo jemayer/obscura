@@ -2,7 +2,7 @@ import * as cheerio from 'cheerio';
 import { isSocialPlatform } from '../config.js';
 import { DEFAULT_LANGUAGE, checkLanguage } from '../language.js';
 import { detectLayout } from './parse-gallery.js';
-import type { NavItem, SocialPlatform } from '../types.js';
+import type { NavItem, SiteConfig, SocialPlatform } from '../types.js';
 import type {
   ParseResult,
   RecoveredSiteConfig,
@@ -94,8 +94,12 @@ function detectSocialPlatform(url: string): SocialPlatform | null {
   return null;
 }
 
-function detectHeroImage($: cheerio.CheerioAPI): string | undefined {
-  const heroImg = $('img.hero__image').first();
+/** The photo an `<img>` of the homepage shows, as `gallery/slug`. */
+function detectHeroPhoto(
+  $: cheerio.CheerioAPI,
+  selector: string,
+): string | undefined {
+  const heroImg = $(selector).first();
   if (heroImg.length === 0) return undefined;
   const candidatePaths: string[] = [];
   const src = heroImg.attr('src');
@@ -124,6 +128,13 @@ function detectHeroImage($: cheerio.CheerioAPI): string | undefined {
     }
   }
   return undefined;
+}
+
+/** `hero_image`; a list when the theme shows a second photo beside the first. */
+function detectHeroImage($: cheerio.CheerioAPI): SiteConfig['hero_image'] {
+  const main = detectHeroPhoto($, 'img.hero__image');
+  const second = detectHeroPhoto($, 'img.hero__second-image');
+  return main !== undefined && second !== undefined ? [main, second] : main;
 }
 
 export function parseHomepage(

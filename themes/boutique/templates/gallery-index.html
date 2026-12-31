@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% set nav_current = 'photography' %}
+
+{% block title %}Photography — {{ site.title }}{% endblock %}
+{% block description %}Photo galleries by {{ site.title }}{% endblock %}
+
+{% block content %}
+<div class="band">
+  <div class="wrap">
+    <h1 class="page-title">Photography</h1>
+    {% if gallery_index_content %}
+    <div class="gallery-index-content page-body page-lead">
+      {{ gallery_index_content | safe_html }}
+    </div>
+    {% endif %}
+    {% if galleries.length %}
+    {% set card_heading = 'h2' %}
+    {% include "partials/gallery-cards.html" %}
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

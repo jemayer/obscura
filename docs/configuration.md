@@ -21,9 +21,9 @@ The other file in `site/config/`, `galleries.yaml`, lists your galleries: see [G
 | `subtitle` | string | — | Tagline: below the title on the homepage hero, and after it ("Title - Subtitle") in the nav bar and browser title |
 | `description` | string | — | Short description for OpenGraph and SEO meta tags; not displayed on the page |
 | `language` | string | `en` | [Language](#language) of your texts, such as `en`, `de` or `de-CH` |
-| `theme` | string | `editorial` | `editorial`, `kiezkicker`, `newspaper` or a [custom theme](theming.md#built-in-vs-custom-themes) |
+| `theme` | string | `editorial` | `editorial`, `kiezkicker`, `newspaper`, `boutique` or a [custom theme](theming.md#built-in-vs-custom-themes) |
 | `recent_shots_count` | number | `12` | Number of photos in the homepage's "Recent Shots" |
-| `hero_image` | string | automatic | The [homepage's main photo](#hero-image) |
+| `hero_image` | string or list | automatic | The [homepage's main photo](#hero-image), or two |
 | `license` | string | `all-rights-reserved` | Default [license](#license-and-photographer) for all photos |
 | `default_photographer` | string | — | Default [photographer](#license-and-photographer) for all photos |
 | `read_gps_from_files` | boolean | `false` | Whether new sidecars get the [GPS coordinates](#gps-coordinates) from the photo |
@@ -49,6 +49,16 @@ Without the setting, each build says it falls back to `en`. A malformed tag such
 
 `hero_image` is a photo as `gallery-slug/photo-slug` or `gallery-slug/file-name.jpg`, for example `landscapes/golden-hour`. Without it, the homepage uses the first landscape photo from the recent shots. The same happens if no photo has that name; the build and `npm run validate` then warn.
 
+It can also be a list of two photos, the main one first:
+
+```yaml
+hero_image:
+  - landscapes/golden-hour
+  - street/IMG_1234.jpg
+```
+
+Boutique shows the second one beside the first; an upright one fits best beside a landscape one. The other built-in themes show only the first. If you name a single photo, it stands alone. Without the setting, Boutique adds the newest upright photo from the recent shots.
+
 ## License and Photographer
 
 `license` is one of `all-rights-reserved`, `CC-BY-4.0`, `CC-BY-SA-4.0`, `CC-BY-NC-4.0`, `CC-BY-NC-SA-4.0`, `CC-BY-ND-4.0`, `CC-BY-NC-ND-4.0` or `CC0-1.0`, or any custom text.
@@ -73,7 +83,7 @@ Sidecars that already exist don't change, whatever the setting says. Coordinates
 
 ## Gallery Layout
 
-`gallery_default_layout` is `masonry` (variable-height tiles) or `grid` (uniform cells). Single galleries can override it with `layout` in [`galleries.yaml`](content-model.md#gallery-configuration). Newspaper ignores both: it prints [picture spreads](../themes/newspaper/README.md#picture-spreads).
+`gallery_default_layout` is `masonry` (variable-height tiles) or `grid` (uniform cells). Single galleries can override it with `layout` in [`galleries.yaml`](content-model.md#gallery-configuration). Newspaper and Boutique ignore both: Newspaper prints [picture spreads](../themes/newspaper/README.md#picture-spreads), Boutique always sets rows of equal height.
 
 ## Image Sizing
 

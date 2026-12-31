@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}{{ site.title }}{% if site.subtitle %} - {{ site.subtitle }}{% endif %}{% endblock %}
+
+{% block og_meta %}
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ site.title }}">
+{% if site.description %}
+<meta property="og:description" content="{{ site.description }}">
+{% endif %}
+{% if hero and hero.photo.variants.length %}
+{% set og_variant = hero.photo.variants | bestvariant(1200) %}
+<meta property="og:image" content="{{ og_variant.path | absurl }}">
+<meta property="og:image:width" content="{{ og_variant.width }}">
+<meta property="og:image:height" content="{{ og_variant.height }}">
+<meta name="twitter:card" content="summary_large_image">
+{% endif %}
+<meta property="og:url" content="{{ '/' | absurl }}">
+{% endblock %}
+
+{% block content %}
+{% macro hero_link(entry, variant, link_class, image_class, share, phone) %}
+    <a class="{{ link_class }}" href="{{ ('/photography/' + entry.gallery.slug + '/' + (entry.photo.slug | bareslug) + '/') | url }}" style="--ratio: {{ variant.width }} / {{ variant.height }}">
+      <img class="{{ image_class }}"
+           src="{{ variant.path | url }}"
+           width="{{ variant.width }}" height="{{ variant.height }}"
+           srcset="{{ entry.photo.variants | srcset }}"
+           sizes="(max-width: 40em) {{ phone }}vw, {{ share }}vw"
+           alt="{{ entry.photo | photoalt }}"
+           decoding="async">
+    </a>
+{% endmacro %}
+{% set main = hero.photo.variants | bestvariant(2400) if hero and hero.photo.variants.length %}
+{% set second = hero_second.photo.variants | bestvariant(2400) if main and hero_second and hero_second.photo.variants.length %}
+{% set main_ratio = main.width / main.height if main else 0 %}
+{% set second_ratio = second.width / second.height if second else 0 %}
+{% set longest = 1 %}
+{% for word in site.title.split(' ') %}{% if word.length > longest %}{% set longest = word.length %}{% endif %}{% endfor %}
+
+<section class="band band--black hero{% if second %} hero--pair{% elif not main %} hero--text-only{% endif %}" style="--ratios: {{ (main_ratio + second_ratio) | round(4) }}; --longest-word: {{ longest }}">
+  {% if main %}
+  {# Both photos have the same height, so their widths share the window by their ratios #}
+  {% set main_share = (100 * main_ratio / (main_ratio + second_ratio)) | round %}
+  <div class="hero__photos">
+    {{ hero_link(hero, main, 'hero__photo', 'hero__image', main_share, 100) }}
+    {% if second %}{{ hero_link(hero_second, second, 'hero__second', 'hero__second-image', 100 - main_share, 50) }}{% endif %}
+  </div>
+  {% endif %}
+  <div class="wrap hero__text">
+    <h1 class="hero__title">{{ site.title }}</h1>
+    {% if site.subtitle %}<p class="hero__subtitle">{{ site.subtitle }}</p>{% endif %}
+    <a class="btn" href="{{ '/photography/' | url }}">View galleries</a>
+  </div>
+</section>
+
+{% if homepage_content %}
+<section class="band homepage-intro prose prose--intro">
+  {{ homepage_content | safe_html }}
+</section>
+{% endif %}
+
+{% if galleries.length %}
+<section class="band{% if homepage_content %} band--grey{% endif %}">
+  <div class="wrap">
+    <h2 class="band__title">Galleries</h2>
+    {% set card_heading = 'h3' %}
+    {% include "partials/gallery-cards.html" %}
+  </div>
+</section>
+{% endif %}
+
+{% if recent_photos.length %}
+<section class="band{% if not homepage_content %} band--grey{% endif %}">
+  <div class="wrap">
+    <h2 class="band__title">New photos</h2>
+    <div class="gallery-grid" data-lightbox-fields="{{ site.lightbox_display_fields | join(',') }}">
+    {% for item in recent_photos %}
+    {% set grid_photo = item.photo %}
+    {% set grid_href = ('/photography/' + item.gallery.slug + '/' + (item.photo.slug | bareslug) + '/') | url %}
+    {% include "partials/photo.html" %}
+    {% endfor %}
+  </div>
+  </div>
+</section>
+{% endif %}
+
+{% if recent_posts.length %}
+<section class="band{% if homepage_content %} band--grey{% endif %}">
+  <div class="wrap">
+    <h2 class="band__title">Blog</h2>
+    <ul class="post-rows" role="list">
+      {% for post in recent_posts %}
+      <li>
+        <a class="post-row" href="{{ ('/blog/' + post.slug + '/') | url }}">
+          <span class="post-row__title">{{ post.frontmatter.title }}</span>
+          <time class="post-row__date" datetime="{{ post.frontmatter.date | isodate }}">{{ post.frontmatter.date | datereadable }}</time>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+    <a class="btn" href="{{ '/blog/' | url }}">All posts</a>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

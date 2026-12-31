@@ -134,11 +134,12 @@ Clicking a photo in a gallery grid opens a **PhotoSwipe** lightbox — full-scre
 
 Themes are based on CSS custom properties and a theme manifest file. Built-in themes live in `themes/<theme-name>/`; custom themes go in `site/themes/<theme-name>/` (checked first).
 
-Obscura ships with three themes, described in [Theming](../theming.md#built-in-themes):
+Obscura ships with four themes, described in [Theming](../theming.md#built-in-themes):
 
 - **`editorial`** (default) — light background, strong typography, inspired by Foam magazine and LensCulture
 - **`kiezkicker`** — a photocopied 90s fanzine
 - **`newspaper`** — a printed newspaper
+- **`boutique`** — a poster: very large type, uncropped photos
 
 Every theme has to work on phones, from 320px up.
 
@@ -170,7 +171,8 @@ The active theme is set in `site/config/site.yaml`.
 | A page named like a section (`photography.md`, `blog.md`, `tags.md`, `locations.md`), which has the same address as its overview | **Warning** — build succeeds |
 | A setting in `site.yaml` without effect: a misspelled name, an unknown value, an incomplete menu entry or social link, a menu link to neither a section nor a page | **Warning** — build succeeds; the default applies, or the entry is left out |
 | A field in `galleries.yaml` that doesn't exist, or an unknown `layout` | **Warning** — build succeeds; the field has no effect, the default layout applies |
-| `hero_image` names no photo, or several | **Warning** — build succeeds; Obscura picks the photo |
+| A name in `hero_image` fits no photo, or several | **Warning** — build succeeds; Obscura picks the photo |
+| `hero_image` lists more than two photos, or the same one twice | **Warning** — build succeeds; the extra ones have no effect |
 | `listed`, `allow_config_edits` or `read_gps_from_files` is neither `true` nor `false` | **Warning** — build succeeds; `listed` counts as `true`, the other two as `false` |
 | `images.max_dimension` is smaller than the smallest breakpoint | **Warning** — build succeeds; photos get a single size |
 | A photo smaller than the smallest breakpoint | **Warning** when the photo is processed — build succeeds; it is served at its own size |

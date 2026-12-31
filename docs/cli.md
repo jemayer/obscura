@@ -162,7 +162,7 @@ Reconstruct an editable Obscura project from a deployed site's URL. Use this whe
 **Check these settings yourself:** recovery doesn't restore them. `recovery-report.md` lists them too. Until you set them again, the defaults apply.
 
 - `site.yaml`: `recent_shots_count`, `photo_display_fields`, `lightbox_display_fields`, everything below `images`, `read_gps_from_files`, `allow_config_edits`
-- Only if the pages don't show them: `gallery_default_layout` in `site.yaml` and `layout` in `galleries.yaml`. Newspaper has no layouts, so its sites never do; in the other themes, a homepage or gallery without photos doesn't.
+- Only if the pages don't show them: `gallery_default_layout` in `site.yaml` and `layout` in `galleries.yaml`. Newspaper and Boutique have no layouts, so their sites never do; in the other themes, a homepage or gallery without photos doesn't.
 
 **Unlisted galleries and hidden photos:** an unlisted gallery's photos are in the sitemap, so they are all recovered, except hidden ones. Its page isn't, but recovery knows its address from the photos it recovered (without any, the gallery isn't found) and recovers the gallery's title, description and own text from it, with `listed: false`. Sites built before Obscura 0.5.0 have no page for an unlisted gallery; recovery then uses the slug as its title (noted in `recovery-report.md`). A hidden photo isn't in the sitemap: recovery finds it when a photo shortcode in a post, page, gallery text or the homepage text shows it, or when it is the `hero_image` (an ordinary link isn't enough), and writes `listed: false` back into its sidecar. See [Unlisted galleries and hidden photos](./content-model.md#unlisted-galleries-and-hidden-photos).
 
@@ -177,7 +177,7 @@ Only for sites from early versions of Obscura that have `config/` and `content/`
 Fast content validation without image processing. Checks:
 
 - Config files parse correctly (warns, like the build, about misspelled setting names, unknown names in lists and incomplete entries in `site.yaml`, and unknown fields and layouts in `galleries.yaml`)
-- `hero_image` names a photo (warns, like the build, if it doesn't)
+- `hero_image` names one photo, or two different ones (warns, like the build, if it doesn't)
 - Theme exists and has a valid manifest
 - All image formats are supported
 - Photo folders and `galleries.yaml` line up (warns, like the build, about a folder without an entry, an entry without a folder, or names that differ only in case)
