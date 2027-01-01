@@ -48,6 +48,8 @@
   --color-marker-edge: rgba(255, 240, 50, 0.15);
   --color-marker-text: inherit;
   --color-marker-link: var(--color-highlight);
+  --marker-underline-offset: 0.2em;
+  --marker-space-below: 0.05em;
   --color-marker-code-bg: var(--color-code-bg);
   --color-marker-glow: transparent;
   --color-code-bg: var(--color-bg-subtle);
@@ -1368,7 +1370,7 @@ a.tag:hover {
     );
   background-repeat: no-repeat;
   background-position: left center;
-  padding: 0.05em 0.15em;
+  padding: 0.05em 0.15em var(--marker-space-below);
   margin: 0 -0.05em;
   border-radius: 0.15em 0.25em 0.2em 0.18em;
   color: var(--color-marker-text);
@@ -1384,6 +1386,7 @@ a.tag:hover {
 .post-body u a,
 .post-body u a:hover {
   color: var(--color-marker-link);
+  text-underline-offset: var(--marker-underline-offset);
 }
 
 .page-body u code,
@@ -1556,6 +1559,9 @@ a.tag:hover {
     --color-marker-edge: #dc8c34;
     --color-marker-text: #1c1b19;
     --color-marker-link: #1c1b19;
+    /* Room for a link's underline, which would be lost below the marker */
+    --marker-underline-offset: 0.1em;
+    --marker-space-below: 0.15em;
     --color-marker-code-bg: rgba(28, 27, 25, 0.12);
     --color-marker-glow: transparent;
     --color-code-bg: #262622;
@@ -1584,6 +1590,9 @@ a.tag:hover {
   --color-marker-edge: #dc8c34;
   --color-marker-text: #1c1b19;
   --color-marker-link: #1c1b19;
+  /* Room for a link's underline, which would be lost below the marker */
+  --marker-underline-offset: 0.1em;
+  --marker-space-below: 0.15em;
   --color-marker-code-bg: rgba(28, 27, 25, 0.12);
   --color-marker-glow: transparent;
   --color-overlay-light: rgba(229, 227, 222, 0.04);

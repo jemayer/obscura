@@ -288,6 +288,24 @@ describe('the text marker in dark mode', () => {
       }
     }
   });
+
+  it('has room for the underline of a link, which would be lost below it', () => {
+    const css = readFileSync(
+      resolve(themeDir('editorial'), 'assets', 'css', 'style.css'),
+      'utf-8',
+    );
+    // Light first, then dark by system and dark by button
+    const values = (name: string): number[] =>
+      [...css.matchAll(new RegExp(`--marker-${name}: ([\\d.]+)em;`, 'gu'))].map(
+        ([, value = '']) => Number(value),
+      );
+    const [light = 0, ...dark] = values('space-below');
+    const [lightOffset = 0, ...darkOffset] = values('underline-offset');
+    expect(dark).toHaveLength(2);
+    expect(darkOffset).toHaveLength(2);
+    expect(Math.min(...dark)).toBeGreaterThan(light);
+    expect(Math.max(...darkOffset)).toBeLessThan(lightOffset);
+  });
 });
 
 describe('the way on', () => {
