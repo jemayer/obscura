@@ -8,6 +8,7 @@ import { describe, it, expect, afterAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
+import sharp from 'sharp';
 import { createRenderingEngine } from '../../../src/rendering.js';
 import type { SiteConfig } from '../../../src/types.js';
 import {
@@ -163,7 +164,143 @@ describe('the photo page', () => {
   });
 });
 
+describe('a gallery with photos of every shape', () => {
+  const gallery = 'site/content/photos/test-gallery';
+  const build = async (): Promise<
+    (name: string) => ReturnType<typeof page>
+  > => {
+    const site = await buildFixtureWithTheme('editorial', {
+      prepare: async (workDir) => {
+        // Next to the fixture's landscape test-photo
+        for (const [name, width, height] of [
+          ['a-upright', 80, 120],
+          ['z-square', 100, 100],
+        ] as const) {
+          await sharp({
+            create: { width, height, channels: 3, background: '#888888' },
+          })
+            .jpeg()
+            .toFile(resolve(workDir, gallery, `${name}.jpg`));
+        }
+      },
+    });
+    workDirs.push(site.workDir);
+    return (name) => page(site, `photography/test-gallery/${name}/index.html`);
+  };
+
+  it('puts the text beside upright and square photos, sized before they load', async () => {
+    const photo = await build();
+    const upright = (await photo('a-upright'))('.photo-detail');
+    expect(upright.hasClass('photo-detail--upright')).toBe(true);
+    expect(upright.attr('style')).toBe('--ratio: 0.6667');
+    const square = (await photo('z-square'))('.photo-detail');
+    expect(square.hasClass('photo-detail--upright')).toBe(true);
+    const landscape = (await photo('test-photo'))('.photo-detail');
+    expect(landscape.hasClass('photo-detail--upright')).toBe(false);
+  });
+
+  it('links each photo to the ones next to it', async () => {
+    const photo = await build();
+    const neighbours = async (
+      name: string,
+    ): Promise<readonly (string | undefined)[]> => {
+      const $ = await photo(name);
+      return ['prev', 'next'].map((rel) =>
+        $(`.photo-detail__nav a[rel="${rel}"]`).attr('href')?.split('/').at(-2),
+      );
+    };
+    // The gallery's order: the fixture photo has a date, the others don't
+    expect(await neighbours('test-photo')).toEqual([undefined, 'a-upright']);
+    expect(await neighbours('a-upright')).toEqual(['test-photo', 'z-square']);
+    expect(await neighbours('z-square')).toEqual(['a-upright', undefined]);
+  });
+});
+
+describe('small text and links', () => {
+  it('can be read on every background, in light and dark mode', () => {
+    const css = readFileSync(
+      resolve(themeDir('editorial'), 'assets', 'css', 'style.css'),
+      'utf-8',
+    );
+    // Light, dark by system, dark by button: each sets all of these
+    const values = (name: string): string[] =>
+      [...css.matchAll(new RegExp(`--color-${name}: (#\\w{6});`, 'gu'))].map(
+        ([, value = '']) => value,
+      );
+    const backgrounds = ['bg', 'bg-subtle', 'surface'].map(values);
+    for (const name of ['text-secondary', 'text-tertiary', 'highlight']) {
+      expect(values(name), name).toHaveLength(3);
+      values(name).forEach((color, mode) => {
+        for (const background of backgrounds) {
+          const below = background[mode] ?? '';
+          expect(
+            contrast(color, below),
+            `${name} ${color} on ${below}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      });
+    }
+  });
+});
+
+describe('the way on', () => {
+  it('leads from a post to its tags and back to all posts', async () => {
+    const site = await buildFixtureWithTheme('editorial');
+    workDirs.push(site.workDir);
+    const post = await page(site, 'blog/hello-world/index.html');
+    expect(post('.post-list__tags a.tag').attr('href')).toMatch(
+      /\/tags\/test\/$/u,
+    );
+    expect(post('.page-back a').attr('href')).toMatch(/\/blog\/$/u);
+    const index = await page(site, 'blog/index.html');
+    expect(index('.post-list__tags a.tag')).toHaveLength(1);
+  });
+});
+
 describe('the layout script', () => {
+  it('switches the layout in a browser that blocks storage', async () => {
+    const site = await buildFixtureWithTheme('editorial');
+    workDirs.push(site.workDir);
+    const $ = await page(site, 'photography/test-gallery/index.html');
+    const script = $('script')
+      .toArray()
+      .map((el) => $(el).text())
+      .find((text) => text.includes('gallery-layout'));
+    const pressed = new Map<string, string>();
+    const button = (layout: string): object => ({
+      getAttribute: () => layout,
+      classList: { toggle: () => undefined },
+      setAttribute: (_: string, value: string) => pressed.set(layout, value),
+    });
+    const buttons = [button('grid'), button('masonry')];
+    let click: ((event: unknown) => void) | undefined;
+    const blocked = (): never => {
+      throw new Error('storage is blocked');
+    };
+    runInNewContext(script ?? '', {
+      document: {
+        querySelector: () => null,
+        querySelectorAll: (sel: string) =>
+          sel === '.layout-btn' ? buttons : [],
+        addEventListener: (_: string, handler: (event: unknown) => void) => {
+          click = handler;
+        },
+      },
+      window: { addEventListener: () => undefined },
+      localStorage: { getItem: blocked, setItem: blocked },
+    });
+    // Screen readers hear which layout is on
+    expect([...pressed]).toEqual([
+      ['grid', 'true'],
+      ['masonry', 'false'],
+    ]);
+    click?.({ target: { closest: () => buttons[1] } });
+    expect([...pressed]).toEqual([
+      ['grid', 'false'],
+      ['masonry', 'true'],
+    ]);
+  });
+
   it('runs without an error on a page without a photo grid', async () => {
     const site = await buildFixtureWithTheme('editorial');
     workDirs.push(site.workDir);
@@ -266,6 +403,18 @@ describe('tags without a page', () => {
     // A plain .tag already has the muted tag colour; only the link hovers
     expect(css).toMatch(/\.tag--no-page\s*\{[^}]*cursor:\s*default/u);
     expect(css).not.toMatch(/\.tag--no-page[^{]*:hover/u);
+  });
+});
+
+describe('a click on a photo with a modifier key', () => {
+  it('is left to the browser, which opens a new tab', async () => {
+    const photos = [{ title: 'Rain', alt: '' }];
+    for (const key of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey']) {
+      await expect(
+        openLightbox('editorial', photos, { keys: { [key]: true } }),
+        key,
+      ).rejects.toThrow('the lightbox did not open');
+    }
   });
 });
 

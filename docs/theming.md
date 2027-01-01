@@ -167,7 +167,7 @@ Link a tag or location only when its page exists, both on photo pages and for po
 {% if (photo.metadata.location | slugifylocation) in location_page_slugs %}<a href="{{ ('/locations/' + (photo.metadata.location | slugifylocation) + '/') | url }}">{{ photo.metadata.location }}</a>{% else %}{{ photo.metadata.location }}{% endif %}
 ```
 
-On photo pages, the built-in themes show a tag without a page muted (`tag--no-page`, no hover) and a location without a page as plain text; Newspaper and Boutique show post tags without a page as a plain `<span class="tag">`. A theme that always links them links hidden photos to pages that don't exist.
+On photo pages, the built-in themes show a tag without a page muted (`tag--no-page`, no hover) and a location without a page as plain text; Editorial, Newspaper and Boutique show post tags without a page as a plain `<span class="tag">`. A theme that always links them links hidden photos to pages that don't exist.
 
 What each template gets on top of that is listed under [Page-Specific Variables](#page-specific-variables).
 

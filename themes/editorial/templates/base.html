@@ -16,10 +16,13 @@
   <link rel="stylesheet" href="{{ '/assets/theme/css/lightbox.css' | url }}">
 
   <script>
-    // Apply saved theme before first paint to prevent flash
+    // Apply saved theme before first paint to prevent flash. A browser that
+    // blocks storage throws on every access: then nothing is remembered.
     (function() {
-      var t = localStorage.getItem('theme');
-      if (t) document.documentElement.setAttribute('data-theme', t);
+      try {
+        var t = localStorage.getItem('theme');
+        if (t) document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
     })();
   </script>
 
@@ -30,7 +33,7 @@
     <div class="site-title">
       <a href="{{ '/' | url }}">{{ site.title }}{% if site.subtitle %} <span class="site-title__separator">-</span> <span class="site-title__subtitle">{{ site.subtitle }}</span>{% endif %}</a>
     </div>
-    <nav class="site-nav" id="site-nav">
+    <nav class="site-nav" id="site-nav" aria-label="Main">
       {% for item in nav_items %}
       <a href="{{ item.href }}"{% if item.navKey and nav_current == item.navKey %} aria-current="page"{% endif %}{% if item.external %} target="_blank" rel="noopener noreferrer"{% endif %}>{{ item.label }}</a>
       {% endfor %}
@@ -73,7 +76,7 @@
           (!current && window.matchMedia('(prefers-color-scheme: dark)').matches);
         var next = isDark ? 'light' : 'dark';
         root.setAttribute('data-theme', next);
-        localStorage.setItem('theme', next);
+        try { localStorage.setItem('theme', next); } catch (e) {}
       });
     })();
   </script>
@@ -82,7 +85,9 @@
     (function() {
       var STORAGE_KEY = 'gallery-layout';
       var ROW_HEIGHT = 4; // matches grid-auto-rows in CSS
-      var saved = localStorage.getItem(STORAGE_KEY);
+      var saved = null;
+      // Throws if the browser blocks storage
+      try { saved = localStorage.getItem(STORAGE_KEY); } catch (e) {}
 
       // Set the row span of every card. The photo's shape comes from the
       // width and height attributes, not from the loaded photo: cards sized
@@ -124,25 +129,26 @@
       // Initialize all grids
       // Pages without a grid have no default layout (and nothing to lay out)
       var defaultGrid = document.querySelector('.gallery-grid[data-default-layout]');
-      var initial = saved || (defaultGrid && defaultGrid.getAttribute('data-default-layout')) || 'grid';
+      var current = saved || (defaultGrid && defaultGrid.getAttribute('data-default-layout')) || 'grid';
 
       // Update toggle button active states
       function updateButtons(layout) {
         document.querySelectorAll('.layout-btn').forEach(function(btn) {
-          btn.classList.toggle('is-active', btn.getAttribute('data-layout') === layout);
+          var isActive = btn.getAttribute('data-layout') === layout;
+          btn.classList.toggle('is-active', isActive);
+          btn.setAttribute('aria-pressed', String(isActive));
         });
       }
 
-      updateButtons(initial);
+      updateButtons(current);
 
-      if (initial === 'masonry') applyLayout('masonry');
+      if (current === 'masonry') applyLayout('masonry');
 
       // Re-layout on resize
       var resizeTimer;
       window.addEventListener('resize', function() {
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(function() {
-          var current = localStorage.getItem(STORAGE_KEY) || initial;
           if (current === 'masonry') applyLayout('masonry');
         }, 150);
       });
@@ -151,10 +157,10 @@
       document.addEventListener('click', function(e) {
         var btn = e.target.closest('.layout-btn');
         if (!btn) return;
-        var layout = btn.getAttribute('data-layout');
-        applyLayout(layout);
-        localStorage.setItem(STORAGE_KEY, layout);
-        updateButtons(layout);
+        current = btn.getAttribute('data-layout');
+        applyLayout(current);
+        updateButtons(current);
+        try { localStorage.setItem(STORAGE_KEY, current); } catch (e) {}
       });
     })();
   </script>
@@ -165,9 +171,9 @@
       var nav = document.querySelector('#site-nav');
       if (!toggle || !nav) return;
 
-      var focusableEls = nav.querySelectorAll('a, button');
-      var firstFocusable = focusableEls[0];
-      var lastFocusable = focusableEls[focusableEls.length - 1];
+      // In the order of the page: the button that closes the menu comes last
+      var firstFocusable = nav.querySelector('a, button');
+      var lastFocusable = toggle;
 
       function openNav() {
         toggle.setAttribute('aria-expanded', 'true');
@@ -198,8 +204,8 @@
         if (e.key === 'Escape' && isOpen()) closeNav();
       });
 
-      // Trap focus within open nav
-      nav.addEventListener('keydown', function(e) {
+      // Keep focus in the open menu, its close button included
+      document.addEventListener('keydown', function(e) {
         if (e.key !== 'Tab' || !isOpen()) return;
         if (e.shiftKey && document.activeElement === firstFocusable) {
           e.preventDefault();
