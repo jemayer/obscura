@@ -264,6 +264,32 @@ describe('small text and links', () => {
   });
 });
 
+describe('the text marker in dark mode', () => {
+  it('is filled, and its text and links can be read on it', () => {
+    const css = readFileSync(
+      resolve(themeDir('editorial'), 'assets', 'css', 'style.css'),
+      'utf-8',
+    );
+    // Dark by system and dark by button; light mode's marker is see-through
+    const values = (name: string): string[] =>
+      [...css.matchAll(new RegExp(`--color-${name}: (#\\w{6});`, 'gu'))].map(
+        ([, value = '']) => value,
+      );
+    for (const ground of ['marker', 'marker-edge']) {
+      expect(values(ground), ground).toHaveLength(2);
+      for (const ink of ['marker-text', 'marker-link']) {
+        expect(values(ink), ink).toHaveLength(2);
+        values(ground).forEach((color, mode) => {
+          expect(
+            contrast(values(ink)[mode] ?? '', color),
+            `${ink} on ${ground}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        });
+      }
+    }
+  });
+});
+
 describe('the way on', () => {
   it('leads from a post to its tags and back to all posts', async () => {
     const site = await buildFixtureWithTheme('editorial');
