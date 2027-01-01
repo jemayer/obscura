@@ -1,5 +1,108 @@
 # Changelog
 
+## 0.7.0 — 2027-01-01
+
+A fourth theme, and a better view in the other three. Boutique is a poster in very large type that gives your photos room to breathe. In every built-in theme, photo pages now lead to the previous and next photo, pages keep still while photos load, and screen readers announce each photo in the lightbox. Plus camera data from WebP files, correct shutter speeds, and a sidecar editor that keeps what you typed.
+
+### Upgrading from 0.6.1
+
+- **Run `npm install` this time:** a dependency has changed, and the build stops without it. No clean build needed: pull, `npm install`, then `npm run build`. Checked on a real site with 324 photos, in Editorial, Kiezkicker and Newspaper: images are taken from the cache, and your content is not touched. Every page changes a little, at least in its footer.
+- **New warnings may show up** for sidecar values that can't be read, such as `tags: street, berlin` (not a list) or `date: last summer`. Until now they were ignored, or shown as they were.
+- **WebP photos can move within their gallery,** because Obscura now reads the date they were taken.
+- **Page addresses stay the same, with one exception:** number tags that YAML used to shorten, such as `1.10` (read as 1.1) or `007` (read as 7). They now show as you typed them, so the page of `007` moves from `/tags/7/` to `/tags/007/`.
+- **Shutter speeds in existing sidecars** now show correctly where Obscura can tell what was meant: `2s` as "2s" instead of "2ss", and `1/Infinity` counts as empty. The files aren't changed. One case needs you: for exposures between 1/4 and 1 second, Obscura up to 0.6.1 wrote a rounded fraction, such as `1/1` for 0.8 s or `1/2` for 0.6 s. It can't tell these from a real `1/2`, so correct them in the sidecar, or empty the field to take the value from the photo.
+- **Logo files:** if you have a `logo-light.svg` or `logo-dark.svg` in `site/content/images/`, the build no longer copies it into your site. No built-in theme showed it. Your originals stay.
+- Using a copy of a built-in theme? It keeps working, but doesn't get the changes by itself. For this and for themes of your own, see [For theme authors](#for-theme-authors).
+
+### New theme: Boutique
+
+```yaml
+theme: boutique
+```
+
+Very large, narrow headlines, calm bands in white, grey and black, and one accent colour, a film-box yellow. With a light and a dark mode, and its font on board. [See the live demo](https://obscura.md/demo/boutique/).
+
+- **The homepage opens with one or two photos** across the whole window.
+- **Galleries** set photos in rows of equal height, whatever their shape. Photos are never cropped, except in the blog overview.
+- **Photo page and lightbox** show the photo on black, in light mode too.
+- **Quotes** are marked line by line, as if with a highlighter, with the source on a label.
+
+More in the [theme's README](themes/boutique/README.md).
+
+**Two photos for the homepage:** `hero_image` now also takes a list of two. Boutique shows both, the other themes the first. See [Hero Image](docs/configuration.md#hero-image).
+
+### In every built-in theme
+
+- **Previous and next photo:** photo pages link to their neighbours in the gallery. Hidden photos and photos in unlisted galleries don't get these links. Posts end with a link to all posts.
+- **Pages keep still while photos load.** Photo pages and photos in posts and pages no longer push the text down when they arrive, and neither does Kiezkicker's homepage. Images in plain Markdown (`![…](…)`) still do, because their size isn't known; the [photo shortcode](docs/content-model.md#photo-shortcode) avoids that.
+- **Screen readers** announce the lightbox by name, and each photo with its position and description: "Photo 2 of 6: Hemisfèric".
+- **Untitled photos are described by place and date:** "Untitled. New York City, USA, 23 August 2026." What the site shows as the title stays the same. See [Image descriptions](docs/content-model.md#image-descriptions).
+- **Cmd- or Ctrl-click** on a photo opens its page in a new tab instead of the lightbox.
+- **The footer shows the Obscura version** instead of the build time.
+
+### Editorial
+
+- **Photo page:** upright and square photos fit into the window, with title and data beside them on wide screens.
+- **Easier to read:** small text is larger and has more contrast, links in texts are underlined, and gallery texts share one column with their title.
+- **Easier to use:** larger buttons on phones, visible keyboard focus, and no animations if your system asks for reduced motion.
+- **Text marker in dark mode:** underlined text (`<u>`) is now marked in orange instead of brown.
+- **Lightbox:** the caption has the same height for every photo and no longer covers it. What doesn't fit is left out; the photo page has it all.
+
+### Kiezkicker
+
+- **Galleries:** prints are held by clear tape or staples, in seven placements and five tilts, so nothing lines up in a column.
+- **Lightbox:** the photo lies on the desk around the magazine, light or dark with the page, and the caption is a strip of typed paper that always stays on one line.
+- **Photo page:** a wider card for the photo. Labels, data and footer are larger, with more contrast.
+- **Reduced motion** is respected.
+
+### Newspaper
+
+- **Lightbox:** the caption has the same height for every photo and no longer covers it, as in Editorial, and the licence is easier to read.
+
+### Photo data
+
+- **WebP photos show their camera, lens, date and exposure.** Until now they were reported as "corrupt EXIF". Found by @Eastern-Dream in #3, thank you!
+- **Shutter speeds are right:** for new photos, 0.8 s shows as "0.8s" instead of "1/1s", and for all photos, two seconds as "2s" instead of "2ss".
+- **Values the camera didn't know** are left out, instead of showing up as "1/Infinitys" or "f/Infinity". Sidecars that already contain them are read correctly.
+- **More camera names without the company name:** "PENTAX K-3" instead of "PENTAX RICOH IMAGING PENTAX K-3", and likewise for Olympus, Casio and Kodak.
+- **New setting `read_gps_from_files`:** `true` writes the GPS coordinates from a photo into its new sidecar. It is off by default, because sidecars often end up in a public repository. No built-in theme shows the coordinates. See [GPS Coordinates](docs/configuration.md#gps-coordinates).
+
+### Sidecar editor
+
+- **Photographer:** a new field for photos somebody else took, with suggestions from your other photos. See [Photographer](docs/sidecar-editor.md#photographer).
+- **No more lost tags:** with `tags: [1.10, 2024, berlin]`, the editor saw only `berlin`, and adding a tag deleted the others.
+- **Only what you edit changes.** A title `007` no longer becomes `7`, and the other fields, their comments and quotes stay as they are. Changing the tags writes the whole list anew, so comments between them are lost.
+- **Fields it can't read are locked,** with a note, instead of being overwritten. See [Fields the editor can't read](docs/sidecar-editor.md#fields-the-editor-cant-read).
+
+The site follows the same rules: titles, captions, places, names and tags show [as you typed them](docs/content-model.md#text-numbers-and-tags), and `50mm`, `f/2.8` or `2,8` are understood.
+
+### Fixes
+
+- **RSS feed:** posts without a `summary` are described in plain text, without Markdown and shortcodes. Reported by @macintux in #21, with a first version of the solution. Thank you!
+- **Photo shortcodes in code** are only text. Until now, a post that explained the shortcode could stop the build.
+- **Recovery** restores gallery layouts and `default_photographer`, and no longer credits photos to the wrong person. For sites that are already online, it finds the default photographer reliably only after a build with 0.7.0.
+
+### For theme authors
+
+To get the changes to a built-in theme, copy it again and carry your own changes over. For themes of your own:
+
+- **Photos in posts, pages and gallery texts** now carry `width` and `height`. If your CSS limits their width, it also needs `height: auto`, or they are distorted. See [Space for photos](docs/theming.md#space-for-photos).
+- **Removed:** `photo.exif` (use `photo.metadata`), `has_logo_light` and `has_logo_dark`. Keep a logo in the theme's own `assets/images/`.
+- **Generator tag:** add `data-default-photographer` to your `base.html`, so that recovery finds the name. See [Generator tag](docs/theming.md#generator-tag).
+- **New filter `photoalt`** for image descriptions: `alt="{{ photo | photoalt }}"`.
+- **New variables:** `obscura_version_full` for the footer, `hero_second` for a second photo on the homepage, and `post.excerpt` for the feed.
+- **Quotes with a source** have the classes `quote-text`, `quote-dash` and `quote-source`. Without styles for them, they look as before. See [Quotes](docs/theming.md#quotes).
+- **Lightbox:** how to give it a name and announce photos is in [Lightbox and screen readers](docs/theming.md#lightbox-and-screen-readers).
+
+### Dependencies
+
+- [ExifReader](https://github.com/mattiasw/ExifReader) replaces `exifr`, which has had no release since 2021 and can't read WebP. The reasons are in [ADR-024](docs/adr/README.md).
+- Minor updates within the existing version ranges, among them `unified` 11.0.6.
+
+### Known issue: `npm audit`
+
+Unchanged since 0.4.0: `npm audit` reports 5 high-severity findings in `domutils`, a dependency of `cheerio`, used only by `npm run recover`. Building your site is not affected. The fixed `domutils` doesn't work with the latest `cheerio` (1.2.0), so Obscura will update when `cheerio` does.
+
 ## 0.6.1 — 2026-12-29
 
 Masonry galleries no longer jump while photos load: a fix each for Kiezkicker and Editorial.

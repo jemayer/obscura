@@ -5,7 +5,7 @@ status: in-progress
 type: task
 priority: normal
 created_at: 2027-01-01T15:28:37Z
-updated_at: 2027-01-01T15:31:11Z
+updated_at: 2027-01-01T15:59:15Z
 ---
 
 Follow docs/releasing.md. Everything on main since 0.6.1, with Boutique as the headline.
@@ -35,7 +35,7 @@ Don't call it an accessibility release: nothing was tested with a real screen re
 
 - [x] Dependencies and npm audit: 7 packages in the lockfile updated; only major updates left; obscura-42ab unchanged (cheerio is still 1.2.0), known issue
 - [ ] Optional: new sidecar editor screenshot in the README (the "Photo by" field is missing)
-- [ ] Upgrade check on a copy of the real site (0.6.1 against main)
-- [ ] Version and changelog
+- [x] Upgrade check on a copy of the real site (0.6.1 against 02a0086, Editorial, Kiezkicker, Newspaper; Boutique built too): no image rewritten, content untouched, no address changed, no clean build needed. Unchanged 0.6.1 copies of the three themes still build (example site)
+- [x] Version and changelog
 - [ ] Merge, green CI on main
 - [ ] Tag and GitHub release
