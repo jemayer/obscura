@@ -72,4 +72,4 @@ Fraunces (headlines and text) and JetBrains Mono (labels), both under the SIL Op
 
 ## Tests
 
-`tests/newspaper.test.ts` builds the test site with generated photos of chosen sizes and checks the logic: the spread rule, numbering, captions, headlines, reading time, page numbers and neighbours, the front page without photos or posts, the indexes, the editions and the colour contrast. The shared theme contract in `test/theme-contract.test.ts` and the recovery round trip run against this theme too.
+`tests/newspaper.test.ts` builds the test site with generated photos of chosen sizes and checks the logic: the spread rule, numbering, captions, the lightbox caption with the licence, headlines, reading time, page numbers and neighbours, the front page without photos or posts, the indexes, the editions and the colour contrast. The shared theme contract in `test/theme-contract.test.ts` and the recovery round trip run against this theme too.

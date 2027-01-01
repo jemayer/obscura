@@ -16,7 +16,11 @@ import {
   page,
   removeWorkDir,
   themeCss,
+  blend,
+  themeDir,
+  contrast,
 } from '../../../test/helpers/themes.js';
+import { openLightbox } from '../../../test/helpers/lightbox.js';
 
 const workDirs: string[] = [];
 
@@ -262,5 +266,62 @@ describe('tags without a page', () => {
     // A plain .tag already has the muted tag colour; only the link hovers
     expect(css).toMatch(/\.tag--no-page\s*\{[^}]*cursor:\s*default/u);
     expect(css).not.toMatch(/\.tag--no-page[^{]*:hover/u);
+  });
+});
+
+describe('editorial lightbox caption', () => {
+  it('ends the line of data with the licence, like one more item', async () => {
+    const { parts, show } = await openLightbox('editorial', [
+      { title: 'Rain', alt: '', date: '2024', license: 'all-rights-reserved' },
+      { title: 'Snow', alt: '', date: '2025', license: 'CC-BY-4.0' },
+      { title: 'Fog', alt: '', license: 'CC0-1.0' },
+    ]);
+    const line = (): string =>
+      /<span class="pswp-caption__meta">(.*)<\/span>/u.exec(
+        parts.find((el) => el.className.includes('pswp-caption'))?.innerHTML ??
+          '',
+      )?.[1] ?? '';
+    expect(line()).toBe(
+      '2024 &middot; <span class="pswp-caption__license">\u00A9 All Rights Reserved</span>',
+    );
+    // a Creative Commons licence links to its text
+    show(1);
+    expect(line()).toMatch(
+      /^2025 &middot; <a class="pswp-caption__license" href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/"[^>]*>CC BY 4\.0<\/a>$/u,
+    );
+    // no dot before the first item
+    show(2);
+    expect(line()).toMatch(/^<a /u);
+  });
+
+  it('can be read on the lightest photo, the licence too', () => {
+    const css = readFileSync(
+      resolve(themeDir('editorial'), 'assets', 'css', 'lightbox.css'),
+      'utf-8',
+    );
+    const last = (selector: string, property: string): string =>
+      [...css.matchAll(/([^{}]+)\{([^{}]*)\}/gu)]
+        .filter(([, head = '']) =>
+          head
+            .replace(/\/\*[\s\S]*?\*\//gu, '')
+            .split(',')
+            .some((part) => part.trim() === selector),
+        )
+        .map(
+          ([, , body = '']) =>
+            new RegExp(`(?:^|[;\\s])${property}:\\s*([^;]+);`, 'u').exec(
+              body,
+            )?.[1],
+        )
+        .filter((value) => value !== undefined)
+        .pop() ?? '';
+    const bar = blend(last('.pswp-caption', 'background'), '#ffffff');
+    for (const text of ['.pswp-caption__meta', '.pswp-caption__link']) {
+      const ratio = contrast(blend(last(text, 'color'), bar), bar);
+      expect(ratio, text).toBeGreaterThanOrEqual(4.5);
+    }
+    // the licence has the colour of the line it stands in
+    expect(last('.pswp-caption__license', 'color')).toBe('');
+    expect(last('a.pswp-caption__license', 'color')).toBe('inherit');
   });
 });

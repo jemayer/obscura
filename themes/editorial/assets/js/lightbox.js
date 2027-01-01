@@ -151,14 +151,6 @@
             if (showDate && data.date) meta.push(escapeHtml(data.date));
             if (showPhotographer && data.photographer) meta.push('by ' + escapeHtml(data.photographer));
 
-            if (meta.length) {
-              parts.push(
-                '<span class="pswp-caption__meta">' +
-                  meta.join(' &middot; ') +
-                  '</span>',
-              );
-            }
-
             if (showLicense && data.license) {
               var licenseLabels = {
                 'all-rights-reserved': '\u00A9 All Rights Reserved',
@@ -181,21 +173,25 @@
               };
               var licenseLabel = licenseLabels[data.license] || data.license;
               var licenseUrl = licenseUrls[data.license];
-              if (licenseUrl) {
-                parts.push(
-                  '<a class="pswp-caption__license" href="' +
-                    escapeHtml(licenseUrl) +
-                    '" target="_blank" rel="noopener noreferrer">' +
-                    escapeHtml(licenseLabel) +
-                    '</a>',
-                );
-              } else {
-                parts.push(
-                  '<span class="pswp-caption__license">' +
-                    escapeHtml(licenseLabel) +
-                    '</span>',
-                );
-              }
+              meta.push(
+                licenseUrl
+                  ? '<a class="pswp-caption__license" href="' +
+                      escapeHtml(licenseUrl) +
+                      '" target="_blank" rel="noopener noreferrer">' +
+                      escapeHtml(licenseLabel) +
+                      '</a>'
+                  : '<span class="pswp-caption__license">' +
+                      escapeHtml(licenseLabel) +
+                      '</span>',
+              );
+            }
+
+            if (meta.length) {
+              parts.push(
+                '<span class="pswp-caption__meta">' +
+                  meta.join(' &middot; ') +
+                  '</span>',
+              );
             }
 
             if (data.permalink) {
