@@ -14,6 +14,7 @@ import type { SiteConfig } from '../../../src/types.js';
 import {
   buildFixtureWithTheme,
   mediaBlocks,
+  outsideMedia,
   page,
   removeWorkDir,
   themeCss,
@@ -213,6 +214,26 @@ describe('a gallery with photos of every shape', () => {
     expect(await neighbours('test-photo')).toEqual([undefined, 'a-upright']);
     expect(await neighbours('a-upright')).toEqual(['test-photo', 'z-square']);
     expect(await neighbours('z-square')).toEqual(['a-upright', undefined]);
+  });
+});
+
+describe('title and text above the photos', () => {
+  it('share one column, justified only from 48em', async () => {
+    const site = await buildFixtureWithTheme('editorial');
+    workDirs.push(site.workDir);
+    for (const path of ['photography', 'photography/test-gallery']) {
+      const $ = await page(site, `${path}/index.html`);
+      expect($('h1.page-title--gallery'), path).toHaveLength(1);
+    }
+    const css = await themeCss(site);
+    expect(css).toMatch(
+      /\.page-title--gallery,[^{}]*\.gallery-content[^{}]*\{\s*max-width: var\(--content-intro\)/u,
+    );
+    const justified = /\.gallery-content[^{}]*\{[^{}]*text-align: justify/u;
+    expect(mediaBlocks(css, '@media (min-width: 48em)')).toMatch(justified);
+    expect(outsideMedia(css, '@media (min-width: 48em)')).not.toMatch(
+      justified,
+    );
   });
 });
 

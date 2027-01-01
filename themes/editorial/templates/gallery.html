@@ -23,7 +23,7 @@
 
 {% block content %}
 <div class="content content--full">
-  <h1 class="page-title">{{ gallery.title }}</h1>
+  <h1 class="page-title page-title--gallery">{{ gallery.title }}</h1>
   {% if gallery.renderedContent %}
   <div class="gallery-content page-body">
     {{ gallery.renderedContent | safe_html }}

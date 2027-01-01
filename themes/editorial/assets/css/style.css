@@ -62,6 +62,7 @@
   /* Layout */
   --content-width: 72rem;
   --content-narrow: 42rem;
+  --content-intro: 51.25rem;
   --header-height: 3.5rem;
   --grid-gap: 0.375rem;
   /* The smallest area a finger hits reliably; icons inside stay small */
@@ -522,10 +523,34 @@ a:hover {
   margin-bottom: var(--space-lg);
 }
 
-/* Lines stay readable in a wide window; photos in the text use all of it */
+/* Title and text share one centred column, on the overview and in every
+   gallery, so the title stays in place from one to the other. Photos in the
+   text may be wider: see "Photos in gallery texts". */
+.page-title--gallery,
 :is(.gallery-content, .gallery-index-content).page-body > :not(.photo-card, p:has(> img)),
 .page-subtitle {
-  max-width: var(--content-narrow);
+  max-width: var(--content-intro);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 48em) {
+  /* Larger and justified only here, like the homepage intro */
+  :is(.gallery-content, .gallery-index-content).page-body > :is(p, ul, ol, blockquote),
+  .page-subtitle {
+    font-size: 1.125rem;
+    text-align: justify;
+    text-justify: inter-word;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 6 3 2;
+  }
+
+  /* A hyphen would look like a part of the code */
+  :is(.gallery-content, .gallery-index-content).page-body code {
+    -webkit-hyphens: manual;
+    hyphens: manual;
+  }
 }
 
 .gallery-list {
@@ -1061,14 +1086,15 @@ a:hover {
   }
 }
 
-/* Gallery texts start at the edge of the container: nothing to break out of */
+/* Photos in gallery texts: centred on the text's column. The text block is as
+   wide as the page, so there is nothing to break out of. */
 .gallery-content.page-body p:has(> img),
 .gallery-content.page-body .photo-card,
 .gallery-index-content.page-body p:has(> img),
 .gallery-index-content.page-body .photo-card {
   width: 100%;
-  margin-left: 0;
-  margin-right: 0;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .post-body .photo-card a,

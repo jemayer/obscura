@@ -5,7 +5,7 @@ status: in-progress
 type: task
 priority: normal
 created_at: 2027-01-01T01:57:08Z
-updated_at: 2027-01-01T02:30:43Z
+updated_at: 2027-01-01T13:58:56Z
 ---
 
 Review of the Editorial theme with impeccable (critique, detector, by eye), as done for Kiezkicker and Boutique.
@@ -56,6 +56,7 @@ Everything above is fixed, in the theme's own look. Decisions worth a look at re
 - Photo page: upright and square photos fit into the window; from 64em the text stands beside them. Landscape photos keep the full width
 - New: links to the previous and next photo (not in the findings, only asked as a question there). Hidden photos and unlisted galleries don't get them
 - Two earlier decisions reversed: gallery texts no longer span the window; the homepage intro is justified only from 48em
+- Gallery title and text (maintainer's choice from mocks, 2027-01-01): one centred column of 51.25rem, on the overview too; from 48em 18px, justified, hyphenated like the homepage intro. Photos in the text are centred on it
 - The hero's blurred band became a gradient without an edge; new README screenshot
 - Small text is 12px instead of 11px
 - Kept: site title in the header and on the hero (the header stays visible while scrolling)
