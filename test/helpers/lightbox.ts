@@ -1,7 +1,7 @@
 /**
  * Opens a theme's lightbox without a browser: runs its `lightbox.js` with a
  * stand-in for PhotoSwipe and for the parts of the DOM it uses. Text isn't
- * escaped here as a browser would.
+ * escaped here as a browser would, and every character is one unit wide.
  */
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -23,7 +23,10 @@ class FakeElement {
   innerHTML = '';
   textContent = '';
 
-  constructor(attributes: Readonly<Record<string, string>> = {}) {
+  constructor(
+    attributes: Readonly<Record<string, string>> = {},
+    readonly clientWidth = Infinity,
+  ) {
     for (const [name, value] of Object.entries(attributes)) {
       this.setAttribute(name, value);
     }
@@ -42,8 +45,23 @@ class FakeElement {
     this.innerHTML += child.innerHTML;
   }
 
-  querySelector(): FakeElement | null {
-    return this.children[0] ?? null;
+  get scrollWidth(): number {
+    return this.innerHTML.replace(/<[^>]*>/gu, '').replace(/&\w+;/gu, '.')
+      .length;
+  }
+
+  /** The only child, or the first element in the HTML with this class. */
+  querySelector(selector: string): FakeElement | null {
+    if (this.children[0]) return this.children[0];
+    const [, tag, html] =
+      new RegExp(
+        `<(\\w+) class="${selector.replace('.', '')}"[^>]*>(.*)`,
+        'u',
+      ).exec(this.innerHTML) ?? [];
+    if (tag === undefined || html === undefined) return null;
+    const found = new FakeElement({}, this.clientWidth);
+    found.innerHTML = html.slice(0, html.indexOf(`</${tag}>`));
+    return found;
   }
 
   remove(): void {
@@ -54,6 +72,8 @@ class FakeElement {
 export interface LightboxPhoto {
   readonly title: string;
   readonly alt: string;
+  readonly location?: string;
+  readonly camera?: string;
   readonly date?: string;
   readonly license?: string;
 }
@@ -65,10 +85,17 @@ export interface OpenLightbox {
   readonly show: (index: number) => void;
 }
 
+export interface LightboxWindow {
+  readonly isPhone?: boolean;
+  /** How many characters fit on a line of the caption; default: any number. */
+  readonly width?: number;
+}
+
 /** Runs a theme's lightbox script and clicks the first of these photos. */
 export async function openLightbox(
   theme: string,
   photos: readonly LightboxPhoto[],
+  { isPhone = false, width = Infinity }: LightboxWindow = {},
 ): Promise<OpenLightbox> {
   const dialog = new FakeElement();
   const parts: FakeElement[] = [];
@@ -84,7 +111,7 @@ export async function openLightbox(
     readonly element = dialog;
     readonly ui = {
       registerElement: (part: { onInit: (el: FakeElement) => void }): void => {
-        const el = new FakeElement();
+        const el = new FakeElement({}, width);
         parts.push(el);
         part.onInit(el);
       },
@@ -116,11 +143,13 @@ export async function openLightbox(
     }
   }
 
-  const items = photos.map(({ title, alt, date = '', license = '' }) => {
+  const items = photos.map(({ title, alt, ...data }) => {
     const item = new FakeElement({
       'data-pswp-title': title,
-      'data-pswp-date': date,
-      'data-pswp-license': license,
+      'data-pswp-location': data.location ?? '',
+      'data-pswp-camera': data.camera ?? '',
+      'data-pswp-date': data.date ?? '',
+      'data-pswp-license': data.license ?? '',
     });
     item.appendChild(new FakeElement({ alt }));
     return item;
@@ -142,13 +171,13 @@ export async function openLightbox(
       window: {
         innerWidth: 1280,
         innerHeight: 800,
-        matchMedia: () => ({ matches: false }),
+        matchMedia: () => ({ matches: isPhone }),
       },
       document: {
         readyState: 'complete',
         body: new FakeElement(),
         querySelectorAll: () => [grid],
-        createElement: () => new FakeElement(),
+        createElement: () => new FakeElement({}, width),
         createTextNode: (text: string) => {
           const node = new FakeElement();
           node.innerHTML = text;
