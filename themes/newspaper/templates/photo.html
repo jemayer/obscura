@@ -104,10 +104,6 @@
         </ul>
       </div>
       {% endif %}
-
-      {% if gallery.listed %}
-      <p class="np-photo__back"><a href="{{ ('/photography/' + gallery.slug + '/') | url }}">← Back to {{ gallery.title }}</a></p>
-      {% endif %}
     </div>
 
     <section class="np-desk" aria-label="Picture desk">
@@ -197,5 +193,20 @@
       </ul>
     </section>
   </div>
+
+  {% if gallery.listed %}
+  {# A hidden photo isn't in gallery.photos: it only links back #}
+  {% set previous = gallery.photos[pos[0] - 2] if pos.length %}
+  {% set next = gallery.photos[pos[0]] if pos.length %}
+  <nav class="np-continued" aria-label="Gallery">
+    <a href="{{ ('/photography/' + gallery.slug + '/') | url }}"><span class="photo-detail__label">Back to {{ gallery.title }}</span></a>
+    {% if previous or next %}
+    <span class="np-continued__pictures">
+      {% if previous %}<a rel="prev" href="{{ ('/photography/' + gallery.slug + '/' + (previous.slug | bareslug) + '/') | url }}"><span>← <span class="np-continued__word">Picture </span>{{ pos[0] - 1 }}</span><span class="visually-hidden">: {{ previous | photoalt }}</span></a>{% endif %}
+      {% if next %}<a rel="next" href="{{ ('/photography/' + gallery.slug + '/' + (next.slug | bareslug) + '/') | url }}"><span><span class="np-continued__word">Picture </span>{{ pos[0] + 1 }} →</span><span class="visually-hidden">: {{ next | photoalt }}</span></a>{% endif %}
+    </span>
+    {% endif %}
+  </nav>
+  {% endif %}
 </article>
 {% endblock %}

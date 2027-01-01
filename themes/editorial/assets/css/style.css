@@ -788,10 +788,11 @@ a:hover {
   font-size: var(--font-size-sm);
 }
 
-/* Back to the gallery on the left, the photos next to this one on the right */
+/* Back to the gallery on the left, the photos next to this one on the right.
+   Always side by side: a long gallery title wraps in its own space. */
 .photo-detail__nav {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   justify-content: space-between;
   column-gap: var(--space-lg);
   margin-top: var(--space-lg);
@@ -801,7 +802,33 @@ a:hover {
 
 .photo-detail__siblings {
   display: flex;
+  flex: none;
   gap: var(--space-lg);
+}
+
+@media (max-width: 47.999em) {
+  .photo-detail__nav {
+    column-gap: var(--space-md);
+  }
+
+  .photo-detail__siblings {
+    gap: var(--space-sm);
+  }
+
+  .photo-detail__siblings a {
+    justify-content: flex-end;
+    min-width: var(--tap-size);
+  }
+
+  /* Two lines at most: the gallery page has the whole title, and screen
+     readers still read it out */
+  .photo-detail__label {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
 }
 
 /* Links that lead on from the end of a page */

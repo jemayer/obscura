@@ -5,8 +5,14 @@
  */
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { existsSync } from 'node:fs';
-import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { relative, resolve } from 'node:path';
+import {
+  appendFile,
+  mkdir,
+  readdir,
+  readFile,
+  writeFile,
+} from 'node:fs/promises';
+import { dirname, relative, resolve } from 'node:path';
 import * as cheerio from 'cheerio';
 import {
   REQUIRED_TEMPLATES,
@@ -419,6 +425,65 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
     }
   }, 120_000);
 
+  it('links each photo to the ones next to it, but no hidden ones (obscura-852k)', async () => {
+    const gallery = 'site/content/photos/test-gallery';
+    const browsable = await buildFixtureWithTheme(theme, {
+      prepare: async (workDir) => {
+        const photo = await readFile(
+          resolve(workDir, gallery, 'test-photo.jpg'),
+        );
+        const add = async (path: string, sidecar: string): Promise<void> => {
+          const file = resolve(workDir, 'site/content/photos', path);
+          await mkdir(dirname(file), { recursive: true });
+          await writeFile(`${file}.jpg`, photo);
+          await writeFile(`${file}.yaml`, sidecar);
+        };
+        await add('test-gallery/second', 'title: Second\ndate: 2001-01-02\n');
+        await add(
+          'test-gallery/hidden',
+          'title: Hidden\ndate: 2001-01-02\nlisted: false\n',
+        );
+        await add('test-gallery/third', 'title: Third\ndate: 2001-01-01\n');
+        await add('secret/one', 'title: One\ndate: 2001-01-02\n');
+        await add('secret/two', 'title: Two\ndate: 2001-01-01\n');
+        await appendFile(
+          resolve(workDir, 'site/config/galleries.yaml'),
+          '\n  - slug: secret\n    title: Secret\n    listed: false\n',
+        );
+      },
+    });
+    try {
+      const neighbours = async (
+        path: string,
+      ): Promise<readonly (string | undefined)[]> => {
+        const $ = await load(
+          browsable.distDir,
+          `photography/${path}/index.html`,
+        );
+        return ['prev', 'next'].map((rel) =>
+          $(`main a[rel="${rel}"]`).attr('href')?.split('/').at(-2),
+        );
+      };
+      const order = ['test-photo', 'second', 'third'];
+      for (const [i, name] of order.entries()) {
+        expect(await neighbours(`test-gallery/${name}`), name).toEqual([
+          order[i - 1],
+          order[i + 1],
+        ]);
+      }
+      for (const path of ['test-gallery/hidden', 'secret/one', 'secret/two']) {
+        expect(await neighbours(path), path).toEqual([undefined, undefined]);
+      }
+    } finally {
+      await removeWorkDir(browsable.workDir);
+    }
+  }, 120_000);
+
+  it('leads from the end of a post to all posts (obscura-852k)', async () => {
+    const $ = await load(site.distDir, 'blog/hello-world/index.html');
+    expect($('main a').last().attr('href')).toMatch(/\/blog\/$/u);
+  });
+
   it('names the lightbox and announces each photo to screen readers (obscura-qrbv)', async () => {
     const { dialog, parts, show } = await openLightbox(theme, [
       { title: 'Rain', alt: 'Rain. Berlin, 2024.' },
@@ -440,6 +505,16 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
       'utf-8',
     );
     expect(css).toMatch(/\.visually-hidden\s*\{[^}]*position:\s*absolute/u);
+  });
+
+  it('leaves a click with a modifier key to the browser (obscura-bp5z)', async () => {
+    const photos = [{ title: 'Rain', alt: '' }];
+    for (const key of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey']) {
+      await expect(
+        openLightbox(theme, photos, { keys: { [key]: true } }),
+        key,
+      ).rejects.toThrow('the lightbox did not open');
+    }
   });
 
   it('never leaves the width of a large photo to the browser (obscura-muxk)', async () => {

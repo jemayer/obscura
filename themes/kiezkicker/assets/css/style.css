@@ -552,7 +552,14 @@ a:hover {
   /* minmax(0, …): columns may shrink below their longest word. */
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-md);
-  max-width: var(--content-narrow);
+}
+
+/* Below 70em the text and the card keep a readable width; the links at the
+   end are as wide as the photo */
+@media (max-width: 69.999em) {
+  .photo-detail__body > :not(.photo-detail__nav) {
+    max-width: var(--content-narrow);
+  }
 }
 
 /* The index card beside the text only from 70em, and wider than the text:
@@ -562,9 +569,8 @@ a:hover {
 @media (min-width: 70em) {
   .photo-detail__body {
     grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-    grid-template-rows: auto 1fr;
+    grid-template-rows: auto auto 1fr;
     column-gap: var(--space-xl);
-    max-width: none;
   }
 
   .photo-detail__title {
@@ -584,11 +590,14 @@ a:hover {
     align-self: start;
   }
 
+  /* under the caption, beside the card */
   .photo-detail__body > .photo-backlinks {
     grid-column: 1;
+    grid-row: 3;
+    align-self: start;
   }
 
-  .photo-detail__back {
+  .photo-detail__nav {
     grid-column: 1 / -1;
   }
 }
@@ -662,8 +671,6 @@ a:hover {
 
 .photo-backlinks {
   margin-top: var(--space-xl);
-  padding-top: var(--space-lg);
-  border-top: 1px solid var(--color-border);
 }
 
 .photo-backlinks__title {
@@ -702,19 +709,34 @@ a:hover {
   background-size: 100% 1px;
 }
 
-.photo-detail__back {
+/* Back to the gallery on the left, the photos next to this one on the right.
+   Always one line: a long gallery title wraps in its own space. */
+.photo-detail__nav {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-lg);
   grid-column: 1 / -1;
-  margin-top: var(--space-lg);
-  padding-top: var(--space-lg);
-  border-top: 1px solid var(--color-border-subtle);
+  margin-top: var(--space-xl);
 }
 
-.photo-detail__back a {
+.photo-detail__siblings {
+  display: flex;
+  flex: none;
+  gap: var(--space-lg);
+}
+
+.photo-detail__nav a,
+.kk-post-back a {
+  /* As a flex item, text only shrinks below its longest word with this */
+  min-width: 0;
+  overflow-wrap: anywhere;
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
 }
 
-.photo-detail__back a:hover {
+.photo-detail__nav a:hover,
+.kk-post-back a:hover {
   color: var(--color-text);
 }
 
@@ -3194,6 +3216,86 @@ a.kk-sticker:focus-visible {
   border-bottom: 2px solid var(--kk-ink);
 }
 
+/* The line stays close to the word; the area to tap is 44px high and a little
+   wider than the word, so that "Next" gets its 44px too */
+.photo-detail__nav .kk-arrow-link,
+.kk-post-back .kk-arrow-link {
+  position: relative;
+}
+
+.photo-detail__nav .kk-arrow-link::after,
+.kk-post-back .kk-arrow-link::after {
+  content: '';
+  position: absolute;
+  inset: 50% -0.45rem auto;
+  height: 2.75rem;
+  translate: 0 -50%;
+}
+
+/* On phones, previous and next are two cut-out arrows, made like the X of the
+   menu; the words are still read out by screen readers */
+.kk-turn {
+  display: none;
+}
+
+@media (max-width: 47.999em) {
+  .photo-detail__nav {
+    align-items: center;
+    gap: var(--space-md);
+  }
+
+  /* Two lines at most: the gallery page has the whole title, and screen
+     readers still read it out */
+  .photo-detail__label {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+
+  .photo-detail__siblings .kk-arrow-link {
+    border: 0;
+  }
+
+  .photo-detail__siblings .kk-turn {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    background: var(--kk-ink);
+    box-shadow: 3px 3px 0 var(--kk-red);
+    color: var(--kk-paper);
+    font-family: var(--kk-font-head);
+    font-size: 1.3rem;
+    line-height: 1;
+    transform: rotate(-4deg);
+  }
+
+  .photo-detail__siblings [rel='next'] .kk-turn {
+    transform: rotate(3deg);
+  }
+
+  .photo-detail__siblings .photo-detail__word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .photo-detail__siblings {
+    gap: 1rem;
+    /* room for the red shadow of the last one */
+    padding-right: 3px;
+  }
+}
+
+.kk-post-back {
+  margin-top: var(--space-xl);
+}
+
 .kk-arrow {
   display: inline-block;
   font-family: var(--kk-font-head);
@@ -4107,5 +4209,27 @@ main:has(.kk-offside) > .content {
   .kk-posts .kk-sticker {
     transform: none;
     box-shadow: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Reduced motion
+   Everything is in its final state at once: the menu, the marker, a print
+   that straightens under the mouse. What is set at an angle stays so.
+   -------------------------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
 }

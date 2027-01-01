@@ -199,22 +199,6 @@ describe('a gallery with photos of every shape', () => {
     const landscape = (await photo('test-photo'))('.photo-detail');
     expect(landscape.hasClass('photo-detail--upright')).toBe(false);
   });
-
-  it('links each photo to the ones next to it', async () => {
-    const photo = await build();
-    const neighbours = async (
-      name: string,
-    ): Promise<readonly (string | undefined)[]> => {
-      const $ = await photo(name);
-      return ['prev', 'next'].map((rel) =>
-        $(`.photo-detail__nav a[rel="${rel}"]`).attr('href')?.split('/').at(-2),
-      );
-    };
-    // The gallery's order: the fixture photo has a date, the others don't
-    expect(await neighbours('test-photo')).toEqual([undefined, 'a-upright']);
-    expect(await neighbours('a-upright')).toEqual(['test-photo', 'z-square']);
-    expect(await neighbours('z-square')).toEqual(['a-upright', undefined]);
-  });
 });
 
 describe('title and text above the photos', () => {
@@ -309,14 +293,13 @@ describe('the text marker in dark mode', () => {
 });
 
 describe('the way on', () => {
-  it('leads from a post to its tags and back to all posts', async () => {
+  it('leads from a post to its tags', async () => {
     const site = await buildFixtureWithTheme('editorial');
     workDirs.push(site.workDir);
     const post = await page(site, 'blog/hello-world/index.html');
     expect(post('.post-list__tags a.tag').attr('href')).toMatch(
       /\/tags\/test\/$/u,
     );
-    expect(post('.page-back a').attr('href')).toMatch(/\/blog\/$/u);
     const index = await page(site, 'blog/index.html');
     expect(index('.post-list__tags a.tag')).toHaveLength(1);
   });
@@ -468,18 +451,6 @@ describe('tags without a page', () => {
     // A plain .tag already has the muted tag colour; only the link hovers
     expect(css).toMatch(/\.tag--no-page\s*\{[^}]*cursor:\s*default/u);
     expect(css).not.toMatch(/\.tag--no-page[^{]*:hover/u);
-  });
-});
-
-describe('a click on a photo with a modifier key', () => {
-  it('is left to the browser, which opens a new tab', async () => {
-    const photos = [{ title: 'Rain', alt: '' }];
-    for (const key of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey']) {
-      await expect(
-        openLightbox('editorial', photos, { keys: { [key]: true } }),
-        key,
-      ).rejects.toThrow('the lightbox did not open');
-    }
   });
 });
 
