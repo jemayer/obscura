@@ -47,6 +47,8 @@
   --color-marker: rgba(255, 240, 50, 0.38);
   --color-marker-edge: rgba(255, 240, 50, 0.15);
   --color-marker-text: inherit;
+  --color-marker-link: var(--color-highlight);
+  --color-marker-code-bg: var(--color-code-bg);
   --color-marker-glow: transparent;
   --color-code-bg: var(--color-bg-subtle);
 
@@ -1375,6 +1377,20 @@ a.tag:hover {
   box-decoration-break: clone;
 }
 
+.prose u a,
+.prose u a:hover,
+.page-body u a,
+.page-body u a:hover,
+.post-body u a,
+.post-body u a:hover {
+  color: var(--color-marker-link);
+}
+
+.page-body u code,
+.post-body u code {
+  background: var(--color-marker-code-bg);
+}
+
 /* Animated marker sweep on the homepage intro */
 .prose u {
   background-size: 0% 100%;
@@ -1535,10 +1551,13 @@ a.tag:hover {
     --color-overlay-light: rgba(229, 227, 222, 0.04);
     --color-highlight: #d4745a;
     --color-highlight-muted: rgba(212, 116, 90, 0.3);
-    --color-marker: rgba(212, 116, 90, 0.38);
-    --color-marker-edge: rgba(212, 116, 90, 0.15);
-    --color-marker-text: inherit;
-    --color-marker-glow: rgba(212, 116, 90, 0.08);
+    /* Filled, with dark text: a see-through colour turns brown on black */
+    --color-marker: #ec9a3f;
+    --color-marker-edge: #dc8c34;
+    --color-marker-text: #1c1b19;
+    --color-marker-link: #1c1b19;
+    --color-marker-code-bg: rgba(28, 27, 25, 0.12);
+    --color-marker-glow: transparent;
     --color-code-bg: #262622;
   }
 }
@@ -1560,10 +1579,13 @@ a.tag:hover {
   --color-overlay: rgba(18, 18, 17, 0.85);
   --color-highlight: #d4745a;
   --color-highlight-muted: rgba(212, 116, 90, 0.3);
-  --color-marker: rgba(212, 116, 90, 0.38);
-  --color-marker-edge: rgba(212, 116, 90, 0.15);
-  --color-marker-text: inherit;
-  --color-marker-glow: rgba(212, 116, 90, 0.08);
+  /* Filled, with dark text: a see-through colour turns brown on black */
+  --color-marker: #ec9a3f;
+  --color-marker-edge: #dc8c34;
+  --color-marker-text: #1c1b19;
+  --color-marker-link: #1c1b19;
+  --color-marker-code-bg: rgba(28, 27, 25, 0.12);
+  --color-marker-glow: transparent;
   --color-overlay-light: rgba(229, 227, 222, 0.04);
   --color-code-bg: #262622;
 }

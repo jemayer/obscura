@@ -18,6 +18,8 @@ theme: editorial
 - **Blog, pages, tags and locations** in the same quiet typography. A post's tags link to their page if photos have them too.
 - **Dark mode:** follows the system setting; the button in the header overrides it, and the choice is kept.
 
+`<u>…</u>` in a text looks like a text marker: yellow, in dark mode orange with dark text.
+
 Links in texts are underlined, keyboard focus is visible, and the animations stop if the system asks for reduced motion.
 
 The fonts are system fonts, so the theme makes no third-party requests.
@@ -40,6 +42,7 @@ All colours, typography and spacing are CSS custom properties in `assets/css/sty
   --color-text-tertiary: #6b665c;
   --color-accent: #1c1b19;
   --color-highlight: #ad4b2f;
+  --color-marker: rgba(255, 240, 50, 0.38);
   --color-border: #ddd9d1;
 
   /* Spacing */
