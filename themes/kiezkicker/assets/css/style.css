@@ -2504,7 +2504,15 @@ a.kk-sticker:focus-visible {
   }
 }
 
-/* Contents teaser: "01 Hafenkante · 24 photos" */
+/* Contents teaser: "01 Hafenkante · 24 photos". Phones show every gallery
+   with its cover (see the phone block below), wider screens three lines. */
+@media (min-width: 48em) {
+  .kk-contents__cover,
+  .kk-contents__item--more {
+    display: none;
+  }
+}
+
 .kk-contents {
   list-style: none;
   margin: var(--space-lg) 0 0;
@@ -4080,10 +4088,179 @@ main:has(.kk-offside) > .content {
     outline-offset: -3px;
   }
 
-  /* Cover: the photo runs edge to edge, bare; the cut-outs become one
-     typed caption line in the text column, and the NEU! sticker goes */
-  .kk-cover__hero {
+  /* Cover: title, photo, homepage text, galleries, recent shots. The text
+     stands outside the cover in the HTML, so the cover's box dissolves and
+     its parts are ordered together with the text. Each part brings its own
+     side margin. The Tab key still follows the HTML: galleries, then text. */
+  main:has(> .kk-cover) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .kk-cover {
+    display: contents;
+  }
+
+  .kk-cover ~ .homepage-intro {
+    width: 100%;
+    padding-bottom: var(--space-xl);
+  }
+
+  .kk-contents {
+    order: 1;
+  }
+
+  .kk-cover ~ .content {
+    order: 2;
+    padding-top: 0;
+  }
+
+  /* The title as wide as the column: a letter of Anton is about 0.5em wide,
+     the "!" less. --kk-letters comes from the template. Titles that don't
+     fit at 3rem wrap. */
+  .kk-masthead {
+    margin: var(--space-md) var(--space-lg) 0;
+    padding-bottom: 0.3rem;
+    gap: 0;
+  }
+
+  .kk-masthead__name {
+    flex: 1 0 100%;
+    font-size: clamp(3rem, calc((100vw - 3rem) / (var(--kk-letters) * 0.5 + 0.4)), 9.5rem);
+    line-height: 1.06;
+  }
+
+  .kk-subline {
+    margin: 0.35rem var(--space-lg) var(--space-md);
+  }
+
+  /* Galleries: taped prints in a zigzag, each tucked under the next, with
+     the number and the count in the gap and the title on a cut-out strip.
+     The double line above runs from edge to edge, like the one before the
+     recent shots. */
+  .kk-contents {
+    gap: 0;
+    margin: 0;
+    /* on a phone held sideways the prints stay a 30rem column */
+    padding: calc(var(--space-xl) + 0.6rem) max(var(--space-lg), calc(50% - 15rem)) var(--space-xl);
+    border-top: 3px double var(--kk-ink);
+  }
+
+  .kk-contents__item + .kk-contents__item {
+    margin-top: -1.1rem;
+  }
+
+  .kk-contents__item a {
+    position: relative;
+    display: grid;
+    grid-template: 'cover num' 1fr 'cover count' 1fr / 70% minmax(0, 1fr);
+    gap: 0;
+    border: 0;
+    padding: 0;
+    text-align: center;
+  }
+
+  .kk-contents__item:nth-child(even) a {
+    grid-template: 'num cover' 1fr 'count cover' 1fr / minmax(0, 1fr) 70%;
+  }
+
+  .kk-contents__cover {
+    position: relative;
+    grid-area: cover;
+    padding: 0.4rem;
+    background: var(--kk-print);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25), 4px 5px 0 var(--kk-shadow-color);
+    transform: rotate(-1.6deg);
+  }
+
+  .kk-contents__item:nth-child(even) .kk-contents__cover {
+    transform: rotate(1.3deg);
+  }
+
+  .kk-contents__item:nth-child(3n) .kk-contents__cover {
+    transform: rotate(-0.7deg);
+  }
+
+  /* a gallery without photos: an empty print */
+  .kk-contents__cover:empty {
+    aspect-ratio: 3 / 2;
+  }
+
+  .kk-contents__cover img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .kk-contents__cover::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    top: -0.6rem;
+    left: calc(50% - 2.1rem);
+    width: 4.2rem;
+    height: 1.25rem;
+    background: var(--kk-tape-strong);
+    border-inline: 1px dashed var(--kk-tape-edge);
+    transform: rotate(-3deg);
+  }
+
+  .kk-contents__num {
+    grid-area: num;
+    align-self: end;
+    font-size: clamp(2.6rem, 14vw, 3.4rem);
+    line-height: 1.1;
+  }
+
+  /* the margin keeps it clear of the next print's title strip */
+  .kk-contents__count {
+    grid-area: count;
+    align-self: start;
+    margin-bottom: 2.2rem;
+    padding-inline: 0.3rem;
+    font-size: 0.85rem;
+    line-height: 1.3;
+  }
+
+  .kk-contents__title {
+    position: absolute;
+    z-index: 2;
+    bottom: 0.9rem;
+    left: -0.5rem;
+    /* no wider than the print, so a long title never covers the count */
+    max-width: calc(70% + 0.5rem);
+    padding: 0.15em 0.5em 0.2em;
+    background: var(--kk-ink);
+    color: var(--kk-paper);
+    box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.3);
+    font-family: var(--kk-font-head);
+    font-weight: 400;
+    font-size: clamp(1.05rem, 5.3vw, 1.3rem);
+    line-height: 1.2;
+    text-align: left;
+    text-transform: uppercase;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    transform: rotate(-1.5deg);
+  }
+
+  .kk-contents__item:nth-child(even) .kk-contents__title {
+    right: -0.5rem;
+    left: auto;
+    transform: rotate(1.2deg);
+  }
+
+  /* the line before the recent shots, from edge to edge */
+  .recent-shots__header {
     margin-inline: calc(-1 * var(--space-lg));
+    padding-inline: var(--space-lg);
+  }
+
+  /* The photo runs edge to edge, bare; the cut-outs become a typed
+     caption in the text column, title above place and year, and the NEU!
+     sticker goes */
+  .kk-cover__hero {
+    margin: 0 0 var(--space-lg);
   }
 
   .kk-cover .hero__image {
@@ -4120,12 +4297,10 @@ main:has(.kk-offside) > .content {
     transform: none;
   }
 
+  /* place and year on a line of their own */
   .kk-cover__headline .kk-cut--light {
+    display: block;
     color: var(--kk-ink-dim);
-  }
-
-  .kk-cover__headline .kk-cut--light::before {
-    content: ' · ';
   }
 
   /* Photo page: the photo bare with one strip of tape; the index card

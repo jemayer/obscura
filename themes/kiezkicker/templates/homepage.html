@@ -25,7 +25,10 @@
   {% set issue_parts = build_month.split('/') %}
   {% set monate = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'] %}
   <div class="kk-masthead">
-    <h1 class="kk-masthead__name">{{ site.title }}<span class="kk-masthead__bang" aria-hidden="true">!</span></h1>
+    {#- The title's width in letters, for its size on phones: M and W are
+        wider than the rest -#}
+    {%- set wide_letters = site.title | upper | replace(r/[^MW]/g, '') | length %}
+    <h1 class="kk-masthead__name" style="--kk-letters: {{ (site.title | length) + wide_letters * 0.4 }}">{{ site.title }}<span class="kk-masthead__bang" aria-hidden="true">!</span></h1>
     <p class="kk-issue">
       <b class="kk-issue__number">{{ issue_parts[0] }}/{{ issue_parts[1] | string | replace(r/^\d\d/, '') }}</b>
       <span class="kk-issue__month">Ausgabe {{ monate[(issue_parts[0] | int) - 1] }} {{ issue_parts[1] }}</span>
@@ -63,17 +66,29 @@
   {% endif %}
 
   {% if galleries.length %}
+  {#- Phones show every gallery as a taped print, wider screens the first
+      three as a line of text. What a screen doesn't show is hidden in the
+      CSS; loading="lazy" keeps hidden covers from being loaded. -#}
   <ol class="kk-contents" aria-label="Contents">
     {% for gallery in galleries %}
-    {% if loop.index <= 3 %}
-    <li class="kk-contents__item">
+    <li class="kk-contents__item{% if loop.index > 3 %} kk-contents__item--more{% endif %}">
       <a href="{{ ('/photography/' + gallery.slug + '/') | url }}">
+        <span class="kk-contents__cover">
+          {%- if gallery.photos.length and gallery.photos[0].variants.length -%}
+          {%- set cover_variant = gallery.photos[0].variants | bestvariant(800) -%}
+          <img src="{{ cover_variant.path | url }}"
+               width="{{ cover_variant.width }}" height="{{ cover_variant.height }}"
+               srcset="{{ gallery.photos[0].variants | srcset }}"
+               sizes="70vw"
+               alt=""
+               loading="lazy" decoding="async">
+          {%- endif -%}
+        </span>
         <span class="kk-contents__num">{{ "0" if loop.index < 10 }}{{ loop.index }}</span>
         <span class="kk-contents__title">{{ gallery.title }}</span>
         <span class="kk-contents__count">{{ gallery.photos.length }} photo{{ 's' if gallery.photos.length != 1 }}</span>
       </a>
     </li>
-    {% endif %}
     {% endfor %}
   </ol>
   {% endif %}
