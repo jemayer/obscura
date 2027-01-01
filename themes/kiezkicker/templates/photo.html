@@ -185,9 +185,20 @@
       {% endif %}
 
       {% if gallery.listed %}
-      <div class="photo-detail__back">
-        <a class="kk-arrow-link" href="{{ ('/photography/' + gallery.slug + '/') | url }}"><span class="kk-arrow" aria-hidden="true">&#x2190;</span> Back to {{ gallery.title }}</a>
-      </div>
+      {# A hidden photo isn't in gallery.photos: it only links back #}
+      {% set pos = [] %}
+      {% for p in gallery.photos %}{% if p.slug == photo.slug %}{% set _ = pos.push(loop.index0) %}{% endif %}{% endfor %}
+      {% set previous = gallery.photos[pos[0] - 1] if pos.length %}
+      {% set next = gallery.photos[pos[0] + 1] if pos.length %}
+      <nav class="photo-detail__nav" aria-label="Gallery">
+        <a class="kk-arrow-link" href="{{ ('/photography/' + gallery.slug + '/') | url }}"><span class="photo-detail__label"><span class="kk-arrow" aria-hidden="true">&#x2190;</span> Back to {{ gallery.title }}</span></a>
+        {% if previous or next %}
+        <span class="photo-detail__siblings">
+          {% if previous %}<a class="kk-arrow-link" rel="prev" href="{{ ('/photography/' + gallery.slug + '/' + (previous.slug | bareslug) + '/') | url }}"><span class="kk-turn" aria-hidden="true">&#x2190;</span><span class="photo-detail__word">Previous</span><span class="visually-hidden"> photo: {{ previous | photoalt }}</span></a>{% endif %}
+          {% if next %}<a class="kk-arrow-link" rel="next" href="{{ ('/photography/' + gallery.slug + '/' + (next.slug | bareslug) + '/') | url }}"><span class="kk-turn" aria-hidden="true">&#x2192;</span><span class="photo-detail__word">Next</span><span class="visually-hidden"> photo: {{ next | photoalt }}</span></a>{% endif %}
+        </span>
+        {% endif %}
+      </nav>
       {% endif %}
     </div>
   </div>

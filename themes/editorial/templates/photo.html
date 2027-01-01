@@ -177,7 +177,7 @@
       {% set previous = gallery.photos[pos[0] - 1] if pos.length %}
       {% set next = gallery.photos[pos[0] + 1] if pos.length %}
       <nav class="photo-detail__nav" aria-label="Gallery">
-        <a href="{{ ('/photography/' + gallery.slug + '/') | url }}">&larr; Back to {{ gallery.title }}</a>
+        <a href="{{ ('/photography/' + gallery.slug + '/') | url }}"><span class="photo-detail__label">&larr; Back to {{ gallery.title }}</span></a>
         {% if previous or next %}
         <span class="photo-detail__siblings">
           {% if previous %}<a rel="prev" href="{{ ('/photography/' + gallery.slug + '/' + (previous.slug | bareslug) + '/') | url }}">Previous<span class="visually-hidden"> photo: {{ previous | photoalt }}</span></a>{% endif %}

@@ -42,5 +42,9 @@
       {{ post.renderedContent | safe_html }}
     </div>
   </article>
+
+  <p class="kk-post-back">
+    <a class="kk-arrow-link" href="{{ '/blog/' | url }}"><span class="kk-arrow" aria-hidden="true">&#x2190;</span> All posts</a>
+  </p>
 </div>
 {% endblock %}

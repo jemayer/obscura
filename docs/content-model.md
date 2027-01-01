@@ -208,8 +208,8 @@ Things to know:
 
 - **Neither is private.** The pages are public, and anyone with the link can open them; search engines can find them through a post that links to them. Anything that must not be public doesn't belong on the site.
 - **Only `false` hides**, for galleries and photos alike. Leaving the field out or `listed: true` means listed. Any other value, such as an empty `listed:`, `"false"` in quotes, `no` or `0`, makes the build and `npm run validate` warn (for a gallery, the sidecar editor too), and the gallery or photo stays listed.
-- **An unlisted gallery's page** has no previous or next gallery, and its photos' pages don't link to it.
-- **A hidden photo isn't counted** in a position such as Newspaper's "Picture 3 of 12".
+- **An unlisted gallery's page** has no previous or next gallery, and its photos' pages link neither to it nor to each other.
+- **A hidden photo isn't counted** in a position such as Newspaper's "Picture 3 of 12". The links to the previous and next photo skip it, and its own page has none.
 - **A tag or location that only hidden photos have** gets no page. The photo page shows it without a link.
 - **A gallery whose photos are all hidden** shows an empty gallery page and "0 photos" on the overview.
 - **Recovery** brings back unlisted galleries, but only some hidden photos: see [`npm run recover`](cli.md#npm-run-recover----url-target-dir).
