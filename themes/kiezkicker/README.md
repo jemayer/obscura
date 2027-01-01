@@ -23,6 +23,8 @@ theme: kiezkicker
 - **Tag and location indexes as sticker walls**, sized by photo count; the 404 page says "ABSEITS!".
 - **Flutlicht** (floodlight) dark mode, switched with the ⚽ button or following the system setting.
 
+If the system asks for reduced motion, the menu, the marker and everything else change at once.
+
 Photos are never filtered, recoloured or transformed: the zine look stays around them. Fonts ship with the theme (Anton, Courier Prime, Special Elite, Stardos Stencil; licences in `assets/fonts/`), so the theme makes no third-party requests.
 
 ## Tweaking it
@@ -48,7 +50,7 @@ To change the theme, copy it to `site/themes/kiezkicker/`: see [Customising a Bu
 
 ## Tests
 
-- `tests/kiezkicker.test.ts`: the site frame, the homepage cover, galleries, the photo page, blog, pages, sticker walls and 404, and the phone layout (contact sheets, the ransom-note menu, the calmer masthead).
+- `tests/kiezkicker.test.ts`: the site frame, the homepage cover, galleries, the photo page, blog, pages, sticker walls and 404, and the phone layout (contact sheets, the ransom-note menu, the calmer masthead), reduced motion.
 - `tests/lightbox.test.ts`: the lightbox caption, full on wide screens, title and link on phones, on one line of typed paper and never over the photo.
 - `tests/masonry.test.ts`: the masonry layout script that places the pasted-in thumbnails, that it follows a new column count when the screen is resized or turned, and that the cards stay in place while photos load.
 - The checks every theme must pass (all templates present, the build succeeds, no third-party requests, the recovery hooks and more) are shared and live in the core: `test/theme-contract.test.ts` and `test/recover/roundtrip.test.ts`.

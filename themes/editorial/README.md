@@ -64,7 +64,7 @@ To change the theme, copy it to `site/themes/editorial/`: see [Customising a Bui
 
 ## Tests
 
-- `tests/editorial.test.ts`: checks that hold for Editorial alone: the lightbox caption with the licence, the subtitle in the header and over the hero photo, the blog index without photos, the photo page (metadata below the text up to 64em, text beside upright photos), readable colours in light and dark mode, tags on posts, clicks with a modifier key, the layout buttons without storage, and masonry cards that have their final size before the photos load.
+- `tests/editorial.test.ts`: checks that hold for Editorial alone: the lightbox caption with the licence, the subtitle in the header and over the hero photo, the blog index without photos, the photo page (metadata below the text up to 64em, text beside upright photos), readable colours in light and dark mode, tags on posts, the layout buttons without storage, and masonry cards that have their final size before the photos load.
 - The checks every theme must pass (all templates present, the build succeeds, no third-party requests, the recovery hooks and more) are shared and live in the core: `test/theme-contract.test.ts` and `test/recover/roundtrip.test.ts`.
 - Much of the core's own test suite builds with Editorial, as the default theme.
 

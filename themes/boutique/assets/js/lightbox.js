@@ -40,6 +40,9 @@
       grid.addEventListener('click', function (e) {
         var item = e.target.closest('.gallery-item');
         if (!item) return;
+        // With a modifier key the browser opens the photo page, in a new tab
+        // or window
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
 
         var items = Array.from(grid.querySelectorAll('.gallery-item'));

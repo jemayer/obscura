@@ -507,6 +507,16 @@ describe.each(builtinThemes())('theme contract: %s', (theme) => {
     expect(css).toMatch(/\.visually-hidden\s*\{[^}]*position:\s*absolute/u);
   });
 
+  it('leaves a click with a modifier key to the browser (obscura-bp5z)', async () => {
+    const photos = [{ title: 'Rain', alt: '' }];
+    for (const key of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey']) {
+      await expect(
+        openLightbox(theme, photos, { keys: { [key]: true } }),
+        key,
+      ).rejects.toThrow('the lightbox did not open');
+    }
+  });
+
   it('never leaves the width of a large photo to the browser (obscura-muxk)', async () => {
     // With width: auto, Chromium and Firefox reserve no space for a photo
     // that hasn't loaded, even if it has width and height attributes.

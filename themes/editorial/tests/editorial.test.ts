@@ -454,18 +454,6 @@ describe('tags without a page', () => {
   });
 });
 
-describe('a click on a photo with a modifier key', () => {
-  it('is left to the browser, which opens a new tab', async () => {
-    const photos = [{ title: 'Rain', alt: '' }];
-    for (const key of ['metaKey', 'ctrlKey', 'shiftKey', 'altKey']) {
-      await expect(
-        openLightbox('editorial', photos, { keys: { [key]: true } }),
-        key,
-      ).rejects.toThrow('the lightbox did not open');
-    }
-  });
-});
-
 describe('editorial lightbox caption', () => {
   it('ends the line of data with the licence, like one more item', async () => {
     const { parts, show } = await openLightbox('editorial', [

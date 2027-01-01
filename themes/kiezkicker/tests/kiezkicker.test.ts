@@ -1706,6 +1706,20 @@ describe('phones: quiet zine, contact sheets', () => {
   }, 60_000);
 });
 
+describe('reduced motion', () => {
+  it('shows everything in its final state at once (obscura-bp5z)', async () => {
+    const css = mediaBlocks(
+      await kkCss(await buildKk()),
+      '@media (prefers-reduced-motion: reduce) {',
+    );
+    expect(css).toMatch(/html \{\s*scroll-behavior: auto/u);
+    for (const kind of ['animation', 'transition']) {
+      expect(css).toContain(`${kind}-duration: 0.01ms !important`);
+      expect(css).toContain(`${kind}-delay: 0s !important`);
+    }
+  });
+});
+
 describe('tags without a page', () => {
   it('are a sticker that is not stuck on: paper, dim outline, no shadow', async () => {
     const css = await readFile(
