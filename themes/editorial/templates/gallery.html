@@ -23,7 +23,7 @@
 
 {% block content %}
 <div class="content content--full">
-  <h1 class="page-title">{{ gallery.title }}</h1>
+  <h1 class="page-title page-title--gallery">{{ gallery.title }}</h1>
   {% if gallery.renderedContent %}
   <div class="gallery-content page-body">
     {{ gallery.renderedContent | safe_html }}
@@ -55,7 +55,7 @@
       <img src="{{ thumb_variant.path | url }}"
            width="{{ thumb_variant.width }}" height="{{ thumb_variant.height }}"
            srcset="{{ photo.variants | srcset }}"
-           sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw"
+           sizes="(max-width: 40em) 100vw, (max-width: 64em) 50vw, (max-width: 90em) 33vw, 25vw"
            alt="{{ photo | photoalt }}"
            loading="lazy" decoding="async">
       {% endif %}

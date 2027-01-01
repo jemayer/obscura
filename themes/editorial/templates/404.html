@@ -5,8 +5,8 @@
 {% block content %}
 <div class="content">
   <div class="error-page">
-    <div class="error-page__code">404</div>
-    <p class="error-page__message">This page doesn't exist — perhaps the light has shifted.</p>
+    <div class="error-page__code" aria-hidden="true">404</div>
+    <h1 class="error-page__message">This page doesn't exist — perhaps the light has shifted.</h1>
     <div class="error-page__links">
       <a href="{{ '/' | url }}">Homepage</a>
       <a href="{{ '/photography/' | url }}">Photography</a>

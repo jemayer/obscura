@@ -13,7 +13,7 @@
   --font-display: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, serif;
   --font-body: 'Helvetica Neue', Helvetica, -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'SF Mono', 'Fira Code', 'Fira Mono', 'Roboto Mono', monospace;
-  --font-size-xs: 0.6875rem;
+  --font-size-xs: 0.75rem;
   --font-size-sm: 0.8125rem;
   --font-size-base: 1rem;
   --font-size-lg: 1.1875rem;
@@ -30,18 +30,20 @@
   --color-bg-subtle: #f0eeea;
   --color-surface: #ffffff;
   --color-text: #1c1b19;
-  --color-text-secondary: #5c5850;
-  --color-text-tertiary: #8a857b;
+  /* Small text uses these two and the highlight: at least 4.5:1 on every
+     background below (and in dark mode) */
+  --color-text-secondary: #504c45;
+  --color-text-tertiary: #6b665c;
   --color-border: #ddd9d1;
   --color-border-subtle: #eae7e1;
   --color-accent: #1c1b19;
   --color-accent-hover: #3a3936;
   --color-link: #1c1b19;
-  --color-link-hover: #5c5850;
+  --color-link-hover: #504c45;
   --color-overlay: rgba(28, 27, 25, 0.75);
   --color-overlay-light: rgba(28, 27, 25, 0.03);
-  --color-highlight: #c45d3e;
-  --color-highlight-muted: rgba(196, 93, 62, 0.25);
+  --color-highlight: #ad4b2f;
+  --color-highlight-muted: rgba(173, 75, 47, 0.25);
   --color-marker: rgba(255, 240, 50, 0.38);
   --color-marker-edge: rgba(255, 240, 50, 0.15);
   --color-marker-text: inherit;
@@ -60,8 +62,11 @@
   /* Layout */
   --content-width: 72rem;
   --content-narrow: 42rem;
+  --content-intro: 51.25rem;
   --header-height: 3.5rem;
   --grid-gap: 0.375rem;
+  /* The smallest area a finger hits reliably; icons inside stay small */
+  --tap-size: 2.75rem;
 
   /* Transitions */
   --duration-fast: 150ms;
@@ -84,7 +89,6 @@
 }
 
 html {
-  font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -113,6 +117,11 @@ h3 {
   -webkit-hyphens: auto;
   hyphens: auto;
   hyphenate-limit-chars: 12 5 5;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 img {
@@ -129,6 +138,35 @@ a {
 
 a:hover {
   color: var(--color-link-hover);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-highlight);
+  outline-offset: 2px;
+}
+
+/* Links in texts and data: underlined, because colour alone doesn't tell
+   everybody that they are links */
+.post-body a,
+.page-body a,
+.homepage-intro a,
+.photo-meta__value a:not(.tag),
+.photo-backlinks__list a,
+.error-page__links a {
+  color: var(--color-highlight);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.post-body a:hover,
+.page-body a:hover,
+.homepage-intro a:hover,
+.photo-meta__value a:not(.tag):hover,
+.photo-backlinks__list a:hover,
+.error-page__links a:hover {
+  color: var(--color-highlight);
+  text-decoration-thickness: 2px;
 }
 
 /* --------------------------------------------------------------------------
@@ -166,6 +204,7 @@ a:hover {
 .site-title a {
   color: inherit;
   display: block;
+  line-height: var(--tap-size);
   white-space: nowrap;
 }
 
@@ -227,6 +266,13 @@ a:hover {
   width: 100%;
 }
 
+/* Tablets: room for more entries */
+@media (min-width: 48em) and (max-width: 63.999em) {
+  .site-nav {
+    gap: var(--space-md);
+  }
+}
+
 /* --------------------------------------------------------------------------
    Layout Containers
    -------------------------------------------------------------------------- */
@@ -283,7 +329,28 @@ a:hover {
 .gallery-grid__toolbar {
   display: flex;
   justify-content: flex-end;
-  margin-bottom: var(--space-sm);
+}
+
+/* --------------------------------------------------------------------------
+   Text on Photos
+   -------------------------------------------------------------------------- */
+
+/* Dark enough for light text on a white photo up to the first line, then it
+   fades out over --scrim-fade, the padding above the text: it grows with the
+   text and has no edge. */
+.hero__content,
+.tag-card__overlay,
+.gallery-item__overlay {
+  --scrim-fade: 3.5rem;
+  position: absolute;
+  inset: auto 0 0;
+  padding: var(--scrim-fade) var(--space-md) var(--space-md);
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.75) 0%,
+    rgba(0, 0, 0, 0.65) calc(100% - var(--scrim-fade)),
+    transparent 100%
+  );
 }
 
 /* --------------------------------------------------------------------------
@@ -351,31 +418,41 @@ a:hover {
 /* Layout toggle — minimal, borderless */
 .gallery-layout-toggle {
   display: flex;
-  gap: var(--space-xs);
   align-items: center;
 }
 
+/* The outer icon lines up with the edge of the photos */
+.gallery-grid__toolbar .gallery-layout-toggle {
+  margin-right: calc((var(--layout-icon) - var(--tap-size)) / 2);
+}
+
+.gallery-layout-toggle,
+.gallery-grid__toolbar {
+  --layout-icon: 0.875rem;
+}
+
 .gallery-layout-toggle button {
+  display: grid;
+  place-items: center;
+  width: var(--tap-size);
+  height: var(--tap-size);
   background: none;
   border: none;
   cursor: pointer;
-  color: var(--color-border);
-  padding: 2px;
-  line-height: 1;
+  color: var(--color-text-tertiary);
+  opacity: 0.75;
   transition: color var(--duration-fast) var(--ease-out);
 }
 
-.gallery-layout-toggle button:hover {
-  color: var(--color-text-tertiary);
-}
-
+.gallery-layout-toggle button:hover,
 .gallery-layout-toggle button.is-active {
-  color: var(--color-text-secondary);
+  color: var(--color-text);
+  opacity: 1;
 }
 
 .gallery-layout-toggle svg {
-  width: 13px;
-  height: 13px;
+  width: var(--layout-icon);
+  height: var(--layout-icon);
   display: block;
 }
 
@@ -395,28 +472,28 @@ a:hover {
               filter var(--duration-slow) var(--ease-out);
 }
 
-.gallery-item:hover img {
-  transform: scale(1.03);
-}
-
+/* Title and place: under the mouse and on keyboard focus. Touch screens have
+   no hover; there the lightbox shows them. */
 .gallery-item__overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    0deg,
-    rgba(28, 27, 25, 0.65) 0%,
-    rgba(28, 27, 25, 0) 50%
-  );
-  opacity: 0;
-  transition: opacity var(--duration-base) var(--ease-out);
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding: var(--space-sm) var(--space-md);
-  color: #ffffff;
+  padding-bottom: var(--space-sm);
+  color: #f0eeea;
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
 }
 
-.gallery-item:hover .gallery-item__overlay {
+@media (hover: hover) {
+  .gallery-item:hover img {
+    transform: scale(1.03);
+  }
+
+  .gallery-item:hover .gallery-item__overlay {
+    opacity: 1;
+  }
+}
+
+.gallery-item:focus-visible .gallery-item__overlay {
   opacity: 1;
 }
 
@@ -428,7 +505,7 @@ a:hover {
 
 .gallery-item__location {
   font-size: var(--font-size-xs);
-  opacity: 0.65;
+  opacity: 0.85;
   margin-top: 1px;
 }
 
@@ -444,6 +521,36 @@ a:hover {
 .gallery-content.page-body {
   max-width: none;
   margin-bottom: var(--space-lg);
+}
+
+/* Title and text share one centred column, on the overview and in every
+   gallery, so the title stays in place from one to the other. Photos in the
+   text may be wider: see "Photos in gallery texts". */
+.page-title--gallery,
+:is(.gallery-content, .gallery-index-content).page-body > :not(.photo-card, p:has(> img)),
+.page-subtitle {
+  max-width: var(--content-intro);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (min-width: 48em) {
+  /* Larger and justified only here, like the homepage intro */
+  :is(.gallery-content, .gallery-index-content).page-body > :is(p, ul, ol, blockquote),
+  .page-subtitle {
+    font-size: 1.125rem;
+    text-align: justify;
+    text-justify: inter-word;
+    -webkit-hyphens: auto;
+    hyphens: auto;
+    hyphenate-limit-chars: 6 3 2;
+  }
+
+  /* A hyphen would look like a part of the code */
+  :is(.gallery-content, .gallery-index-content).page-body code {
+    -webkit-hyphens: manual;
+    hyphens: manual;
+  }
 }
 
 .gallery-list {
@@ -473,8 +580,10 @@ a:hover {
   transition: transform var(--duration-slow) var(--ease-out);
 }
 
-.gallery-card:hover img {
-  transform: scale(1.02);
+@media (hover: hover) {
+  .gallery-card:hover img {
+    transform: scale(1.02);
+  }
 }
 
 .gallery-card__info {
@@ -497,7 +606,7 @@ a:hover {
   font-size: var(--font-size-xs);
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
-  opacity: 0.7;
+  opacity: 0.85;
   padding-top: var(--space-xs);
   border-top: 1.5px solid var(--color-highlight);
 }
@@ -507,9 +616,10 @@ a:hover {
    -------------------------------------------------------------------------- */
 
 .photo-detail {
-  max-width: var(--content-width);
-  margin: 0 auto;
-  padding: var(--space-md) var(--space-lg);
+  /* What is left of the window below the header. The floor is for phones held
+     sideways. */
+  --photo-space: max(24rem, calc(100vh - var(--header-height) - 2 * var(--space-xl)));
+  --photo-space: max(24rem, calc(100svh - var(--header-height) - 2 * var(--space-xl)));
 }
 
 .photo-detail__image {
@@ -519,6 +629,12 @@ a:hover {
 .photo-detail__image img {
   width: 100%;
   height: auto;
+}
+
+/* Upright (and square) photos fit into the window as a whole. --ratio comes
+   from the template, so the size is known before the photo loads. */
+.photo-detail--upright .photo-detail__image img {
+  width: min(100%, calc(var(--photo-space) * var(--ratio)));
 }
 
 .photo-detail__body {
@@ -559,8 +675,34 @@ a:hover {
     grid-column: 1;
   }
 
-  .photo-detail__back {
+  .photo-detail__nav {
     grid-column: 1 / -1;
+  }
+
+  /* An upright photo leaves room at its side: the text goes there, like on a
+     magazine spread, in one column */
+  .photo-detail--upright {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2xl);
+  }
+
+  .photo-detail--upright .photo-detail__image {
+    flex: none;
+    width: min(60%, calc(var(--photo-space) * var(--ratio)));
+    margin-bottom: 0;
+  }
+
+  .photo-detail--upright .photo-detail__body {
+    flex: 1;
+    min-width: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+  }
+
+  .photo-detail--upright .photo-detail__body > * {
+    grid-column: 1;
+    grid-row: auto;
   }
 }
 
@@ -584,14 +726,11 @@ a:hover {
   padding-top: var(--space-sm);
 }
 
-.photo-meta__value {
-  min-width: 0;
-  text-align: right;
-}
-
 .photo-meta li {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-md);
   padding: var(--space-sm) 0;
   border-bottom: 1px solid var(--color-border-subtle);
 }
@@ -607,24 +746,6 @@ a:hover {
   color: var(--color-text);
   text-align: right;
   min-width: 0;
-}
-
-.photo-meta__value a:not(.tag) {
-  color: var(--color-highlight);
-  border-bottom: none;
-  background-image: linear-gradient(var(--color-highlight), var(--color-highlight));
-  background-size: 0% 1px;
-  background-position: left bottom;
-  background-repeat: no-repeat;
-  padding-bottom: 1px;
-  transition:
-    background-size 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    color 0.25s var(--ease-out);
-}
-
-.photo-meta__value a:not(.tag):hover {
-  color: var(--color-highlight);
-  background-size: 100% 1px;
 }
 
 .photo-meta__tags {
@@ -661,37 +782,43 @@ a:hover {
 
 .photo-backlinks__list a {
   font-size: var(--font-size-sm);
-  color: var(--color-highlight);
-  border-bottom: none;
-  background-image: linear-gradient(var(--color-highlight), var(--color-highlight));
-  background-size: 0% 1px;
-  background-position: left bottom;
-  background-repeat: no-repeat;
-  padding-bottom: 1px;
-  transition:
-    background-size 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    color 0.25s var(--ease-out);
 }
 
-.photo-backlinks__list a:hover {
-  color: var(--color-highlight);
-  background-size: 100% 1px;
-}
-
-.photo-detail__back {
-  grid-column: 1 / -1;
+/* Back to the gallery on the left, the photos next to this one on the right */
+.photo-detail__nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  column-gap: var(--space-lg);
   margin-top: var(--space-lg);
-  padding-top: var(--space-lg);
+  padding-top: var(--space-sm);
   border-top: 1px solid var(--color-border-subtle);
 }
 
-.photo-detail__back a {
+.photo-detail__siblings {
+  display: flex;
+  gap: var(--space-lg);
+}
+
+/* Links that lead on from the end of a page */
+.photo-detail__nav a,
+.page-back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
+  /* As a flex item, text only shrinks below its longest word with this */
+  overflow-wrap: anywhere;
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
 }
 
-.photo-detail__back a:hover {
+.photo-detail__nav a:hover,
+.page-back a:hover {
   color: var(--color-text);
+}
+
+.page-back {
+  margin-top: var(--space-xl);
 }
 
 /* --------------------------------------------------------------------------
@@ -708,11 +835,6 @@ a:hover {
 .photo-card a {
   display: block;
   text-decoration: none;
-  border-bottom: none;
-}
-
-.photo-card a:hover {
-  border-bottom: none;
 }
 
 .photo-card__image {
@@ -727,8 +849,10 @@ a:hover {
   transition: transform var(--duration-slow) var(--ease-out);
 }
 
-.photo-card:hover .photo-card__image img {
-  transform: scale(1.02);
+@media (hover: hover) {
+  .photo-card:hover .photo-card__image img {
+    transform: scale(1.02);
+  }
 }
 
 .photo-card__info {
@@ -806,6 +930,8 @@ a:hover {
 }
 
 .post-list__tags {
+  display: flex;
+  flex-wrap: wrap;
   margin-top: var(--space-sm);
 }
 
@@ -815,9 +941,29 @@ a:hover {
   letter-spacing: 0.02em;
 }
 
-.tag + .tag::before {
-  content: ' · ';
-  color: var(--color-border);
+/* The dot belongs to the tag before it, so no line starts with one */
+.tag:not(:last-child)::after {
+  content: '·';
+  margin: 0 0.4em;
+  color: var(--color-text-tertiary);
+}
+
+/* Fingers need more height than these lines have; a mouse doesn't */
+@media (pointer: coarse) {
+  a.tag,
+  .photo-meta__value a:not(.tag),
+  .photo-backlinks__list a {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap-size);
+    overflow-wrap: anywhere;
+  }
+
+  .photo-meta li {
+    align-items: center;
+    padding: 0;
+    min-height: var(--tap-size);
+  }
 }
 
 /* Blog post body */
@@ -899,26 +1045,6 @@ a:hover {
   padding: 0;
 }
 
-.post-body a,
-.page-body a {
-  color: var(--color-highlight);
-  border-bottom: none;
-  background-image: linear-gradient(var(--color-highlight), var(--color-highlight));
-  background-size: 0% 1px;
-  background-position: left bottom, left bottom;
-  background-repeat: no-repeat;
-  padding-bottom: 1px;
-  transition:
-    background-size 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    color 0.25s var(--ease-out);
-}
-
-.post-body a:hover,
-.page-body a:hover {
-  color: var(--color-highlight);
-  background-size: 100% 1px;
-}
-
 .post-body ul,
 .post-body ol {
   margin-bottom: var(--space-md);
@@ -960,22 +1086,22 @@ a:hover {
   }
 }
 
-/* Gallery texts already span the whole container: nothing to break out of */
+/* Photos in gallery texts: centred on the text's column. The text block is as
+   wide as the page, so there is nothing to break out of. */
 .gallery-content.page-body p:has(> img),
 .gallery-content.page-body .photo-card,
 .gallery-index-content.page-body p:has(> img),
 .gallery-index-content.page-body .photo-card {
   width: 100%;
-  margin-left: 0;
-  margin-right: 0;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .post-body .photo-card a,
 .post-body .photo-card a:hover,
 .page-body .photo-card a,
 .page-body .photo-card a:hover {
-  border-bottom: none;
-  background-image: none;
+  text-decoration: none;
   color: inherit;
 }
 
@@ -1032,8 +1158,6 @@ a:hover {
   padding: 0;
 }
 
-/* page-body a styles merged with .post-body a above */
-
 /* --------------------------------------------------------------------------
    Tag Pages
    -------------------------------------------------------------------------- */
@@ -1049,8 +1173,7 @@ a:hover {
   display: block;
   aspect-ratio: 3 / 2;
   overflow: hidden;
-  background: var(--color-surface);
-  border-radius: 2px;
+  background: var(--color-bg-subtle);
 }
 
 .tag-card__image {
@@ -1060,23 +1183,15 @@ a:hover {
   transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
-.tag-card:hover .tag-card__image {
-  transform: scale(1.04);
+@media (hover: hover) {
+  .tag-card:hover .tag-card__image {
+    transform: scale(1.04);
+  }
 }
 
 .tag-card__overlay {
-  position: absolute;
-  inset: 0;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding: var(--space-md);
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.55) 0%, rgba(0, 0, 0, 0.1) 50%, transparent 100%);
-  transition: background 0.3s ease;
-}
-
-.tag-card:hover .tag-card__overlay {
-  background: linear-gradient(to top, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.15) 50%, transparent 100%);
 }
 
 .tag-card__name {
@@ -1089,7 +1204,7 @@ a:hover {
 
 .tag-card__count {
   font-size: var(--font-size-xs);
-  color: rgba(240, 238, 234, 0.7);
+  color: rgba(240, 238, 234, 0.85);
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
   margin-top: 0.15em;
@@ -1105,19 +1220,6 @@ a:hover {
   color: var(--color-text-tertiary);
   margin-left: var(--space-xs);
   white-space: nowrap;
-}
-
-.tag-page__back {
-  margin-top: var(--space-xl);
-}
-
-.tag-page__back a {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-.tag-page__back a:hover {
-  color: var(--color-text);
 }
 
 /* Tags as links */
@@ -1145,6 +1247,7 @@ a.tag:hover {
   position: relative;
   width: 100%;
   height: calc(100vh - var(--header-height));
+  height: calc(100svh - var(--header-height));
   min-height: 400px;
   overflow: hidden;
   margin-bottom: var(--space-2xl);
@@ -1159,32 +1262,9 @@ a.tag:hover {
   object-position: center;
 }
 
-.hero__scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(0, 0, 0, 0.55) 0%,
-    rgba(0, 0, 0, 0.15) 40%,
-    transparent 70%
-  );
-  pointer-events: none;
-}
-
 .hero__content {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  padding: var(--space-2xl) var(--space-lg);
-  background: linear-gradient(
-    to right,
-    rgba(0, 0, 0, 0.45) 0%,
-    rgba(0, 0, 0, 0.25) 60%,
-    transparent 100%
-  );
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
+  --scrim-fade: 9rem;
+  padding: var(--scrim-fade) var(--space-lg) var(--space-2xl);
 }
 
 /* Thin accent rule — a warm editorial mark */
@@ -1226,15 +1306,9 @@ a.tag:hover {
   line-height: 1.4;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(240, 238, 234, 0.7);
+  color: rgba(240, 238, 234, 0.85);
   margin: var(--space-xs) 0 0;
   animation: hero-fade-up 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.55s both;
-}
-
-@media (min-width: 48em) {
-  .hero {
-    height: calc(100vh - var(--header-height));
-  }
 }
 
 /* --------------------------------------------------------------------------
@@ -1249,8 +1323,6 @@ a.tag:hover {
   font-size: var(--font-size-lg);
   line-height: 1.6;
   color: var(--color-text);
-  text-align: justify;
-  text-justify: inter-word;
   -webkit-hyphens: auto;
   hyphens: auto;
   hyphenate-limit-chars: 6 3 2;
@@ -1265,28 +1337,13 @@ a.tag:hover {
   margin-bottom: 0;
 }
 
-.homepage-intro a {
-  color: var(--color-highlight);
-  border-bottom: none;
-  background-image: linear-gradient(var(--color-highlight), var(--color-highlight));
-  background-size: 0% 1px;
-  background-position: left bottom;
-  background-repeat: no-repeat;
-  padding-bottom: 1px;
-  transition:
-    background-size 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    color 0.25s var(--ease-out);
-}
-
-.homepage-intro a:hover {
-  color: var(--color-highlight);
-  background-size: 100% 1px;
-}
-
 @media (min-width: 48em) {
+  /* Justified only here: on a phone it tears holes between the words */
   .homepage-intro {
     font-size: 1.3125rem;
     line-height: 1.55;
+    text-align: justify;
+    text-justify: inter-word;
   }
 }
 
@@ -1343,22 +1400,35 @@ a.tag:hover {
 
 .recent-shots__header {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
+}
+
+.recent-shots__header .section-label {
+  margin-bottom: 0;
 }
 
 .recent-shots__actions {
   display: flex;
   align-items: center;
-  gap: var(--space-md);
+  gap: var(--space-sm);
 }
 
 .recent-shots__link {
+  position: relative;
   font-size: var(--font-size-xs);
   letter-spacing: var(--letter-spacing-wide);
   text-transform: uppercase;
   color: var(--color-text-secondary);
   border-bottom: 1px solid var(--color-border);
+}
+
+/* Taller than the text, so a finger hits it */
+.recent-shots__link::after {
+  content: '';
+  position: absolute;
+  inset: -0.75rem 0;
 }
 
 .recent-shots__link:hover {
@@ -1392,6 +1462,12 @@ a.tag:hover {
   color: var(--color-text-tertiary);
 }
 
+.site-footer span a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
 .site-footer a:hover {
   color: var(--color-text-secondary);
 }
@@ -1415,7 +1491,10 @@ a.tag:hover {
 }
 
 .error-page__message {
-  font-size: var(--font-size-lg);
+  font-family: var(--font-display);
+  font-size: var(--font-size-xl);
+  font-weight: 400;
+  line-height: var(--line-height-tight);
   color: var(--color-text-secondary);
   margin-bottom: var(--space-xl);
 }
@@ -1428,20 +1507,9 @@ a.tag:hover {
 }
 
 .error-page__links a {
-  color: var(--color-highlight);
-  border-bottom: none;
-  background-image: linear-gradient(var(--color-highlight), var(--color-highlight));
-  background-size: 0% 1px;
-  background-position: left bottom;
-  background-repeat: no-repeat;
-  transition:
-    background-size 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94),
-    color 0.25s var(--ease-out);
-}
-
-.error-page__links a:hover {
-  color: var(--color-highlight);
-  background-size: 100% 1px;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap-size);
 }
 
 /* --------------------------------------------------------------------------
@@ -1455,8 +1523,8 @@ a.tag:hover {
     --color-bg-subtle: #1b1b19;
     --color-surface: #1f1f1d;
     --color-text: #e5e3de;
-    --color-text-secondary: #908b82;
-    --color-text-tertiary: #605c55;
+    --color-text-secondary: #a8a399;
+    --color-text-tertiary: #918c82;
     --color-border: #2c2c28;
     --color-border-subtle: #232320;
     --color-accent: #e5e3de;
@@ -1481,13 +1549,13 @@ a.tag:hover {
   --color-bg-subtle: #1b1b19;
   --color-surface: #1f1f1d;
   --color-text: #e5e3de;
-  --color-text-secondary: #908b82;
-  --color-text-tertiary: #605c55;
+  --color-text-secondary: #a8a399;
+  --color-text-tertiary: #918c82;
   --color-border: #2c2c28;
   --color-border-subtle: #232320;
   --color-accent: #e5e3de;
   --color-accent-hover: #c5c3be;
-  --color-link: #d4a898;
+  --color-link: #e0906e;
   --color-link-hover: #d4745a;
   --color-overlay: rgba(18, 18, 17, 0.85);
   --color-highlight: #d4745a;
@@ -1505,9 +1573,13 @@ a.tag:hover {
   background: none;
   border: none;
   cursor: pointer;
+  display: grid;
+  place-items: center;
+  width: var(--tap-size);
+  height: var(--tap-size);
+  /* The icon lines up with the edge of the page */
+  margin: 0 calc((1rem - var(--tap-size)) / 2);
   color: var(--color-text-secondary);
-  padding: var(--space-xs);
-  line-height: 1;
   transition: color var(--duration-fast) var(--ease-out);
 }
 
@@ -1547,8 +1619,10 @@ a.tag:hover {
     display: flex;
     flex-direction: column;
     justify-content: center;
+    align-items: center;
     gap: 6px;
-    width: 2rem;
+    width: var(--tap-size);
+    margin-right: calc((1.25rem - var(--tap-size)) / 2);
     height: var(--header-height);
     background: none;
     border: none;
@@ -1584,6 +1658,16 @@ a.tag:hover {
     background: var(--color-text);
   }
 
+  /* The curtain is dark in light mode: the ring takes the text colour */
+  .site-nav :focus-visible,
+  .nav-toggle[aria-expanded="true"]:focus-visible {
+    outline-color: currentColor;
+  }
+
+  .nav-toggle[aria-expanded="true"] {
+    color: var(--color-bg);
+  }
+
   /* Overlay nav */
   .site-nav {
     position: fixed;
@@ -1592,8 +1676,11 @@ a.tag:hover {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: var(--space-xl);
+    /* More entries than fit: from the top, and the menu scrolls */
+    justify-content: safe center;
+    overflow-y: auto;
+    padding: var(--header-height) var(--space-lg);
+    gap: var(--space-lg);
     background: var(--color-text);
     opacity: 0;
     visibility: hidden;
@@ -1614,6 +1701,7 @@ a.tag:hover {
     font-size: var(--font-size-xl);
     text-transform: none;
     letter-spacing: var(--letter-spacing-tight);
+    line-height: var(--tap-size);
     color: var(--color-bg);
     opacity: 0;
     transform: translateY(1rem);
@@ -1631,7 +1719,7 @@ a.tag:hover {
   .site-nav.is-open a:nth-child(1) { transition-delay: 150ms; }
   .site-nav.is-open a:nth-child(2) { transition-delay: 200ms; }
   .site-nav.is-open a:nth-child(3) { transition-delay: 250ms; }
-  .site-nav.is-open a:nth-child(4) { transition-delay: 300ms; }
+  .site-nav.is-open a:nth-child(n + 4) { transition-delay: 300ms; }
 
   .site-nav a:hover,
   .site-nav a:focus-visible {
@@ -1660,7 +1748,7 @@ a.tag:hover {
 
   /* Theme toggle repositioned inside overlay */
   .site-nav .theme-toggle {
-    margin-top: var(--space-lg);
+    margin-top: var(--space-sm);
     color: var(--color-bg);
     opacity: 0;
     transform: translateY(1rem);
@@ -1670,7 +1758,7 @@ a.tag:hover {
   }
 
   .site-nav.is-open .theme-toggle {
-    opacity: 0.6;
+    opacity: 0.8;
     transform: translateY(0);
     transition-delay: 350ms;
   }
@@ -1749,16 +1837,19 @@ a.tag:hover {
 
 .social-links {
   display: flex;
-  gap: var(--space-md);
+  flex-wrap: wrap;
+  justify-content: center;
   list-style: none;
   padding: 0;
-  margin: 0 0 var(--space-xs);
+  margin: 0;
 }
 
 .social-links__link {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: var(--tap-size);
+  height: var(--tap-size);
   color: var(--color-text-tertiary);
   transition: color var(--duration-fast) var(--ease-out);
 }
@@ -1786,4 +1877,31 @@ a.tag:hover {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* --------------------------------------------------------------------------
+   Reduced Motion
+   -------------------------------------------------------------------------- */
+
+/* Everything is in its final state at once: nothing slides, draws or zooms */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+
+  .gallery-item:hover img,
+  .gallery-card:hover img,
+  .tag-card:hover .tag-card__image,
+  .photo-card:hover .photo-card__image img {
+    transform: none;
+  }
 }

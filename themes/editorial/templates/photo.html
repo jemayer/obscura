@@ -49,16 +49,19 @@
 {% endblock %}
 
 {% block content %}
+{% set variant = photo.variants | bestvariant(2400) if photo.variants.length %}
+{# Upright and square photos sit beside their text in wide windows #}
+{% set ratio = (variant.width / variant.height) | round(4) if variant else 1.5 %}
+{% set is_upright = ratio < 1.2 %}
 <div class="content">
-  <div class="photo-detail"{% if photo.metadata.listed == false %} data-listed="false"{% endif %}>
+  <div class="photo-detail{% if is_upright %} photo-detail--upright{% endif %}"{% if is_upright %} style="--ratio: {{ ratio }}"{% endif %}{% if photo.metadata.listed == false %} data-listed="false"{% endif %}>
     <div class="photo-detail__image">
-      {% if photo.variants.length %}
+      {% if variant %}
       {# width and height reserve the space before the photo loads #}
-      {% set variant = photo.variants | bestvariant(2400) %}
       <img src="{{ variant.path | url }}"
            width="{{ variant.width }}" height="{{ variant.height }}"
            srcset="{{ photo.variants | srcset }}"
-           sizes="(max-width: 1200px) 100vw, 1200px"
+           sizes="(max-width: 72em) 100vw, {% if is_upright %}41rem{% else %}69rem{% endif %}"
            alt="{{ photo | photoalt }}">
       {% endif %}
     </div>
@@ -168,9 +171,20 @@
       {% endif %}
 
       {% if gallery.listed %}
-      <div class="photo-detail__back">
+      {# A hidden photo isn't in gallery.photos: it only links back #}
+      {% set pos = [] %}
+      {% for p in gallery.photos %}{% if p.slug == photo.slug %}{% set _ = pos.push(loop.index0) %}{% endif %}{% endfor %}
+      {% set previous = gallery.photos[pos[0] - 1] if pos.length %}
+      {% set next = gallery.photos[pos[0] + 1] if pos.length %}
+      <nav class="photo-detail__nav" aria-label="Gallery">
         <a href="{{ ('/photography/' + gallery.slug + '/') | url }}">&larr; Back to {{ gallery.title }}</a>
-      </div>
+        {% if previous or next %}
+        <span class="photo-detail__siblings">
+          {% if previous %}<a rel="prev" href="{{ ('/photography/' + gallery.slug + '/' + (previous.slug | bareslug) + '/') | url }}">Previous<span class="visually-hidden"> photo: {{ previous | photoalt }}</span></a>{% endif %}
+          {% if next %}<a rel="next" href="{{ ('/photography/' + gallery.slug + '/' + (next.slug | bareslug) + '/') | url }}">Next<span class="visually-hidden"> photo: {{ next | photoalt }}</span></a>{% endif %}
+        </span>
+        {% endif %}
+      </nav>
       {% endif %}
     </div>
   </div>

@@ -89,13 +89,15 @@ export interface LightboxWindow {
   readonly isPhone?: boolean;
   /** How many characters fit on a line of the caption; default: any number. */
   readonly width?: number;
+  /** Keys held during the click, e.g. `{ metaKey: true }`. */
+  readonly keys?: Readonly<Record<string, boolean>>;
 }
 
 /** Runs a theme's lightbox script and clicks the first of these photos. */
 export async function openLightbox(
   theme: string,
   photos: readonly LightboxPhoto[],
-  { isPhone = false, width = Infinity }: LightboxWindow = {},
+  { isPhone = false, width = Infinity, keys = {} }: LightboxWindow = {},
 ): Promise<OpenLightbox> {
   const dialog = new FakeElement();
   const parts: FakeElement[] = [];
@@ -190,6 +192,7 @@ export async function openLightbox(
   click?.({
     target: { closest: () => items[0] },
     preventDefault: () => undefined,
+    ...keys,
   });
   if (!show) throw new Error('the lightbox did not open');
   return { dialog, parts, show };
