@@ -1,11 +1,11 @@
 ---
 # obscura-uxhr
 title: 'Editorial: review with impeccable'
-status: in-progress
+status: completed
 type: task
 priority: normal
 created_at: 2027-01-01T01:57:08Z
-updated_at: 2027-01-01T13:58:56Z
+updated_at: 2027-01-01T14:00:48Z
 ---
 
 Review of the Editorial theme with impeccable (critique, detector, by eye), as done for Kiezkicker and Boutique.
@@ -65,4 +65,4 @@ Checked in Chromium and WebKit at 320, 375, 768, 1024, 1440 and 1920px, with lon
 
 Known, on main too: in WebKit at 320px, a 66-letter word in a gallery title sticks out on an English site. A 12-entry menu is too wide at 768px.
 
-- [ ] Maintainer has looked at it
+- [x] Maintainer has looked at it (2027-01-01)
