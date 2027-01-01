@@ -13,7 +13,7 @@ theme: editorial
 - **Homepage:** the hero photo across the full width with the site title and subtitle set over it, then the intro and the most recent shots.
 - **Header:** the site title and subtitle, the menu, and a button for dark mode. On phones (below 48em) the menu folds into a burger.
 - **Galleries:** a grid or a masonry layout, per gallery (`layout` in `galleries.yaml`) or for the whole site (`gallery_default_layout`). Visitors can switch between them; the choice is kept.
-- **Lightbox:** [PhotoSwipe](https://photoswipe.com/), with the fields from `lightbox_display_fields` as caption.
+- **Lightbox:** [PhotoSwipe](https://photoswipe.com/), with the fields from `lightbox_display_fields` as caption. It has the same height for every photo: one line, on phones (below 48em) two, the title with the link above the data. If the data doesn't fit, the camera goes first, then the date, the photographer, the licence and the place; the photo page has them all. Phones never show the camera.
 - **Photo page:** the photo with its metadata (`photo_display_fields`), tags and location. From 64em the metadata sits beside the title and caption; on narrower screens, such as a tablet in portrait, it sits below them.
 - **Blog, pages, tags and locations** in the same quiet typography.
 - **Dark mode:** follows the system setting; the button in the header overrides it, and the choice is kept.

@@ -775,9 +775,7 @@ describe('newspaper lightbox caption', () => {
         parts.find((el) => el.className.includes('pswp-caption'))?.innerHTML ??
           '',
       )?.[1] ?? '';
-    expect(line()).toBe(
-      '2024 &middot; <span class="pswp-caption__license">\u00A9 All Rights Reserved</span>',
-    );
+    expect(line()).toBe('2024 &middot; \u00A9 All Rights Reserved');
     // a Creative Commons licence links to its text
     show(1);
     expect(line()).toMatch(
@@ -786,6 +784,49 @@ describe('newspaper lightbox caption', () => {
     // no dot before the first item
     show(2);
     expect(line()).toMatch(/^<a /u);
+  });
+
+  it('has one line for every photo, on phones two', async () => {
+    const photo = {
+      title: 'Rain',
+      alt: '',
+      location: 'Berlin',
+      camera: 'Leica',
+      date: '2024',
+      license: 'CC0-1.0',
+    };
+    const data = async (isPhone: boolean, width: number): Promise<string> => {
+      const { parts } = await openLightbox('newspaper', [photo], {
+        isPhone,
+        width,
+      });
+      const caption = parts.find((el) => el.className.includes('pswp-caption'));
+      return (
+        /<span class="pswp-caption__meta">(.*)<\/span>/u
+          .exec(caption?.innerHTML ?? '')?.[1]
+          ?.replace(/<[^>]*>/gu, '')
+          .replaceAll(' &middot; ', ', ') ?? ''
+      );
+    };
+    // One line with the title: the least important data goes first
+    expect(await data(false, 99)).toBe('Berlin, Leica, 2024, CC0 1.0');
+    expect(await data(false, 28)).toBe('Berlin, 2024, CC0 1.0');
+    expect(await data(false, 21)).toBe('Berlin, CC0 1.0');
+    expect(await data(false, 12)).toBe('Berlin');
+    expect(await data(false, 5)).toBe('');
+    // Phones: a line of its own, without the camera; the place always stays
+    expect(await data(true, 99)).toBe('Berlin, 2024, CC0 1.0');
+    expect(await data(true, 20)).toBe('Berlin, CC0 1.0');
+    expect(await data(true, 2)).toBe('Berlin');
+
+    const css = readFileSync(
+      resolve(themeDir('newspaper'), 'assets', 'css', 'lightbox.css'),
+      'utf-8',
+    );
+    expect(css).toMatch(/\.pswp-caption \{[^}]*white-space:\s*nowrap/u);
+    expect(css).not.toMatch(/flex-wrap:\s*wrap/u);
+    // the second line is there even without data
+    expect(css).toMatch(/grid-template-rows:\s*auto minmax\(1\.25rem, auto\)/u);
   });
 
   it('can be read on the lightest photo, the licence too', () => {
@@ -815,7 +856,6 @@ describe('newspaper lightbox caption', () => {
       expect(ratio, text).toBeGreaterThanOrEqual(4.5);
     }
     // the licence has the colour of the line it stands in
-    expect(last('.pswp-caption__license', 'color')).toBe('');
-    expect(last('a.pswp-caption__license', 'color')).toBe('inherit');
+    expect(last('.pswp-caption__license', 'color')).toBe('inherit');
   });
 });

@@ -72,12 +72,48 @@
   }
 
   function openLightbox(slides, index, displayFields) {
+    // The caption has the same height for every photo: one line, on phones
+    // two. What fits is measured here before it is shown, and the photo leaves
+    // room for it.
+    var ruler = document.createElement('div');
+    ruler.className = 'pswp-caption';
+    ruler.style.cssText = 'position: fixed; visibility: hidden';
+    ruler.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(ruler);
+
+    function captionFor(data) {
+      return fittingCaption(
+        data,
+        displayFields,
+        window.matchMedia(PHONE).matches,
+        ruler,
+      );
+    }
+
+    function showCaption(el) {
+      var slide = lightbox.currSlide;
+      el.innerHTML = slide && slide.data ? captionFor(slide.data) : '';
+      // With a mouse, a title cut off by dots can still be read
+      var title = el.querySelector('.pswp-caption__title');
+      if (title && title.scrollWidth > title.clientWidth) {
+        title.title = slide.data.title;
+      }
+    }
+
     var pswpOptions = {
       dataSource: slides,
       index: index,
       bgOpacity: 0.95,
       showHideAnimationType: 'fade',
-      padding: { top: 60, bottom: 80, left: 20, right: 20 },
+      paddingFn: function (viewport, data) {
+        ruler.innerHTML = captionFor(data);
+        return {
+          top: 60,
+          bottom: ruler.offsetHeight + 10,
+          left: 20,
+          right: 20,
+        };
+      },
       closeOnVerticalDrag: true,
 
       // Custom caption
@@ -121,94 +157,121 @@
           el.classList.add('pswp-caption');
 
           lightbox.on('change', function () {
-            var slide = lightbox.currSlide;
-            if (!slide || !slide.data) {
-              el.innerHTML = '';
-              return;
-            }
-
-            var data = slide.data;
-            var parts = [];
-
-            if (data.title) {
-              parts.push(
-                '<span class="pswp-caption__title">' +
-                  escapeHtml(data.title) +
-                  '</span>',
-              );
-            }
-
-            var showDate = displayFields.indexOf('date') !== -1;
-            var showCamera = displayFields.indexOf('camera') !== -1;
-            var showLocation = displayFields.indexOf('location') !== -1;
-            var showPhotographer = displayFields.indexOf('photographer') !== -1;
-            var showLicense = displayFields.indexOf('license') !== -1;
-            var isMobile = window.matchMedia('(max-width: 48em)').matches;
-
-            var meta = [];
-            if (showLocation && data.location) meta.push(escapeHtml(data.location));
-            if (showCamera && !isMobile && data.camera) meta.push(escapeHtml(data.camera));
-            if (showDate && data.date) meta.push(escapeHtml(data.date));
-            if (showPhotographer && data.photographer) meta.push('by ' + escapeHtml(data.photographer));
-
-            if (showLicense && data.license) {
-              var licenseLabels = {
-                'all-rights-reserved': '\u00A9 All Rights Reserved',
-                'CC-BY-4.0': 'CC BY 4.0',
-                'CC-BY-SA-4.0': 'CC BY-SA 4.0',
-                'CC-BY-NC-4.0': 'CC BY-NC 4.0',
-                'CC-BY-NC-SA-4.0': 'CC BY-NC-SA 4.0',
-                'CC-BY-ND-4.0': 'CC BY-ND 4.0',
-                'CC-BY-NC-ND-4.0': 'CC BY-NC-ND 4.0',
-                'CC0-1.0': 'CC0 1.0',
-              };
-              var licenseUrls = {
-                'CC-BY-4.0': 'https://creativecommons.org/licenses/by/4.0/',
-                'CC-BY-SA-4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
-                'CC-BY-NC-4.0': 'https://creativecommons.org/licenses/by-nc/4.0/',
-                'CC-BY-NC-SA-4.0': 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
-                'CC-BY-ND-4.0': 'https://creativecommons.org/licenses/by-nd/4.0/',
-                'CC-BY-NC-ND-4.0': 'https://creativecommons.org/licenses/by-nc-nd/4.0/',
-                'CC0-1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
-              };
-              var licenseLabel = licenseLabels[data.license] || data.license;
-              var licenseUrl = licenseUrls[data.license];
-              meta.push(
-                licenseUrl
-                  ? '<a class="pswp-caption__license" href="' +
-                      escapeHtml(licenseUrl) +
-                      '" target="_blank" rel="noopener noreferrer">' +
-                      escapeHtml(licenseLabel) +
-                      '</a>'
-                  : '<span class="pswp-caption__license">' +
-                      escapeHtml(licenseLabel) +
-                      '</span>',
-              );
-            }
-
-            if (meta.length) {
-              parts.push(
-                '<span class="pswp-caption__meta">' +
-                  meta.join(' &middot; ') +
-                  '</span>',
-              );
-            }
-
-            if (data.permalink) {
-              parts.push(
-                '<a class="pswp-caption__link" href="' +
-                  escapeHtml(data.permalink) +
-                  '">View details &rarr;</a>',
-              );
-            }
-
-            el.innerHTML = parts.join('');
+            showCaption(el);
+          });
+          lightbox.on('resize', function () {
+            showCaption(el);
           });
         },
       });
     });
 
+    lightbox.on('destroy', function () {
+      ruler.remove();
+    });
+
     lightbox.init();
+  }
+
+  // The same width as in lightbox.css
+  var PHONE = '(max-width: 47.999em)';
+
+  // What the caption leaves out first if it doesn't fit; the photo page has it
+  var LESS_IMPORTANT_FIRST = [
+    'camera',
+    'date',
+    'photographer',
+    'license',
+    'location',
+  ];
+
+  var LICENSE_LABELS = {
+    'all-rights-reserved': '\u00A9 All Rights Reserved',
+    'CC-BY-4.0': 'CC BY 4.0',
+    'CC-BY-SA-4.0': 'CC BY-SA 4.0',
+    'CC-BY-NC-4.0': 'CC BY-NC 4.0',
+    'CC-BY-NC-SA-4.0': 'CC BY-NC-SA 4.0',
+    'CC-BY-ND-4.0': 'CC BY-ND 4.0',
+    'CC-BY-NC-ND-4.0': 'CC BY-NC-ND 4.0',
+    'CC0-1.0': 'CC0 1.0',
+  };
+
+  var LICENSE_URLS = {
+    'CC-BY-4.0': 'https://creativecommons.org/licenses/by/4.0/',
+    'CC-BY-SA-4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
+    'CC-BY-NC-4.0': 'https://creativecommons.org/licenses/by-nc/4.0/',
+    'CC-BY-NC-SA-4.0': 'https://creativecommons.org/licenses/by-nc-sa/4.0/',
+    'CC-BY-ND-4.0': 'https://creativecommons.org/licenses/by-nd/4.0/',
+    'CC-BY-NC-ND-4.0': 'https://creativecommons.org/licenses/by-nc-nd/4.0/',
+    'CC0-1.0': 'https://creativecommons.org/publicdomain/zero/1.0/',
+  };
+
+  /**
+   * The caption with as much data as fits, tried out in `ruler`. On phones the
+   * data has a line of its own, without the camera; its last item stays even
+   * if it is too long, and ends in dots.
+   */
+  function fittingCaption(data, displayFields, isPhone, ruler) {
+    var fields = displayFields.filter(function (name) {
+      return !isPhone || name !== 'camera';
+    });
+    ruler.innerHTML = captionHtml(data, fields);
+    LESS_IMPORTANT_FIRST.forEach(function (field) {
+      if (fields.indexOf(field) === -1 || fits(ruler, isPhone)) return;
+      var fewer = fields.filter(function (name) {
+        return name !== field;
+      });
+      if (isPhone && !dataLine(data, fewer)) return;
+      fields = fewer;
+      ruler.innerHTML = captionHtml(data, fields);
+    });
+    return ruler.innerHTML;
+  }
+
+  function fits(ruler, isPhone) {
+    var isWhole = function (el) {
+      return !el || el.scrollWidth <= el.clientWidth;
+    };
+    return isPhone
+      ? isWhole(ruler.querySelector('.pswp-caption__meta'))
+      : isWhole(ruler) && isWhole(ruler.querySelector('.pswp-caption__title'));
+  }
+
+  function captionHtml(data, fields) {
+    var line = dataLine(data, fields);
+    return (
+      (data.title
+        ? '<span class="pswp-caption__title">' + escapeHtml(data.title) + '</span>'
+        : '') +
+      (line ? '<span class="pswp-caption__meta">' + line + '</span>' : '') +
+      (data.permalink
+        ? '<a class="pswp-caption__link" href="' + escapeHtml(data.permalink) +
+          '">View details &rarr;</a>'
+        : '')
+    );
+  }
+
+  // Place, camera, date, photographer and license, as far as chosen
+  function dataLine(data, fields) {
+    var show = function (field) {
+      return fields.indexOf(field) !== -1 && data[field];
+    };
+    var items = [];
+    if (show('location')) items.push(escapeHtml(data.location));
+    if (show('camera')) items.push(escapeHtml(data.camera));
+    if (show('date')) items.push(escapeHtml(data.date));
+    if (show('photographer')) items.push('by ' + escapeHtml(data.photographer));
+    if (show('license')) {
+      var label = escapeHtml(LICENSE_LABELS[data.license] || data.license);
+      var url = LICENSE_URLS[data.license];
+      items.push(
+        url
+          ? '<a class="pswp-caption__license" href="' + url +
+              '" target="_blank" rel="noopener noreferrer">' + label + '</a>'
+          : label,
+      );
+    }
+    return items.join(' &middot; ');
   }
 
   function escapeHtml(str) {

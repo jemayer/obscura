@@ -97,25 +97,32 @@
   display: flex;
   align-items: baseline;
   gap: 1rem;
-  flex-wrap: wrap;
+  white-space: nowrap;
   background: rgba(0, 0, 0, 0.7);
   backdrop-filter: blur(8px);
   pointer-events: auto;
 }
 
+/* The caption is one line, on phones two, for every photo: lightbox.js leaves
+   out data until it fits. Only a title too long by itself ends in dots. */
 .pswp-caption__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   font-weight: 500;
   font-size: 0.9375rem;
   color: #f0eeea;
 }
 
 .pswp-caption__meta {
+  flex: none;
   font-size: 0.75rem;
   color: rgba(255, 255, 255, 0.65);
   letter-spacing: 0.02em;
 }
 
 .pswp-caption__link {
+  flex: none;
   font-size: 0.75rem;
   color: rgba(255, 255, 255, 0.65);
   text-decoration: none;
@@ -129,14 +136,8 @@
   border-color: rgba(255, 255, 255, 0.6);
 }
 
-/* The license ends the line of data, in the same colour; on narrow windows it
-   moves to the next line as a whole */
-.pswp-caption__license {
-  white-space: nowrap;
-}
-
 /* A Creative Commons license links to its text */
-a.pswp-caption__license {
+.pswp-caption__license {
   color: inherit;
   text-decoration: underline;
   text-decoration-thickness: 1px;
@@ -144,7 +145,7 @@ a.pswp-caption__license {
   transition: color 150ms;
 }
 
-a.pswp-caption__license:hover {
+.pswp-caption__license:hover {
   color: #f0eeea;
 }
 
@@ -159,4 +160,30 @@ a.pswp-caption__license:hover {
 .pswp-caption__meta,
 .pswp-caption__link {
   font-family: var(--np-mono);
+}
+
+/* Phones: the title and the link, below them the data. The second line keeps
+   its height if there is no data. */
+@media (max-width: 47.999em) {
+  .pswp-caption {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(1.25rem, auto);
+    gap: 0.4rem 1rem;
+    padding: 1rem 1.25rem;
+  }
+
+  .pswp-caption__title {
+    grid-area: 1 / 1;
+  }
+
+  .pswp-caption__link {
+    grid-area: 1 / 2;
+  }
+
+  .pswp-caption__meta {
+    grid-area: 2 / 1 / 3 / 3;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
