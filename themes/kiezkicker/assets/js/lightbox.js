@@ -302,8 +302,6 @@
     var show = function (field) {
       return displayFields.indexOf(field) !== -1;
     };
-    var parts = [];
-
     var meta = [];
     if (show('location') && data.location) meta.push(escapeHtml(data.location));
     if (show('camera') && data.camera) meta.push(escapeHtml(data.camera));
@@ -312,35 +310,26 @@
       meta.push('by ' + escapeHtml(data.photographer));
     }
 
-    if (meta.length) {
-      parts.push(
-        '<span class="pswp-caption__meta">' +
-          meta.join(' &middot; ') +
-          '</span>',
+    if (show('license') && data.license) {
+      var licenseLabel = escapeHtml(
+        LICENSE_LABELS[data.license] || data.license,
+      );
+      var licenseUrl = LICENSE_URLS[data.license];
+      meta.push(
+        licenseUrl
+          ? '<a class="pswp-caption__license" href="' +
+              escapeHtml(licenseUrl) +
+              '" target="_blank" rel="noopener noreferrer">' +
+              licenseLabel +
+              '</a>'
+          : licenseLabel,
       );
     }
 
-    if (show('license') && data.license) {
-      var licenseLabel = LICENSE_LABELS[data.license] || data.license;
-      var licenseUrl = LICENSE_URLS[data.license];
-      if (licenseUrl) {
-        parts.push(
-          '<a class="pswp-caption__license" href="' +
-            escapeHtml(licenseUrl) +
-            '" target="_blank" rel="noopener noreferrer">' +
-            escapeHtml(licenseLabel) +
-            '</a>',
-        );
-      } else {
-        parts.push(
-          '<span class="pswp-caption__license">' +
-            escapeHtml(licenseLabel) +
-            '</span>',
-        );
-      }
-    }
-
-    return parts;
+    if (!meta.length) return [];
+    return [
+      '<span class="pswp-caption__meta">' + meta.join(' &middot; ') + '</span>',
+    ];
   }
 
   // Text and attribute values alike: quotes too, for href="..."

@@ -110,8 +110,23 @@ describe('kiezkicker lightbox caption', () => {
     expect(html).toContain('Canon AE-1');
     expect(html).toContain('2021-06-06');
     expect(html).toContain('by Jens Mayer');
-    expect(html).toContain('class="pswp-caption__license"');
-    expect(html).toContain('CC BY 4.0');
+  });
+
+  it('ends the line of data with the licence, like one more item', () => {
+    const line = (data: CaptionData): string =>
+      /<span class="pswp-caption__meta">(.*?)<\/span>/u.exec(
+        caption(data, ALL, false),
+      )?.[1] ?? '';
+    expect(line({ date: '2021', license: 'all-rights-reserved' })).toBe(
+      '2021 &middot; \u00A9 All Rights Reserved',
+    );
+    // a Creative Commons licence links to its text
+    expect(line(photo)).toMatch(
+      /by Jens Mayer &middot; <a class="pswp-caption__license" href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/"[^>]*>CC BY 4\.0<\/a>$/u,
+    );
+    // no dot before the first item
+    expect(line({ license: 'CC0-1.0' })).toMatch(/^<a /u);
+    expect(line({ license: '<Mine>' })).toBe('&lt;Mine&gt;');
   });
 
   it('shows only the title and the details link on phones', () => {
@@ -174,13 +189,12 @@ describe('kiezkicker lightbox look', () => {
     expect(js).toMatch(/bgOpacity:\s*1,/u);
   });
 
-  it('types the caption on paper, with a readable licence', () => {
+  it('types the caption on paper, all texts on one baseline', () => {
     expect(lastRule('.pswp-caption')).toMatch(
       /background:\s*var\(--kk-paper\)/u,
     );
-    expect(lastRule('.pswp-caption__license')).toMatch(
-      /color:\s*var\(--kk-ink-dim\)/u,
-    );
+    expect(lastRule('.pswp-caption')).toMatch(/align-items:\s*baseline/u);
+    expect(lastRule('.pswp-caption__license')).toMatch(/color:\s*inherit/u);
   });
 
   it('keeps the caption on one line, a long title ends in dots', () => {
